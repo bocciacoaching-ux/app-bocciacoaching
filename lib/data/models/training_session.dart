@@ -6,6 +6,7 @@
 //
 // Alineado al swagger v1 de BocciaCoaching API.
 
+import 'package:get/get.dart';
 import 'section_setup.dart';
 
 // ─────────────────────────────────────────────────────────────────────
@@ -252,9 +253,9 @@ class SessionExercise {
 
   /// "Meta 6/10 por tanda", "Solo aciertos: 5 · tope 12" o null sin meta.
   String? get goalLabel {
-    if (isOpenGoal) return 'Solo aciertos: ${first.targetHits} · tope ${first.plannedThrows ?? first.numberOfThrows}';
+    if (isOpenGoal) return 'ts.soloAciertos'.trParams({'a': '${first.targetHits}', 'b': '${first.plannedThrows ?? first.numberOfThrows}'});
     final min = first.minHits ?? 0;
-    if (min > 0) return 'Meta $min/${first.numberOfThrows} por tanda';
+    if (min > 0) return 'trainingSession.metaPorTanda'.trParams({'a': '$min', 'b': '${first.numberOfThrows}'});
     return null;
   }
 
@@ -267,10 +268,10 @@ class SessionExercise {
 
   /// "5 tandas de 10", "4 tandas de 12–13" o "1 tanda".
   String get splitLabel {
-    if (sets.length <= 1) return '1 tanda';
+    if (sets.length <= 1) return 'ts.unaTanda'.tr;
     final sizes = sets.map((s) => s.numberOfThrows).toList()..sort();
     final lo = sizes.first, hi = sizes.last;
-    return '${sets.length} tandas de ${lo == hi ? '$lo' : '$lo–$hi'}';
+    return 'mm.tandasDe'.trParams({'a': '${sets.length}', 'b': lo == hi ? '$lo' : '$lo–$hi'});
   }
 
   /// "S2 · Arrime al jack" → ("S2", "Arrime al jack").
@@ -450,6 +451,16 @@ enum TrainingSessionStatus {
   final String label;
   const TrainingSessionStatus(this.label);
 }
+
+/// Estado de la sesión en el idioma de la app ("Programada", "EnProceso"… son datos de la API).
+String sessionStatusText(String? status) => switch (status) {
+      'Programada' => 'ic.estProgramada'.tr,
+      'EnProceso' => 'ic.enCurso'.tr,
+      'Terminada' => 'ic.estTerminada'.tr,
+      'Finalizada' => 'ts.finalizada'.tr,
+      'Cancelada' => 'ic.estCancelada'.tr,
+      _ => status ?? '',
+    };
 
 /// Días de la semana disponibles para sesiones.
 enum DayOfWeek {

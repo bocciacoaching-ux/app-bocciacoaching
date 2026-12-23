@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:get/get.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
@@ -16,6 +17,7 @@ import 'bank_exercise_form_screen.dart';
 import '../../../shared/widgets/app_modal.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../shared/widgets/app_button.dart';
+import '../../../core/i18n/i18n_dates.dart';
 
 /// Agrega [exercise] con [throws] lanzamientos al [day] del plan.
 typedef BankAddCallback = void Function(BankExercise exercise, MicroPlanDay day, int throws);
@@ -144,7 +146,7 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
       builder: (ctx) => AlertDialog(
         title: Text(title),
         content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('Solo tú ves tus bloques. En el planificador se vuelven un bloque de la sesión con este nombre.',
+          Text('exerciseBank.soloTuVesTus'.tr,
               style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
           const SizedBox(height: AppSpace.s12),
           TextField(
@@ -153,16 +155,16 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
             maxLength: 40,
             textCapitalization: TextCapitalization.sentences,
             decoration: InputDecoration(
-              labelText: 'Nombre del bloque',
-              hintText: 'Ej.: Fuerza explosiva',
+              labelText: 'microPlanner.nombreBloque'.tr,
+              hintText: 'bankExerciseForm.ejFuerzaExplosiva'.tr,
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
             ),
             onSubmitted: (v) => Navigator.pop(ctx, v),
           ),
         ]),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
-          AppButton.primary(onPressed: () => Navigator.pop(ctx, controller.text), child: const Text('Guardar')),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text('comun.cancelar'.tr)),
+          AppButton.primary(onPressed: () => Navigator.pop(ctx, controller.text), child: Text('comun.guardar'.tr)),
         ],
       ),
     );
@@ -172,18 +174,18 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
   }
 
   Future<void> _newBlock() async {
-    final name = await _askBlockName(title: 'Nuevo bloque de entrenamiento');
+    final name = await _askBlockName(title: 'bankExerciseForm.nuevoBloqueEntrenamiento'.tr);
     if (name == null || !mounted) return;
     final r = await _service.createBlock(name);
     if (!mounted) return;
     if (!r.ok) return showMacroSnack(context, r.error!, error: true);
     setState(() => _blocks = [..._blocks, r.data!]);
     _service.cachedBlocks = _blocks;
-    showMacroSnack(context, 'Bloque "${r.data!.name}" creado. Arrastra ejercicios tuyos a él.', success: true);
+    showMacroSnack(context, 'exerciseBank.bloqueCreadoArrastraEjercicios'.trParams({'a': '${r.data!.name}'}), success: true);
   }
 
   Future<void> _renameBlock(BankBlock b) async {
-    final name = await _askBlockName(initial: b.name, title: 'Renombrar bloque');
+    final name = await _askBlockName(initial: b.name, title: 'trainingSessionDetail.renombrarBloque'.tr);
     if (name == null || name == b.name || !mounted) return;
     final r = await _service.renameBlock(b.id!, name);
     if (!mounted) return;
@@ -199,17 +201,17 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
     final count = _all.where((e) => e.componentKey == b.key).length;
     if (count > 0) {
       return showMacroSnack(context,
-          'El bloque tiene $count ${count == 1 ? 'ejercicio' : 'ejercicios'}: muévelos a otro bloque antes de borrarlo.',
+          (count == 1 ? 'eb.tiene1' : 'eb.tieneN').trParams({'a': '$count'}),
           error: true);
     }
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Borrar bloque'),
-        content: Text('¿Borrar el bloque "${b.name}"?'),
+        title: Text('exerciseBank.borrarBloque'.tr),
+        content: Text('exerciseBank.borrarBloque2'.trParams({'a': '${b.name}'})),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
-          AppButton.danger(onPressed: () => Navigator.pop(ctx, true), child: const Text('Borrar')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('comun.cancelar'.tr)),
+          AppButton.danger(onPressed: () => Navigator.pop(ctx, true), child: Text('signatureEditor.borrar'.tr)),
         ],
       ),
     );
@@ -242,7 +244,7 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
     if (!r.ok) {
       showMacroSnack(context, r.error!, error: true);
     } else {
-      showMacroSnack(context, '${e.name} pasó a ${b.name}.', success: true);
+      showMacroSnack(context, 'exerciseBank.paso'.trParams({'a': '${e.name}', 'b': '${b.name}'}), success: true);
       _loadBlocks();
     }
   }
@@ -256,7 +258,7 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(AppSpace.s20, 0, AppSpace.s20, AppSpace.s8),
-            child: Text('Mover "${e.name}" a…', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.bodyLg)),
+            child: Text('exerciseBank.mover'.trParams({'a': '${e.name}'}), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.bodyLg)),
           ),
           for (final b in _blocks)
             ListTile(
@@ -268,7 +270,7 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
             ),
           ListTile(
             leading: Icon(Icons.add_rounded, color: AppColors.primary),
-            title: const Text('Nuevo bloque…'),
+            title: Text('exerciseBank.nuevoBloque'.tr),
             onTap: () => Navigator.pop(ctx, const BankBlock(key: '', name: '')),
           ),
         ]),
@@ -321,11 +323,11 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Borrar ejercicio'),
-        content: Text('"${e.name}" sale del banco. Las sesiones que ya lo tienen no cambian.'),
+        title: Text('exerciseBank.borrarEjercicio'.tr),
+        content: Text('exerciseBank.saleBancoSesionesYa'.trParams({'a': '${e.name}'})),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
-          AppButton.danger(onPressed: () => Navigator.pop(ctx, true), child: const Text('Borrar')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('comun.cancelar'.tr)),
+          AppButton.danger(onPressed: () => Navigator.pop(ctx, true), child: Text('signatureEditor.borrar'.tr)),
         ],
       ),
     );
@@ -337,10 +339,13 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
       return;
     }
     setState(() => _all = _all.where((x) => x.id != e.id).toList());
-    showMacroSnack(context, 'Ejercicio borrado del banco', success: true);
+    showMacroSnack(context, 'exerciseBank.ejercicioBorradoBanco'.tr, success: true);
   }
 
-  String _dayName(MicroPlanDay d) => d.sequence != null ? 'Día ${d.sequence}' : d.label;
+  String _dayName(MicroPlanDay d) => d.sequence != null ? 'exerciseBank.dia'.trParams({'a': '${d.sequence}'}) : diaDelServidor(d.label);
+
+  String _dayNameEnFrase(MicroPlanDay d) =>
+      d.sequence != null ? 'exerciseBank.dia'.trParams({'a': '${d.sequence}'}) : diaDelServidorEnFrase(d.label);
 
   bool _canReceive(MicroPlanDay d) => !d.blocked && !(widget.plan?.doubleLoadBlocked(d.day) ?? false);
 
@@ -352,7 +357,7 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
       _dayIndex = dayIndex;
       _added++;
     });
-    showMacroSnack(context, '${e.code} ${e.name}: $throws lanzamientos al ${_dayName(day).toLowerCase()}', success: true);
+    showMacroSnack(context, 'exerciseBank.lanzamientos'.trParams({'a': '${e.code}', 'b': '${e.name}', 'c': '$throws', 'd': '${_dayNameEnFrase(day)}'}), success: true);
   }
 
   /// Teléfono: elegir día y lanzamientos.
@@ -363,7 +368,7 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
         if (_canReceive(plan.days[i])) i,
     ];
     if (options.isEmpty) {
-      showMacroSnack(context, 'Ningún día de la semana puede recibir ejercicios.', error: true);
+      showMacroSnack(context, 'exerciseBank.ningunDiaSemanaPuede'.tr, error: true);
       return;
     }
     var day = options.contains(_dayIndex) ? _dayIndex : options.first;
@@ -382,8 +387,8 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(AppSpace.s20, 0, AppSpace.s20, AppSpace.s16),
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Text('Agregar "${e.code} · ${e.name}"', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.bodyLg)),
-              Text('¿A qué día y cuántos lanzamientos?',
+              Text('exerciseBank.agregar'.trParams({'a': '${e.code}', 'b': '${e.name}'}), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.bodyLg)),
+              Text('exerciseBank.diaCuantosLanzamientos'.tr,
                   style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
               const SizedBox(height: AppSpace.s12),
               SingleChildScrollView(
@@ -402,8 +407,8 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
               ),
               const SizedBox(height: AppSpace.s12),
               Row(children: [
-                const Expanded(child: Text('Lanzamientos', style: TextStyle(fontSize: AppType.body))),
-                IconButton.filledTonal(tooltip: 'Restar',
+                Expanded(child: Text('sx.lanzamientos'.tr, style: TextStyle(fontSize: AppType.body))),
+                IconButton.filledTonal(tooltip: 'teamTrainingSettings.restar'.tr,
                   onPressed: throws > step ? () => setSheet(() => throws -= step) : null,
                   icon: const Icon(Icons.remove_rounded),
                 ),
@@ -412,19 +417,19 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
                   child: Text('$throws',
                       textAlign: TextAlign.center, style: const TextStyle(fontSize: AppType.titleSm, fontWeight: FontWeight.w800)),
                 ),
-                IconButton.filledTonal(tooltip: 'Sumar',
+                IconButton.filledTonal(tooltip: 'teamTrainingSettings.sumar'.tr,
                   onPressed: () => setSheet(() => throws += step),
                   icon: const Icon(Icons.add_rounded),
                 ),
               ]),
               const SizedBox(height: AppSpace.s6),
               Text(
-                '${e.componentName} del ${_dayName(d).toLowerCase()}: $comp lanzamientos. '
-                '${d.throws > 0 ? 'Lo que agregues se descuenta de los otros bloques para mantener los ${d.throws} del día.' : ''}',
+                '${'eb.compDel'.trParams({'a': e.componentName, 'b': _dayNameEnFrase(d), 'c': '$comp'})} '
+                '${d.throws > 0 ? 'eb.seDescuenta'.trParams({'a': '${d.throws}'}) : ''}',
                 style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
               ),
               const SizedBox(height: AppSpace.s12),
-              AppButton.primary(onPressed: () => Navigator.pop(ctx, (day, throws)), child: Text('Agregar al ${_dayName(d).toLowerCase()}')),
+              AppButton.primary(onPressed: () => Navigator.pop(ctx, (day, throws)), child: Text('exerciseBank.agregar2'.trParams({'a': '${_dayNameEnFrase(d)}'}))),
             ]),
           ),
         );
@@ -466,12 +471,12 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
               ),
               if ((e.objective ?? '').isNotEmpty) ...[
                 const SizedBox(height: AppSpace.s12),
-                Text('Objetivo', style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.label, color: AppColors.textSecondary)),
+                Text('macrocycleDetail.objetivo'.tr, style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.label, color: AppColors.textSecondary)),
                 Text(e.objective!, style: const TextStyle(fontSize: AppType.body)),
               ],
               if ((e.description ?? '').isNotEmpty) ...[
                 const SizedBox(height: AppSpace.s12),
-                Text('Cómo se hace', style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.label, color: AppColors.textSecondary)),
+                Text('exerciseBank.comoHace'.tr, style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.label, color: AppColors.textSecondary)),
                 Text(e.description!, style: const TextStyle(fontSize: AppType.body)),
               ],
               const SizedBox(height: AppSpace.s12),
@@ -482,15 +487,15 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
               ],
               const SizedBox(height: AppSpace.s16),
               if (widget.picking)
-                AppButton.primary(onPressed: () => Navigator.pop(ctx, 'add'), icon: const Icon(Icons.playlist_add_rounded), child: const Text('Agregar a un día')),
+                AppButton.primary(onPressed: () => Navigator.pop(ctx, 'add'), icon: const Icon(Icons.playlist_add_rounded), child: Text('exerciseBank.agregarDia'.tr)),
               const SizedBox(height: AppSpace.s8),
               Wrap(spacing: AppSpace.s8, runSpacing: AppSpace.s8, alignment: WrapAlignment.center, children: [
                 if (e.isMine) ...[
-                  AppButton.secondary(onPressed: () => Navigator.pop(ctx, 'move'), icon: const Icon(Icons.drive_file_move_outline, size: 18), child: const Text('Mover de bloque')),
-                  AppButton.secondary(onPressed: () => Navigator.pop(ctx, 'edit'), icon: const Icon(Icons.edit_outlined, size: 18), child: const Text('Editar')),
-                  AppButton.secondary(onPressed: () => Navigator.pop(ctx, 'delete'), icon: const Icon(Icons.delete_outline_rounded, size: 18), color: AppColors.error, child: const Text('Borrar')),
+                  AppButton.secondary(onPressed: () => Navigator.pop(ctx, 'move'), icon: const Icon(Icons.drive_file_move_outline, size: 18), child: Text('exerciseBank.moverBloque'.tr)),
+                  AppButton.secondary(onPressed: () => Navigator.pop(ctx, 'edit'), icon: const Icon(Icons.edit_outlined, size: 18), child: Text('comp.editar'.tr)),
+                  AppButton.secondary(onPressed: () => Navigator.pop(ctx, 'delete'), icon: const Icon(Icons.delete_outline_rounded, size: 18), color: AppColors.error, child: Text('signatureEditor.borrar'.tr)),
                 ] else
-                  AppButton.secondary(onPressed: () => Navigator.pop(ctx, 'copy'), icon: const Icon(Icons.copy_rounded, size: 18), child: const Text('Copiar como mío')),
+                  AppButton.secondary(onPressed: () => Navigator.pop(ctx, 'copy'), icon: const Icon(Icons.copy_rounded, size: 18), child: Text('exerciseBank.copiarComoMio'.tr)),
               ]),
             ]),
           ),
@@ -537,7 +542,7 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
             AppButton.primary(onPressed: () {
                 setState(() => _loading = true);
                 _load();
-              }, icon: const Icon(Icons.refresh_rounded, size: 18), child: const Text('Reintentar')),
+              }, icon: const Icon(Icons.refresh_rounded, size: 18), child: Text('ic.reintentar'.tr)),
           ]),
         ),
       );
@@ -547,7 +552,7 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
         Expanded(
           child: list.isEmpty
               ? Center(
-                  child: Text('Ningún ejercicio con esos filtros.', style: TextStyle(color: AppColors.textSecondary)))
+                  child: Text('exerciseBank.ningunEjercicioConEsos'.tr, style: TextStyle(color: AppColors.textSecondary)))
               : switch (view) {
                   _View.board => _board(list, draggable: panel),
                   _View.gallery => _gallery(list, draggable: panel),
@@ -564,11 +569,11 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
           elevation: AppElevation.none,
           centerTitle: true,
           title: Column(children: [
-            const Text('Banco de ejercicios', style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodyLg)),
+            Text('menu.bancoEjercicios'.tr, style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodyLg)),
             Text(
               widget.picking
                   ? '${widget.plan!.athleteName} · ${_added == 0 ? 'toca o arrastra para agregar' : '$_added agregados'}'
-                  : '${_all.length} ejercicios',
+                  : 'exerciseBank.ejercicios'.trParams({'a': '${_all.length}'}),
               style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary),
             ),
           ]),
@@ -576,10 +581,10 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
             if (width >= 600)
               Padding(
                 padding: const EdgeInsets.only(right: AppSpace.s12),
-                child: AppButton.primary(onPressed: () => _openForm(), icon: const Icon(Icons.add_rounded, size: 18), child: const Text('Nuevo ejercicio')),
+                child: AppButton.primary(onPressed: () => _openForm(), icon: const Icon(Icons.add_rounded, size: 18), child: Text('microPlanner.nuevoEjercicio'.tr)),
               )
             else
-              IconButton(tooltip: 'Nuevo ejercicio', onPressed: () => _openForm(), icon: const Icon(Icons.add_rounded)),
+              IconButton(tooltip: 'microPlanner.nuevoEjercicio'.tr, onPressed: () => _openForm(), icon: const Icon(Icons.add_rounded)),
           ],
         ),
         body: panel
@@ -598,7 +603,7 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
           tooltip: hint,
           onSelected: (v) => onChanged(v.isEmpty ? null : v),
           itemBuilder: (_) => [
-            PopupMenuItem<String>(value: '', child: Text('Todos ($hint)')),
+            PopupMenuItem<String>(value: '', child: Text('exerciseBank.todos'.trParams({'a': '$hint'}))),
             for (final e in items.entries) PopupMenuItem<String>(value: e.key, child: Text(e.value)),
           ],
           child: Chip(
@@ -618,7 +623,7 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
               controller: _search,
               onChanged: (v) => setState(() => _query = v),
               decoration: InputDecoration(
-                hintText: 'Buscar por nombre, código u objetivo',
+                hintText: 'exerciseBank.buscarPorNombreCodigo'.tr,
                 prefixIcon: const Icon(Icons.search_rounded),
                 isDense: true,
                 filled: true,
@@ -627,7 +632,7 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
                 enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.md), borderSide: BorderSide(color: AppColors.border)),
                 suffixIcon: _query.isEmpty
                     ? null
-                    : IconButton(tooltip: 'Cerrar',
+                    : IconButton(tooltip: 'comun.cerrar'.tr,
                         icon: const Icon(Icons.close_rounded),
                         onPressed: () => setState(() {
                           _search.clear();
@@ -639,10 +644,10 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
           ),
           const SizedBox(width: AppSpace.s8),
           SegmentedButton<_View>(
-            segments: const [
-              ButtonSegment(value: _View.board, icon: Icon(Icons.view_column_outlined), tooltip: 'Tablero'),
-              ButtonSegment(value: _View.gallery, icon: Icon(Icons.grid_view_rounded), tooltip: 'Galería'),
-              ButtonSegment(value: _View.list, icon: Icon(Icons.view_list_rounded), tooltip: 'Lista'),
+            segments: [
+              ButtonSegment(value: _View.board, icon: Icon(Icons.view_column_outlined), tooltip: 'microcycleOverview.tablero'.tr),
+              ButtonSegment(value: _View.gallery, icon: Icon(Icons.grid_view_rounded), tooltip: 'exerciseBank.galeria'.tr),
+              ButtonSegment(value: _View.list, icon: Icon(Icons.view_list_rounded), tooltip: 'exerciseBank.lista'.tr),
             ],
             selected: {view},
             showSelectedIcon: false,
@@ -654,18 +659,18 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
           scrollDirection: Axis.horizontal,
           child: Row(children: [
             if (view != _View.board) ...[
-              dropdown('Componente', _component, components, (v) => setState(() => _component = v)),
+              dropdown('microPlanner.componente'.tr, _component, components, (v) => setState(() => _component = v)),
               const SizedBox(width: AppSpace.s6),
             ],
-            dropdown('Método', _method, BankExercise.methodLabels, (v) => setState(() => _method = v)),
+            dropdown('exerciseBank.metodo'.tr, _method, BankExercise.methodLabels, (v) => setState(() => _method = v)),
             const SizedBox(width: AppSpace.s6),
-            dropdown('Nivel', _level, BankExercise.levelLabels, (v) => setState(() => _level = v)),
+            dropdown('comp.nivel'.tr, _level, BankExercise.levelLabels, (v) => setState(() => _level = v)),
             const SizedBox(width: AppSpace.s6),
-            dropdown('Modalidad', _modality,
+            dropdown('comp.modalidad'.tr, _modality,
                 {for (final m in SectionSetup.modalities) m: SectionSetup.modalityLabel(m)}, (v) => setState(() => _modality = v)),
             const SizedBox(width: AppSpace.s6),
             FilterChip(
-              label: const Text('Solo míos'),
+              label: Text('exerciseBank.soloMios'.tr),
               selected: _onlyMine,
               onSelected: (v) => setState(() => _onlyMine = v),
             ),
@@ -746,7 +751,7 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
             if (block != null) ...[
               IconButton(
                 visualDensity: VisualDensity.compact,
-                tooltip: 'Nuevo en $name',
+                tooltip: 'exerciseBank.nuevo'.trParams({'a': '$name'}),
                 onPressed: () {
                   _component = block.key;
                   _openForm();
@@ -755,13 +760,13 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
               ),
               if (block.isCustom)
                 PopupMenuButton<String>(
-                  tooltip: 'Opciones del bloque',
+                  tooltip: 'trainingSessionDetail.opcionesBloque'.tr,
                   padding: EdgeInsets.zero,
                   icon: const Icon(Icons.more_vert_rounded, size: 18),
                   onSelected: (v) => v == 'rename' ? _renameBlock(block) : _deleteBlock(block),
                   itemBuilder: (_) => [
-                    PopupMenuItem(value: 'rename', child: Text('Renombrar')),
-                    PopupMenuItem(value: 'delete', child: Text('Borrar bloque', style: TextStyle(color: AppColors.error))),
+                    PopupMenuItem(value: 'rename', child: Text('exerciseBank.renombrar'.tr)),
+                    PopupMenuItem(value: 'delete', child: Text('exerciseBank.borrarBloque'.tr, style: TextStyle(color: AppColors.error))),
                   ],
                 ),
             ],
@@ -784,13 +789,13 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
                 if (block == null)
                   Padding(
                     padding: EdgeInsets.only(bottom: AppSpace.s6),
-                    child: Text('De bloques de otros entrenadores', style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
+                    child: Text('exerciseBank.bloquesOtrosEntrenadores'.tr, style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
                   ),
                 Expanded(
                   child: items.isEmpty
                       ? Center(
                           child: Text(
-                            hovering ? 'Suelta aquí' : 'Arrastra aquí ejercicios tuyos',
+                            hovering ? 'exerciseBank.sueltaAqui'.tr : 'exerciseBank.arrastraAquiEjerciciosTuyos'.tr,
                             textAlign: TextAlign.center,
                             style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
                           ),
@@ -824,13 +829,13 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
             side: BorderSide(color: AppColors.borderStrong, style: BorderStyle.solid),
           ),
           icon: const Icon(Icons.add_rounded),
-          label: const Text('Nuevo bloque'),
+          label: Text('microPlanner.nuevoBloque'.tr),
         ),
       );
 
       final cols = <Widget>[
         for (final b in _blocks) column(b, b.name, list.where((e) => e.componentKey == b.key).toList()),
-        if (others.isNotEmpty) column(null, 'Otros bloques', others),
+        if (others.isNotEmpty) column(null, 'eb.otrosBloques'.tr, others),
       ];
       return Padding(
         padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s6, AppSpace.s6, AppSpace.s12),
@@ -901,7 +906,7 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('${_dayName(day)} · ${day.label}${day.date == null ? '' : ' ${day.date!.day}'}',
                 style: const TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.body)),
-            Text(canDrop ? 'Arrastra ejercicios aquí' : 'Este día no recibe ejercicios',
+            Text(canDrop ? 'exerciseBank.arrastraEjerciciosAqui'.tr : 'exerciseBank.esteDiaNoRecibe'.tr,
                 style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
             const SizedBox(height: AppSpace.s8),
             ClipRRect(
@@ -914,7 +919,7 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
               ),
             ),
             const SizedBox(height: AppSpace.s4),
-            Text('${day.throws} lanzamientos · ${(pct * 100).round()} % del VPM',
+            Text('exerciseBank.lanzamientosVpm'.trParams({'a': '${day.throws}', 'b': '${(pct * 100).round()}'}),
                 style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
           ]),
         ),
@@ -966,7 +971,7 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
                 border: Border.all(color: AppColors.primary.withValues(alpha: _hovering ? 0.8 : 0.35), width: 2),
               ),
               child: Text(
-                canDrop ? (_hovering ? 'Suelta para agregar' : 'Suelta aquí un ejercicio') : 'Día bloqueado',
+                canDrop ? (_hovering ? 'exerciseBank.sueltaParaAgregar'.tr : 'exerciseBank.sueltaAquiEjercicio'.tr) : 'exerciseBank.diaBloqueado'.tr,
                 style: TextStyle(color: canDrop ? AppColors.primary : AppColors.textSecondary, fontWeight: FontWeight.w700),
               ),
             ),
@@ -1014,22 +1019,22 @@ class _Tags extends StatelessWidget {
           child: Text(text, style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w700, color: color ?? AppColors.textSecondary)),
         );
     final goal = e.isOpenGoal
-        ? 'Meta ${e.targetHits} aciertos'
+        ? 'eb.metaAciertos'.trParams({'a': '${e.targetHits}'})
         : e.minHitsPerSet != null && (e.throwsPerSet ?? 0) > 0
-            ? 'Meta ${e.minHitsPerSet}/${e.throwsPerSet}'
+            ? 'mp.metaFrac'.trParams({'a': '${e.minHitsPerSet}', 'b': '${e.throwsPerSet}'})
             : null;
     return Wrap(spacing: AppSpace.s4, runSpacing: AppSpace.s4, children: [
       if (!e.isBase) tag(e.methodLabel, color: AppColors.primary),
       tag(e.levelLabel),
       for (final m in e.modalities) tag(SectionSetup.modalityLabel(m)),
       for (final c in e.categories) tag(c),
-      if (e.defaultThrows != null) tag('${e.defaultThrows} lanz.'),
-      if ((e.throwsPerSet ?? 0) > 0) tag('${e.throwsPerSet} por tanda'),
+      if (e.defaultThrows != null) tag('sty.lanz'.trParams({'a': '${e.defaultThrows}'})),
+      if ((e.throwsPerSet ?? 0) > 0) tag('exerciseBank.porTanda'.trParams({'a': '${e.throwsPerSet}'})),
       if (goal != null) tag(goal, color: AppColors.success),
-      if (e.setup.box != null) tag('Cajón ${e.setup.box}'),
-      if (effectiveness != null) tag('${(effectiveness! * 100).round()} % efectividad', color: AppColors.chart3),
+      if (e.setup.box != null) tag('exerciseBank.cajon'.trParams({'a': '${e.setup.box}'})),
+      if (effectiveness != null) tag('eb.efectividad'.trParams({'a': '${(effectiveness! * 100).round()}'}), color: AppColors.chart3),
       if (full && e.visibility != 'publico' && !e.isBase)
-        tag(e.visibility == 'equipo' ? 'Equipo ${e.teamName ?? ''}'.trim() : 'Solo yo', color: AppColors.warning),
+        tag(e.visibility == 'equipo' ? 'eb.equipoN'.trParams({'a': e.teamName ?? ''}).trim() : 'eb.soloYo'.tr, color: AppColors.warning),
     ]);
   }
 }
@@ -1103,7 +1108,7 @@ class _ExerciseCard extends StatelessWidget {
               ),
               if (onAdd != null)
                 IconButton(
-                  tooltip: 'Agregar a un día',
+                  tooltip: 'exerciseBank.agregarDia'.tr,
                   visualDensity: VisualDensity.compact,
                   onPressed: onAdd,
                   icon: Icon(Icons.add_circle_outline_rounded, color: AppColors.primary),

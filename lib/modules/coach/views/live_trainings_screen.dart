@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -154,11 +155,11 @@ class _LiveTrainingsScreenState extends State<LiveTrainingsScreen> with WidgetsB
         leading: AppScaffold.usesPersistentDrawer(context)
             ? null
             : (Navigator.of(context).canPop()
-                ? IconButton(tooltip: 'Volver',
+                ? IconButton(tooltip: 'bn.volver'.tr,
                     icon: Icon(Icons.arrow_back, color: AppColors.textSecondary),
                     onPressed: () => Navigator.of(context).pop(),
                   )
-                : IconButton(tooltip: 'Abrir menú',
+                : IconButton(tooltip: 'athletes.abrirMenu'.tr,
                     icon: Icon(Icons.menu, color: AppColors.textSecondary),
                     onPressed: () => _scaffoldKey.currentState?.openDrawer(),
                   )),
@@ -167,7 +168,7 @@ class _LiveTrainingsScreenState extends State<LiveTrainingsScreen> with WidgetsB
           // En móvil no entra junto a las acciones: «En vivo», como en el menú.
           Flexible(
             child: Text(
-              MediaQuery.sizeOf(context).width < 600 ? 'En vivo' : 'Entrenamientos en vivo',
+              MediaQuery.sizeOf(context).width < 600 ? 'menu.enVivo'.tr : 'liveTrainings.entrenamientosVivo'.tr,
               style: AppTextStyles.titleLarge,
             ),
           ),
@@ -175,13 +176,13 @@ class _LiveTrainingsScreenState extends State<LiveTrainingsScreen> with WidgetsB
         centerTitle: true,
         actions: [
           IconButton(
-            tooltip: 'Calibración de la intensidad del equipo',
+            tooltip: 'liveTrainings.calibracionIntensidadEquipo'.tr,
             onPressed: () {
               final team = context.read<TeamProvider>().selectedTeam;
               final id = team?.teamId;
               if (id == null || id.isEmpty) {
                 ScaffoldMessenger.of(context)
-                    .showSnackBar(const SnackBar(content: Text('Selecciona un equipo para ver su calibración.')));
+                    .showSnackBar(SnackBar(content: Text('liveTrainings.seleccionaEquipoParaVer'.tr)));
                 return;
               }
               Navigator.of(context).push(MaterialPageRoute<void>(
@@ -191,7 +192,7 @@ class _LiveTrainingsScreenState extends State<LiveTrainingsScreen> with WidgetsB
             icon: Icon(Icons.speed_rounded, color: AppColors.iconMuted),
           ),
           IconButton(
-            tooltip: 'Actualizar',
+            tooltip: 'ticketDetail.actualizar'.tr,
             onPressed: _loading ? null : _load,
             icon: Icon(Icons.refresh_rounded, color: AppColors.iconMuted),
           ),
@@ -226,8 +227,8 @@ class _LiveTrainingsScreenState extends State<LiveTrainingsScreen> with WidgetsB
       return Center(
         child: _error == null
             ? CircularProgressIndicator(color: AppColors.primary)
-            : _empty(Icons.cloud_off_rounded, 'No pudimos cargar', _error!,
-                action: AppButton.secondary(onPressed: _load, child: const Text('Reintentar'))),
+            : _empty(Icons.cloud_off_rounded, 'liveTrainings.noPudimosCargar'.tr, _error!,
+                action: AppButton.secondary(onPressed: _load, child: Text('ic.reintentar'.tr))),
       );
     }
 
@@ -252,10 +253,10 @@ class _LiveTrainingsScreenState extends State<LiveTrainingsScreen> with WidgetsB
               child: Text(_error!, style: TextStyle(color: AppColors.warning, fontSize: AppType.label)),
             ),
           if (items.isEmpty)
-            _empty(Icons.sports_handball_outlined, 'No hay sesiones hoy',
-                'Aquí aparecen solo las sesiones programadas para hoy. Verás a tus atletas apenas inicien la suya; también te llegará una notificación.')
+            _empty(Icons.sports_handball_outlined, 'liveTrainings.noHaySesionesHoy'.tr,
+                'liveTrainings.aquiAparecenSoloSesiones'.tr)
           else if (list.isEmpty)
-            _empty(Icons.filter_alt_off_outlined, 'Nada con este filtro', 'Prueba con otro filtro.')
+            _empty(Icons.filter_alt_off_outlined, 'liveTrainings.nadaConEsteFiltro'.tr, 'liveTrainings.pruebaConOtroFiltro'.tr)
           else
             Wrap(spacing: AppSpace.s12, runSpacing: AppSpace.s12, children: [
               for (final s in list)
@@ -303,7 +304,7 @@ class _LiveTrainingsScreenState extends State<LiveTrainingsScreen> with WidgetsB
       Row(children: [
         tile('$live', 'entrenando', AppColors.inProgress),
         const SizedBox(width: AppSpace.s8),
-        tile('$scheduled', 'sin iniciar', AppColors.iconMuted),
+        tile('$scheduled', 'liveTrainings.sinIniciar'.tr, AppColors.iconMuted),
         const SizedBox(width: AppSpace.s8),
         tile('$finished', 'terminaron', AppColors.primary),
       ]),
@@ -317,7 +318,7 @@ class _LiveTrainingsScreenState extends State<LiveTrainingsScreen> with WidgetsB
             const SizedBox(width: AppSpace.s6),
             Expanded(
               child: Text(
-                  idle == 1 ? '1 atleta no registra nada hace más de 15 min' : '$idle atletas no registran nada hace más de 15 min',
+                  idle == 1 ? 'liveTrainings.n1AtletaNoRegistra'.tr : 'liveTrainings.atletasNoRegistranNada'.trParams({'a': '$idle'}),
                   style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w700, color: AppColors.warning)),
             ),
           ]),
@@ -329,10 +330,10 @@ class _LiveTrainingsScreenState extends State<LiveTrainingsScreen> with WidgetsB
   Widget _filters(List<LiveTrainingSummary> items) {
     int count(LiveState s) => items.where((x) => x.state == s).length;
     final options = [
-      (_Filter.all, 'Todos', items.length),
-      (_Filter.live, 'En vivo', count(LiveState.inProgress)),
-      (_Filter.scheduled, 'Sin iniciar', count(LiveState.scheduled)),
-      (_Filter.finished, 'Terminados', count(LiveState.finished)),
+      (_Filter.all, 'tk.filTodos'.tr, items.length),
+      (_Filter.live, 'menu.enVivo'.tr, count(LiveState.inProgress)),
+      (_Filter.scheduled, 'liveTrainings.sinIniciar2'.tr, count(LiveState.scheduled)),
+      (_Filter.finished, 'lt.terminados'.tr, count(LiveState.finished)),
     ];
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
@@ -367,9 +368,8 @@ class _LiveTrainingsScreenState extends State<LiveTrainingsScreen> with WidgetsB
           constraints: const BoxConstraints(maxWidth: 420),
           child: _empty(
             Icons.view_column_rounded,
-            'Sigue varios entrenamientos a la vez',
-            'Toca un atleta del tablero para fijarlo aquí. '
-                'Puedes seguir hasta $maxPinned ${maxPinned == 1 ? 'sesión' : 'sesiones'} lado a lado y calificar cada bloque mientras entrena.',
+            'liveTrainings.sigueVariosEntrenamientosVez'.tr,
+            (maxPinned == 1 ? 'lt.fijar1' : 'lt.fijarN').trParams({'a': '$maxPinned'}),
           ),
         ),
       );

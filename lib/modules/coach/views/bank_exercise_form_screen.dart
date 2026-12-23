@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -70,7 +71,7 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
     super.initState();
     final e = widget.exercise ?? widget.copyOf;
     if (e != null) {
-      _name.text = widget.copyOf != null ? '${e.name} (mi versión)' : e.name;
+      _name.text = widget.copyOf != null ? 'bankExerciseForm.miVersion'.trParams({'a': '${e.name}'}) : e.name;
       _code.text = widget.copyOf != null ? '' : e.code;
       _objective.text = e.objective ?? '';
       _description.text = e.description ?? '';
@@ -112,16 +113,16 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
   String get _componentName =>
       _blocks.where((b) => b.key == _component).firstOrNull?.name ??
       (widget.exercise ?? widget.copyOf)?.componentName ??
-      'Propulsión';
+      'bankExerciseForm.propulsion'.tr;
 
   Future<void> _newBlock() async {
     final controller = TextEditingController();
     final name = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Nuevo bloque de entrenamiento'),
+        title: Text('bankExerciseForm.nuevoBloqueEntrenamiento'.tr),
         content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('Solo tú lo ves. En el planificador se vuelve un bloque de la sesión con este nombre.',
+          Text('bankExerciseForm.soloTuLoVes'.tr,
               style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
           const SizedBox(height: AppSpace.s12),
           TextField(
@@ -129,13 +130,13 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
             autofocus: true,
             maxLength: 40,
             textCapitalization: TextCapitalization.sentences,
-            decoration: _dec('Nombre del bloque', hint: 'Ej.: Fuerza explosiva'),
+            decoration: _dec('microPlanner.nombreBloque'.tr, hint: 'bankExerciseForm.ejFuerzaExplosiva'.tr),
             onSubmitted: (v) => Navigator.pop(ctx, v),
           ),
         ]),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
-          AppButton.primary(onPressed: () => Navigator.pop(ctx, controller.text), child: const Text('Crear')),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text('comun.cancelar'.tr)),
+          AppButton.primary(onPressed: () => Navigator.pop(ctx, controller.text), child: Text('teamMacrocycle.crear'.tr)),
         ],
       ),
     );
@@ -164,7 +165,7 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
 
   Future<void> _save() async {
     if (_name.text.trim().isEmpty) {
-      showMacroSnack(context, 'Escribe el nombre del ejercicio.', error: true);
+      showMacroSnack(context, 'bankExerciseForm.escribeNombreEjercicio'.tr, error: true);
       return;
     }
     final hits = _int(_hits);
@@ -199,7 +200,7 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
       showMacroSnack(context, r.error!, error: true);
       return;
     }
-    showMacroSnack(context, _editing ? 'Ejercicio actualizado' : 'Ejercicio guardado en el banco', success: true);
+    showMacroSnack(context, _editing ? 'bf.actualizado'.tr : 'bankExerciseForm.ejercicioGuardadoBanco'.tr, success: true);
     Navigator.of(context).pop(r.data);
   }
 
@@ -209,7 +210,7 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
     final edited = await Navigator.of(context).push<PlayScript>(MaterialPageRoute(
       builder: (_) => PlayEditorScreen(
         initial: _play,
-        title: _name.text.trim().isEmpty ? 'Jugada' : 'Jugada · ${_name.text.trim()}',
+        title: _name.text.trim().isEmpty ? 'pe.jugada'.tr : 'bankExerciseForm.jugada'.trParams({'a': '${_name.text.trim()}'}),
         ownColor: _setup.ballColor == 'azul' ? 'azul' : 'roja',
         ownBox: _setup.box ?? (_setup.ballColor == 'azul' ? 4 : 3),
       ),
@@ -227,18 +228,18 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
   Future<void> _draftPlay() async {
     final text = _playDesc.text.trim();
     if (text.length < 15) {
-      showMacroSnack(context, 'Describe la jugada con un poco más de detalle.', error: true);
+      showMacroSnack(context, 'bankExerciseForm.describeJugadaConPoco'.tr, error: true);
       return;
     }
     if (!_play.isEmpty) {
       final ok = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('Reemplazar la jugada'),
-          content: const Text('El borrador nuevo reemplaza la jugada que tienes en la cancha.'),
+          title: Text('bankExerciseForm.reemplazarJugada'.tr),
+          content: Text('bankExerciseForm.borradorNuevoReemplazaJugada'.tr),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
-            AppButton.primary(onPressed: () => Navigator.pop(ctx, true), child: const Text('Reemplazar')),
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('comun.cancelar'.tr)),
+            AppButton.primary(onPressed: () => Navigator.pop(ctx, true), child: Text('bankExerciseForm.reemplazar'.tr)),
           ],
         ),
       );
@@ -257,7 +258,7 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
     setState(() => _drafting = false);
     final play = r.ok ? PlayScript.tryParse(r.data) : null;
     if (play == null) {
-      showMacroSnack(context, r.error ?? 'La IA no devolvió una jugada. Ármala en la cancha.', error: true);
+      showMacroSnack(context, r.error ?? 'bankExerciseForm.iaNoDevolvioJugada'.tr, error: true);
       return;
     }
     setState(() {
@@ -266,12 +267,12 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
       _fromAi = true;
       _playKey = UniqueKey();
     });
-    showMacroSnack(context, 'Borrador listo: revísalo en la cancha', success: true);
+    showMacroSnack(context, 'bankExerciseForm.borradorListoRevisaloCancha'.tr, success: true);
   }
 
   Future<void> _editSetup() async {
     final v = await showSectionSetupSheet(context,
-        title: 'Montaje por defecto', initial: _setup, throws: _int(_throws) ?? 0, applyLabel: 'Usar este montaje');
+        title: 'bankExerciseForm.montajePorDefecto'.tr, initial: _setup, throws: _int(_throws) ?? 0, applyLabel: 'bankExerciseForm.usarEsteMontaje'.tr);
     if (v != null && mounted) setState(() => _setup = v);
   }
 
@@ -307,7 +308,7 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
         backgroundColor: AppColors.surface,
         elevation: AppElevation.none,
         centerTitle: true,
-        title: Text(_editing ? 'Editar ejercicio' : 'Nuevo ejercicio',
+        title: Text(_editing ? 'bankExerciseForm.editarEjercicio'.tr : 'microPlanner.nuevoEjercicio'.tr,
             style: const TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodyLg)),
       ),
       bottomNavigationBar: _saveBar(),
@@ -384,17 +385,17 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
               final save = AppButton.primary(onPressed: _saving ? null : _save, icon: _saving
                     ? const SizedBox(
                         width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.white))
-                    : const Icon(Icons.save_outlined, size: 20), child: Text(_editing ? 'Guardar cambios' : 'Guardar en el banco'));
+                    : const Icon(Icons.save_outlined, size: 20), child: Text(_editing ? 'pf.guardarCambios'.tr : 'bankExerciseForm.guardarBanco'.tr));
               final cancel = TextButton(
                 onPressed: _saving ? null : () => Navigator.of(context).maybePop(),
-                child: const Text('Cancelar'),
+                child: Text('comun.cancelar'.tr),
               );
               if (c.maxWidth < _pairs) {
                 return Row(children: [cancel, const SizedBox(width: AppSpace.s8), Expanded(child: save)]);
               }
               return Row(children: [
                 Expanded(
-                  child: Text('Se guarda en tu banco de ejercicios',
+                  child: Text('bankExerciseForm.guardaTuBancoEjercicios'.tr,
                       style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
                 ),
                 cancel,
@@ -413,7 +414,7 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
       maxLines: pairs ? 4 : 2,
       minLines: pairs ? 3 : 1,
       textCapitalization: TextCapitalization.sentences,
-      decoration: _dec('Objetivo: qué gana el atleta'),
+      decoration: _dec('bankExerciseForm.objetivoGanaAtleta'.tr),
     );
     final description = TextField(
       controller: _description,
@@ -421,11 +422,11 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
       maxLines: pairs ? 6 : 5,
       minLines: pairs ? 3 : 2,
       textCapitalization: TextCapitalization.sentences,
-      decoration: _dec('Cómo se hace (opcional)', hint: 'Consignas, variantes, progresión…'),
+      decoration: _dec('bankExerciseForm.comoHaceOpcional'.tr, hint: 'bankExerciseForm.consignasVariantesProgresion'.tr),
     );
     return MacroCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        _title('Datos del ejercicio'),
+        _title('bankExerciseForm.datosEjercicio'.tr),
         const SizedBox(height: AppSpace.s12),
         Row(children: [
           Expanded(
@@ -433,7 +434,7 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
               controller: _name,
               maxLength: 80,
               textCapitalization: TextCapitalization.sentences,
-              decoration: _dec('Nombre', hint: 'Ej.: Escalera de distancias'),
+              decoration: _dec('comp.nombre'.tr, hint: 'bankExerciseForm.ejEscaleraDistancias'.tr),
             ),
           ),
           const SizedBox(width: AppSpace.s8),
@@ -442,11 +443,11 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
             child: TextField(
               controller: _code,
               maxLength: 10,
-              decoration: _dec('Código', hint: 'Auto'),
+              decoration: _dec('bankExerciseForm.codigo'.tr, hint: 'bankExerciseForm.auto'.tr),
             ),
           ),
         ]),
-        _label('Bloque de entrenamiento'),
+        _label('bankExerciseForm.bloqueEntrenamiento'.tr),
         Wrap(spacing: AppSpace.s6, runSpacing: AppSpace.s6, children: [
           for (final b in _blocks)
             ChoiceChip(
@@ -459,7 +460,7 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
             ChoiceChip(label: Text(_componentName), selected: true, onSelected: (_) {}),
           ActionChip(
             avatar: Icon(Icons.add_rounded, size: 18, color: AppColors.primary),
-            label: const Text('Nuevo bloque'),
+            label: Text('microPlanner.nuevoBloque'.tr),
             onPressed: _newBlock,
           ),
         ]),
@@ -475,7 +476,7 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
           const SizedBox(height: AppSpace.s6),
           description,
         ],
-        _label('Método o estilo'),
+        _label('bankExerciseForm.metodoEstilo'.tr),
         Wrap(spacing: AppSpace.s6, runSpacing: AppSpace.s6, children: [
           for (final e in BankExercise.methodLabels.entries)
             ChoiceChip(
@@ -492,17 +493,17 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
   Widget _playCard({required double courtHeight}) => MacroCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(children: [
-            Expanded(child: _title('Jugada')),
+            Expanded(child: _title('pe.jugada'.tr)),
             if (_fromAi)
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s2),
                 decoration: BoxDecoration(
                     color: AppColors.primary.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(AppRadius.sm)),
-                child: Text('Borrador IA',
+                child: Text('bankExerciseForm.borradorIa'.tr,
                     style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w800, color: AppColors.primary)),
               ),
           ]),
-          Text('Describe cómo se comportan las bochas; la IA arma un borrador y lo corriges en la cancha.',
+          Text('bankExerciseForm.describeComoComportanBochas'.tr,
               style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
           const SizedBox(height: AppSpace.s8),
           TextField(
@@ -511,14 +512,14 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
             maxLines: 6,
             minLines: 3,
             textCapitalization: TextCapitalization.sentences,
-            decoration: _dec('Describe la jugada',
-                hint: 'Ej.: La blanca a 6,5 m cerca de la banda; la azul tapa 1 m delante; la roja entra aérea y queda pegada a la blanca.'),
+            decoration: _dec('bankExerciseForm.describeJugada'.tr,
+                hint: 'bankExerciseForm.ejBlanca65'.tr),
           ),
           Wrap(spacing: AppSpace.s8, runSpacing: AppSpace.s6, crossAxisAlignment: WrapCrossAlignment.center, children: [
             AppButton.primary(onPressed: _drafting ? null : _draftPlay, icon: _drafting
                   ? const SizedBox(
                       width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.white))
-                  : const Icon(Icons.auto_awesome_rounded, size: 18), color: AppColors.chart3, child: Text(_drafting ? 'Generando…' : 'Generar animación')),
+                  : const Icon(Icons.auto_awesome_rounded, size: 18), color: AppColors.chart3, child: Text(_drafting ? 'bankExerciseForm.generando'.tr : 'bankExerciseForm.generarAnimacion'.tr)),
             if (!_play.isEmpty)
               TextButton(
                 onPressed: () => setState(() {
@@ -528,7 +529,7 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
                   _fromAi = false;
                   _playKey = UniqueKey();
                 }),
-                child: const Text('Quitar jugada'),
+                child: Text('bankExerciseForm.quitarJugada'.tr),
               ),
           ]),
           const SizedBox(height: AppSpace.s12),
@@ -556,12 +557,12 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
           ],
           Align(
             alignment: Alignment.centerLeft,
-            child: AppButton.secondary(onPressed: _openPlayEditor, icon: const Icon(Icons.sports_handball_outlined, size: 18), child: Text(_play.isEmpty ? 'Armar la jugada en la cancha' : 'Editar la jugada en la cancha')),
+            child: AppButton.secondary(onPressed: _openPlayEditor, icon: const Icon(Icons.sports_handball_outlined, size: 18), child: Text(_play.isEmpty ? 'bankExerciseForm.armarJugadaCancha'.tr : 'bankExerciseForm.editarJugadaCancha'.tr)),
           ),
           if (_fromAi)
             Padding(
               padding: EdgeInsets.only(top: AppSpace.s8),
-              child: Text('Revisa el borrador: si algo no quedó como lo describiste, mueve la bola o edita el paso.',
+              child: Text('bankExerciseForm.revisaBorradorSiAlgo'.tr,
                   style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
             ),
         ]),
@@ -569,8 +570,8 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
 
   Widget _audienceCard() => MacroCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          _title('Para quién'),
-          _label('Modalidad (vacío = todas)'),
+          _title('bankExerciseForm.paraQuien'.tr),
+          _label('bankExerciseForm.modalidadVacioTodas'.tr),
           Wrap(spacing: AppSpace.s6, runSpacing: AppSpace.s6, children: [
             for (final m in SectionSetup.modalities)
               FilterChip(
@@ -579,7 +580,7 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
                 onSelected: (v) => setState(() => v ? _modalities.add(m) : _modalities.remove(m)),
               ),
           ]),
-          _label('Categoría (vacío = todas)'),
+          _label('bankExerciseForm.categoriaVacioTodas'.tr),
           Wrap(spacing: AppSpace.s6, runSpacing: AppSpace.s6, children: [
             for (final c in const ['BC1', 'BC2', 'BC3', 'BC4'])
               FilterChip(
@@ -588,7 +589,7 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
                 onSelected: (v) => setState(() => v ? _categories.add(c) : _categories.remove(c)),
               ),
           ]),
-          _label('Nivel'),
+          _label('comp.nivel'.tr),
           SegmentedButton<String>(
             segments: [
               for (final e in BankExercise.levelLabels.entries) ButtonSegment(value: e.key, label: Text(e.value)),
@@ -602,7 +603,7 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
 
   Widget _visibilityCard(List<Team> teams) => MacroCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          _title('Quién lo ve'),
+          _title('bankExerciseForm.quienLoVe'.tr),
           const SizedBox(height: AppSpace.s8),
           SegmentedButton<String>(
             segments: [
@@ -616,7 +617,7 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
             const SizedBox(height: AppSpace.s12),
             DropdownButtonFormField<String>(
               initialValue: teams.any((t) => t.teamId == _teamId) ? _teamId : teams.first.teamId,
-              decoration: _dec('Equipo'),
+              decoration: _dec('teamMacrocycle.equipo'.tr),
               items: [for (final t in teams) DropdownMenuItem(value: t.teamId, child: Text(t.nameTeam))],
               onChanged: (v) => setState(() => _teamId = v),
             ),
@@ -624,9 +625,9 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
           const SizedBox(height: AppSpace.s6),
           Text(
             switch (_visibility) {
-              'equipo' => 'Lo ven los entrenadores del equipo elegido.',
-              'publico' => 'Lo ven todos los entrenadores de la app.',
-              _ => 'Solo tú lo ves.',
+              'equipo' => 'bankExerciseForm.loVenEntrenadoresEquipo'.tr,
+              'publico' => 'bankExerciseForm.loVenTodosEntrenadores'.tr,
+              _ => 'bankExerciseForm.soloTuLoVes2'.tr,
             },
             style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
           ),
@@ -635,9 +636,9 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
 
   Widget _defaultsCard({required bool pairs}) {
     final goal = SegmentedButton<String>(
-      segments: const [
-        ButtonSegment(value: 'volumen', label: Text('Volumen')),
-        ButtonSegment(value: 'aciertos', label: Text('Solo aciertos')),
+      segments: [
+        ButtonSegment(value: 'volumen', label: Text('microPlanner.volumen'.tr)),
+        ButtonSegment(value: 'aciertos', label: Text('microPlanner.soloAciertos'.tr)),
       ],
       selected: {_goal},
       showSelectedIcon: false,
@@ -649,7 +650,7 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
           controller: _throws,
           keyboardType: TextInputType.number,
           inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-          decoration: _dec(_goal == 'aciertos' ? 'Tope de lanzamientos' : 'Lanzamientos'),
+          decoration: _dec(_goal == 'aciertos' ? 'microPlanner.topeLanzamientos'.tr : 'sx.lanzamientos'.tr),
         ),
       ),
       const SizedBox(width: AppSpace.s8),
@@ -659,7 +660,7 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
             controller: _perSet,
             keyboardType: TextInputType.number,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            decoration: _dec('Por tanda', hint: 'Del equipo'),
+            decoration: _dec('bankExerciseForm.porTanda'.tr, hint: 'bankExerciseForm.equipo'.tr),
           ),
         ),
         const SizedBox(width: AppSpace.s8),
@@ -669,16 +670,16 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
           controller: _hits,
           keyboardType: TextInputType.number,
           inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-          decoration: _dec(_goal == 'aciertos' ? 'Aciertos pedidos' : 'Aciertos mín./tanda'),
+          decoration: _dec(_goal == 'aciertos' ? 'mp.aciertosPedidos'.tr : 'bankExerciseForm.aciertosMinTanda'.tr),
         ),
       ),
     ]);
     return MacroCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        _title('Valores por defecto'),
-        Text('Se usan al agregarlo a un día; en el planificador se pueden cambiar.',
+        _title('bankExerciseForm.valoresPorDefecto'.tr),
+        Text('bankExerciseForm.usanAgregarloDiaPlanificador'.tr,
             style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
-        _label('Meta'),
+        _label('bankExerciseForm.meta'.tr),
         if (pairs)
           Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
             Expanded(flex: 2, child: goal),
@@ -690,11 +691,11 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
           const SizedBox(height: AppSpace.s12),
           numbers,
         ],
-        _label('Montaje en la cancha'),
+        _label('bankExerciseForm.montajeCancha'.tr),
         if (!_setup.isEmpty) ...[SectionSetupChips(setup: _setup, dense: false), const SizedBox(height: AppSpace.s8)],
         Align(
           alignment: Alignment.centerLeft,
-          child: AppButton.secondary(onPressed: _editSetup, icon: const Icon(Icons.tune_rounded, size: 18), child: Text(_setup.isEmpty ? 'Definir modalidad, cajón y blanca' : 'Cambiar montaje')),
+          child: AppButton.secondary(onPressed: _editSetup, icon: const Icon(Icons.tune_rounded, size: 18), child: Text(_setup.isEmpty ? 'bankExerciseForm.definirModalidadCajonBlanca'.tr : 'bankExerciseForm.cambiarMontaje'.tr)),
         ),
       ]),
     );

@@ -2,6 +2,8 @@
 /// que crean los entrenadores (privados, del equipo o para todos).
 library;
 
+import 'package:get/get.dart';
+
 import 'section_setup.dart';
 
 String _s(dynamic v) => v?.toString() ?? '';
@@ -103,15 +105,15 @@ class BankExercise {
   /// Lanzamientos con que se agrega a un día.
   int get suggestedThrows => defaultThrows ?? (componentKey == '2x1' ? 20 : 10);
 
-  static const methodLabels = {
-    'coa': 'Modelo COA',
-    'brasil': 'Brasil',
-    'espana': 'España',
-    'propio': 'Propio',
-    'otro': 'Otro',
-  };
-  static const levelLabels = {'basico': 'Básico', 'intermedio': 'Intermedio', 'avanzado': 'Avanzado'};
-  static const visibilityLabels = {'privado': 'Solo yo', 'equipo': 'Mi equipo', 'publico': 'Todos'};
+  static Map<String, String> get methodLabels => {
+        'coa': 'be.coa'.tr,
+        'brasil': 'be.brasil'.tr,
+        'espana': 'be.espana'.tr,
+        'propio': 'be.propio'.tr,
+        'otro': 'editProfile.docOtro'.tr,
+      };
+  static Map<String, String> get levelLabels => {'basico': 'be.basico'.tr, 'intermedio': 'be.intermedio'.tr, 'avanzado': 'be.avanzado'.tr};
+  static Map<String, String> get visibilityLabels => {'privado': 'eb.soloYo'.tr, 'equipo': 'be.miEquipo'.tr, 'publico': 'tk.filTodos'.tr};
 
   String get methodLabel => methodLabels[method] ?? method;
   String get levelLabel => levelLabels[level] ?? level;
@@ -216,10 +218,10 @@ class BankBlock {
       );
 
   /// Los cuatro del Modelo COA, para cuando aún no llega la lista del servidor.
-  static const standard = [
-    BankBlock(key: 'propulsion', name: 'Propulsión'),
-    BankBlock(key: 'saremas', name: 'SAREMAS+'),
-    BankBlock(key: '2x1', name: '2x1'),
-    BankBlock(key: 'escenarios', name: 'Escenarios de juego'),
-  ];
+  static List<BankBlock> get standard => [
+        BankBlock(key: 'propulsion', name: 'bankExerciseForm.propulsion'.tr),
+        const BankBlock(key: 'saremas', name: 'SAREMAS+'),
+        const BankBlock(key: '2x1', name: '2x1'),
+        BankBlock(key: 'escenarios', name: 'trainingSessionDetail.escenariosJuego'.tr),
+      ];
 }

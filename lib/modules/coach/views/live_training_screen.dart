@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/routes/app_routes.dart';
@@ -23,7 +24,7 @@ class LiveTrainingScreen extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: AppColors.surface,
         elevation: AppElevation.none,
-        leading: IconButton(tooltip: 'Volver',
+        leading: IconButton(tooltip: 'bn.volver'.tr,
           icon: Icon(Icons.arrow_back, color: AppColors.textSecondary),
           onPressed: () => Navigator.of(context).maybePop(),
         ),
@@ -31,14 +32,14 @@ class LiveTrainingScreen extends StatelessWidget {
           LivePulse(size: 8),
           const SizedBox(width: AppSpace.s6),
           Flexible(
-            child: Text(athleteName == null ? 'En vivo' : 'En vivo · $athleteName',
+            child: Text(athleteName == null ? 'menu.enVivo'.tr : 'liveTraining.vivo'.trParams({'a': '$athleteName'}),
                 maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.titleLarge.copyWith(fontSize: AppType.titleSm)),
           ),
         ]),
         centerTitle: true,
         actions: [
           IconButton(
-            tooltip: 'Todos los entrenamientos en vivo',
+            tooltip: 'liveTraining.todosEntrenamientosVivo'.tr,
             onPressed: () => Navigator.of(context).pushNamed(AppRoutes.liveTrainings),
             icon: Icon(Icons.dashboard_outlined, color: AppColors.iconMuted),
           ),

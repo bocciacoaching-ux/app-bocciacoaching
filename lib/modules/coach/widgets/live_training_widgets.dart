@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -102,7 +103,7 @@ class LiveStateChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = idle ? AppColors.warning : stateColor(state);
-    final label = idle ? 'Sin actividad' : state.label;
+    final label = idle ? 'ent.sinActividad'.tr : state.label;
     return Container(
       padding: const EdgeInsets.fromLTRB(AppSpace.s4, AppSpace.s2, AppSpace.s8, AppSpace.s2),
       decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(AppRadius.xl)),
@@ -201,7 +202,7 @@ class LiveTrainingCard extends StatelessWidget {
                       style: const TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.body)),
                   Text(
                     [
-                      if (s.dayCount > 1) 'Sesión ${s.dayIndex} de ${s.dayCount}',
+                      if (s.dayCount > 1) 'liveTraining.sesion'.trParams({'a': '${s.dayIndex}', 'b': '${s.dayCount}'}),
                       if (s.scheduledTime != null) s.scheduledTime!,
                       if (s.teamName != null) s.teamName!,
                       '${s.plannedMinutes} min',
@@ -241,7 +242,7 @@ class LiveTrainingCard extends StatelessWidget {
               if (s.live && s.currentPart != null)
                 Text.rich(
                   TextSpan(children: [
-                    TextSpan(text: 'Ahora: ', style: TextStyle(color: AppColors.textSecondary)),
+                    TextSpan(text: 'liveTraining.ahora'.tr, style: TextStyle(color: AppColors.textSecondary)),
                     TextSpan(
                         text: s.currentPart,
                         style: TextStyle(fontWeight: FontWeight.w800, color: livePartColor(s.currentPart!))),
@@ -252,30 +253,30 @@ class LiveTrainingCard extends StatelessWidget {
                   style: const TextStyle(fontSize: AppType.label),
                 )
               else if (s.live)
-                Text('Registró todas las tandas: falta cerrar la sesión',
+                Text('liveTraining.registroTodasTandasFalta'.tr,
                     style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
               const SizedBox(height: AppSpace.s8),
               Wrap(spacing: AppSpace.s16, runSpacing: AppSpace.s8, children: [
                 _Stat('${s.sectionsDone + s.sectionsSkipped}/${s.sectionsTotal}', 'tandas'),
-                _Stat('${s.throwsDone}', 'de ${s.throwsPlanned} bolas'),
+                _Stat('${s.throwsDone}', 'liveTraining.bolas'.trParams({'a': '${s.throwsPlanned}'})),
                 if (s.effectiveness != null)
                   _Stat('${s.effectiveness!.round()} %', 'aciertos', color: AppColors.primary),
                 if (s.startFatigueRpe != null)
-                  _Stat('${s.startFatigueRpe}/10', 'fatiga al llegar', color: rpeColor(s.startFatigueRpe)),
-                if (s.lastPartRpe != null) _Stat('${s.lastPartRpe}/10', 'RPE último bloque', color: rpeColor(s.lastPartRpe)),
+                  _Stat('${s.startFatigueRpe}/10', 'liveTraining.fatigaLlegar'.tr, color: rpeColor(s.startFatigueRpe)),
+                if (s.lastPartRpe != null) _Stat('${s.lastPartRpe}/10', 'liveTraining.rpeUltimoBloque'.tr, color: rpeColor(s.lastPartRpe)),
                 if (s.plannedRpe != null) _Stat('${s.plannedRpe}/10', 'esperabas', color: zoneColor(s.plannedRpe!)),
-                if (s.sessionRpe != null) _Stat('${s.sessionRpe}/10', 'RPE de la sesión', color: zoneColor(s.sessionRpe!)),
+                if (s.sessionRpe != null) _Stat('${s.sessionRpe}/10', 'liveTraining.rpeSesion'.tr, color: zoneColor(s.sessionRpe!)),
               ]),
               const SizedBox(height: AppSpace.s8),
               Row(children: [
                 Icon(Icons.rate_review_outlined,
                     size: 15, color: s.partsRated > 0 ? AppColors.primary : AppColors.iconMuted),
                 const SizedBox(width: AppSpace.s4),
-                Text('Calificaste ${s.partsRated} de ${s.partsTotal} bloques',
+                Text('liveTraining.calificasteBloques'.trParams({'a': '${s.partsRated}', 'b': '${s.partsTotal}'}),
                     style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
                 const Spacer(),
                 if (s.live && since != null)
-                  Text(since <= 0 ? 'activo ahora' : 'última marca hace $since min',
+                  Text(since <= 0 ? 'liveTraining.activoAhora'.tr : 'liveTraining.ultimaMarcaHaceMin'.trParams({'a': '$since'}),
                       style: TextStyle(
                           fontSize: AppType.caption,
                           color: s.idle ? AppColors.warning : AppColors.textSecondary,
@@ -284,20 +285,20 @@ class LiveTrainingCard extends StatelessWidget {
             ] else
               Padding(
                 padding: EdgeInsets.only(top: AppSpace.s8),
-                child: Text('Sesión de hoy. Te avisaremos cuando empiece.',
+                child: Text('liveTraining.sesionHoyTeAvisaremos'.tr,
                     style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
               ),
             if (s.startedByCoach && s.state != LiveState.scheduled)
               Padding(
                 padding: EdgeInsets.only(top: AppSpace.s6),
-                child: Text('La registras tú desde tu dispositivo',
+                child: Text('liveTraining.registrasTuDesdeTu'.tr,
                     style: TextStyle(fontSize: AppType.caption, color: AppColors.primary, fontWeight: FontWeight.w700)),
               ),
             if (onConduct != null && s.state != LiveState.finished) ...[
               const SizedBox(height: AppSpace.s8),
               SizedBox(
                 width: double.infinity,
-                child: AppButton.secondary(onPressed: onConduct, icon: Icon(s.state == LiveState.scheduled ? Icons.play_arrow_rounded : Icons.edit_note_rounded, size: 18), child: Text(s.state == LiveState.scheduled ? 'Iniciar por el atleta' : 'Registrar desde aquí')),
+                child: AppButton.secondary(onPressed: onConduct, icon: Icon(s.state == LiveState.scheduled ? Icons.play_arrow_rounded : Icons.edit_note_rounded, size: 18), child: Text(s.state == LiveState.scheduled ? 'liveTraining.iniciarPorAtleta'.tr : 'liveTraining.registrarDesdeAqui'.tr)),
               ),
             ],
           ]),
@@ -381,7 +382,7 @@ class _RatingSheetState extends State<_RatingSheet> {
 
   Future<void> _save({bool clear = false}) async {
     if (!clear && _rpe == null && _score == null) {
-      setState(() => _error = 'Elige al menos el RPE observado o la calidad.');
+      setState(() => _error = 'liveTraining.eligeMenosRpeObservado'.tr);
       return;
     }
     setState(() {
@@ -420,14 +421,14 @@ class _RatingSheetState extends State<_RatingSheet> {
             const SizedBox(width: AppSpace.s12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('Calificar ${widget.partName}', style: const TextStyle(fontSize: AppType.titleSm, fontWeight: FontWeight.w900)),
-                Text('Tu mirada como entrenador, para compararla con la del atleta.',
+                Text('liveTraining.calificar'.trParams({'a': '${widget.partName}'}), style: const TextStyle(fontSize: AppType.titleSm, fontWeight: FontWeight.w900)),
+                Text('liveTraining.tuMiradaComoEntrenador'.tr,
                     style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
               ]),
             ),
           ]),
           const SizedBox(height: AppSpace.s16),
-          _label('RPE observado', _rpe == null ? null : '$_rpe/10', athlete: widget.athleteRpe == null ? null : '${widget.athleteRpe}/10'),
+          _label('liveTraining.rpeObservado'.tr, _rpe == null ? null : '$_rpe/10', athlete: widget.athleteRpe == null ? null : '${widget.athleteRpe}/10'),
           const SizedBox(height: AppSpace.s8),
           Wrap(spacing: AppSpace.s6, runSpacing: AppSpace.s6, children: [
             for (var i = 0; i <= 10; i++)
@@ -435,10 +436,10 @@ class _RatingSheetState extends State<_RatingSheet> {
           ]),
           Padding(
             padding: EdgeInsets.only(top: AppSpace.s4),
-            child: Text('0 · Nada · 5 · Duro · 10 · Máximo', style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
+            child: Text('liveTraining.n0Nada5Duro'.tr, style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
           ),
           const SizedBox(height: AppSpace.s16),
-          _label('Calidad de ejecución', _score == null ? null : scoreLabel(_score),
+          _label('liveTraining.calidadEjecucion'.tr, _score == null ? null : scoreLabel(_score),
               athlete: widget.athleteScore == null ? null : scoreLabel(widget.athleteScore)),
           const SizedBox(height: AppSpace.s8),
           Row(children: [
@@ -479,8 +480,8 @@ class _RatingSheetState extends State<_RatingSheet> {
             minLines: 2,
             maxLines: 4,
             decoration: InputDecoration(
-              labelText: 'Nota para el atleta (opcional)',
-              hintText: 'Qué estuvo bien y qué corregir',
+              labelText: 'liveTraining.notaParaAtletaOpcional'.tr,
+              hintText: 'liveTraining.estuvoBienCorregir'.tr,
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
             ),
           ),
@@ -494,14 +495,14 @@ class _RatingSheetState extends State<_RatingSheet> {
               TextButton(
                 onPressed: _saving ? null : () => _save(clear: true),
                 style: TextButton.styleFrom(foregroundColor: AppColors.error),
-                child: const Text('Borrar'),
+                child: Text('signatureEditor.borrar'.tr),
               ),
             const Spacer(),
-            TextButton(onPressed: _saving ? null : () => Navigator.of(context).pop(), child: const Text('Cancelar')),
+            TextButton(onPressed: _saving ? null : () => Navigator.of(context).pop(), child: Text('comun.cancelar'.tr)),
             const SizedBox(width: AppSpace.s8),
             AppButton.primary(onPressed: _saving ? null : _save, icon: _saving
                   ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                  : const Icon(Icons.check_rounded, size: 18), child: const Text('Guardar')),
+                  : const Icon(Icons.check_rounded, size: 18), child: Text('comun.guardar'.tr)),
           ]),
         ]),
       ),
@@ -516,7 +517,7 @@ class _RatingSheetState extends State<_RatingSheet> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s2),
             decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(AppRadius.xl)),
-            child: Text('Atleta: $athlete', style: const TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w700)),
+            child: Text('liveTraining.atleta'.trParams({'a': '$athlete'}), style: const TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w700)),
           ),
       ]);
 
@@ -557,7 +558,7 @@ class RatingCompare extends StatelessWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       _row('RPE', athleteRpe, coachRpe, 10, (v) => '$v', rpeColor),
       const SizedBox(height: AppSpace.s6),
-      _row('Calidad', athleteScore, coachScore, 5, (v) => scoreLabel(v), (_) => AppColors.primary),
+      _row('liveTraining.calidad'.tr, athleteScore, coachScore, 5, (v) => scoreLabel(v), (_) => AppColors.primary),
     ]);
   }
 
@@ -578,13 +579,13 @@ class RatingCompare extends StatelessWidget {
       SizedBox(width: 58, child: Text(label, style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary))),
       SizedBox(
           width: 74,
-          child: Text('Atleta ${a == null ? '—' : text(a)}',
+          child: Text('lw.atletaN'.trParams({'a': a == null ? '—' : text(a)}),
               maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w700))),
       bar(a, AppColors.chart3),
       const SizedBox(width: AppSpace.s8),
       SizedBox(
           width: 64,
-          child: Text('Tú ${c == null ? '—' : text(c)}',
+          child: Text('lw.tuN'.trParams({'a': c == null ? '—' : text(c)}),
               maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w700))),
       bar(c, AppColors.primary),
       SizedBox(
@@ -744,7 +745,7 @@ class _LiveTrainingPanelState extends State<LiveTrainingPanel> with WidgetsBindi
                   const SizedBox(height: AppSpace.s8),
                   Text(_error!, textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
                   const SizedBox(height: AppSpace.s8),
-                  AppButton.secondary(onPressed: _load, child: const Text('Reintentar')),
+                  AppButton.secondary(onPressed: _load, child: Text('ic.reintentar'.tr)),
                 ]),
         ),
       );
@@ -766,13 +767,13 @@ class _LiveTrainingPanelState extends State<LiveTrainingPanel> with WidgetsBindi
             ]),
           ),
         if (s.state == LiveState.scheduled) ...[
-          _info(Icons.schedule_rounded, 'Aún no empieza',
-              'Cuando el atleta inicie la sesión verás aquí su avance tanda por tanda.'),
+          _info(Icons.schedule_rounded, 'liveTraining.aunNoEmpieza'.tr,
+              'liveTraining.cuandoAtletaInicieSesion'.tr),
           const SizedBox(height: AppSpace.s8),
           AppButton.primary(onPressed: () async {
               await openCoachConducted(context, sessionId: widget.sessionId, athleteName: s.athleteName);
               if (mounted) _load(silent: true);
-            }, icon: const Icon(Icons.play_arrow_rounded), child: const Text('Iniciar por el atleta (no tiene dispositivo)')),
+            }, icon: const Icon(Icons.play_arrow_rounded), child: Text('liveTraining.iniciarPorAtletaNo'.tr)),
         ]
         else ...[
           for (var i = 0; i < d.parts.length; i++) ...[
@@ -804,10 +805,10 @@ class _LiveTrainingPanelState extends State<LiveTrainingPanel> with WidgetsBindi
                   maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: AppType.bodyLg)),
               Text(
                 [
-                  if (s.dayCount > 1) 'Sesión ${s.dayIndex} de ${s.dayCount}',
+                  if (s.dayCount > 1) 'liveTraining.sesion'.trParams({'a': '${s.dayIndex}', 'b': '${s.dayCount}'}),
                   if (s.scheduledTime != null) s.scheduledTime!,
                   if (s.teamName != null) s.teamName!,
-                  if (d.microcycleNumber > 0) 'Micro ${d.microcycleNumber}',
+                  if (d.microcycleNumber > 0) 'lw.micro'.trParams({'a': '${d.microcycleNumber}'}),
                   '${s.plannedMinutes} min',
                 ].join(' · '),
                 maxLines: 1,
@@ -819,8 +820,8 @@ class _LiveTrainingPanelState extends State<LiveTrainingPanel> with WidgetsBindi
           if (s.state != LiveState.finished)
             IconButton(
               tooltip: s.state == LiveState.scheduled
-                  ? 'Iniciar por el atleta (sin dispositivo)'
-                  : 'Registrar desde aquí (sin dispositivo)',
+                  ? 'liveTraining.iniciarPorAtletaSin'.tr
+                  : 'liveTraining.registrarDesdeAquiSin'.tr,
               onPressed: () async {
                 await openCoachConducted(context, sessionId: widget.sessionId, athleteName: s.athleteName);
                 if (mounted) _load(silent: true);
@@ -830,13 +831,13 @@ class _LiveTrainingPanelState extends State<LiveTrainingPanel> with WidgetsBindi
             ),
           if (widget.onOpenDetail != null)
             IconButton(
-              tooltip: 'Abrir detalle de la sesión',
+              tooltip: 'liveTraining.abrirDetalleSesion'.tr,
               onPressed: widget.onOpenDetail,
               icon: Icon(Icons.open_in_new_rounded, size: 20, color: AppColors.iconMuted),
             ),
           if (widget.onClose != null)
             IconButton(
-              tooltip: 'Dejar de seguir',
+              tooltip: 'liveTraining.dejarSeguir'.tr,
               onPressed: widget.onClose,
               icon: Icon(Icons.close_rounded, size: 20, color: AppColors.iconMuted),
             ),
@@ -873,14 +874,14 @@ class _LiveTrainingPanelState extends State<LiveTrainingPanel> with WidgetsBindi
             _Stat('${s.throwsDone}/${s.throwsPlanned}', 'bolas'),
             if (s.effectiveness != null) _Stat('${s.effectiveness!.round()} %', 'aciertos', color: AppColors.primary),
             if (s.startFatigueRpe != null)
-              _Stat('${s.startFatigueRpe}/10', 'fatiga al llegar', color: rpeColor(s.startFatigueRpe)),
-            _Stat('${s.partsRated}/${d.parts.where((p) => !p.isTheory).length}', 'bloques calificados', color: AppColors.primary),
-            if (s.plannedRpe != null) _Stat('${s.plannedRpe}/10', 'intensidad esperada', color: zoneColor(s.plannedRpe!)),
+              _Stat('${s.startFatigueRpe}/10', 'liveTraining.fatigaLlegar'.tr, color: rpeColor(s.startFatigueRpe)),
+            _Stat('${s.partsRated}/${d.parts.where((p) => !p.isTheory).length}', 'lw.bloquesCalif'.tr, color: AppColors.primary),
+            if (s.plannedRpe != null) _Stat('${s.plannedRpe}/10', 'lw.intensidadEsperada'.tr, color: zoneColor(s.plannedRpe!)),
           ]),
           if (s.idle) ...[
             const SizedBox(height: AppSpace.s8),
             _banner(Icons.hourglass_bottom_rounded, AppColors.warning,
-                'No registra nada hace ${s.minutesSinceActivity(_now) ?? 15} min. ¿Todo bien?'),
+                'liveTraining.noRegistraNadaHace'.trParams({'a': '${s.minutesSinceActivity(_now) ?? 15}'})),
           ],
         ],
       ]),
@@ -903,7 +904,7 @@ class _LiveTrainingPanelState extends State<LiveTrainingPanel> with WidgetsBindi
     final color = livePartColor(p.name, index);
     final open = _open.contains(p.id);
     final canRate = !p.isTheory && s.state != LiveState.scheduled;
-    final stateText = p.finished ? 'Terminado' : (p.running ? 'En curso' : 'Pendiente');
+    final stateText = p.finished ? 'lw.terminado'.tr : (p.running ? 'ic.enCurso'.tr : 'mi.pendiente'.tr);
     return Container(
       decoration: BoxDecoration(
         color: AppColors.surface,
@@ -945,10 +946,10 @@ class _LiveTrainingPanelState extends State<LiveTrainingPanel> with WidgetsBindi
                   Text(
                     [
                       stateText,
-                      '${p.registered}/${p.sections.length} tandas',
+                      'lw.nTandas'.trParams({'a': '${p.registered}/${p.sections.length}'}),
                       if (p.durationSeconds > 0) formatElapsed(p.durationSeconds),
-                      if (p.hitsThrows > 0) 'atleta ${(p.hits * 100 / p.hitsThrows).round()} %',
-                      if (p.coachHitsThrows > 0) 'tú ${(p.coachHits * 100 / p.coachHitsThrows).round()} %',
+                      if (p.hitsThrows > 0) 'lw.atletaPct'.trParams({'a': '${(p.hits * 100 / p.hitsThrows).round()}'}),
+                      if (p.coachHitsThrows > 0) 'liveTraining.tu'.trParams({'a': '${(p.coachHits * 100 / p.coachHitsThrows).round()}'}),
                     ].join(' · '),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -956,10 +957,10 @@ class _LiveTrainingPanelState extends State<LiveTrainingPanel> with WidgetsBindi
                   ),
                 ]),
               ),
-              if (p.athleteRpe != null) _badge('RPE ${p.athleteRpe}', rpeColor(p.athleteRpe), tooltip: 'RPE del atleta'),
+              if (p.athleteRpe != null) _badge('RPE ${p.athleteRpe}', rpeColor(p.athleteRpe), tooltip: 'liveTraining.rpeAtleta'.tr),
               if (canRate)
                 IconButton(
-                  tooltip: p.coachRated ? 'Editar tu calificación' : 'Calificar bloque',
+                  tooltip: p.coachRated ? 'liveTraining.editarTuCalificacion'.tr : 'liveTraining.calificarBloque'.tr,
                   onPressed: () => _rate(p),
                   icon: Icon(p.coachRated ? Icons.star_rounded : Icons.star_outline_rounded,
                       color: p.coachRated ? AppColors.rating : AppColors.primary),
@@ -977,13 +978,13 @@ class _LiveTrainingPanelState extends State<LiveTrainingPanel> with WidgetsBindi
               if (s.state != LiveState.scheduled && p.sections.any((x) => x.throws > 0))
                 Padding(
                   padding: EdgeInsets.only(top: AppSpace.s2),
-                  child: Text('Toca una tanda para registrar los aciertos que contaste.',
+                  child: Text('liveTraining.tocaTandaParaRegistrar'.tr,
                       style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
                 ),
               if (p.athleteReported || p.coachRated) ...[
                 const SizedBox(height: AppSpace.s8),
                 Row(children: [
-                  const Text('Atleta vs. tú', style: TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.label)),
+                  Text('liveTraining.atletaVsTu'.tr, style: TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.label)),
                   const Spacer(),
                   if (p.photoUrl != null) _photo(p.photoUrl!),
                 ]),
@@ -996,7 +997,7 @@ class _LiveTrainingPanelState extends State<LiveTrainingPanel> with WidgetsBindi
                 ),
                 if (p.coachNote != null) ...[
                   const SizedBox(height: AppSpace.s8),
-                  Text('Tu nota: ${p.coachNote}',
+                  Text('liveTraining.tuNota'.trParams({'a': '${p.coachNote}'}),
                       style: TextStyle(fontSize: AppType.label, fontStyle: FontStyle.italic, color: AppColors.textSecondary)),
                 ],
               ] else if (p.photoUrl != null) ...[
@@ -1006,7 +1007,7 @@ class _LiveTrainingPanelState extends State<LiveTrainingPanel> with WidgetsBindi
               if (canRate && !p.coachRated && (p.finished || p.athleteReported))
                 Padding(
                   padding: const EdgeInsets.only(top: AppSpace.s8),
-                  child: AppButton.secondary(onPressed: () => _rate(p), icon: const Icon(Icons.star_outline_rounded, size: 18), child: const Text('Calificar este bloque')),
+                  child: AppButton.secondary(onPressed: () => _rate(p), icon: const Icon(Icons.star_outline_rounded, size: 18), child: Text('liveTraining.calificarEsteBloque'.tr)),
                 ),
             ]),
           ),
@@ -1025,11 +1026,11 @@ class _LiveTrainingPanelState extends State<LiveTrainingPanel> with WidgetsBindi
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
           title: Text(x.name, maxLines: 2, overflow: TextOverflow.ellipsis),
           content: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text('¿Cuántos aciertos contaste de ${x.throws} lanzamientos?',
+            Text('liveTraining.cuantosAciertosContasteLanzamien'.trParams({'a': '${x.throws}'}),
                 textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
             const SizedBox(height: AppSpace.s12),
             Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              IconButton.filledTonal(tooltip: 'Restar',
+              IconButton.filledTonal(tooltip: 'teamTrainingSettings.restar'.tr,
                 onPressed: value > 0 ? () => set(() => value--) : null,
                 icon: const Icon(Icons.remove_rounded),
               ),
@@ -1038,7 +1039,7 @@ class _LiveTrainingPanelState extends State<LiveTrainingPanel> with WidgetsBindi
                 child: Text('$value',
                     textAlign: TextAlign.center, style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w900)),
               ),
-              IconButton.filledTonal(tooltip: 'Sumar',
+              IconButton.filledTonal(tooltip: 'teamTrainingSettings.sumar'.tr,
                 onPressed: value < x.throws ? () => set(() => value++) : null,
                 icon: const Icon(Icons.add_rounded),
               ),
@@ -1051,11 +1052,11 @@ class _LiveTrainingPanelState extends State<LiveTrainingPanel> with WidgetsBindi
               activeColor: AppColors.primary,
               onChanged: (v) => set(() => value = v.round()),
             ),
-            Text('${(value * 100 / x.throws).round()} % de aciertos',
+            Text('liveTraining.aciertos'.trParams({'a': '${(value * 100 / x.throws).round()}'}),
                 style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.primary)),
             if (x.hits != null) ...[
               const SizedBox(height: AppSpace.s8),
-              Text('El atleta registró ${x.hits}/${x.throws}',
+              Text('liveTraining.atletaRegistro'.trParams({'a': '${x.hits}', 'b': '${x.throws}'}),
                   style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
             ],
           ]),
@@ -1064,10 +1065,10 @@ class _LiveTrainingPanelState extends State<LiveTrainingPanel> with WidgetsBindi
               TextButton(
                 onPressed: () => Navigator.pop(ctx, (clear: true, value: 0)),
                 style: TextButton.styleFrom(foregroundColor: AppColors.error),
-                child: const Text('Borrar'),
+                child: Text('signatureEditor.borrar'.tr),
               ),
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
-            AppButton.primary(onPressed: () => Navigator.pop(ctx, (clear: false, value: value)), child: const Text('Guardar')),
+            TextButton(onPressed: () => Navigator.pop(ctx), child: Text('comun.cancelar'.tr)),
+            AppButton.primary(onPressed: () => Navigator.pop(ctx, (clear: false, value: value)), child: Text('comun.guardar'.tr)),
           ],
         );
       }),
@@ -1117,14 +1118,14 @@ class _LiveTrainingPanelState extends State<LiveTrainingPanel> with WidgetsBindi
                   fontWeight: x.current ? FontWeight.w800 : FontWeight.w500,
                   color: x.pending && !x.current ? AppColors.textSecondary : AppColors.textPrimary)),
         ),
-        Text('${x.throws} bolas', style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
+        Text('liveTraining.bolas2'.trParams({'a': '${x.throws}'}), style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
         if (x.hits != null) ...[
           const SizedBox(width: AppSpace.s6),
-          _badge('Atleta ${x.hits}/${x.throws}', AppColors.chart3, tooltip: 'Aciertos que registró el atleta'),
+          _badge('lw.atletaN'.trParams({'a': '${x.hits}/${x.throws}'}), AppColors.chart3, tooltip: 'liveTraining.aciertosRegistroAtleta'.tr),
         ],
         if (x.coachHits != null) ...[
           const SizedBox(width: AppSpace.s4),
-          _badge('Tú ${x.coachHits}/${x.throws}', AppColors.primary, tooltip: 'Aciertos que contaste'),
+          _badge('liveTraining.tu2'.trParams({'a': '${x.coachHits}', 'b': '${x.throws}'}), AppColors.primary, tooltip: 'liveTraining.aciertosContaste'.tr),
         ] else if (canCount) ...[
           const SizedBox(width: AppSpace.s4),
           Icon(Icons.add_task_rounded, size: 16, color: AppColors.primary.withValues(alpha: 0.7)),
@@ -1162,7 +1163,7 @@ class _LiveTrainingPanelState extends State<LiveTrainingPanel> with WidgetsBindi
         ),
         child: AppImage(
           source: url,
-          semanticLabel: 'Ver foto de evidencia',
+          semanticLabel: 'liveTraining.verFotoEvidencia'.tr,
           width: 44,
           height: 44,
           borderRadius: BorderRadius.circular(AppRadius.sm),
@@ -1171,21 +1172,21 @@ class _LiveTrainingPanelState extends State<LiveTrainingPanel> with WidgetsBindi
       );
 
   Widget _finalFeedback(LiveTraining d) {
-    const feelings = ['Mal', 'Regular', 'Normal', 'Bien', 'Excelente'];
+    final feelings = ['tp.mal'.tr, 'tp.regular'.tr, 'tp.normal'.tr, 'tp.bien'.tr, 'tp.excelente'.tr];
     final sat = d.athleteSatisfaction;
     if (d.athleteRpe == null && sat == null && d.athleteFeedback == null) return const SizedBox.shrink();
     return Container(
       padding: const EdgeInsets.all(AppSpace.s12),
       decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(AppRadius.md)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Text('Al terminar, el atleta reportó', style: TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.bodySm)),
+        Text('liveTraining.terminarAtletaReporto'.tr, style: TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.bodySm)),
         const SizedBox(height: AppSpace.s8),
         if (d.athleteRpe != null) ...[
           IntensityVs(planned: d.summary.plannedRpe, athlete: d.athleteRpe, dense: true),
           const SizedBox(height: AppSpace.s8),
         ],
         Wrap(spacing: AppSpace.s8, runSpacing: AppSpace.s8, children: [
-          if (d.athleteRpe != null) _badge('Esfuerzo ${d.athleteRpe}/10', rpeColor(d.athleteRpe)),
+          if (d.athleteRpe != null) _badge('lw.esfuerzo'.trParams({'a': '${d.athleteRpe}'}), rpeColor(d.athleteRpe)),
           if (sat != null && sat >= 1 && sat <= 5) _badge('${scoreFaces[sat - 1]} ${feelings[sat - 1]}', AppColors.primary),
         ]),
         if (d.athleteFeedback != null) ...[
@@ -1274,7 +1275,7 @@ class _LiveNowBannerState extends State<LiveNowBanner> {
   Widget build(BuildContext context) {
     if (_live.isEmpty) return const SizedBox.shrink();
     final names = _live.map((x) => x.athleteName.split(' ').first).take(3).join(', ');
-    final more = _live.length > 3 ? ' y ${_live.length - 3} más' : '';
+    final more = _live.length > 3 ? 'liveTraining.mas'.trParams({'a': '${_live.length - 3}'}) : '';
     final idle = _live.where((x) => x.idle).length;
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpace.s16),
@@ -1292,7 +1293,7 @@ class _LiveNowBannerState extends State<LiveNowBanner> {
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(
-                    _live.length == 1 ? '1 atleta entrenando ahora' : '${_live.length} atletas entrenando ahora',
+                    _live.length == 1 ? 'liveTraining.n1AtletaEntrenandoAhora'.tr : 'liveTraining.atletasEntrenandoAhora'.trParams({'a': '${_live.length}'}),
                     style: const TextStyle(fontWeight: FontWeight.w900, fontSize: AppType.body),
                   ),
                   Text(
@@ -1303,7 +1304,7 @@ class _LiveNowBannerState extends State<LiveNowBanner> {
                   ),
                 ]),
               ),
-              Text('Ver en vivo', style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.inProgress)),
+              Text('liveTraining.verVivo'.tr, style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.inProgress)),
               Icon(Icons.chevron_right_rounded, color: AppColors.inProgress),
             ]),
           ),

@@ -1,6 +1,8 @@
 /// Seguimiento en vivo de los entrenamientos (entrenador): `/api/v1/coach/live-trainings`.
 library;
 
+import 'package:get/get.dart';
+
 int? _iN(Object? v) => v is num ? v.toInt() : int.tryParse('${v ?? ''}');
 int _i(Object? v) => _iN(v) ?? 0;
 double? _dN(Object? v) => v is num ? v.toDouble() : double.tryParse('${v ?? ''}');
@@ -28,9 +30,9 @@ enum LiveState {
       };
 
   String get label => switch (this) {
-        LiveState.inProgress => 'Entrenando',
-        LiveState.scheduled => 'Sin iniciar',
-        LiveState.finished => 'Terminó',
+        LiveState.inProgress => 'lm.entrenando'.tr,
+        LiveState.scheduled => 'liveTrainings.sinIniciar2'.tr,
+        LiveState.finished => 'lm.termino'.tr,
       };
 }
 
@@ -346,7 +348,7 @@ class RatingComparison {
 }
 
 /// Textos de la calidad de ejecución (1-5).
-const scoreLabels = ['Mal', 'Regular', 'Bien', 'Muy bien', 'Excelente'];
+List<String> get scoreLabels => ['tp.mal'.tr, 'tp.regular'.tr, 'tp.bien'.tr, 'tp.muyBien'.tr, 'tp.excelente'.tr];
 const scoreFaces = ['😣', '😕', '😐', '🙂', '🤩'];
 
 String scoreLabel(int? v) => v == null || v < 1 || v > 5 ? '—' : scoreLabels[v - 1];
@@ -354,19 +356,7 @@ String scoreLabel(int? v) => v == null || v < 1 || v > 5 ? '—' : scoreLabels[v
 // ── Calibración de la intensidad (esperada por el entrenador vs. RPE del atleta) ──
 
 /// Escala CR-10 de Borg (modificada por Foster) para el RPE de la sesión.
-const rpeScale = [
-  'Reposo',
-  'Muy, muy fácil',
-  'Fácil',
-  'Moderado',
-  'Algo duro',
-  'Duro',
-  'Duro +',
-  'Muy duro',
-  'Muy duro +',
-  'Casi máximo',
-  'Máximo',
-];
+List<String> get rpeScale => [for (var i = 0; i <= 10; i++) 'rpe.$i'.tr];
 
 String rpeName(int? v) => v == null || v < 0 || v > 10 ? '—' : rpeScale[v];
 
@@ -502,20 +492,7 @@ class IntensityCalibration {
 
 /// Título y explicación de cada patrón de calibración.
 (String, String) calibrationPattern(String pattern, {bool team = false}) {
-  final who = team ? 'los atletas' : 'el atleta';
-  final whoCap = team ? 'Los atletas' : 'El atleta';
-  final feel = team ? 'sienten' : 'siente';
-  final perceive = team ? 'perciben' : 'percibe';
-  return switch (pattern) {
-    'calibrado' => ('Bien calibrado', 'Lo que esperas de la sesión coincide con lo que $perceive $who.'),
-    'compresion' => (
-        'Percepción hacia la media',
-        'Cuando esperas una sesión suave, $who la $feel más dura; cuando esperas una dura, la $feel más suave. '
-            'Ajusta: las sesiones "bajas" quizá no lo son tanto y las "altas" pueden necesitar más estímulo.',
-      ),
-    'subestima' => ('Subestimas la carga', '$whoCap $feel las sesiones más duras de lo que esperas. Revisa el volumen y la recuperación.'),
-    'sobreestima' => ('Sobreestimas la carga', '$whoCap $feel las sesiones más suaves de lo que esperas. Puede haber margen para exigir más.'),
-    'variable' => ('Sin un patrón claro', 'Las diferencias cambian de una sesión a otra. Conversa con $who sobre cómo $perceive la carga.'),
-    _ => ('Faltan datos', 'Se necesitan al menos 5 sesiones con la intensidad esperada y el RPE de $who.'),
-  };
+  const known = {'calibrado', 'compresion', 'subestima', 'sobreestima', 'variable'};
+  final p = known.contains(pattern) ? pattern : 'faltan';
+  return ('cal.$p.titulo'.tr, 'cal.$p.${team ? 'equipo' : 'uno'}'.tr);
 }
