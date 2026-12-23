@@ -1,0 +1,20 @@
+# Lo que no hace falta para compilar la web: se deja fuera del contexto de
+# Docker para que la subida y el COPY sean más rápidos (y .git, que cambia en
+# cada commit, no se copie).
+.git
+.github
+.idea
+.dart_tool
+.packages
+build
+android
+ios
+linux
+macos
+windows
+test
+*.iml
+*.zip
+.DS_Store
+**/.DS_Store
+README.md

@@ -10,10 +10,9 @@ RUN apt-get update && apt-get install -y \
     xz-utils \
     && rm -rf /var/lib/apt/lists/*
 
-# Install Flutter - skip doctor to avoid Gradle download
-RUN git clone https://github.com/flutter/flutter.git /flutter && \
-    cd /flutter && \
-    git checkout stable
+# Flutter estable sin historial (--depth 1): el clon completo pesa ~1 GB y
+# solo se descarga cuando Render no tiene esta capa en caché.
+RUN git clone --depth 1 --branch stable https://github.com/flutter/flutter.git /flutter
 
 ENV PATH="/flutter/bin:$PATH"
 ENV FLUTTER_SKIP_DOWNLOAD_LOCK_FILE=true
@@ -38,17 +37,21 @@ RUN /flutter/bin/dart --version
 # Precache only the web artifacts to avoid downloading Android/Gradle wrapper
 RUN /flutter/bin/flutter precache --web --no-android --no-ios --no-linux --no-macos --no-windows --no-fuchsia
 
-COPY pubspec.* ./
-
-# Get dependencies but skip android/ios setup
-RUN /flutter/bin/flutter pub get --no-example 2>/dev/null || true
+# Dependencias en su propia capa: solo se vuelven a bajar si cambia pubspec.
+COPY pubspec.yaml pubspec.lock ./
+RUN /flutter/bin/flutter pub get --no-example
 
 COPY . .
 
 # BUILD_ID identifica el despliegue: la app lo compara con build_id.txt para
 # avisar que hay una versión nueva; cache_bust.sh pone hash a los .js.
+# --no-wasm-dry-run: sin esto Flutter compila además una versión WebAssembly
+# de prueba (que no se publica) en paralelo con la de JavaScript; duplica el
+# trabajo y la memoria del paso más largo.
+# --no-pub: las dependencias ya se resolvieron en la capa anterior.
 RUN BUILD_ID=$(date +%Y%m%d%H%M%S) && \
-    /flutter/bin/flutter build web --release --no-tree-shake-icons --dart-define=BUILD_ID=$BUILD_ID && \
+    /flutter/bin/flutter build web --release --no-pub --no-wasm-dry-run --no-tree-shake-icons \
+      --dart-define=BUILD_ID=$BUILD_ID && \
     sh tool/web/cache_bust.sh build/web $BUILD_ID
 
 FROM nginx:alpine
