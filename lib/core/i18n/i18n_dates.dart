@@ -46,11 +46,74 @@ String diaCorto(int weekday) => switch (_lang()) {
       _ => _cortosEs[weekday - 1],
     };
 
-/// Nombre automático de una evaluación: "Fuerza · 23 dic 2026 12:32".
-/// Así el entrenador no tiene que escribirlo y queda único por fecha y hora.
-String nombreEvaluacion(String prueba, DateTime d) {
-  String two(int n) => n.toString().padLeft(2, '0');
-  return '$prueba · ${fechaCorta(d)} ${two(d.hour)}:${two(d.minute)}';
+String _two(int n) => n.toString().padLeft(2, '0');
+
+const _pruebaEs = {'fuerza': 'Control de fuerza', 'direccion': 'Control de dirección', 'saremas': 'SAREMAS+'};
+
+/// Nombre automático de una evaluación, que se guarda siempre en español
+/// ("Control de fuerza · 23 dic 2026 12:32") para que sea el mismo dato sea
+/// cual sea el idioma de quien la crea. Para mostrarlo: [nombreEvaluacionVisible].
+/// [tipo]: 'fuerza', 'direccion' o 'saremas'.
+String nombreEvaluacion(String tipo, DateTime d) =>
+    '${_pruebaEs[tipo] ?? tipo} · ${d.day} ${_mesesEs[d.month - 1]} ${d.year} ${_two(d.hour)}:${_two(d.minute)}';
+
+/// Nombres de la prueba que pudo tener un nombre automático (en cualquier idioma).
+const _pruebaPorNombre = {
+  'control de fuerza': 'fuerza', 'strength control': 'fuerza', 'controle de força': 'fuerza',
+  'fuerza': 'fuerza', 'strength': 'fuerza', 'força': 'fuerza',
+  'control de dirección': 'direccion', 'direction control': 'direccion', 'controle de direção': 'direccion',
+  'dirección': 'direccion', 'direction': 'direccion', 'direção': 'direccion',
+  'saremas+': 'saremas',
+};
+
+int? _mesPorAbrev(String m) {
+  final x = m.toLowerCase().replaceAll('.', '');
+  for (final lista in [_mesesEs, _mesesEn, _mesesPt]) {
+    final i = lista.indexWhere((e) => e.toLowerCase() == x);
+    if (i >= 0) return i + 1;
+  }
+  return null;
+}
+
+final _reNombre = RegExp(r'^(.+?) · (.+)$');
+final _reFechaDiaMes = RegExp(r'^(\d{1,2}) ([A-Za-zçÇ.]{3,4}) (\d{4}) (\d{1,2}):(\d{2})$');
+final _reFechaMesDia = RegExp(r'^([A-Za-z.]{3,4}) (\d{1,2}), (\d{4}) (\d{1,2}):(\d{2})$');
+
+/// Nombre de una evaluación para mostrar. Si es un nombre automático
+/// ("Control de fuerza · 23 dic 2026 13:24", también los que quedaron en
+/// inglés o portugués), se muestra en el idioma de la app; un nombre escrito
+/// por el entrenador se deja como está.
+String nombreEvaluacionVisible(String? nombre) {
+  final n = (nombre ?? '').trim();
+  final m = _reNombre.firstMatch(n);
+  if (m == null) return n;
+  final tipo = _pruebaPorNombre[m.group(1)!.toLowerCase()];
+  if (tipo == null) return n;
+  final f = m.group(2)!;
+  int? dia, mes, anio, hora, min;
+  final a = _reFechaDiaMes.firstMatch(f);
+  final b = _reFechaMesDia.firstMatch(f);
+  if (a != null) {
+    dia = int.parse(a.group(1)!);
+    mes = _mesPorAbrev(a.group(2)!);
+    anio = int.parse(a.group(3)!);
+    hora = int.parse(a.group(4)!);
+    min = int.parse(a.group(5)!);
+  } else if (b != null) {
+    mes = _mesPorAbrev(b.group(1)!);
+    dia = int.parse(b.group(2)!);
+    anio = int.parse(b.group(3)!);
+    hora = int.parse(b.group(4)!);
+    min = int.parse(b.group(5)!);
+  }
+  if (mes == null || dia == null || anio == null || hora == null || min == null) return n;
+  final d = DateTime(anio, mes, dia, hora, min);
+  final prueba = switch (tipo) {
+    'fuerza' => 'ev.tituloFuerza'.tr,
+    'direccion' => 'ev.tituloDireccion'.tr,
+    _ => 'SAREMAS+',
+  };
+  return '$prueba · ${fechaCorta(d)} ${_two(d.hour)}:${_two(d.minute)}';
 }
 
 /// Abreviatura del mes (1 = enero): "dic" / "Dec" / "dez".

@@ -5,6 +5,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../data/providers/statistics_provider.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../shared/widgets/app_button.dart';
+import '../../../core/i18n/i18n_dates.dart';
 
 /// Lista de evaluaciones de fuerza del equipo y su detalle (antes era la
 /// pantalla completa de estadisticas; ahora vive en la pestana "Fuerza").
@@ -133,7 +134,9 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
 
   Widget _buildEvaluationCard(Map<String, dynamic> evaluation) {
     final id = evaluation['id'] ?? evaluation['assessStrengthId'] ?? 0;
-    final description = evaluation['description'] ?? 'se.evalN'.trParams({'n': '$id'});
+    final description = evaluation['description'] == null
+        ? 'se.evalN'.trParams({'n': '$id'})
+        : nombreEvaluacionVisible('${evaluation['description']}');
     final date = evaluation['evaluationDate'] ?? evaluation['createdAt'] ?? '';
     final state = evaluation['state'] ?? 'se.completada'.tr;
     final teamId = evaluation['teamId'];
@@ -403,7 +406,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
   // ════════════════════════════════════════════════════════════════════
 
   Widget _buildEvaluationInfoHeader(Map<String, dynamic> details) {
-    final description = details['description'] ?? '';
+    final description = nombreEvaluacionVisible(details['description']?.toString());
     final teamName = details['teamName'] ?? '';
     final coachName = details['coachName'] ?? '';
     final stateName = details['stateName'] ?? details['state'] ?? '';

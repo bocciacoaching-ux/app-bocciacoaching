@@ -656,7 +656,7 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
               const SizedBox(width: AppSpace.s8),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(a.description.isEmpty ? _kindLabel(a.kind) : a.description,
+                  Text(a.description.isEmpty ? _kindLabel(a.kind) : nombreEvaluacionVisible(a.description),
                       maxLines: 1, overflow: TextOverflow.ellipsis,
                       style: const TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.body)),
                   Text('${_kindLabel(a.kind)} · ${(a.athletes == 1 ? 'ic.deportistas1' : 'ic.deportistasN').trParams({'n': '${a.athletes}'})}',
@@ -696,7 +696,7 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
         const SizedBox(width: AppSpace.s8),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(r.description.isEmpty ? _kindLabel(r.kind) : r.description,
+            Text(r.description.isEmpty ? _kindLabel(r.kind) : nombreEvaluacionVisible(r.description),
                 maxLines: 1, overflow: TextOverflow.ellipsis,
                 style: const TextStyle(fontWeight: FontWeight.w600, fontSize: AppType.bodySm)),
             Text(

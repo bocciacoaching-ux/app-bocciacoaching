@@ -196,7 +196,7 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
     // ── 2) No hay pendiente → crear la nueva evaluación ──────────────
     try {
       await provider.startNewEvaluation(
-        nombreEvaluacion('ev.tituloDireccion'.tr, DateTime.now()),
+        nombreEvaluacion('direccion', DateTime.now()),
         teamId,
         coachId,
       );

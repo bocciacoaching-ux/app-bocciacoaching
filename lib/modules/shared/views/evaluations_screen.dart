@@ -25,6 +25,7 @@ import '../../../shared/widgets/info_card.dart';
 import '../../../shared/widgets/app_notice.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../shared/widgets/app_button.dart';
+import '../../../core/i18n/i18n_dates.dart';
 /// Tipos de evaluacion disponibles.
 enum _EvalKind { fuerza, direccion, saremas }
 
@@ -126,7 +127,7 @@ class _Pending {
 
   factory _Pending.force(ActiveEvaluation e) => _Pending(
         id: e.assessStrengthId,
-        name: e.description,
+        name: nombreEvaluacionVisible(e.description),
         createdBy: e.createdByCoachName,
         athletes: e.athletes.map((a) => a.athleteName).toList(),
         throwsDone: e.completedThrowsCount,
@@ -137,7 +138,7 @@ class _Pending {
 
   factory _Pending.direction(ActiveDirectionEvaluation e) => _Pending(
         id: e.assessDirectionId,
-        name: e.description,
+        name: nombreEvaluacionVisible(e.description),
         createdBy: e.createdByCoachName,
         athletes: e.athletes.map((a) => a.athleteName).toList(),
         throwsDone: e.completedThrowsCount,
@@ -148,7 +149,7 @@ class _Pending {
 
   factory _Pending.saremas(ActiveSaremasEvaluation e) => _Pending(
         id: e.saremasEvalId,
-        name: e.description ?? '',
+        name: nombreEvaluacionVisible(e.description),
         createdBy: '',
         athletes:
             e.athletes.map((a) => a.name ?? 'tablero.atleta'.tr).toList(),

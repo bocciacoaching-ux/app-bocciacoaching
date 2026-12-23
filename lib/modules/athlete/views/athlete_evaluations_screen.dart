@@ -703,7 +703,7 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(e.kind.title, style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
-                    Text(e.description.isEmpty ? e.kind.title : e.description,
+                    Text(e.description.isEmpty ? e.kind.title : nombreEvaluacionVisible(e.description),
                         style: const TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.bold)),
                   ]),
                 ),
@@ -838,7 +838,7 @@ class _ResultCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(result.description.isEmpty ? result.kind.title : result.description,
+                Text(result.description.isEmpty ? result.kind.title : nombreEvaluacionVisible(result.description),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontSize: AppType.body, fontWeight: FontWeight.bold)),
