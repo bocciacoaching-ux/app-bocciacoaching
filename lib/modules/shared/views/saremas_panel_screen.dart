@@ -721,7 +721,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                       if (provider.currentScore != null &&
                           provider.currentScore! <= 2)
                         Text(
-                          ' * (obligatoria)',
+                          ' * ${'sx.obligatoria'.tr}',
                           style: TextStyle(
                             fontSize: AppType.bodySm,
                             color: AppColors.error,
@@ -1011,7 +1011,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                               spacing: AppSpace.s6,
                               runSpacing: AppSpace.s4,
                               children: [
-                                _headerChip(Icons.circle, 'Diagonal ${provider.currentDiagonal}', dot: teamColor),
+                                _headerChip(Icons.circle, provider.currentDiagonal == 'Roja' ? 'sx.diagonalRoja'.tr : 'sx.diagonalAzul'.tr, dot: teamColor),
                                 _headerChip(Icons.grid_view_rounded, 'Box $launchBox'),
                                 _headerChip(Icons.tag_rounded,
                                     'sx.lanzamientoDe'.trParams({'a': '${provider.zoneThrowNumber}', 'b': '${provider.planLength}'})),
@@ -1072,7 +1072,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                       const SizedBox(width: AppSpace.s12),
                       Expanded(
                         flex: 2,
-                        child: AppButton.primary(onPressed: () => confirm(dialogContext), icon: const Icon(Icons.check_rounded), child: const Text('Confirmar posiciones', style: TextStyle(fontWeight: FontWeight.w800))),
+                        child: AppButton.primary(onPressed: () => confirm(dialogContext), icon: const Icon(Icons.check_rounded), child: Text('sx.confirmarPosiciones'.tr, style: const TextStyle(fontWeight: FontWeight.w800))),
                       ),
                     ],
                   ),
@@ -1401,7 +1401,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Resumen por Diagonal',
+          'sx.resumenDiagonal'.tr,
           style: TextStyle(
             fontSize: AppType.bodyLg,
             fontWeight: FontWeight.bold,
@@ -1477,12 +1477,12 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
           ? HandComparisonCard(
               rows: [
                 HandComparisonRow(
-                  'Efectividad',
+                  'ep.efectividad'.tr,
                   provider.effectivenessForHand(EvaluationHandSetup.right),
                   provider.effectivenessForHand(EvaluationHandSetup.left),
                 ),
                 HandComparisonRow(
-                  'Precisión',
+                  'ep.precision'.tr,
                   provider.precisionForHand(EvaluationHandSetup.right),
                   provider.precisionForHand(EvaluationHandSetup.left),
                 ),

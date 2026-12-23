@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../data/models/statistics.dart';
@@ -43,8 +44,8 @@ class StatisticsPanel extends StatelessWidget {
         padding: EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s16 + topPadding, AppSpace.s16, AppSpace.s24),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           LiveStatsHeader(
-            title: kind == LiveEvaluationKind.force ? 'Prueba de fuerza' : 'Prueba de dirección',
-            subtitle: hasData ? 'Se actualiza con cada lanzamiento' : 'Registra el primer lanzamiento para ver datos',
+            title: kind == LiveEvaluationKind.force ? 'ev.tituloFuerza'.tr : 'ev.tituloDireccion'.tr,
+            subtitle: hasData ? 'ep.seActualiza'.tr : 'ep.registraPrimero'.tr,
             done: done,
             total: totalThrows,
           ),
@@ -53,30 +54,30 @@ class StatisticsPanel extends StatelessWidget {
           // ── Indicadores ───────────────────────────────────────────
           KpiGrid(tiles: [
             KpiTile(
-              label: 'Efectividad',
+              label: 'ep.efectividad'.tr,
               value: '${stats.generalEffectiveness.toStringAsFixed(0)}%',
-              caption: '$totalPoints de ${done * 5} puntos',
+              caption: 'ep.puntosDe'.trParams({'n': '$totalPoints', 'm': '${done * 5}'}),
               color: AppColors.primary,
               icon: Icons.insights_rounded,
               ring: stats.generalEffectiveness / 100,
             ),
             KpiTile(
-              label: 'Precisión',
+              label: 'ep.precision'.tr,
               value: '${stats.precision.toStringAsFixed(0)}%',
-              caption: 'Lanzamientos de 3 o más',
+              caption: 'ep.precisionSub'.tr,
               color: AppColors.chart2,
               icon: Icons.gps_fixed_rounded,
               ring: stats.precision / 100,
             ),
             KpiTile(
-              label: 'Promedio',
+              label: 'ep.promedio'.tr,
               value: '${avg.toStringAsFixed(1)} / 5',
-              caption: 'Puntos por lanzamiento',
+              caption: 'ep.promedioSub'.tr,
               color: averageColor(avg),
               icon: Icons.star_rounded,
             ),
             KpiTile(
-              label: 'Efectivos · fallidos',
+              label: 'ep.efectivosFallidos'.tr,
               value: '${stats.effectiveThrows} · ${stats.failedThrows}',
               caption: _streakCaption(points),
               color: AppColors.chart3,
@@ -91,17 +92,17 @@ class StatisticsPanel extends StatelessWidget {
 
           // ── Últimos lanzamientos ──────────────────────────────────
           LiveSection(
-            title: 'Últimos lanzamientos',
+            title: 'ep.ultimos'.tr,
             icon: Icons.timeline_rounded,
-            caption: 'Puntaje de los 12 más recientes (el último a la derecha).',
-            child: hasData ? RecentScoresStrip(scores: [for (final p in points) p.score]) : const LiveEmpty('Aún no hay lanzamientos.'),
+            caption: 'ep.ultimosSub'.tr,
+            child: hasData ? RecentScoresStrip(scores: [for (final p in points) p.score]) : LiveEmpty('ep.sinLanzamientos'.tr),
           ),
 
           // ── Por distancia ─────────────────────────────────────────
           LiveSection(
-            title: 'Por distancia',
+            title: 'ep.porDistancia'.tr,
             icon: Icons.straighten_rounded,
-            caption: 'Corta hasta 4 m · Media hasta 7 m · Larga más de 7 m.',
+            caption: 'ep.porDistanciaSub'.tr,
             child: Column(children: [
               _distanceRow(stats.shortStats, AppColors.distanceShort),
               _distanceRow(stats.mediumStats, AppColors.distanceMedium),
@@ -111,45 +112,43 @@ class StatisticsPanel extends StatelessWidget {
 
           // ── Puntaje por distancia objetivo ────────────────────────
           LiveSection(
-            title: 'Puntaje por distancia objetivo',
+            title: 'ep.porObjetivo'.tr,
             icon: Icons.bar_chart_rounded,
-            caption: 'Promedio en cada distancia de la prueba: dónde controla mejor la fuerza.',
-            child: hasData ? _byTargetDistance(points) : const LiveEmpty('Aparece al registrar lanzamientos.'),
+            caption: 'ep.porObjetivoSub'.tr,
+            child: hasData ? _byTargetDistance(points) : LiveEmpty('ep.aparece'.tr),
           ),
 
           // ── Rendimiento por bloque ────────────────────────────────
           LiveSection(
-            title: 'Rendimiento por bloque',
+            title: 'ep.porBloque'.tr,
             icon: Icons.show_chart_rounded,
-            caption: 'Promedio cada 6 lanzamientos: si baja al final puede ser fatiga.',
+            caption: 'ep.porBloqueSub'.tr,
             child: hasData
                 ? BlockTrendChart(averages: [
                     for (var i = 0; i < stats.scoreByBlock.length; i++)
                       stats.blockCounts.length > i && stats.blockCounts[i] > 0 ? stats.scoreByBlock[i] : null,
                   ])
-                : const LiveEmpty('Aparece al registrar lanzamientos.'),
+                : LiveEmpty('ep.aparece'.tr),
           ),
 
           // ── Distribución ──────────────────────────────────────────
           LiveSection(
-            title: 'Distribución de puntajes',
+            title: 'ep.distribucion'.tr,
             icon: Icons.stacked_bar_chart_rounded,
-            caption: 'Cuántos lanzamientos hubo de cada puntaje.',
+            caption: 'ep.distribucionSub'.tr,
             child: ScoreDistributionChart(counts: stats.scoreDistribution),
           ),
 
           // ── Dispersión ────────────────────────────────────────────
           LiveSection(
-            title: kind == LiveEvaluationKind.force ? 'Dónde caen las bolas' : 'Desvío lateral',
+            title: kind == LiveEvaluationKind.force ? 'ep.dondeCaen'.tr : 'ep.desvioLateral'.tr,
             icon: Icons.scatter_plot_rounded,
-            caption: kind == LiveEvaluationKind.force
-                ? 'Todos los impactos sobre la diana; la cruz azul es el centro del agrupamiento.'
-                : 'Todos los impactos sobre las zonas; la cruz azul es el centro del agrupamiento.',
+            caption: kind == LiveEvaluationKind.force ? 'ep.dondeCaenSub'.tr : 'ep.desvioLateralSub'.tr,
             child: hasData
                 ? (kind == LiveEvaluationKind.force
                     ? ForceImpactScatter(points: _impacts(points))
                     : DirectionImpactScatter(points: _impacts(points)))
-                : const LiveEmpty('Aparece al registrar lanzamientos.'),
+                : LiveEmpty('ep.aparece'.tr),
           ),
         ]),
       ),
@@ -171,17 +170,17 @@ class StatisticsPanel extends StatelessWidget {
         break;
       }
     }
-    return streak >= 2 ? 'Racha: $streak efectivos seguidos' : null;
+    return streak >= 2 ? 'ep.racha'.trParams({'n': '$streak'}) : null;
   }
 
   Widget _distanceRow(DistanceStats d, Color color) => LiveBarRow(
-        label: d.label,
+        label: distanceLabel(d.label),
         fraction: d.total == 0 ? 0 : d.totalPoints / (d.total * 5),
         value: d.total == 0 ? '—' : '${d.effectivenessByPoints.toStringAsFixed(0)}%',
         color: color,
         caption: d.total == 0
-            ? 'Sin lanzamientos todavía'
-            : '${d.hits} de ${d.total} efectivos · ${d.totalPoints} pts',
+            ? 'ep.sinLanzamientosDist'.tr
+            : 'ep.efectivosDe'.trParams({'n': '${d.hits}', 'm': '${d.total}', 'pts': '${d.totalPoints}'}),
       );
 
   Widget _byTargetDistance(List<ThrowPoint> points) {
@@ -207,7 +206,7 @@ class StatisticsPanel extends StatelessWidget {
         colors: [for (final d in distances) colorFor(d)],
       ),
       const SizedBox(height: AppSpace.s4),
-      Text('Distancia (m)', style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
+      Text('ep.distanciaM'.tr, style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
     ]);
   }
 }

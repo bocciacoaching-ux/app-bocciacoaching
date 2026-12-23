@@ -54,7 +54,7 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
       backgroundColor: AppColors.surface,
       appBar: AppBar(
         title: Text(
-          'Test de Fuerza - Inicio',
+          'fx.tituloInicio'.tr,
           style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold),
         ),
         backgroundColor: AppColors.surface,
@@ -70,7 +70,7 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'Configurar Nueva Evaluación',
+              'dx.configurar'.tr,
               style: TextStyle(
                 fontSize: AppType.title,
                 fontWeight: FontWeight.bold,
@@ -79,7 +79,7 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
             ),
             const SizedBox(height: AppSpace.s24),
             Text(
-              'Seleccionar Atletas',
+              'dx.seleccionarAtletas'.tr,
               style: TextStyle(
                 fontSize: AppType.bodyLg,
                 fontWeight: FontWeight.bold,
@@ -93,7 +93,7 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: AppSpace.s8),
                 child: Text(
-                  'Agrega al menos un atleta para comenzar',
+                  'dx.agregaUno'.tr,
                   style: TextStyle(
                     color: AppColors.warning,
                     fontSize: AppType.bodySm,
@@ -138,7 +138,7 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
                         strokeWidth: 2,
                       ),
                     )
-                  : const Text('Iniciar evaluación')),
+                  : Text('dx.iniciarEval'.tr)),
           ],
         ),
         ),
@@ -168,7 +168,7 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
     // ── 2) No hay pendiente → crear la nueva evaluación ──────────────
     try {
       await provider.startNewEvaluation(
-        nombreEvaluacion('tablero.fuerza'.tr, DateTime.now()),
+        nombreEvaluacion('ev.tituloFuerza'.tr, DateTime.now()),
         teamId,
         coachId,
       );
@@ -195,17 +195,16 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
 
     final createdBy = activeEval.createdByCoachId == coachId
         ? ''
-        : ' (creada por ${activeEval.createdByCoachName})';
+        : 'fx.creadaPor'.trParams({'nombre': activeEval.createdByCoachName});
     final shouldResume = await AppDialog.warning(
       context,
-      title: 'Evaluación pendiente',
-      message:
-          'Ya existe una evaluación de fuerza pendiente para este equipo$createdBy '
-          'con ${activeEval.completedThrowsCount} lanzamientos registrados. '
-          '¿Deseas continuarla? No es posible crear una nueva mientras exista una pendiente; '
-          'si deseas iniciar otra, primero descarta la activa desde la pantalla de evaluaciones.',
-      confirmLabel: 'Continuar pendiente',
-      cancelLabel: 'Cancelar',
+      title: 'fx.pendienteTitulo'.tr,
+      message: 'fx.pendienteMsj'.trParams({
+        'quien': createdBy,
+        'n': '${activeEval.completedThrowsCount}',
+      }),
+      confirmLabel: 'dx.continuarPendiente'.tr,
+      cancelLabel: 'comun.cancelar'.tr,
       icon: Icons.assignment_late_outlined,
     );
     if (shouldResume && mounted) {
@@ -232,7 +231,7 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
             SizedBox(width: AppSpace.s8),
             Expanded(
               child: Text(
-                'No hay atletas registrados en el equipo. Agrega atletas al equipo antes de crear una evaluación.',
+                'dx.sinAtletasEquipo'.tr,
                 style: TextStyle(fontSize: AppType.bodySm, color: AppColors.warning, height: 1.4),
               ),
             ),
@@ -272,7 +271,7 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
           controller: controller,
           focusNode: focusNode,
           decoration: InputDecoration(
-            hintText: 'Buscar atleta del equipo…',
+            hintText: 'dx.buscarAtleta'.tr,
             prefixIcon: const Icon(Icons.person_search_outlined),
             filled: true,
             fillColor: AppColors.background,
@@ -346,8 +345,8 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
 
     final athleteName = provider.currentAthleteName;
     final evalTitle = athleteName.isNotEmpty
-        ? 'Evaluación de Fuerza de $athleteName'
-        : 'Evaluación de Fuerza';
+        ? '${'ev.tituloFuerza'.tr} · $athleteName'
+        : 'ev.tituloFuerza'.tr;
 
     return AppScaffold(
       // Sin ancho máximo: la evaluación reparte el espacio (ver EvaluationWorkspace).
@@ -365,7 +364,7 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
               ),
             ),
             Text(
-              'Tiro ${provider.currentShotNumber} de ${provider.totalShots}',
+              'dx.tiroDe'.trParams({'a': '${provider.currentShotNumber}', 'b': '${provider.totalShots}'}),
               style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary),
             ),
           ],
@@ -401,7 +400,7 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
                   size: 20,
                 ),
               ),
-              tooltip: 'Estadísticas',
+              tooltip: 'dx.estadisticas'.tr,
               onPressed: () => Scaffold.of(ctx).openEndDrawer(),
             ),
           ),
@@ -443,9 +442,9 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
                                         borderRadius:
                                             BorderRadius.circular(AppRadius.xs),
                                       ),
-                                      child: const Center(
+                                      child: Center(
                                         child: Text(
-                                          'VISTA DEL ATLETA',
+                                          'dx.vistaAtleta'.tr,
                                           style: TextStyle(
                                             color: AppColors.white,
                                             fontWeight: FontWeight.bold,
@@ -467,8 +466,8 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
                             // ── Causa y observaciones ──
                             Row(
                               children: [
-                                const Text(
-                                  'Causa y observaciones',
+                                Text(
+                                  'dx.causaObs'.tr,
                                   style: TextStyle(
                                     fontWeight: FontWeight.bold,
                                     fontSize: AppType.bodyLg,
@@ -496,7 +495,7 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
                               controller: provider.observationsController,
                               maxLines: 3,
                               decoration: InputDecoration(
-                                hintText: 'Agrega tus comentarios...',
+                                hintText: 'dx.comentarios'.tr,
                                 filled: true,
                                 fillColor: AppColors.surface,
                                 border: OutlineInputBorder(
@@ -570,7 +569,7 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
                 borderRadius: BorderRadius.circular(AppRadius.md),
               ),
               child: Text(
-                'Zona ${config.boxNumber}',
+                'dx.zonaN'.trParams({'n': '${config.boxNumber}'}),
                 style: TextStyle(
                   fontSize: AppType.body,
                   fontWeight: FontWeight.bold,
@@ -622,22 +621,22 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
       runSpacing: AppSpace.s8,
       children: [
         _buildSingleCauseChip(
-          label: 'Dirección',
+          label: 'dx.dirLabel'.tr,
           isSelected: provider.causeDirection,
           onTap: provider.toggleCauseDirection,
         ),
         _buildSingleCauseChip(
-          label: 'Fuerza',
+          label: 'dx.fuerzaLabel'.tr,
           isSelected: provider.causeForce,
           onTap: provider.toggleCauseForce,
         ),
         _buildSingleCauseChip(
-          label: 'Trayectoria',
+          label: 'dx.trayectoria'.tr,
           isSelected: provider.causeTrajectory,
           onTap: provider.toggleCauseTrajectory,
         ),
         _buildSingleCauseChip(
-          label: 'Cadencia',
+          label: 'dx.cadencia'.tr,
           isSelected: provider.causeCadence,
           onTap: provider.toggleCauseCadence,
         ),
@@ -703,10 +702,10 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
               child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text('Anterior'),
+                Text('dx.anterior'.tr),
                 if (provider.previousBoxNumber != null)
                   Text(
-                    'Zona n° ${provider.previousBoxNumber}',
+                    'fx.zonaNro'.trParams({'n': '${provider.previousBoxNumber}'}),
                     style: const TextStyle(
                       fontSize: AppType.caption,
                       fontWeight: FontWeight.w400,
@@ -739,13 +738,13 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
                     children: [
                       Text(
                         provider.currentShotNumber == provider.totalShots
-                            ? 'Finalizar'
-                            : 'Siguiente',
+                            ? 'dx.finalizar'.tr
+                            : 'dx.siguiente'.tr,
                       ),
                       if (provider.currentShotNumber != provider.totalShots &&
                           provider.nextBoxNumber != null)
                         Text(
-                          'Zona n° ${provider.nextBoxNumber}',
+                          'fx.zonaNro'.trParams({'n': '${provider.nextBoxNumber}'}),
                           style: const TextStyle(
                             fontSize: AppType.caption,
                             fontWeight: FontWeight.w400,

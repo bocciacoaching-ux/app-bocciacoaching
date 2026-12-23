@@ -17,8 +17,8 @@ enum StatsPdfSection { resumen, fuerza, direccion, saremas, atleta }
 extension StatsPdfSectionLabel on StatsPdfSection {
   String get label => switch (this) {
         StatsPdfSection.resumen => 'Resumen general',
-        StatsPdfSection.fuerza => 'Prueba de fuerza',
-        StatsPdfSection.direccion => 'Prueba de dirección',
+        StatsPdfSection.fuerza => 'Control de fuerza',
+        StatsPdfSection.direccion => 'Control de dirección',
         StatsPdfSection.saremas => 'SAREMAS+',
         StatsPdfSection.atleta => 'Informe del atleta',
       };
@@ -1179,9 +1179,9 @@ class StatsPdfBuilder {
     final s = r.strength;
     final a = s.averages;
     return [
-      _sectionTitle('Prueba de fuerza'),
+      _sectionTitle('Control de fuerza'),
       if (s.isEmpty)
-        _empty('No hay resultados de la prueba de fuerza para este equipo.')
+        _empty('No hay resultados del control de fuerza para este equipo.')
       else ...[
         _kpis([
           ('Efectividad promedio', pct(a.effectiveness)),
@@ -1236,9 +1236,9 @@ class StatsPdfBuilder {
   List<pw.Widget> _direccion(
       EvaluationAthletes? last, List<EvaluationSummary> evaluations) {
     return [
-      _sectionTitle('Prueba de dirección'),
+      _sectionTitle('Control de dirección'),
       if (last == null || last.athletes.isEmpty)
-        _empty('No hay resultados de la prueba de dirección para este equipo.')
+        _empty('No hay resultados del control de dirección para este equipo.')
       else ...[
         _caption('Evaluación analizada: ${last.evaluation.title} '
             '(${formatShortDate(last.evaluation.date)})'),
@@ -1450,7 +1450,7 @@ class StatsPdfBuilder {
             a.lastStrength!.accuracyByDistance),
       ],
       if (a.strengthHistory.isNotEmpty) ...[
-        _subTitle('Evolución en la prueba de fuerza'),
+        _subTitle('Evolución en el control de fuerza'),
         _columnChart([
           for (var k = 0; k < a.strengthHistory.length; k++)
             (

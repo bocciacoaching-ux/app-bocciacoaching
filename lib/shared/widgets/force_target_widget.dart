@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_dimens.dart';
@@ -312,13 +313,14 @@ class ForceTargetPainter extends CustomPainter {
 
     // "FUERA DE ZONA" labels on amber border
     // Top
-    drawText('FUERA DE ZONA', Offset(center.dx, w * 0.03), fueraSize, fueraColor);
+    final fuera = 'ep.fueraZona'.tr;
+    drawText(fuera, Offset(center.dx, w * 0.03), fueraSize, fueraColor);
     // Bottom
-    drawText('FUERA DE ZONA', Offset(center.dx, h - w * 0.03), fueraSize, fueraColor);
+    drawText(fuera, Offset(center.dx, h - w * 0.03), fueraSize, fueraColor);
     // Left (rotated)
-    drawRotatedText('FUERA DE ZONA', Offset(w * 0.03, center.dy), fueraSize, fueraColor, -3.14159 / 2);
+    drawRotatedText(fuera, Offset(w * 0.03, center.dy), fueraSize, fueraColor, -3.14159 / 2);
     // Right (rotated)
-    drawRotatedText('FUERA DE ZONA', Offset(w - w * 0.03, center.dy), fueraSize, fueraColor, 3.14159 / 2);
+    drawRotatedText(fuera, Offset(w - w * 0.03, center.dy), fueraSize, fueraColor, 3.14159 / 2);
   }
 
   void _drawBocciaBall(Canvas canvas, Size size, Offset position) {

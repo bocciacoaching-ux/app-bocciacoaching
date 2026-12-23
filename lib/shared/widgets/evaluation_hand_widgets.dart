@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../data/models/evaluation_hands.dart';
@@ -64,15 +65,15 @@ class EvaluationHandSelector extends StatelessWidget {
     }
 
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Text('Mano de la evaluación',
+      Text('eh.mano'.tr,
           style: TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
       const SizedBox(height: AppSpace.s8),
       Row(children: [
-        option(EvaluationHandSetup.rightOnly, Icons.back_hand_outlined, 'Derecha', '$zones lanz.'),
+        option(EvaluationHandSetup.rightOnly, Icons.back_hand_outlined, 'eh.derecha'.tr, 'eh.lanz'.trParams({'n': '$zones'})),
         const SizedBox(width: AppSpace.s8),
-        option(EvaluationHandSetup.leftOnly, Icons.front_hand_outlined, 'Izquierda', '$zones lanz.'),
+        option(EvaluationHandSetup.leftOnly, Icons.front_hand_outlined, 'eh.izquierda'.tr, 'eh.lanz'.trParams({'n': '$zones'})),
         const SizedBox(width: AppSpace.s8),
-        option(EvaluationHandSetup.bothHands, Icons.sign_language_outlined, 'Ambas', '${zones * 2} lanz.'),
+        option(EvaluationHandSetup.bothHands, Icons.sign_language_outlined, 'eh.ambas'.tr, 'eh.lanz'.trParams({'n': '${zones * 2}'})),
       ]),
       if (value.isBoth) ...[
         const SizedBox(height: AppSpace.s8),
@@ -84,9 +85,7 @@ class EvaluationHandSelector extends StatelessWidget {
             const SizedBox(width: AppSpace.s8),
             Expanded(
               child: Text(
-                'Evaluación simultánea: en cada zona el atleta lanza dos veces, primero con la mano derecha '
-                'y luego con la izquierda. Son ${zones * 2} lanzamientos ($zones por mano) y al final verás '
-                'la comparación entre ambas manos.',
+                'eh.simultanea'.trParams({'total': '${zones * 2}', 'n': '$zones'}),
                 style: TextStyle(fontSize: AppType.label, color: AppColors.primary, height: 1.35),
               ),
             ),
@@ -135,8 +134,12 @@ class CurrentHandBanner extends StatelessWidget {
                 style: TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w900, color: color, letterSpacing: 0.5)),
             Text(
               setup.isBoth
-                  ? 'Zona $zone de $zones · ${isLeft ? '2.º lanzamiento (izquierda)' : '1.º lanzamiento (derecha)'}'
-                  : 'Toda la evaluación con esta mano',
+                  ? 'eh.zonaDe'.trParams({
+                      'n': '$zone',
+                      'm': '$zones',
+                      'lanz': isLeft ? 'eh.segundo'.tr : 'eh.primero'.tr,
+                    })
+                  : 'eh.todaConEsta'.tr,
               style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
             ),
           ]),
@@ -183,12 +186,21 @@ class HandComparisonRow {
 
 /// Filas de comparación a partir de las estadísticas de cada mano (fuerza / dirección).
 List<HandComparisonRow> handRowsFromStats(Statistics? right, Statistics? left) => [
-      HandComparisonRow('Efectividad', right?.generalEffectiveness, left?.generalEffectiveness),
-      HandComparisonRow('Precisión', right?.precision, left?.precision),
-      HandComparisonRow('Corta', _dist(right?.shortStats), _dist(left?.shortStats)),
-      HandComparisonRow('Media', _dist(right?.mediumStats), _dist(left?.mediumStats)),
-      HandComparisonRow('Larga', _dist(right?.longStats), _dist(left?.longStats)),
+      HandComparisonRow('ep.efectividad'.tr, right?.generalEffectiveness, left?.generalEffectiveness),
+      HandComparisonRow('ep.precision'.tr, right?.precision, left?.precision),
+      HandComparisonRow('eh.corta'.tr, _dist(right?.shortStats), _dist(left?.shortStats)),
+      HandComparisonRow('eh.media'.tr, _dist(right?.mediumStats), _dist(left?.mediumStats)),
+      HandComparisonRow('eh.larga'.tr, _dist(right?.longStats), _dist(left?.longStats)),
     ];
+
+/// Nombre de la franja de distancia ('Corta' / 'Media' / 'Larga', como la
+/// calculan los proveedores) en el idioma de la app.
+String distanceLabel(String label) => switch (label) {
+      'Corta' => 'eh.corta'.tr,
+      'Media' => 'eh.media'.tr,
+      'Larga' => 'eh.larga'.tr,
+      _ => label,
+    };
 
 double? _dist(DistanceStats? d) => d == null || d.total == 0 ? null : d.effectiveness;
 
@@ -197,14 +209,14 @@ class HandComparisonCard extends StatelessWidget {
   final List<HandComparisonRow> rows;
   final int rightThrows;
   final int leftThrows;
-  final String title;
+  final String? title;
 
   const HandComparisonCard({
     super.key,
     required this.rows,
     this.rightThrows = 0,
     this.leftThrows = 0,
-    this.title = 'Comparación entre manos',
+    this.title,
   });
 
   @override
@@ -214,10 +226,12 @@ class HandComparisonCard extends StatelessWidget {
     if (main != null && main.right != null && main.left != null) {
       final diff = (main.right! - main.left!);
       if (diff.abs() < 3) {
-        verdict = 'Rendimiento parejo entre ambas manos.';
+        verdict = 'eh.parejo'.tr;
       } else {
-        verdict = 'Mejor con la ${diff > 0 ? 'derecha' : 'izquierda'}: '
-            '${diff.abs().toStringAsFixed(1)} puntos más de ${main.label.toLowerCase()}.';
+        verdict = (diff > 0 ? 'eh.mejorDerecha' : 'eh.mejorIzquierda').trParams({
+          'n': diff.abs().toStringAsFixed(1),
+          'medida': main.label.toLowerCase(),
+        });
       }
     }
     return Container(
@@ -231,14 +245,14 @@ class HandComparisonCard extends StatelessWidget {
         Row(children: [
           Icon(Icons.sign_language_outlined, color: AppColors.primary),
           const SizedBox(width: AppSpace.s8),
-          Expanded(child: Text(title, style: const TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.bold))),
+          Expanded(child: Text(title ?? 'eh.comparacion'.tr, style: const TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.bold))),
         ]),
         const SizedBox(height: AppSpace.s8),
         Row(children: [
           const Expanded(child: SizedBox()),
-          _legend('Derecha', _rightColor, rightThrows),
+          _legend('eh.derecha'.tr, _rightColor, rightThrows),
           const SizedBox(width: AppSpace.s12),
-          _legend('Izquierda', _leftColor, leftThrows),
+          _legend('eh.izquierda'.tr, _leftColor, leftThrows),
         ]),
         const SizedBox(height: AppSpace.s6),
         for (final r in rows) _row(r),

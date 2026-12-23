@@ -397,7 +397,7 @@ class _EvaluationsBodyState extends State<EvaluationsBody> {
     );
     if (!confirmed || !mounted) return;
 
-    const reason = 'Cancelada por el entrenador desde la pantalla de evaluaciones';
+    final reason = 'ev.motivoCancelada'.tr;
     final coachId = _coachId;
     var ok = true;
     try {
@@ -512,13 +512,13 @@ class _EvaluationsBodyState extends State<EvaluationsBody> {
                   children: [
                     Expanded(
                       child: AppButton.secondary(onPressed: () =>
-                            Navigator.pop(ctx, _PendingAction.cancelar), icon: const Icon(Icons.block_rounded, size: 18), color: AppColors.error, child: const Text('Cancelarla')),
+                            Navigator.pop(ctx, _PendingAction.cancelar), icon: const Icon(Icons.block_rounded, size: 18), color: AppColors.error, child: Text('ev.cancelarla'.tr)),
                     ),
                     const SizedBox(width: AppSpace.s12),
                     Expanded(
                       flex: 2,
                       child: AppButton.primary(onPressed: () =>
-                            Navigator.pop(ctx, _PendingAction.continuar), icon: const Icon(Icons.play_arrow_rounded, size: 20), expand: true, child: const Text('Continuar',
+                            Navigator.pop(ctx, _PendingAction.continuar), icon: const Icon(Icons.play_arrow_rounded, size: 20), expand: true, child: Text('rc.continuar'.tr,
                             style: TextStyle(fontWeight: FontWeight.bold))),
                     ),
                   ],
@@ -740,7 +740,7 @@ class _Header extends StatelessWidget {
                   children: [
                     _HeaderChip(
                       icon: Icons.assignment_outlined,
-                      label: '${_evaluations.length} pruebas disponibles',
+                      label: 'ev.disponibles'.trParams({'n': '${_evaluations.length}'}),
                     ),
                     if (checking)
                       _HeaderChip(
@@ -1103,9 +1103,9 @@ class _PendingSummary extends StatelessWidget {
         children: [
           if (p.name.trim().isNotEmpty)
             _row(Icons.edit_note_rounded, p.name.trim()),
-          if (date != null) _row(Icons.event_outlined, 'Iniciada el $date'),
+          if (date != null) _row(Icons.event_outlined, 'ev.iniciadaEl'.trParams({'fecha': date})),
           if (p.createdBy.trim().isNotEmpty)
-            _row(Icons.person_pin_outlined, 'Creada por ${p.createdBy}'),
+            _row(Icons.person_pin_outlined, 'ev.creadaPor'.trParams({'nombre': p.createdBy})),
           if (p.athletes.isNotEmpty)
             _row(Icons.groups_outlined, p.athletes.join(', ')),
           const SizedBox(height: AppSpace.s6),
@@ -1117,7 +1117,7 @@ class _PendingSummary extends StatelessWidget {
                       fontWeight: FontWeight.w600,
                       color: AppColors.textSecondary)),
               const Spacer(),
-              Text('${p.throwsDone} / ${p.totalThrows} lanzamientos',
+              Text('ev.lanzamientosDe'.trParams({'n': '${p.throwsDone}', 'm': '${p.totalThrows}'}),
                   style: TextStyle(
                       fontSize: AppType.label,
                       fontWeight: FontWeight.w700,

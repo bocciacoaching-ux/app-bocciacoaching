@@ -7,6 +7,8 @@
 ///   distingue por la mano.
 library;
 
+import 'package:get/get.dart';
+
 class EvaluationHandSetup {
   static const single = 'una';
   static const both = 'ambas';
@@ -54,17 +56,17 @@ class EvaluationHandSetup {
   String get apiMode => mode;
   String? get apiHand => isBoth ? null : hand;
 
-  String get label => isBoth ? 'Ambas manos (simultánea)' : handLabel(hand);
+  String get label => isBoth ? 'eh.ambasSimultanea'.tr : handLabel(hand);
 
   static String handLabel(String? h) => switch (h) {
-        right => 'Mano derecha',
-        left => 'Mano izquierda',
-        _ => 'Una mano',
+        right => 'eh.manoDerecha'.tr,
+        left => 'eh.manoIzquierda'.tr,
+        _ => 'eh.unaMano'.tr,
       };
 
   static String shortHand(String? h) => switch (h) {
-        right => 'Derecha',
-        left => 'Izquierda',
+        right => 'eh.derecha'.tr,
+        left => 'eh.izquierda'.tr,
         _ => '—',
       };
 
