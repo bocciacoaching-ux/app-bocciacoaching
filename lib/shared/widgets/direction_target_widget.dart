@@ -164,8 +164,8 @@ class DirectionCourtPainter extends CustomPainter {
       canvas.drawLine(Offset(xCursor, 0), Offset(xCursor, h), borderPaint);
     }
 
-    // ── 3) Etiquetas de puntaje ───────────────────────────────────
-    _drawScoreLabels(canvas, size, zw);
+    // ── 3) Sin números de puntaje: el atleta ve la cancha y las bolas, no
+    //       la calificación (así no se sesga el lanzamiento).
 
     // ── 4) Línea horizontal punteada (fila de bolas) ──────────────
     final axisPaint = Paint()
@@ -188,34 +188,6 @@ class DirectionCourtPainter extends CustomPainter {
 
     // ── 8) Pelota seleccionada por el usuario ─────────────────────
     if (selection != null) _drawSelectedBall(canvas, size, selection!);
-  }
-
-  // ── Etiquetas de puntaje ─────────────────────────────────────────
-  void _drawScoreLabels(Canvas canvas, Size size, List<double> zw) {
-    final w = size.width;
-    final h = size.height;
-    final tp = TextPainter(textDirection: TextDirection.ltr);
-    double xCursor = 0;
-    for (int i = 0; i < _zoneScores.length; i++) {
-      final score = _zoneScores[i];
-      if (score != 0) {
-        final cx = xCursor + zw[i] / 2;
-        final labelColor =
-            score >= 4 ? AppColors.white : const Color(0xFF555555);
-        tp.text = TextSpan(
-          text: '$score',
-          style: TextStyle(fontFamily: AppType.fontFamily, 
-            color: labelColor,
-            fontSize: w * 0.045,
-            fontWeight: FontWeight.bold,
-          ),
-        );
-        tp.layout();
-        tp.paint(canvas, Offset(cx - tp.width / 2, h * 0.03));
-        tp.paint(canvas, Offset(cx - tp.width / 2, h * 0.92));
-      }
-      xCursor += zw[i];
-    }
   }
 
   // ── "FUERA DE ZONA" en extremos izq/der ──────────────────────────
@@ -275,31 +247,6 @@ class DirectionCourtPainter extends CustomPainter {
     _drawGreenJackBall(canvas, Offset(centers[5], ballRowY), ballRadius);
     _drawDecorativeBall(canvas, Offset(centers[7], ballRowY), ballRadius, blue); // interior der (3)
     _drawDecorativeBall(canvas, Offset(centers[9], ballRowY), ballRadius, red); // exterior der (1)
-
-    // Mini-etiquetas de puntaje debajo de cada bola
-    final labelY = ballRowY + ballRadius + 4;
-    _miniLabel(canvas, '1', centers[1], labelY, blue, size.width);
-    _miniLabel(canvas, '3', centers[3], labelY, red, size.width);
-    _miniLabel(canvas, '5', centers[5], labelY,
-        const Color(0xFF2E7A2E), size.width);
-    _miniLabel(canvas, '3', centers[7], labelY, blue, size.width);
-    _miniLabel(canvas, '1', centers[9], labelY, red, size.width);
-  }
-
-  void _miniLabel(Canvas canvas, String text, double cx, double top,
-      Color color, double totalWidth) {
-    final tp = TextPainter(
-      text: TextSpan(
-        text: text,
-        style: TextStyle(fontFamily: AppType.fontFamily, 
-          color: color,
-          fontSize: totalWidth * 0.031,
-          fontWeight: FontWeight.bold,
-        ),
-      ),
-      textDirection: TextDirection.ltr,
-    )..layout();
-    tp.paint(canvas, Offset(cx - tp.width / 2, top));
   }
 
   // ── Green jack ball ───────────────────────────────────────────────
@@ -369,18 +316,6 @@ class DirectionCourtPainter extends CustomPainter {
           ..color = const Color(0xFF1A4A1A)
           ..style = PaintingStyle.stroke
           ..strokeWidth = radius * 0.07);
-    final tp = TextPainter(
-      text: TextSpan(
-        text: '5',
-        style: TextStyle(fontFamily: AppType.fontFamily, 
-          color: AppColors.white,
-          fontSize: radius * 0.9,
-          fontWeight: FontWeight.bold,
-        ),
-      ),
-      textDirection: TextDirection.ltr,
-    )..layout();
-    tp.paint(canvas, center - Offset(tp.width / 2, tp.height / 2));
   }
 
   // ── Bola decorativa ───────────────────────────────────────────────
