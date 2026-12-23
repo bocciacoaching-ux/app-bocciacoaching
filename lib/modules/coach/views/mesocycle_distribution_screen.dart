@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -92,12 +93,12 @@ class _MesocycleDistributionScreenState extends State<MesocycleDistributionScree
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
-        title: Text('Restablecer ${c.label}'),
-        content: const Text(
-            'Se borrarán tus porcentajes para este tipo de mesociclo. Sus semanas volverán a usar la distribución de su tipo de microciclo en los macrociclos nuevos.'),
+        title: Text('mesocycleDistribution.restablecer'.trParams({'a': '${c.label}'})),
+        content: Text(
+            'mesocycleDistribution.borraranTusPorcentajesPara'.tr),
         actions: [
-          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('Cancelar')),
-          AppButton.danger(onPressed: () => Navigator.of(ctx).pop(true), child: const Text('Restablecer')),
+          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text('comun.cancelar'.tr)),
+          AppButton.danger(onPressed: () => Navigator.of(ctx).pop(true), child: Text('mesocycleDistribution.restablecer2'.tr)),
         ],
       ),
     );
@@ -109,14 +110,14 @@ class _MesocycleDistributionScreenState extends State<MesocycleDistributionScree
       _saving = false;
       if (result.ok) _apply(result.data!);
     });
-    showMacroSnack(context, result.ok ? 'Se restableció ${c.label}' : result.error!,
+    showMacroSnack(context, result.ok ? 'mesocycleDistribution.restablecio'.trParams({'a': '${c.label}'}) : result.error!,
         error: !result.ok, success: result.ok);
   }
 
   Future<void> _save() async {
     final invalid = _dirty.where((t) => _total(t) != 100).toList();
     if (invalid.isNotEmpty) {
-      showMacroSnack(context, 'Los porcentajes de ${invalid.map((t) => t.label).join(', ')} deben sumar 100%.',
+      showMacroSnack(context, 'mds.debenSumar'.trParams({'a': invalid.map((t) => t.label).join(', ')}),
           error: true);
       return;
     }
@@ -136,16 +137,14 @@ class _MesocycleDistributionScreenState extends State<MesocycleDistributionScree
         builder: (ctx) => AlertDialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
           icon: Icon(Icons.sync_alt_rounded, color: AppColors.primary, size: 30),
-          title: const Text('¿Dónde aplicarla?'),
+          title: Text('mesocycleDistribution.dondeAplicarla'.tr),
           content: Text(
-            'La nueva distribución se usará en los macrociclos que crees de ahora en adelante.\n\n'
-            '¿Quieres aplicarla también a tus ${mine.length} macrociclo(s) de este equipo? '
-            'Se reemplazarán los porcentajes de sus semanas según el tipo de mesociclo.',
+            'mesocycleDistribution.nuevaDistribucionUsaraMacrociclo'.trParams({'a': '${mine.length}'}),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Cancelar')),
-            TextButton(onPressed: () => Navigator.of(ctx).pop('new'), child: const Text('Solo nuevos')),
-            AppButton.primary(onPressed: () => Navigator.of(ctx).pop('all'), child: const Text('Aplicar a todos')),
+            TextButton(onPressed: () => Navigator.of(ctx).pop(), child: Text('comun.cancelar'.tr)),
+            TextButton(onPressed: () => Navigator.of(ctx).pop('new'), child: Text('mesocycleDistribution.soloNuevos'.tr)),
+            AppButton.primary(onPressed: () => Navigator.of(ctx).pop('all'), child: Text('mesocycleDistribution.aplicarTodos'.tr)),
           ],
         ),
       );
@@ -175,7 +174,7 @@ class _MesocycleDistributionScreenState extends State<MesocycleDistributionScree
       final teamId = context.read<TeamProvider>().selectedTeam?.teamId;
       context.read<MacrocycleProvider>().loadMacrocycles(teamId: teamId);
     }
-    showMacroSnack(context, result.ok ? (result.message ?? 'Distribución guardada') : result.error!,
+    showMacroSnack(context, result.ok ? (result.message ?? 'mesocycleDistribution.distribucionGuardada'.tr) : result.error!,
         error: !result.ok, success: result.ok);
   }
 
@@ -184,14 +183,14 @@ class _MesocycleDistributionScreenState extends State<MesocycleDistributionScree
     final leave = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Cambios sin guardar'),
-        content: const Text('¿Salir sin guardar los porcentajes?'),
+        title: Text('communityProfileEdit.cambiosSinGuardar'.tr),
+        content: Text('mesocycleDistribution.salirSinGuardarPorcentajes'.tr),
         actions: [
-          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('Seguir editando')),
+          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text('communityProfileEdit.seguirEditando'.tr)),
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(true),
             style: TextButton.styleFrom(foregroundColor: AppColors.error),
-            child: const Text('Salir'),
+            child: Text('changePassword.salir'.tr),
           ),
         ],
       ),
@@ -215,13 +214,13 @@ class _MesocycleDistributionScreenState extends State<MesocycleDistributionScree
           backgroundColor: AppColors.surface,
           elevation: AppElevation.none,
           scrolledUnderElevation: 1,
-          leading: IconButton(tooltip: 'Volver',
+          leading: IconButton(tooltip: 'bn.volver'.tr,
             icon: Icon(Icons.arrow_back_ios_new_rounded, size: 18, color: AppColors.textSecondary),
             onPressed: () async {
               if (await _confirmLeave() && context.mounted) Navigator.of(context).pop();
             },
           ),
-          title: const Text('Distribución por mesociclo', style: AppTextStyles.titleLarge),
+          title: Text('macrocycleDetail.distribucionPorMesociclo'.tr, style: AppTextStyles.titleLarge),
           centerTitle: true,
         ),
         body: Column(
@@ -246,7 +245,7 @@ class _MesocycleDistributionScreenState extends State<MesocycleDistributionScree
             const SizedBox(height: AppSpace.s12),
             Text(_error!, textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
             const SizedBox(height: AppSpace.s12),
-            AppButton.secondary(onPressed: _load, child: const Text('Reintentar')),
+            AppButton.secondary(onPressed: _load, child: Text('ic.reintentar'.tr)),
           ]),
         ),
       );
@@ -259,16 +258,16 @@ class _MesocycleDistributionScreenState extends State<MesocycleDistributionScree
         padding: EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s16, AppSpace.s16, AppSpace.s32 + MediaQuery.of(context).padding.bottom),
         children: [
           MacroHeader(
-            title: 'Distribución por mesociclo',
-            subtitle: 'Define el porcentaje de cada componente del entrenamiento según el tipo de mesociclo.',
+            title: 'macrocycleDetail.distribucionPorMesociclo'.tr,
+            subtitle: 'mesocycleDistribution.definePorcentajeCadaComponente'.tr,
             icon: Icons.tune_rounded,
             chips: [
               MacroHeaderChip(
                 icon: Icons.check_circle_outline_rounded,
-                label: '$defined de ${_configs.length} definidos',
+                label: 'mesocycleDistribution.definidos'.trParams({'a': '$defined', 'b': '${_configs.length}'}),
                 highlight: defined > 0,
               ),
-              const MacroHeaderChip(icon: Icons.table_view_outlined, label: 'Se refleja en el Excel'),
+              MacroHeaderChip(icon: Icons.table_view_outlined, label: 'mesocycleDistribution.reflejaExcel'.tr),
             ],
           ),
           const SizedBox(height: AppSpace.s12),
@@ -285,9 +284,7 @@ class _MesocycleDistributionScreenState extends State<MesocycleDistributionScree
                 SizedBox(width: AppSpace.s8),
                 Expanded(
                   child: Text(
-                    'Cada semana de tus macrociclos toma los porcentajes del tipo de mesociclo al que pertenece. '
-                    'Los tipos que no definas siguen usando la distribución de su tipo de microciclo. '
-                    'Los macrociclos nuevos la usan automáticamente; a los existentes puedes aplicarla al guardar o desde su detalle.',
+                    'mesocycleDistribution.cadaSemanaTusMacrociclos'.tr,
                     style: TextStyle(fontSize: AppType.label, color: AppColors.primaryStrong, height: 1.4),
                   ),
                 ),
@@ -330,12 +327,12 @@ class _MesocycleDistributionScreenState extends State<MesocycleDistributionScree
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Mesociclo ${c.label.toLowerCase()}',
+                    Text('mesocycleDistribution.mesociclo'.trParams({'a': '${c.label.toLowerCase()}'}),
                         style: TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.bold, color: AppColors.textStrong)),
                     const SizedBox(height: AppSpace.s4),
                     Wrap(spacing: AppSpace.s6, children: [
                       if (dirty)
-                        MacroTag(label: 'SIN GUARDAR', color: AppColors.warning, icon: Icons.edit_outlined)
+                        MacroTag(label: 'mesocycleDistribution.sinGuardar'.tr, color: AppColors.warning, icon: Icons.edit_outlined)
                       else if (c.isCustom)
                         MacroTag(label: 'DEFINIDO', color: AppColors.success, icon: Icons.check_rounded)
                       else
@@ -347,7 +344,7 @@ class _MesocycleDistributionScreenState extends State<MesocycleDistributionScree
               if (c.isCustom && !dirty)
                 TextButton(
                   onPressed: _saving ? null : () => _reset(c),
-                  child: const Text('Restablecer'),
+                  child: Text('mesocycleDistribution.restablecer2'.tr),
                 ),
             ],
           ),
@@ -385,7 +382,7 @@ class _MesocycleDistributionScreenState extends State<MesocycleDistributionScree
               const SizedBox(width: AppSpace.s8),
               Expanded(
                 child: Text(
-                  valid ? 'Total' : (total > 100 ? 'Sobran ${total - 100}%' : 'Faltan ${100 - total}%'),
+                  valid ? 'st.total'.tr : (total > 100 ? 'mds.sobran'.trParams({'a': '${total - 100}'}) : 'mds.faltan'.trParams({'a': '${100 - total}'})),
                   style: TextStyle(
                       fontWeight: FontWeight.w600, fontSize: AppType.label, color: valid ? AppColors.success : AppColors.error),
                 ),
@@ -483,8 +480,8 @@ class _MesocycleDistributionScreenState extends State<MesocycleDistributionScree
           Expanded(
             child: Text(
               invalid > 0
-                  ? '$invalid tipo(s) no suman 100%'
-                  : '${_dirty.length} tipo(s) con cambios',
+                  ? 'mesocycleDistribution.tipoSNoSuman'.trParams({'a': '$invalid'})
+                  : 'mesocycleDistribution.tipoSConCambios'.trParams({'a': '${_dirty.length}'}),
               style: TextStyle(
                   fontSize: AppType.bodySm,
                   fontWeight: FontWeight.w600,
@@ -493,10 +490,10 @@ class _MesocycleDistributionScreenState extends State<MesocycleDistributionScree
           ),
           TextButton(
             onPressed: _saving ? null : () => setState(() => _apply(_configs)),
-            child: const Text('Descartar'),
+            child: Text('ps.descartar'.tr),
           ),
           const SizedBox(width: AppSpace.s6),
-          AppButton.primary(onPressed: _saving || invalid > 0 ? null : _save, icon: const Icon(Icons.save_outlined, size: 18), child: const Text('Guardar')),
+          AppButton.primary(onPressed: _saving || invalid > 0 ? null : _save, icon: const Icon(Icons.save_outlined, size: 18), child: Text('comun.guardar'.tr)),
         ],
       ),
     );

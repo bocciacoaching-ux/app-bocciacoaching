@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -113,9 +114,9 @@ class MesocycleDistributionService {
           message: body['message']?.toString(),
         );
       }
-      return MesoDistributionResult.fail(_error(body, 'No se pudo aplicar la distribución.'));
+      return MesoDistributionResult.fail(_error(body, 'mesocycleDistribution.noPudoAplicarDistribucion'.tr));
     } catch (e) {
-      return const MesoDistributionResult.fail('No se pudo conectar con el servidor.');
+      return MesoDistributionResult.fail('mesocycleDistribution.noPudoConectarCon'.tr);
     }
   }
 
@@ -133,11 +134,11 @@ class MesocycleDistributionService {
           message: body['message']?.toString(),
         );
       }
-      return MesoDistributionResult.fail(_error(body, 'No se pudo completar la operación.'));
+      return MesoDistributionResult.fail(_error(body, 'supportTicket.noPudoCompletarOperacion2'.tr));
     } catch (e) {
       debugPrint('[MesoDistribution] $e');
-      return const MesoDistributionResult.fail(
-          'No se pudo conectar con el servidor. Revisa tu conexión.');
+      return MesoDistributionResult.fail(
+          'teamHome.noPudoConectarCon'.tr);
     }
   }
 

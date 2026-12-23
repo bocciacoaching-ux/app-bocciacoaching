@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/services/session_schedule_service.dart';
@@ -5,13 +6,13 @@ import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/app_notice.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../shared/widgets/app_button.dart';
+import '../../../core/i18n/i18n_dates.dart';
 
 enum SessionScheduleMode { copy, move }
 
-const _weekdays = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
-const _months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
-String scheduleDateLabel(DateTime d) => '${_weekdays[d.weekday - 1]} ${d.day} ${_months[d.month - 1]} ${d.year}';
+
+String scheduleDateLabel(DateTime d) => '${diaEnFrase(d.weekday)} ${fechaCorta(d)}';
 
 /// Abre "Copiar sesión" o "Mover sesión". Devuelve true si se copió o movió.
 Future<bool> showSessionScheduleSheet(BuildContext context, String sessionId, SessionScheduleMode mode) async {
@@ -89,7 +90,7 @@ class _ScheduleFormState extends State<_ScheduleForm> {
       initialDate: initial,
       firstDate: o.today,
       lastDate: last,
-      helpText: _copy ? 'Copiar al día' : 'Mover al día',
+      helpText: _copy ? 'sessionSchedule.copiarDia'.tr : 'sessionSchedule.moverDia'.tr,
     );
     if (picked != null) setState(() => _date = DateTime(picked.year, picked.month, picked.day));
   }
@@ -102,7 +103,7 @@ class _ScheduleFormState extends State<_ScheduleForm> {
           (current != null && current.length == 2
               ? TimeOfDay(hour: int.tryParse(current[0]) ?? 8, minute: int.tryParse(current[1]) ?? 0)
               : const TimeOfDay(hour: 8, minute: 0)),
-      helpText: 'Hora de la sesión',
+      helpText: 'microPlanner.horaSesion'.tr,
       builder: (ctx, child) => MediaQuery(
         data: MediaQuery.of(ctx).copyWith(alwaysUse24HourFormat: true),
         child: child!,
@@ -114,8 +115,8 @@ class _ScheduleFormState extends State<_ScheduleForm> {
   Future<void> _submit() async {
     final o = _opt!;
     final date = _date;
-    if (date == null) return setState(() => _error = 'Elige el día.');
-    if (_copy && _athletes.isEmpty) return setState(() => _error = 'Elige al menos un atleta.');
+    if (date == null) return setState(() => _error = 'sessionSchedule.eligeDia'.tr);
+    if (_copy && _athletes.isEmpty) return setState(() => _error = 'sessionSchedule.eligeMenosAtleta'.tr);
     setState(() {
       _saving = true;
       _error = null;
@@ -134,8 +135,8 @@ class _ScheduleFormState extends State<_ScheduleForm> {
       final skipped = r.data!.skipped;
       ScaffoldMessenger.of(context).showSnackBar(AppNotice.snackBar(
         [
-          r.data!.created == 1 ? 'Sesión copiada al ${scheduleDateLabel(date)}.' : 'Sesión copiada a ${r.data!.created} atletas.',
-          if (skipped.isNotEmpty) 'No se copió a: ${skipped.join(' ')}',
+          r.data!.created == 1 ? 'sessionSchedule.sesionCopiada'.trParams({'a': '${scheduleDateLabel(date)}'}) : 'sessionSchedule.sesionCopiadaAtletas'.trParams({'a': '${r.data!.created}'}),
+          if (skipped.isNotEmpty) 'ssh.noCopio'.trParams({'a': skipped.join(' ')}),
         ].join(' '),
         type: skipped.isEmpty ? NoticeType.success : NoticeType.warning,
       ));
@@ -150,7 +151,7 @@ class _ScheduleFormState extends State<_ScheduleForm> {
         return;
       }
       ScaffoldMessenger.of(context).showSnackBar(
-          AppNotice.snackBar('Sesión movida al ${scheduleDateLabel(date)}.', type: NoticeType.success));
+          AppNotice.snackBar('sessionSchedule.sesionMovida'.trParams({'a': '${scheduleDateLabel(date)}'}), type: NoticeType.success));
     }
     if (mounted) Navigator.of(context).pop(true);
   }
@@ -158,7 +159,7 @@ class _ScheduleFormState extends State<_ScheduleForm> {
   @override
   Widget build(BuildContext context) {
     final o = _opt;
-    final title = _copy ? 'Copiar sesión' : 'Mover sesión';
+    final title = _copy ? 'sessionSchedule.copiarSesion'.tr : 'sessionSchedule.moverSesion'.tr;
     Widget content;
     if (o == null) {
       content = Padding(
@@ -173,15 +174,15 @@ class _ScheduleFormState extends State<_ScheduleForm> {
       content = Padding(
         padding: EdgeInsets.symmetric(vertical: AppSpace.s16),
         child: Text(
-          'Esta sesión ya se inició, así que no se puede mover de día. Puedes copiarla a otro día.',
+          'sessionSchedule.estaSesionYaInicio'.tr,
           style: TextStyle(color: AppColors.textSecondary, height: 1.4),
         ),
       );
     } else {
-      final sameTime = o.scheduledTime == null ? 'Sin hora' : 'Misma hora (${o.scheduledTime})';
+      final sameTime = o.scheduledTime == null ? 'ag.sinHora'.tr : 'ssh.mismaHora'.trParams({'a': o.scheduledTime!});
       content = Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
         Text(
-          'Sesión del ${scheduleDateLabel(o.date)}${o.scheduledTime == null ? '' : ' a las ${o.scheduledTime}'} · ${o.athleteName}',
+          '${'tp.sesionDel'.trParams({'a': scheduleDateLabel(o.date)})}${o.scheduledTime == null ? '' : ' · ${o.scheduledTime}'} · ${o.athleteName}',
           style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary),
         ),
         const SizedBox(height: AppSpace.s12),
@@ -189,7 +190,7 @@ class _ScheduleFormState extends State<_ScheduleForm> {
           onPressed: _saving ? null : _pickDate,
           style: OutlinedButton.styleFrom(minimumSize: const Size(48, 52), alignment: Alignment.centerLeft),
           icon: const Icon(Icons.event_outlined),
-          label: Text(_date == null ? (_copy ? 'Elegir el día de la copia' : 'Elegir el nuevo día') : scheduleDateLabel(_date!)),
+          label: Text(_date == null ? (_copy ? 'sessionSchedule.elegirDiaCopia'.tr : 'sessionSchedule.elegirNuevoDia'.tr) : scheduleDateLabel(_date!)),
         ),
         const SizedBox(height: AppSpace.s8),
         Wrap(spacing: AppSpace.s8, runSpacing: AppSpace.s8, children: [
@@ -200,16 +201,16 @@ class _ScheduleFormState extends State<_ScheduleForm> {
           ),
           ChoiceChip(
             avatar: const Icon(Icons.schedule_rounded, size: 18),
-            label: Text(_time == null ? 'Otra hora' : 'A las ${_hhmm(_time!)}'),
+            label: Text(_time == null ? 'sessionSchedule.otraHora'.tr : 'sessionSchedule.aLas'.trParams({'a': '${_hhmm(_time!)}'})),
             selected: _time != null,
             onSelected: _saving ? null : (_) => _pickTime(),
           ),
         ]),
         if (_copy) ...[
           const SizedBox(height: AppSpace.s16),
-          const Text('Para quién', style: TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w700)),
+          Text('bankExerciseForm.paraQuien'.tr, style: TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w700)),
           const SizedBox(height: AppSpace.s2),
-          Text('La copia va a la semana planificada de cada atleta que contiene ese día.',
+          Text('sessionSchedule.copiaVaSemanaPlanificada'.tr,
               style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
           const SizedBox(height: AppSpace.s6),
           for (final a in o.athletes)
@@ -221,22 +222,22 @@ class _ScheduleFormState extends State<_ScheduleForm> {
               onChanged: _saving
                   ? null
                   : (v) => setState(() => v == true ? _athletes.add(a.id) : _athletes.remove(a.id)),
-              title: Text(a.id == o.athleteId ? '${a.name} (atleta de esta sesión)' : a.name),
+              title: Text(a.id == o.athleteId ? 'sessionSchedule.atletaEstaSesion'.trParams({'a': '${a.name}'}) : a.name),
               subtitle: Text(
                 _date != null && !a.covers(_date!)
-                    ? 'Sin semana planificada ese día'
-                    : 'Plan hasta el ${a.to.day} ${_months[a.to.month - 1]} ${a.to.year}',
+                    ? 'sessionSchedule.sinSemanaPlanificadaEse'.tr
+                    : 'ssh.planHasta'.trParams({'a': fechaCorta(a.to)}),
                 style: TextStyle(
                     fontSize: AppType.label, color: _date != null && !a.covers(_date!) ? AppColors.error : AppColors.textSecondary),
               ),
             ),
           if (o.athletes.isEmpty)
-            Text('No hay atletas con semanas planificadas desde hoy.',
+            Text('sessionSchedule.noHayAtletasCon'.tr,
                 style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
         ] else ...[
           const SizedBox(height: AppSpace.s12),
           Text(
-            'Se puede mover mientras no se haya iniciado. El atleta recibe un aviso con la nueva fecha.',
+            'sessionSchedule.puedeMoverMientrasNo'.tr,
             style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
           ),
         ],
@@ -262,12 +263,12 @@ class _ScheduleFormState extends State<_ScheduleForm> {
         Row(mainAxisAlignment: MainAxisAlignment.end, children: [
           TextButton(
               onPressed: _saving ? null : () => Navigator.of(context).pop(false),
-              child: Text(canSubmit || _saving ? 'Cancelar' : 'Cerrar')),
+              child: Text(canSubmit || _saving ? 'comun.cancelar'.tr : 'comun.cerrar'.tr)),
           if (o != null && (_copy || o.canMove)) ...[
             const SizedBox(width: AppSpace.s8),
             AppButton.primary(onPressed: canSubmit ? _submit : null, size: AppButtonSize.sm, child: _saving
                   ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                  : Text(_copy ? 'Copiar' : 'Mover')),
+                  : Text(_copy ? 'planPayment.copiar'.tr : 'playEditor.mover'.tr)),
           ],
         ]),
       ]),

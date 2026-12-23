@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 /// Evento dentro de un macrociclo (competencias, concentraciones, campus, etc.).
 ///
 /// Ajustado al swagger: macrocycleEventId es String (coincide con
@@ -115,13 +116,13 @@ class MacrocycleEvent {
 
 /// Alcance de un evento.
 enum EventLevel {
-  local('Local'),
-  regional('Regional'),
-  nacional('Nacional'),
-  internacional('Internacional');
+  local,
+  regional,
+  nacional,
+  internacional;
 
-  final String label;
-  const EventLevel(this.label);
+  /// Nombre en el idioma de la app.
+  String get label => 'evLevel.$name'.tr;
 
   /// Nivel a partir del texto de la API (null si no tiene).
   static EventLevel? parse(String? value) {
@@ -140,17 +141,17 @@ enum EventLevel {
 
 /// Tipos de evento en el macrociclo.
 enum EventType {
-  competencia('Competencia'),
-  concentracion('Concentración'),
-  campus('Campus'),
-  evaluacion('Evaluación'),
-  descanso('Descanso'),
-  controlTecnico('Control técnico'),
-  intercambio('Intercambio'),
-  otro('Otro');
+  competencia,
+  concentracion,
+  campus,
+  evaluacion,
+  descanso,
+  controlTecnico,
+  intercambio,
+  otro;
 
-  final String label;
-  const EventType(this.label);
+  /// Nombre en el idioma de la app.
+  String get label => 'evType.$name'.tr;
 
   /// Tipo a partir del texto de la API; los desconocidos quedan como "otro".
   static EventType parse(String? value) {

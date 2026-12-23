@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import '../../core/constants/app_constants.dart';
 import 'athlete_sizes.dart';
 import 'geo.dart';
@@ -224,7 +225,7 @@ class UserSession {
     final userId = str('userId');
     final rolId = str('rolId');
     if (userId == null || rolId == null) {
-      throw const FormatException('Sesión de usuario incompleta');
+      throw FormatException('userSession.sesionUsuarioIncompleta'.tr);
     }
 
     return UserSession(

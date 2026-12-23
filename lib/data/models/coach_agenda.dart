@@ -2,6 +2,7 @@
 /// las sesiones que programó a sus atletas.
 library;
 
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
@@ -15,18 +16,20 @@ DateTime dayOnly(DateTime d) => DateTime(d.year, d.month, d.day);
 
 /// Tipos de actividad del entrenador.
 enum ActivityType {
-  reunion('reunion', 'Reunión', Icons.groups_2_outlined),
-  viaje('viaje', 'Viaje', Icons.flight_takeoff_rounded),
-  competencia('competencia', 'Competencia', Icons.emoji_events_outlined),
-  administrativo('administrativo', 'Administrativo', Icons.folder_open_outlined),
-  formacion('formacion', 'Formación', Icons.school_outlined),
-  personal('personal', 'Personal', Icons.person_outline_rounded),
-  otro('otro', 'Otro', Icons.event_note_outlined);
+  reunion('reunion', Icons.groups_2_outlined),
+  viaje('viaje', Icons.flight_takeoff_rounded),
+  competencia('competencia', Icons.emoji_events_outlined),
+  administrativo('administrativo', Icons.folder_open_outlined),
+  formacion('formacion', Icons.school_outlined),
+  personal('personal', Icons.person_outline_rounded),
+  otro('otro', Icons.event_note_outlined);
 
   final String key;
-  final String label;
   final IconData icon;
-  const ActivityType(this.key, this.label, this.icon);
+  const ActivityType(this.key, this.icon);
+
+  /// Nombre en el idioma de la app.
+  String get label => 'actType.$key'.tr;
 
   Color get color => switch (this) {
         ActivityType.reunion => AppColors.primary,
@@ -153,12 +156,12 @@ class AgendaSession {
   bool get cancelled => statusKey == 'cancelada';
 
   (String, Color, IconData) get statusInfo => isDone
-      ? ('Realizada', AppColors.success, Icons.check_circle_rounded)
+      ? ('comp.estado.done'.tr, AppColors.success, Icons.check_circle_rounded)
       : inProgress
-          ? ('En curso', AppColors.inProgress, Icons.timelapse_rounded)
+          ? ('ic.enCurso'.tr, AppColors.inProgress, Icons.timelapse_rounded)
           : cancelled
-              ? ('Cancelada', AppColors.error, Icons.cancel_outlined)
-              : ('Programada', AppColors.primary, Icons.event_available_rounded);
+              ? ('ic.estCancelada'.tr, AppColors.error, Icons.cancel_outlined)
+              : ('ic.estProgramada'.tr, AppColors.primary, Icons.event_available_rounded);
 
   factory AgendaSession.fromJson(Map<String, dynamic> j) => AgendaSession(
         id: _s(j['trainingSessionId']),

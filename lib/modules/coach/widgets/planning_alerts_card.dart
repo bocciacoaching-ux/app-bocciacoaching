@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
@@ -15,10 +16,10 @@ import '../../../shared/widgets/app_button.dart';
     };
 
 String componentLabel(String key) => switch (key) {
-      'propulsion' => 'Propulsión',
+      'propulsion' => 'bankExerciseForm.propulsion'.tr,
       'saremas' => 'SAREMAS+',
       '2x1' => '2x1',
-      'escenarios' => 'Escenarios de juego',
+      'escenarios' => 'trainingSessionDetail.escenariosJuego'.tr,
       _ => key,
     };
 
@@ -74,11 +75,11 @@ class _PlanningAlertsCardState extends State<PlanningAlertsCard> {
           const SizedBox(width: AppSpace.s8),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Alertas para planificar a $first',
+              Text('planningAlerts.alertasParaPlanificar'.trParams({'a': '$first'}),
                   style: TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w800, color: AppColors.primaryStrong)),
               Text(
                 list.isEmpty
-                    ? 'Sin alertas: bienestar y evaluaciones en orden.'
+                    ? 'planningAlerts.sinAlertasBienestarEvaluaciones'.tr
                     : [
                         if (critical > 0) '$critical ${critical == 1 ? 'crítica' : 'críticas'}',
                         if (warnings > 0) '$warnings ${warnings == 1 ? 'aviso' : 'avisos'}',
@@ -99,7 +100,7 @@ class _PlanningAlertsCardState extends State<PlanningAlertsCard> {
               child: TextButton.icon(
                 onPressed: () => setState(() => _expanded = !_expanded),
                 icon: Icon(_expanded ? Icons.expand_less_rounded : Icons.expand_more_rounded, size: 18),
-                label: Text(_expanded ? 'Ver menos' : 'Ver las ${list.length} alertas'),
+                label: Text(_expanded ? 'athleteReadiness.verMenos'.tr : 'planningAlerts.verAlertas'.trParams({'a': '${list.length}'})),
               ),
             ),
         ],
@@ -111,8 +112,8 @@ class _PlanningAlertsCardState extends State<PlanningAlertsCard> {
                 icon: Icons.trending_down_rounded,
                 color: AppColors.warning,
                 label: widget.onApplyLoad == null
-                    ? 'Volumen ajustado al ${(a.suggestedLoadFactor * 100).round()} %'
-                    : 'Bajar volumen al ${(a.suggestedLoadFactor * 100).round()} %',
+                    ? 'planningAlerts.volumenAjustado'.trParams({'a': '${(a.suggestedLoadFactor * 100).round()}'})
+                    : 'planningAlerts.bajarVolumen'.trParams({'a': '${(a.suggestedLoadFactor * 100).round()}'}),
                 onPressed: widget.onApplyLoad,
               ),
             if (a.focusComponents.isNotEmpty)
@@ -120,8 +121,8 @@ class _PlanningAlertsCardState extends State<PlanningAlertsCard> {
                 icon: Icons.center_focus_strong_rounded,
                 color: AppColors.chart3,
                 label: widget.onApplyFocus == null
-                    ? 'Se reforzó ${a.focusComponents.map(componentLabel).join(' y ')}'
-                    : 'Reforzar ${a.focusComponents.map(componentLabel).join(' y ')}',
+                    ? 'pac.seReforzo'.trParams({'a': a.focusComponents.map(componentLabel).join(' ${'tw.y'.tr} ')})
+                    : 'pac.reforzar'.trParams({'a': a.focusComponents.map(componentLabel).join(' ${'tw.y'.tr} ')}),
                 onPressed: widget.onApplyFocus,
               ),
           ]),
@@ -138,18 +139,18 @@ class _ReadinessBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (color, label) = switch ((readiness.level ?? '').toLowerCase()) {
-      'red' => (AppColors.readinessRed, 'Rojo'),
-      'yellow' => (AppColors.readinessAmber, 'Amarillo'),
-      'green' => (AppColors.readinessGreen, 'Verde'),
+      'red' => (AppColors.readinessRed, 'rs.rojo'.tr),
+      'yellow' => (AppColors.readinessAmber, 'rs.amarillo'.tr),
+      'green' => (AppColors.readinessGreen, 'rs.verde'.tr),
       _ => (AppColors.iconMuted, '—'),
     };
     final when = readiness.daysAgo == 0
         ? 'hoy'
         : readiness.daysAgo == 1
             ? 'ayer'
-            : 'hace ${readiness.daysAgo} d';
+            : 'pac.haceD'.trParams({'a': '${readiness.daysAgo}'});
     return Tooltip(
-      message: 'Bienestar (McLean) $when: ${readiness.totalScore}/25',
+      message: 'planningAlerts.bienestarMclean25'.trParams({'a': '$when', 'b': '${readiness.totalScore}'}),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s6),
         decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(AppRadius.xl)),
@@ -247,21 +248,21 @@ class MacroLoadCard extends StatelessWidget {
         Row(children: [
           Icon(Icons.calendar_month_rounded, color: AppColors.primary, size: 18),
           const SizedBox(width: AppSpace.s8),
-          const Expanded(
-            child: Text('Cargas planificadas en el macrociclo',
+          Expanded(
+            child: Text('planningAlerts.cargasPlanificadasMacrociclo'.tr,
                 style: TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.body)),
           ),
           MacroTag(
-            label: load.matches ? 'Coincide con el macro' : 'Reparto del macro',
+            label: load.matches ? 'planningAlerts.coincideConMacro'.tr : 'planningAlerts.repartoMacro'.tr,
             color: load.matches ? AppColors.success : AppColors.warning,
             icon: load.matches ? Icons.check_circle_outline_rounded : Icons.timer_outlined,
           ),
         ]),
         const SizedBox(height: AppSpace.s4),
         Text(
-          'Sesión al 100 %: ${load.sessionMinutes} min'
-          '${load.throws == null ? '' : ' · ${load.throws} lanzamientos'}'
-          '${load.secondsPerBall == null ? '' : ' (${load.secondsPerBall!.toStringAsFixed(1)} s por bola)'}',
+          'pac.sesion100'.trParams({'a': '${load.sessionMinutes}'}) +
+              (load.throws == null ? '' : ' · ${'microPlanner.lanzamientos'.trParams({'a': '${load.throws}'})}') +
+              (load.secondsPerBall == null ? '' : ' (${'pac.sPorBola'.trParams({'a': load.secondsPerBall!.toStringAsFixed(1)})})'),
           style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
         ),
         const SizedBox(height: AppSpace.s8),
@@ -278,7 +279,7 @@ class MacroLoadCard extends StatelessWidget {
 
   Widget _itemRow(MicroPlanMacroItem item, Color color, int? planned, double? dayPercent) {
     final macroValue = item.isThrows && item.throws != null
-        ? '${item.throws} lanz.'
+        ? 'sty.lanz'.trParams({'a': '${item.throws}'})
         : item.minutes != null
             ? '${item.minutes} min'
             : '—';
@@ -321,7 +322,7 @@ class MacroLoadCard extends StatelessWidget {
               Icon(ok ? Icons.check_circle_rounded : Icons.error_outline_rounded,
                   size: 14, color: ok ? AppColors.success : AppColors.warning),
               const SizedBox(width: AppSpace.s2),
-              Text('Día: $planned',
+              Text('planningAlerts.dia'.trParams({'a': '$planned'}),
                   style: TextStyle(fontSize: AppType.label, color: ok ? AppColors.success : AppColors.warning, fontWeight: FontWeight.w700)),
             ]),
           ),

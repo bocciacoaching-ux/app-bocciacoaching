@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
@@ -35,7 +36,7 @@ class CoachAgendaService {
           showErrorNotices: false,
         ),
         (d) => CoachAgenda.fromJson(d as Map<String, dynamic>),
-        'No se pudo cargar la agenda.',
+        'coachAgenda.noPudoCargarAgenda'.tr,
       );
 
   Future<AgendaResult<CoachActivity>> save(CoachActivity a) => _call(
@@ -44,13 +45,13 @@ class CoachAgendaService {
             : HttpLogger.put(Uri.parse('$_base/activities/${a.id}'),
                 headers: _json, body: jsonEncode(a.toJson()), showErrorNotices: false),
         (d) => CoachActivity.fromJson(d as Map<String, dynamic>),
-        'No se pudo guardar la actividad.',
+        'coachAgenda.noPudoGuardarActividad'.tr,
       );
 
   Future<AgendaResult<bool>> delete(String id) => _call(
         () => HttpLogger.delete(Uri.parse('$_base/activities/$id'), headers: _json, showErrorNotices: false),
         (_) => true,
-        'No se pudo eliminar la actividad.',
+        'coachAgenda.noPudoEliminarActividad'.tr,
       );
 
   Future<AgendaResult<T>> _call<T>(
@@ -66,11 +67,11 @@ class CoachAgendaService {
         return AgendaResult(data: parse(body['data']));
       }
       if ((res.statusCode == 404 && message == null) || res.statusCode == 405) {
-        return const AgendaResult(error: 'El servidor aún no tiene la agenda del entrenador. Despliega la API.');
+        return AgendaResult(error: 'coachAgenda.servidorAunNoTiene'.tr);
       }
       return AgendaResult(error: message ?? fallback);
     } catch (_) {
-      return const AgendaResult(error: 'Sin conexión con el servidor. Revisa tu internet.');
+      return AgendaResult(error: 'profileVerification.sinConexionConServidor'.tr);
     }
   }
 }

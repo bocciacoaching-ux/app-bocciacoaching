@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
@@ -25,33 +26,33 @@ class MacroCollabService {
   Future<CollabResult<MacroCollab>> get(String macroId) => _call(
         () => HttpLogger.get(Uri.parse('$_base/$macroId/collab'), showErrorNotices: false),
         (d) => MacroCollab.fromJson(d as Map<String, dynamic>),
-        'No se pudo cargar el macro compartido.',
+        'macroCollab.noPudoCargarMacro'.tr,
       );
 
   Future<CollabResult<List<ChangeRequest>>> requests(String macroId) => _call(
         () => HttpLogger.get(Uri.parse('$_base/$macroId/change-requests'), showErrorNotices: false),
         (d) => (d as List).whereType<Map<String, dynamic>>().map(ChangeRequest.fromJson).toList(),
-        'No se pudieron cargar las solicitudes.',
+        'macroCollab.noPudieronCargarSolicitudes'.tr,
       );
 
   Future<CollabResult<ChangeRequest>> createRequest(String macroId, Map<String, dynamic> body) => _call(
         () => HttpLogger.post(Uri.parse('$_base/$macroId/change-requests'),
             headers: _json, showErrorNotices: false, body: jsonEncode(body)),
         (d) => ChangeRequest.fromJson(d as Map<String, dynamic>),
-        'No se pudo enviar la solicitud.',
+        'dataShare.noPudoEnviarSolicitud'.tr,
       );
 
   Future<CollabResult<ChangeRequest>> decide(String requestId, {required bool accept, String? note}) => _call(
         () => HttpLogger.post(Uri.parse('$_base/change-requests/$requestId/decide'),
             headers: _json, showErrorNotices: false, body: jsonEncode({'accept': accept, 'note': note})),
         (d) => ChangeRequest.fromJson(d as Map<String, dynamic>),
-        'No se pudo registrar la decisión.',
+        'macroCollab.noPudoRegistrarDecision'.tr,
       );
 
   Future<CollabResult<bool>> cancelRequest(String requestId) => _call(
         () => HttpLogger.delete(Uri.parse('$_base/change-requests/$requestId'), showErrorNotices: false),
         (_) => true,
-        'No se pudo retirar la solicitud.',
+        'macroCollab.noPudoRetirarSolicitud'.tr,
       );
 
   /// Mensajes del chat. Con [after] y [wait] la API espera (hasta 25 s) a que
@@ -65,7 +66,7 @@ class MacroCollabService {
       () => HttpLogger.get(Uri.parse('$_base/$macroId/comments').replace(queryParameters: q.isEmpty ? null : q),
           showErrorNotices: false),
       (d) => MacroCommentsPage.fromJson(d as Map<String, dynamic>),
-      'No se pudo cargar el chat.',
+      'macroCollab.noPudoCargarChat'.tr,
     );
   }
 
@@ -75,28 +76,28 @@ class MacroCollabService {
             showErrorNotices: false,
             body: jsonEncode({'text': text, 'changeRequestId': changeRequestId})),
         (d) => MacroComment.fromJson(d as Map<String, dynamic>),
-        'No se pudo enviar el mensaje.',
+        'ticketDetail.noPudoEnviarMensaje'.tr,
       );
 
   Future<CollabResult<MacroCollab>> offerEdit(String macroId, String toCoachId) => _call(
         () => HttpLogger.post(Uri.parse('$_base/$macroId/transfer'),
             headers: _json, showErrorNotices: false, body: jsonEncode({'toCoachId': toCoachId})),
         (d) => MacroCollab.fromJson(d as Map<String, dynamic>),
-        'No se pudo ofrecer la edición.',
+        'macroCollab.noPudoOfrecerEdicion'.tr,
       );
 
   Future<CollabResult<MacroCollab>> respondEdit(String macroId, bool accept) => _call(
         () => HttpLogger.post(Uri.parse('$_base/$macroId/transfer/respond'),
             headers: _json, showErrorNotices: false, body: jsonEncode({'accept': accept})),
         (d) => MacroCollab.fromJson(d as Map<String, dynamic>),
-        'No se pudo responder.',
+        'macroCollab.noPudoResponder'.tr,
       );
 
   Future<CollabResult<MacroCollab>> setArchived(String macroId, bool archived) => _call(
         () => HttpLogger.post(Uri.parse('$_base/$macroId/${archived ? 'archive' : 'activate'}'),
             headers: _json, showErrorNotices: false),
         (d) => MacroCollab.fromJson(d as Map<String, dynamic>),
-        archived ? 'No se pudo archivar.' : 'No se pudo activar.',
+        archived ? 'macroCollab.noPudoArchivar'.tr : 'macroCollab.noPudoActivar'.tr,
       );
 
   Future<CollabResult<T>> _call<T>(
@@ -112,11 +113,11 @@ class MacroCollabService {
         return CollabResult(data: parse(body['data']), message: message);
       }
       if ((res.statusCode == 404 && message == null) || res.statusCode == 405) {
-        return const CollabResult(error: 'El servidor aún no tiene el macro compartido. Despliega la API.');
+        return CollabResult(error: 'macroCollab.servidorAunNoTiene'.tr);
       }
       return CollabResult(error: message ?? fallback);
     } catch (_) {
-      return const CollabResult(error: 'Sin conexión con el servidor. Revisa tu internet.');
+      return CollabResult(error: 'profileVerification.sinConexionConServidor'.tr);
     }
   }
 }

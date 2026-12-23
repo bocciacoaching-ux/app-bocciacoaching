@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -121,7 +122,7 @@ class SessionScheduleService {
   Future<ScheduleResult<SessionScheduleOptions>> options(String sessionId) => _call(
         () => HttpLogger.get(Uri.parse('${_base(sessionId)}/schedule-options'), headers: _headers, showErrorNotices: false),
         (d) => SessionScheduleOptions.fromJson(d as Map<String, dynamic>),
-        'No se pudo cargar la sesión.',
+        'trainingPlayer.noPudoCargarSesion'.tr,
       );
 
   Future<ScheduleResult<SessionCopyResult>> copy(String sessionId,
@@ -142,13 +143,13 @@ class SessionScheduleService {
             [for (final s in (m['skipped'] as List? ?? const [])) '$s'],
           );
         },
-        'No se pudo copiar la sesión.',
+        'sessionSchedule.noPudoCopiarSesion'.tr,
       );
 
   Future<ScheduleResult<bool>> move(String sessionId, {required DateTime date, String? time}) => _call(
         () => HttpLogger.post(Uri.parse('${_base(sessionId)}/move'),
             headers: _headers, body: jsonEncode({'date': day(date), if (time != null) 'scheduledTime': time}), showErrorNotices: false),
         (_) => true,
-        'No se pudo mover la sesión.',
+        'sessionSchedule.noPudoMoverSesion'.tr,
       );
 }

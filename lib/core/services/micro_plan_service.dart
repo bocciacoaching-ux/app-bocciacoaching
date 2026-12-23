@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
@@ -40,7 +41,7 @@ class MicroPlanService {
     };
     final uri = Uri.parse('$_base/microcycles/$microcycleId/plan').replace(queryParameters: query.isEmpty ? null : query);
     return _call(() => HttpLogger.get(uri, showErrorNotices: false),
-        (d) => MicroPlan.fromJson(d as Map<String, dynamic>), 'No se pudo generar el plan de la semana.');
+        (d) => MicroPlan.fromJson(d as Map<String, dynamic>), 'microPlan.noPudoGenerarPlan'.tr);
   }
 
   Future<MicroPlanResult<MicroPlanSaveResult>> save(MicroPlan plan,
@@ -61,7 +62,7 @@ class MicroPlanService {
           null,
         );
       },
-      'No se pudieron crear las sesiones.',
+      'microPlan.noPudieronCrearSesiones'.tr,
     );
   }
 
@@ -75,7 +76,7 @@ class MicroPlanService {
           ? HttpLogger.delete(uri, headers: _json, showErrorNotices: false)
           : HttpLogger.put(uri, headers: _json, showErrorNotices: false, body: jsonEncode({'kind': kind, 'note': note})),
       (d) => d is Map && d['notes'] is List ? (d['notes'] as List).map((e) => '$e').toList() : const <String>[],
-      'No se pudo marcar el día.',
+      'microPlan.noPudoMarcarDia'.tr,
     );
   }
 
@@ -91,14 +92,14 @@ class MicroPlanService {
           body: jsonEncode({'microcycleId': microcycleId, 'day': day, 'reason': reason}),
         ),
         (d) => DoubleLoadRequest.fromJson(d as Map<String, dynamic>),
-        'No se pudo enviar la solicitud.',
+        'dataShare.noPudoEnviarSolicitud'.tr,
       );
 
   /// Solicitudes recibidas (mis equipos de Selección) y enviadas por mí.
   Future<MicroPlanResult<DoubleLoadInbox>> doubleLoadInbox() => _call(
         () => HttpLogger.get(Uri.parse('$_base/double-load/requests'), showErrorNotices: false),
         (d) => DoubleLoadInbox.fromJson(d as Map<String, dynamic>),
-        'No se pudieron cargar las autorizaciones.',
+        'microPlan.noPudieronCargarAutorizaciones'.tr,
       );
 
   /// La Selección autoriza o rechaza (el rechazo lleva [note]).
@@ -111,13 +112,13 @@ class MicroPlanService {
           body: jsonEncode({'approve': approve, 'note': note}),
         ),
         (d) => DoubleLoadRequest.fromJson(d as Map<String, dynamic>),
-        'No se pudo guardar la decisión.',
+        'microPlan.noPudoGuardarDecision'.tr,
       );
 
   Future<MicroPlanResult<bool>> cancelDoubleLoad(String requestId) => _call(
         () => HttpLogger.delete(Uri.parse('$_base/double-load/requests/$requestId'), headers: _json, showErrorNotices: false),
         (_) => true,
-        'No se pudo cancelar la solicitud.',
+        'profileVerification.noPudoCancelarSolicitud'.tr,
       );
 
   /// Guarda lo que quedó en esta semana como plantilla propia de su tipo.
@@ -130,7 +131,7 @@ class MicroPlanService {
         body: jsonEncode(plan.toTemplateJson()),
       ),
       (_) => true,
-      'No se pudo guardar la plantilla.',
+      'microPlan.noPudoGuardarPlantilla'.tr,
     );
   }
 
@@ -138,13 +139,13 @@ class MicroPlanService {
     return _call(
       () => HttpLogger.delete(Uri.parse('$_base/micro-templates/$typeKey'), showErrorNotices: false),
       (_) => true,
-      'No se pudo restaurar la plantilla.',
+      'microPlan.noPudoRestaurarPlantilla'.tr,
     );
   }
 
   Future<MicroPlanResult<AthleteVpmInfo>> getVpm(String athleteId) {
     return _call(() => HttpLogger.get(Uri.parse('$_base/athletes/$athleteId/vpm'), showErrorNotices: false),
-        (d) => AthleteVpmInfo.fromJson(d as Map<String, dynamic>), 'No se pudo consultar el VPM.');
+        (d) => AthleteVpmInfo.fromJson(d as Map<String, dynamic>), 'microPlan.noPudoConsultarVpm'.tr);
   }
 
   Future<MicroPlanResult<AthleteVpmInfo>> setVpm(String athleteId, int baseVpm) {
@@ -156,7 +157,7 @@ class MicroPlanService {
         body: jsonEncode({'baseVpm': baseVpm}),
       ),
       (d) => AthleteVpmInfo.fromJson(d as Map<String, dynamic>),
-      'No se pudo guardar el VPM.',
+      'microPlan.noPudoGuardarVpm'.tr,
     );
   }
 
@@ -164,7 +165,7 @@ class MicroPlanService {
     return _call(
       () => HttpLogger.get(Uri.parse('$_base/teams/$teamId/vpm'), showErrorNotices: false),
       (d) => (d as List).whereType<Map<String, dynamic>>().map(AthleteVpmInfo.fromJson).toList(),
-      'No se pudo consultar el VPM del equipo.',
+      'microPlan.noPudoConsultarVpm2'.tr,
     );
   }
 
@@ -173,7 +174,7 @@ class MicroPlanService {
   Future<MicroPlanResult<AthleteThrowTime>> throwTime(String athleteId) => _call(
         () => HttpLogger.get(Uri.parse('$_base/athletes/$athleteId/throw-time'), showErrorNotices: false),
         (d) => AthleteThrowTime.fromJson(d as Map<String, dynamic>),
-        'No se pudo consultar la prueba de tiempo.',
+        'microPlan.noPudoConsultarPrueba'.tr,
       );
 
   Future<MicroPlanResult<AthleteThrowTime>> saveThrowTimeTest(
@@ -194,7 +195,7 @@ class MicroPlanService {
           }),
         ),
         (d) => AthleteThrowTime.fromJson(d as Map<String, dynamic>),
-        'No se pudo guardar la prueba.',
+        'microPlan.noPudoGuardarPrueba'.tr,
       );
 
   Future<MicroPlanResult<AthleteThrowTime>> saveSessionReference(
@@ -219,7 +220,7 @@ class MicroPlanService {
           }),
         ),
         (d) => AthleteThrowTime.fromJson(d as Map<String, dynamic>),
-        'No se pudo guardar la sesión de referencia.',
+        'microPlan.noPudoGuardarSesion'.tr,
       );
 
   Future<MicroPlanResult<T>> _call<T>(
@@ -235,11 +236,11 @@ class MicroPlanService {
         return MicroPlanResult(data: parse(body['data']), message: message);
       }
       if (res.statusCode == 404 && message == null || res.statusCode == 405) {
-        return const MicroPlanResult(error: 'El servidor aún no tiene la planificación de microciclos. Despliega la API.');
+        return MicroPlanResult(error: 'microPlan.servidorAunNoTiene'.tr);
       }
       return MicroPlanResult(error: message ?? fallback);
     } catch (_) {
-      return const MicroPlanResult(error: 'No se pudo conectar con el servidor. Revisa tu conexión.');
+      return MicroPlanResult(error: 'teamHome.noPudoConectarCon'.tr);
     }
   }
 }
