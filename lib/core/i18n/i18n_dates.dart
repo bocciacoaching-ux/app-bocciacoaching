@@ -45,3 +45,10 @@ String diaCorto(int weekday) => switch (_lang()) {
       'pt' => _cortosPt[weekday - 1],
       _ => _cortosEs[weekday - 1],
     };
+
+/// Nombre automático de una evaluación: "Fuerza · 23 dic 2026 12:32".
+/// Así el entrenador no tiene que escribirlo y queda único por fecha y hora.
+String nombreEvaluacion(String prueba, DateTime d) {
+  String two(int n) => n.toString().padLeft(2, '0');
+  return '$prueba · ${fechaCorta(d)} ${two(d.hour)}:${two(d.minute)}';
+}

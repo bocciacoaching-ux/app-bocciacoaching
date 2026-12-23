@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import '../../../shared/widgets/charts/live_stats_widgets.dart';
 import 'package:provider/provider.dart';
 import '../../../data/providers/force_test_provider.dart';
@@ -19,6 +20,7 @@ import '../../../shared/widgets/user_avatar.dart';
 import '../../../shared/widgets/app_notice.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../shared/widgets/app_button.dart';
+import '../../../core/i18n/i18n_dates.dart';
 class TestForcePanelScreen extends StatefulWidget {
   const TestForcePanelScreen({super.key});
 
@@ -28,8 +30,6 @@ class TestForcePanelScreen extends StatefulWidget {
 
 class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
   final TextEditingController _athleteSearchController = TextEditingController();
-  final TextEditingController _evalNameController =
-      TextEditingController(text: 'Evaluación de Prueba');
   final GlobalKey<ForceTargetWidgetState> _targetKey = GlobalKey();
 
   @override
@@ -75,20 +75,6 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
                 fontSize: AppType.title,
                 fontWeight: FontWeight.bold,
                 color: AppColors.textPrimary,
-              ),
-            ),
-            const SizedBox(height: AppSpace.s24),
-            TextField(
-              controller: _evalNameController,
-              decoration: InputDecoration(
-                labelText: 'Nombre de la Evaluación',
-                filled: true,
-                fillColor: AppColors.background,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(AppRadius.md),
-                  borderSide: BorderSide.none,
-                ),
-                prefixIcon: const Icon(Icons.edit_note),
               ),
             ),
             const SizedBox(height: AppSpace.s24),
@@ -141,7 +127,6 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
             ),
             const SizedBox(height: AppSpace.s32),
             AppButton.primary(onPressed: provider.selectedAthletes.isEmpty ||
-                      _evalNameController.text.isEmpty ||
                       provider.isLoading
                   ? null
                   : () => _startNewEvaluation(context, provider), expand: true, child: provider.isLoading
@@ -183,7 +168,7 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
     // ── 2) No hay pendiente → crear la nueva evaluación ──────────────
     try {
       await provider.startNewEvaluation(
-        _evalNameController.text,
+        nombreEvaluacion('tablero.fuerza'.tr, DateTime.now()),
         teamId,
         coachId,
       );
