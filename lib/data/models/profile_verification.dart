@@ -2,30 +2,33 @@
 /// identidad (documento + selfie) y su rol deportivo; la revisa el back office.
 library;
 
+import 'package:get/get.dart';
+
 String _s(Object? v) => v?.toString() ?? '';
 String? _sn(Object? v) => _s(v).trim().isEmpty ? null : _s(v).trim();
 DateTime? _dt(Object? v) => _sn(v) == null ? null : DateTime.tryParse(_s(v))?.toLocal();
 int _i(Object? v) => v is num ? v.toInt() : int.tryParse(_s(v)) ?? 0;
 
 /// Soportes del rol deportivo: clave de la API → (título, descripción).
-const Map<String, (String, String)> athleteProofs = {
-  'clasificacion': ('Tarjeta de clasificación funcional', 'Clasificación BC1–BC4 vigente (BISFed o nacional)'),
-  'certificado_club': ('Certificado del club o la liga', 'Carta firmada que te acredite como deportista'),
-  'aval_entrenador': ('Aval de tu entrenador verificado', 'Tu entrenador lo confirma desde su app'),
+// Getters (no const): los textos se traducen al idioma actual.
+Map<String, (String, String)> get athleteProofs => {
+  'clasificacion': ('profileVerification.tarjetaClasificacionFuncional'.tr, 'profileVerification.clasificacionBc1Bc4Vigente'.tr),
+  'certificado_club': ('profileVerification.certificadoClubLiga'.tr, 'profileVerification.cartaFirmadaTeAcredite'.tr),
+  'aval_entrenador': ('profileVerification.avalTuEntrenadorVerificado'.tr, 'profileVerification.tuEntrenadorLoConfirma'.tr),
 };
 
-const Map<String, (String, String)> coachProofs = {
-  'certificado_liga': ('Certificado de la liga o federación', 'Que te acredite como entrenador de boccia'),
-  'titulo': ('Título o curso de entrenador', 'Licenciatura en deporte, curso BISFed o de la federación'),
-  'carta_club': ('Carta del club', 'Firmada por el presidente o representante legal'),
+Map<String, (String, String)> get coachProofs => {
+  'certificado_liga': ('profileVerification.certificadoLigaFederacion'.tr, 'profileVerification.teAcrediteComoEntrenador'.tr),
+  'titulo': ('profileVerification.tituloCursoEntrenador'.tr, 'profileVerification.licenciaturaDeporteCursoBisfed'.tr),
+  'carta_club': ('profileVerification.cartaClub'.tr, 'profileVerification.firmadaPorPresidenteRepresentant'.tr),
 };
 
-const Map<String, String> documentTypes = {
-  'CC': 'Cédula de ciudadanía',
-  'TI': 'Tarjeta de identidad',
-  'CE': 'Cédula de extranjería',
-  'PA': 'Pasaporte',
-  'PPT': 'Permiso de protección temporal',
+Map<String, String> get documentTypes => {
+  'CC': 'editProfile.docCC'.tr,
+  'TI': 'editProfile.docTI'.tr,
+  'CE': 'editProfile.docCE'.tr,
+  'PA': 'editProfile.docPA'.tr,
+  'PPT': 'editProfile.docPPT'.tr,
 };
 
 class VerificationCoach {

@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/services/support_ticket_service.dart';
@@ -95,9 +96,9 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
     var text = _replyCtrl.text.trim();
     if (text.isEmpty && _images.isEmpty) return;
     if (text.length < 2) {
-      text = _images.isNotEmpty ? 'Adjunto imágenes.' : text;
+      text = _images.isNotEmpty ? 'ticketDetail.adjuntoImagenes'.tr : text;
       if (text.length < 2) {
-        _snack('Escribe un mensaje un poco más largo.', error: true);
+        _snack('ticketDetail.escribeMensajePocoMas'.tr, error: true);
         return;
       }
     }
@@ -109,7 +110,7 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
     setState(() => _sending = false);
 
     if (!result.ok) {
-      _snack(result.error ?? 'No se pudo enviar el mensaje.', error: true);
+      _snack(result.error ?? 'ticketDetail.noPudoEnviarMensaje'.tr, error: true);
       return;
     }
     setState(() {
@@ -125,16 +126,15 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Cerrar ticket'),
-        content: const Text(
-            'Cierra el ticket si tu problema ya está solucionado. Después no podrás escribir en él; '
-            'si vuelve a pasar, crea uno nuevo.'),
+        title: Text('ticketDetail.cerrarTicket'.tr),
+        content: Text(
+            'ticketDetail.cierraTicketSiTu'.tr),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancelar'),
+            child: Text('comun.cancelar'.tr),
           ),
-          AppButton.primary(onPressed: () => Navigator.of(ctx).pop(true), child: const Text('Cerrar ticket')),
+          AppButton.primary(onPressed: () => Navigator.of(ctx).pop(true), child: Text('ticketDetail.cerrarTicket'.tr)),
         ],
       ),
     );
@@ -145,12 +145,12 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
     if (!mounted) return;
     setState(() => _sending = false);
     if (!result.ok) {
-      _snack(result.error ?? 'No se pudo cerrar el ticket.', error: true);
+      _snack(result.error ?? 'ticketDetail.noPudoCerrarTicket'.tr, error: true);
       return;
     }
     setState(() => _ticket = result.data);
     widget.onChanged?.call();
-    _snack('Ticket cerrado. ¡Gracias por avisarnos!');
+    _snack('ticketDetail.ticketCerradoGraciasPor'.tr);
   }
 
   void _scrollToEnd() {
@@ -184,13 +184,13 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
           automaticallyImplyLeading: false,
           leading: widget.embedded
               ? null
-              : IconButton(tooltip: 'Volver',
+              : IconButton(tooltip: 'bn.volver'.tr,
                   icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18),
                   color: AppColors.textSecondary,
                   onPressed: () => Navigator.of(context).pop(),
                 ),
           title: Text(
-            ticket?.ticketNumber ?? 'Ticket',
+            ticket?.ticketNumber ?? 'ticketDetail.ticket'.tr,
             style: TextStyle(
               color: AppColors.textPrimary,
               fontWeight: FontWeight.bold,
@@ -199,7 +199,7 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
           ),
           actions: [
             IconButton(
-              tooltip: 'Actualizar',
+              tooltip: 'ticketDetail.actualizar'.tr,
               icon: Icon(Icons.refresh_rounded, color: AppColors.textSecondary),
               onPressed: _loading ? null : _load,
             ),
@@ -209,14 +209,14 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
                 onSelected: (v) {
                   if (v == 'close') _close();
                 },
-                itemBuilder: (_) => const [
+                itemBuilder: (_) => [
                   PopupMenuItem<String>(
                     value: 'close',
                     child: ListTile(
                       dense: true,
                       contentPadding: EdgeInsets.zero,
                       leading: Icon(Icons.check_circle_outline_rounded),
-                      title: Text('Cerrar ticket'),
+                      title: Text('ticketDetail.cerrarTicket'.tr),
                     ),
                   ),
                 ],
@@ -230,7 +230,7 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
   Widget _body(SupportTicketDetail? ticket) {
     if (ticket == null) {
       if (_loading) return const Center(child: CircularProgressIndicator());
-      return _ErrorState(message: _error ?? 'No se encontró el ticket.', onRetry: _load);
+      return _ErrorState(message: _error ?? 'ticketDetail.noEncontroTicket'.tr, onRetry: _load);
     }
 
     final visibleMessages = ticket.messages;
@@ -252,7 +252,7 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
                     icon: Icons.reply_rounded,
                     color: AppColors.warning,
                     bg: AppColors.warningBg,
-                    text: 'El equipo de soporte espera tu respuesta para continuar.',
+                    text: 'ticketDetail.equipoSoporteEsperaTu'.tr,
                   ),
                   const SizedBox(height: AppSpace.s16),
                 ],
@@ -261,23 +261,22 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
                     icon: Icons.task_alt_rounded,
                     color: AppColors.success,
                     bg: AppColors.successBg,
-                    text: 'Marcamos este ticket como resuelto. Si todo está bien, ciérralo; '
-                        'si sigue fallando, escríbenos y lo reabrimos.',
+                    text: 'ticketDetail.marcamosEsteTicketComo'.tr,
                     action: TextButton(
                       onPressed: _sending ? null : _close,
-                      child: const Text('Cerrar'),
+                      child: Text('comun.cerrar'.tr),
                     ),
                   ),
                   const SizedBox(height: AppSpace.s16),
                 ],
-                const Text('Seguimiento',
+                Text('ticketDetail.seguimiento'.tr,
                     style: TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.body)),
                 const SizedBox(height: AppSpace.s8),
                 if (visibleMessages.isEmpty)
                   Padding(
                     padding: EdgeInsets.symmetric(vertical: AppSpace.s12),
                     child: Text(
-                      'Aún no hay respuestas. Te avisaremos por correo cuando el equipo de soporte responda.',
+                      'ticketDetail.aunNoHayRespuestas'.tr,
                       style: TextStyle(color: AppColors.textSecondary, fontSize: AppType.bodySm),
                     ),
                   ),
@@ -400,7 +399,7 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               IconButton(
-                tooltip: 'Adjuntar imágenes',
+                tooltip: 'ticketDetail.adjuntarImagenes'.tr,
                 onPressed: _sending ||
                         _images.length >= SupportTicketService.maxImagesPerSend
                     ? null
@@ -417,7 +416,7 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
                   maxLength: 4000,
                   textCapitalization: TextCapitalization.sentences,
                   decoration: InputDecoration(
-                    hintText: 'Escribe un mensaje…',
+                    hintText: 'ticketDetail.escribeMensaje'.tr,
                     counterText: '',
                     isDense: true,
                     filled: true,
@@ -442,7 +441,7 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
                       ),
                     )
                   : IconButton.filled(
-                      tooltip: 'Enviar',
+                      tooltip: 'ticketDetail.enviar'.tr,
                       onPressed: _send,
                       style: IconButton.styleFrom(backgroundColor: AppColors.primaryFill),
                       icon: const Icon(Icons.send_rounded, color: AppColors.white, size: 20),
@@ -465,7 +464,7 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
           Icon(Icons.lock_outline_rounded, color: AppColors.textSecondary, size: 18),
           const SizedBox(width: AppSpace.s8),
           Expanded(
-            child: Text('Este ticket está cerrado.',
+            child: Text('ticketDetail.esteTicketEstaCerrado'.tr,
                 style: TextStyle(color: AppColors.textSecondary, fontSize: AppType.bodySm)),
           ),
           TextButton.icon(
@@ -483,7 +482,7 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
               }
             },
             icon: const Icon(Icons.add_rounded, size: 18),
-            label: const Text('Nuevo ticket'),
+            label: Text('ticketDetail.nuevoTicket'.tr),
           ),
         ],
       ),
@@ -561,7 +560,7 @@ class _MessageBubble extends StatelessWidget {
                       Padding(
                         padding: const EdgeInsets.only(bottom: AppSpace.s4),
                         child: Text(
-                          message.authorName ?? 'Equipo de soporte',
+                          message.authorName ?? 'ticketDetail.equipoSoporte'.tr,
                           style: TextStyle(
                             fontSize: AppType.label,
                             fontWeight: FontWeight.bold,
@@ -627,7 +626,7 @@ class _ErrorState extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: TextStyle(color: AppColors.textSecondary)),
               const SizedBox(height: AppSpace.s12),
-              AppButton.secondary(onPressed: onRetry, child: const Text('Reintentar')),
+              AppButton.secondary(onPressed: onRetry, child: Text('ic.reintentar'.tr)),
             ],
           ),
         ),

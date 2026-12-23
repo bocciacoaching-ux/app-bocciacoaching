@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -110,12 +111,12 @@ class _ProfileVerificationScreenState extends State<ProfileVerificationScreen> {
         builder: (ctx) => Column(mainAxisSize: MainAxisSize.min, children: [
           ListTile(
             leading: const Icon(Icons.photo_camera_outlined),
-            title: const Text('Tomar foto'),
+            title: Text('profileImagePicker.tomarFoto'.tr),
             onTap: () => Navigator.pop(ctx, ImageSource.camera),
           ),
           ListTile(
             leading: const Icon(Icons.photo_library_outlined),
-            title: const Text('Elegir de la galería'),
+            title: Text('profileImagePicker.elegirGaleria'.tr),
             onTap: () => Navigator.pop(ctx, ImageSource.gallery),
           ),
         ]),
@@ -135,7 +136,7 @@ class _ProfileVerificationScreenState extends State<ProfileVerificationScreen> {
       final bytes = await x.readAsBytes();
       if (!mounted) return;
       if (bytes.length > 6 * 1024 * 1024) {
-        _snack('La foto pesa más de 6 MB. Toma otra o elige una más liviana.', error: true);
+        _snack('profileVerification.fotoPesaMas6'.tr, error: true);
         return;
       }
       final name = x.name.toLowerCase();
@@ -147,21 +148,21 @@ class _ProfileVerificationScreenState extends State<ProfileVerificationScreen> {
                   : 'image/jpeg');
       setState(() => _files[kind] = _Picked(bytes, mime));
     } catch (_) {
-      if (mounted) _snack('No se pudo abrir la cámara o la galería.', error: true);
+      if (mounted) _snack('profileVerification.noPudoAbrirCamara'.tr, error: true);
     }
   }
 
   String? _missing(MyVerification v) {
-    if (_name.text.trim().length < 5) return 'Escribe tu nombre completo como aparece en el documento.';
-    if (_docNumber.text.trim().length < 4) return 'Escribe el número de tu documento.';
-    if (!v.isCoach && _category == null) return 'Elige tu categoría.';
-    if (v.isCoach && _club.text.trim().isEmpty) return 'Escribe el club o la liga donde entrenas.';
-    if (!_files.containsKey('doc_front')) return 'Falta la foto del documento (frente).';
-    if (!_files.containsKey('selfie')) return 'Falta la selfie con el documento.';
-    if (_proof == null) return 'Elige cómo demuestras tu rol deportivo.';
-    if (_proof == 'aval_entrenador' && _coachId == null) return 'Elige el entrenador que te va a avalar.';
-    if (_proof != 'aval_entrenador' && !_files.containsKey('proof')) return 'Falta la foto del soporte de tu rol.';
-    if (!_consent) return 'Debes autorizar el tratamiento de tus datos.';
+    if (_name.text.trim().length < 5) return 'profileVerification.escribeTuNombreCompleto'.tr;
+    if (_docNumber.text.trim().length < 4) return 'profileVerification.escribeNumeroTuDocumento'.tr;
+    if (!v.isCoach && _category == null) return 'profileVerification.eligeTuCategoria'.tr;
+    if (v.isCoach && _club.text.trim().isEmpty) return 'profileVerification.escribeClubLigaDonde'.tr;
+    if (!_files.containsKey('doc_front')) return 'profileVerification.faltaFotoDocumentoFrente'.tr;
+    if (!_files.containsKey('selfie')) return 'profileVerification.faltaSelfieConDocumento'.tr;
+    if (_proof == null) return 'profileVerification.eligeComoDemuestrasTu'.tr;
+    if (_proof == 'aval_entrenador' && _coachId == null) return 'profileVerification.eligeEntrenadorTeVa'.tr;
+    if (_proof != 'aval_entrenador' && !_files.containsKey('proof')) return 'profileVerification.faltaFotoSoporteTu'.tr;
+    if (!_consent) return 'profileVerification.debesAutorizarTratamientoTus'.tr;
     return null;
   }
 
@@ -198,18 +199,18 @@ class _ProfileVerificationScreenState extends State<ProfileVerificationScreen> {
       _files.clear();
       _consent = false;
     });
-    _snack('Solicitud enviada. Te avisaremos cuando la revisemos.');
+    _snack('profileVerification.solicitudEnviadaTeAvisaremos'.tr);
   }
 
   Future<void> _cancel() async {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('¿Cancelar la solicitud?'),
-        content: const Text('Se borran los documentos que enviaste. Podrás enviarla de nuevo cuando quieras.'),
+        title: Text('profileVerification.cancelarSolicitud'.tr),
+        content: Text('profileVerification.borranDocumentosEnviastePodras'.tr),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('No')),
-          AppButton.danger(onPressed: () => Navigator.pop(ctx, true), child: const Text('Cancelar solicitud')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('comp.no'.tr)),
+          AppButton.danger(onPressed: () => Navigator.pop(ctx, true), child: Text('profileVerification.cancelarSolicitud2'.tr)),
         ],
       ),
     );
@@ -231,7 +232,7 @@ class _ProfileVerificationScreenState extends State<ProfileVerificationScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.surface,
         elevation: AppElevation.none,
-        title: const Text('Verificar perfil', style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.titleSm)),
+        title: Text('profileVerification.verificarPerfil'.tr, style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.titleSm)),
         centerTitle: true,
       ),
       body: v == null
@@ -243,7 +244,7 @@ class _ProfileVerificationScreenState extends State<ProfileVerificationScreen> {
                       child: Column(mainAxisSize: MainAxisSize.min, children: [
                         Text(_error!, textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
                         const SizedBox(height: AppSpace.s8),
-                        AppButton.secondary(onPressed: _load, child: const Text('Reintentar')),
+                        AppButton.secondary(onPressed: _load, child: Text('ic.reintentar'.tr)),
                       ]),
                     ),
             )
@@ -278,25 +279,26 @@ class _ProfileVerificationScreenState extends State<ProfileVerificationScreen> {
         color: AppColors.primaryContainer,
         border: AppColors.border,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Row(children: [
+          Row(children: [
             VerifiedSeal(size: 26),
             SizedBox(width: AppSpace.s8),
-            Text('Tu perfil está verificado', style: TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.w800)),
+            Text('profileVerification.tuPerfilEstaVerificado'.tr, style: TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.w800)),
           ]),
           const SizedBox(height: AppSpace.s8),
           Text(
-            'Desde el ${_date(v.verifiedAt!)}${v.summary == null ? '' : ' · ${v.summary}'}. '
-            'Tu entrenador, tu equipo y otros clubes ven la insignia junto a tu nombre.',
+            'pv.verificadoDesde'.trParams({
+              'a': '${_date(v.verifiedAt!)}${v.summary == null ? '' : ' · ${v.summary}'}',
+            }),
             style: const TextStyle(fontSize: AppType.bodySm, height: 1.4),
           ),
           const SizedBox(height: AppSpace.s8),
           Text(
-            'Si cambias tu nombre, tu documento o tu categoría, tendrás que verificarte de nuevo.',
+            'profileVerification.siCambiasTuNombre'.tr,
             style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
           ),
           if (v.isCoach) ...[
             const SizedBox(height: AppSpace.s8),
-            Text('Ya puedes avalar a los atletas de tus equipos que te lo pidan.',
+            Text('profileVerification.yaPuedesAvalarAtletas'.tr,
                 style: TextStyle(fontSize: AppType.label, color: kVerifiedBlue, fontWeight: FontWeight.w700)),
           ],
         ]),
@@ -311,22 +313,21 @@ class _ProfileVerificationScreenState extends State<ProfileVerificationScreen> {
           Row(children: [
             Icon(Icons.hourglass_top_rounded, color: AppColors.warning),
             SizedBox(width: AppSpace.s8),
-            Text('Tu verificación está en revisión', style: TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.w800)),
+            Text('profileVerification.tuVerificacionEstaRevision'.tr, style: TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.w800)),
           ]),
           const SizedBox(height: AppSpace.s8),
           Text(
-            'La enviaste el ${_date(v.submittedAt!)}. El equipo de Boccia Coaching la revisa en 1 a 2 días hábiles '
-            'y te avisaremos con una notificación.',
+            'profileVerification.enviasteEquipoBocciaCoaching'.trParams({'a': '${_date(v.submittedAt!)}'}),
             style: const TextStyle(fontSize: AppType.bodySm, height: 1.4),
           ),
           if (v.endorserName != null) ...[
             const SizedBox(height: AppSpace.s8),
             Text(
               waitingCoach
-                  ? 'Esperando que ${v.endorserName} confirme que eres su atleta.'
+                  ? 'profileVerification.esperandoConfirmeEresSu'.trParams({'a': '${v.endorserName}'})
                   : v.endorsementStatus == 'accepted'
-                      ? '${v.endorserName} confirmó que eres su atleta.'
-                      : '${v.endorserName} no confirmó el aval: puedes reenviar con otro soporte.',
+                      ? 'profileVerification.confirmoEresSuAtleta'.trParams({'a': '${v.endorserName}'})
+                      : 'profileVerification.noConfirmoAvalPuedes'.trParams({'a': '${v.endorserName}'}),
               style: TextStyle(
                 fontSize: AppType.label,
                 fontWeight: FontWeight.w700,
@@ -336,9 +337,9 @@ class _ProfileVerificationScreenState extends State<ProfileVerificationScreen> {
           ],
           const SizedBox(height: AppSpace.s8),
           Row(children: [
-            TextButton(onPressed: _cancel, child: const Text('Cancelar solicitud')),
+            TextButton(onPressed: _cancel, child: Text('profileVerification.cancelarSolicitud2'.tr)),
             const Spacer(),
-            AppButton.secondary(onPressed: () => setState(() => _editing = true), child: const Text('Reenviar con cambios')),
+            AppButton.secondary(onPressed: () => setState(() => _editing = true), child: Text('profileVerification.reenviarConCambios'.tr)),
           ]),
         ]),
       );
@@ -358,10 +359,10 @@ class _ProfileVerificationScreenState extends State<ProfileVerificationScreen> {
           Expanded(
             child: Text(
               rejected
-                  ? 'No pudimos verificar tu perfil'
+                  ? 'profileVerification.noPudimosVerificarTu'.tr
                   : more
-                      ? 'Necesitamos otro documento'
-                      : 'Verifica tu perfil',
+                      ? 'profileVerification.necesitamosOtroDocumento'.tr
+                      : 'profileVerification.verificaTuPerfil'.tr,
               style: const TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.w800),
             ),
           ),
@@ -369,14 +370,13 @@ class _ProfileVerificationScreenState extends State<ProfileVerificationScreen> {
         const SizedBox(height: AppSpace.s8),
         Text(
           note != null
-              ? 'Motivo: $note'
-              : 'Demuestra que eres quien dices ser. Tu entrenador, tu equipo y otros clubes verán la insignia de '
-                  'verificado junto a tu nombre. Es opcional y la revisión tarda 1 a 2 días hábiles.',
+              ? 'profileVerification.motivo'.trParams({'a': '$note'})
+              : 'profileVerification.demuestraEresQuienDices'.tr,
           style: const TextStyle(fontSize: AppType.bodySm, height: 1.4),
         ),
         if (rejected || more) ...[
           const SizedBox(height: AppSpace.s6),
-          Text('Corrige lo indicado y envíala de nuevo.', style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
+          Text('profileVerification.corrigeLoIndicadoEnviala'.tr, style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
         ],
       ]),
     );
@@ -403,7 +403,7 @@ class _ProfileVerificationScreenState extends State<ProfileVerificationScreen> {
   List<Widget> _form(MyVerification v) {
     final proofs = v.isCoach ? coachProofs : athleteProofs;
     return [
-      _section('1. Tus datos', subtitle: 'Como aparecen en tu documento.'),
+      _section('profileVerification.n1TusDatos'.tr, subtitle: 'profileVerification.comoAparecenTuDocumento'.tr),
       TextField(controller: _name, textCapitalization: TextCapitalization.words, decoration: _deco('Nombre completo')),
       const SizedBox(height: AppSpace.s8),
       Row(children: [
@@ -412,7 +412,7 @@ class _ProfileVerificationScreenState extends State<ProfileVerificationScreen> {
           child: DropdownButtonFormField<String>(
             initialValue: _docType,
             isExpanded: true,
-            decoration: _deco('Tipo de documento'),
+            decoration: _deco('pf.tipoDocumento'.tr),
             items: [
               for (final e in documentTypes.entries) DropdownMenuItem(value: e.key, child: Text(e.value, overflow: TextOverflow.ellipsis)),
             ],
@@ -425,7 +425,7 @@ class _ProfileVerificationScreenState extends State<ProfileVerificationScreen> {
           child: TextField(
             controller: _docNumber,
             keyboardType: TextInputType.text,
-            decoration: _deco('Número', hint: 'Solo guardamos los últimos 4'),
+            decoration: _deco('pf.numero'.tr, hint: 'profileVerification.soloGuardamosUltimos4'.tr),
           ),
         ),
       ]),
@@ -439,17 +439,17 @@ class _ProfileVerificationScreenState extends State<ProfileVerificationScreen> {
                 initialDate: _birth ?? DateTime(now.year - 20),
                 firstDate: DateTime(1930),
                 lastDate: now,
-                helpText: 'Fecha de nacimiento',
+                helpText: 'editProfile.fechaNacimiento'.tr,
               );
               if (d != null) setState(() => _birth = d);
-            }, icon: const Icon(Icons.cake_outlined, size: 18), child: Text(_birth == null ? 'Fecha de nacimiento' : _date(_birth!))),
+            }, icon: const Icon(Icons.cake_outlined, size: 18), child: Text(_birth == null ? 'editProfile.fechaNacimiento'.tr : _date(_birth!))),
         ),
         if (!v.isCoach) ...[
           const SizedBox(width: AppSpace.s8),
           Expanded(
             child: DropdownButtonFormField<String>(
               initialValue: _category,
-              decoration: _deco('Categoría'),
+              decoration: _deco('editProfile.categoria'.tr),
               items: const [
                 DropdownMenuItem(value: 'BC1', child: Text('BC1')),
                 DropdownMenuItem(value: 'BC2', child: Text('BC2')),
@@ -465,29 +465,29 @@ class _ProfileVerificationScreenState extends State<ProfileVerificationScreen> {
       TextField(
         controller: _club,
         textCapitalization: TextCapitalization.words,
-        decoration: _deco(v.isCoach ? 'Club o liga donde entrenas' : 'Club o liga (opcional)'),
+        decoration: _deco(v.isCoach ? 'profileVerification.clubLigaDondeEntrenas'.tr : 'profileVerification.clubLigaOpcional'.tr),
       ),
       const SizedBox(height: AppSpace.s12),
-      _section('2. Tu identidad', subtitle: 'Fotos nítidas, sin reflejos y con el documento completo.'),
-      _slot('doc_front', 'Documento · frente', 'Cédula, tarjeta de identidad o pasaporte', Icons.badge_outlined),
-      _slot('doc_back', 'Documento · reverso (opcional)', 'No hace falta si es pasaporte', Icons.badge_outlined),
-      _slot('selfie', 'Selfie con el documento', 'Tu rostro y el documento visibles', Icons.face_retouching_natural),
+      _section('profileVerification.n2TuIdentidad'.tr, subtitle: 'profileVerification.fotosNitidasSinReflejos'.tr),
+      _slot('doc_front', 'Documento · frente', 'profileVerification.cedulaTarjetaIdentidadPasaporte'.tr, Icons.badge_outlined),
+      _slot('doc_back', 'Documento · reverso (opcional)', 'profileVerification.noHaceFaltaSi'.tr, Icons.badge_outlined),
+      _slot('selfie', 'profileVerification.selfieConDocumento'.tr, 'profileVerification.tuRostroDocumentoVisibles'.tr, Icons.face_retouching_natural),
       const SizedBox(height: AppSpace.s12),
-      _section(v.isCoach ? '3. Tu rol como entrenador' : '3. Tu rol deportivo',
-          subtitle: v.isCoach ? 'Elige el soporte que vas a subir.' : 'Elige cómo demuestras que eres atleta de boccia.'),
+      _section(v.isCoach ? 'profileVerification.n3TuRolComo'.tr : 'profileVerification.n3TuRolDeportivo'.tr,
+          subtitle: v.isCoach ? 'profileVerification.eligeSoporteVasSubir'.tr : 'profileVerification.eligeComoDemuestrasEres'.tr),
       for (final e in proofs.entries) _proofOption(v, e.key, e.value.$1, e.value.$2),
       if (_proof == 'aval_entrenador') ...[
         const SizedBox(height: AppSpace.s4),
         if (v.eligibleCoaches.isEmpty)
           Text(
-            'Ninguno de tus entrenadores está verificado todavía. Elige otro soporte o pídele que se verifique.',
+            'profileVerification.ningunoTusEntrenadoresEsta'.tr,
             style: TextStyle(fontSize: AppType.label, color: AppColors.warning, fontWeight: FontWeight.w600),
           )
         else
           DropdownButtonFormField<String>(
             initialValue: _coachId,
             isExpanded: true,
-            decoration: _deco('Entrenador que te avala'),
+            decoration: _deco('profileVerification.entrenadorTeAvala'.tr),
             items: [
               for (final c in v.eligibleCoaches)
                 DropdownMenuItem(
@@ -498,7 +498,7 @@ class _ProfileVerificationScreenState extends State<ProfileVerificationScreen> {
             onChanged: (x) => setState(() => _coachId = x),
           ),
       ] else if (_proof != null)
-        _slot('proof', 'Foto del soporte', proofs[_proof]?.$1 ?? 'Soporte', Icons.description_outlined),
+        _slot('proof', 'profileVerification.fotoSoporte'.tr, proofs[_proof]?.$1 ?? 'Soporte', Icons.description_outlined),
       const SizedBox(height: AppSpace.s12),
       InkWell(
         borderRadius: BorderRadius.circular(AppRadius.md),
@@ -508,12 +508,11 @@ class _ProfileVerificationScreenState extends State<ProfileVerificationScreen> {
           decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(AppRadius.md)),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Checkbox(value: _consent, onChanged: (x) => setState(() => _consent = x ?? false)),
-            const Expanded(
+            Expanded(
               child: Padding(
                 padding: EdgeInsets.only(top: AppSpace.s8),
                 child: Text(
-                  'Autorizo el tratamiento de mis datos para verificar mi identidad (Ley 1581 de 2012). '
-                  'Mis documentos solo los ve el equipo de revisión y se eliminan al terminar.',
+                  'profileVerification.autorizoTratamientoMisDatos'.tr,
                   style: TextStyle(fontSize: AppType.label, height: 1.35),
                 ),
               ),
@@ -524,9 +523,9 @@ class _ProfileVerificationScreenState extends State<ProfileVerificationScreen> {
       const SizedBox(height: AppSpace.s12),
       AppButton.primary(onPressed: _sending ? null : () => _submit(v), color: kVerifiedBlue, child: _sending
             ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-            : const Text('Enviar a revisión', style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.body))),
+            : Text('profileVerification.enviarRevision'.tr, style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.body))),
       if (_editing)
-        TextButton(onPressed: () => setState(() => _editing = false), child: const Text('No reenviar')),
+        TextButton(onPressed: () => setState(() => _editing = false), child: Text('profileVerification.noReenviar'.tr)),
     ];
   }
 
@@ -554,7 +553,7 @@ class _ProfileVerificationScreenState extends State<ProfileVerificationScreen> {
                   color: AppColors.primaryContainer,
                   child: picked == null
                       ? Icon(icon, color: AppColors.primary)
-                      : Image.memory(picked.bytes, fit: BoxFit.cover, semanticLabel: 'Archivo elegido'),
+                      : Image.memory(picked.bytes, fit: BoxFit.cover, semanticLabel: 'profileVerification.archivoElegido'.tr),
                 ),
               ),
               const SizedBox(width: AppSpace.s12),
@@ -565,8 +564,8 @@ class _ProfileVerificationScreenState extends State<ProfileVerificationScreen> {
                 ]),
               ),
               picked != null
-                  ? Text('✓ Listo', style: TextStyle(color: AppColors.success, fontWeight: FontWeight.w800, fontSize: AppType.label))
-                  : Text('Subir', style: TextStyle(color: kVerifiedBlue, fontWeight: FontWeight.w800, fontSize: AppType.label)),
+                  ? Text('profileVerification.listo'.tr, style: TextStyle(color: AppColors.success, fontWeight: FontWeight.w800, fontSize: AppType.label))
+                  : Text('profileVerification.subir'.tr, style: TextStyle(color: kVerifiedBlue, fontWeight: FontWeight.w800, fontSize: AppType.label)),
             ]),
           ),
         ),
@@ -600,7 +599,7 @@ class _ProfileVerificationScreenState extends State<ProfileVerificationScreen> {
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(title, style: const TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w700)),
                     Text(
-                      disabled ? 'Ninguno de tus entrenadores está verificado todavía' : subtitle,
+                      disabled ? 'profileVerification.ningunoTusEntrenadoresEsta2'.tr : subtitle,
                       style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary),
                     ),
                   ]),
@@ -621,8 +620,7 @@ class _ProfileVerificationScreenState extends State<ProfileVerificationScreen> {
           SizedBox(width: AppSpace.s8),
           Expanded(
             child: Text(
-              'Tus documentos solo los ve el equipo de revisión y se eliminan cuando termina. '
-              'De tu documento solo guardamos los últimos 4 dígitos. Los demás solo ven la insignia.',
+              'profileVerification.tusDocumentosSoloVe'.tr,
               style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary, height: 1.35),
             ),
           ),

@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -13,12 +14,16 @@ import 'package:flutter/services.dart' show rootBundle;
 
 /// Rol al que va dirigida una guía.
 enum HelpRole {
-  todos('Para todos'),
-  entrenador('Entrenador'),
-  deportista('Deportista');
+  todos,
+  entrenador,
+  deportista;
 
-  const HelpRole(this.label);
-  final String label;
+  /// Nombre en el idioma de la app.
+  String get label => switch (this) {
+        HelpRole.todos => 'help.paraTodos'.tr,
+        HelpRole.entrenador => 'nav.entrenador'.tr,
+        HelpRole.deportista => 'nav.deportista'.tr,
+      };
 
   static HelpRole parse(String? v) =>
       HelpRole.values.firstWhere((r) => r.name == v, orElse: () => HelpRole.todos);

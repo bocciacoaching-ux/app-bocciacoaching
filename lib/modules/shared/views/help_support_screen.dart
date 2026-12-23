@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -85,8 +86,8 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
       _contactCard(
         icon: Icons.bug_report_outlined,
         iconColor: AppColors.error,
-        title: 'Reportar una falla',
-        subtitle: 'Cuéntanos qué pasó y adjunta capturas de pantalla',
+        title: 'helpSupport.reportarFalla'.tr,
+        subtitle: 'helpSupport.cuentanosPasoAdjuntaCapturas'.tr,
         onTap: _report,
       ),
       const SizedBox(height: AppSpace.s16),
@@ -95,8 +96,8 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
           Expanded(
             child: Text(
               waiting > 0
-                  ? 'Mis tickets · $waiting ${waiting == 1 ? 'espera' : 'esperan'} tu respuesta'
-                  : 'Mis tickets',
+                  ? (waiting == 1 ? 'hs.ticketsEspera1' : 'hs.ticketsEsperanN').trParams({'a': '$waiting'})
+                  : 'helpSupport.misTickets'.tr,
               style: TextStyle(
                 fontWeight: FontWeight.w700,
                 fontSize: AppType.body,
@@ -107,7 +108,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
           if (_ticketTotal > 0)
             TextButton(
               onPressed: _allTickets,
-              child: Text(_ticketTotal > _recent.length ? 'Ver todos ($_ticketTotal)' : 'Ver todos'),
+              child: Text(_ticketTotal > _recent.length ? 'helpSupport.verTodos'.trParams({'a': '$_ticketTotal'}) : 'tablero.verTodos'.tr),
             ),
         ],
       ),
@@ -120,7 +121,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
       else if (_recent.isEmpty)
         Padding(
           padding: EdgeInsets.symmetric(vertical: AppSpace.s8),
-          child: Text('Aún no tienes tickets. Si algo falla, repórtalo arriba y sigue la respuesta aquí.',
+          child: Text('helpSupport.aunNoTienesTickets'.tr,
               style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary, height: 1.4)),
         )
       else
@@ -147,13 +148,13 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
         elevation: AppElevation.none,
         scrolledUnderElevation: 1,
         shadowColor: AppColors.border,
-        leading: IconButton(tooltip: 'Volver',
+        leading: IconButton(tooltip: 'bn.volver'.tr,
           icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18),
           color: AppColors.textSecondary,
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
-          'Ayuda y soporte',
+          'perfil.ayuda'.tr,
           style: TextStyle(
             color: AppColors.textPrimary,
             fontWeight: FontWeight.bold,
@@ -170,26 +171,26 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
                 AppSpace.s16, AppSpace.s20, AppSpace.s16, AppSpace.s20 + MediaQuery.of(context).padding.bottom),
             children: [
               // ── Tickets de soporte ───────────────────────────────────
-              _sectionTitle('Soporte técnico'),
+              _sectionTitle('helpSupport.soporteTecnico'.tr),
               const SizedBox(height: AppSpace.s12),
               ..._supportSection(),
               const SizedBox(height: AppSpace.s16),
 
               // ── Contacto rápido ──────────────────────────────────────
-              _sectionTitle('Contactar soporte'),
+              _sectionTitle('helpSupport.contactarSoporte'.tr),
               const SizedBox(height: AppSpace.s12),
               _contactCard(
                 icon: Icons.chat_bubble_outline_rounded,
                 iconColor: AppColors.primary,
-                title: 'Chat en vivo',
-                subtitle: 'Lunes a viernes, 8:00 – 18:00',
+                title: 'helpSupport.chatVivo'.tr,
+                subtitle: 'helpSupport.lunesViernes800'.tr,
                 onTap: () => _showComingSoon(context),
               ),
               const SizedBox(height: AppSpace.s12),
               _contactCard(
                 icon: Icons.email_outlined,
                 iconColor: AppColors.chart6,
-                title: 'Correo electrónico',
+                title: 'editProfile.correoElectronico'.tr,
                 subtitle: 'soporte@bocciacoaching.com',
                 onTap: () => _showComingSoon(context),
               ),
@@ -197,20 +198,20 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
               _contactCard(
                 icon: Icons.phone_outlined,
                 iconColor: AppColors.primary,
-                title: 'Teléfono',
+                title: 'pf.telefono'.tr,
                 subtitle: '+1 800 123 4567',
                 onTap: () => _showComingSoon(context),
               ),
               const SizedBox(height: AppSpace.s24),
 
               // ── Tutoriales ───────────────────────────────────────────
-              _sectionTitle('Tutoriales y guías'),
+              _sectionTitle('helpSupport.tutorialesGuias'.tr),
               const SizedBox(height: AppSpace.s12),
               ..._guidesSection(),
               const SizedBox(height: AppSpace.s24),
 
               // ── Preguntas frecuentes ─────────────────────────────────
-              _sectionTitle('Preguntas frecuentes'),
+              _sectionTitle('helpSupport.preguntasFrecuentes'.tr),
               const SizedBox(height: AppSpace.s12),
               FutureBuilder<HelpContent>(
                 future: _help,
@@ -239,7 +240,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
                     ),
                     const SizedBox(height: AppSpace.s8),
                     Text(
-                      'Boccia Coaching App',
+                      'helpSupport.bocciaCoachingApp'.tr,
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                         color: AppColors.textPrimary,
@@ -248,7 +249,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
                     ),
                     const SizedBox(height: AppSpace.s2),
                     Text(
-                      'Versión 1.0.0',
+                      'helpSupport.version100'.tr,
                       style: TextStyle(
                         color: AppColors.textSecondary,
                         fontSize: AppType.label,
@@ -276,10 +277,10 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
       _contactCard(
         icon: Icons.menu_book_rounded,
         iconColor: AppColors.primary,
-        title: 'Guías de uso',
+        title: 'helpSupport.guiasUso'.tr,
         subtitle: isAthlete
-            ? 'Paso a paso: unirte al equipo, entrenar, ver tus resultados…'
-            : 'Paso a paso: crear equipo, agregar atletas, macrociclos, sesiones…',
+            ? 'helpSupport.pasoPasoUnirteEquipo'.tr
+            : 'helpSupport.pasoPasoCrearEquipo'.tr,
         onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HelpGuidesScreen())),
       ),
       FutureBuilder<HelpContent>(
@@ -308,7 +309,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
       _tutorialCard(
         icon: Icons.picture_as_pdf_outlined,
         iconColor: AppColors.chart2,
-        title: 'Manual de usuario completo (PDF)',
+        title: 'helpSupport.manualUsuarioCompletoPdf'.tr,
         duration: 'Abrir',
         onTap: _openManual,
       ),
@@ -318,7 +319,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
   Future<void> _openManual() async {
     final ok = await launchUrl(Uri.parse(AppConstants.userManualUrl), mode: LaunchMode.externalApplication);
     if (!ok && mounted) {
-      AppNotice.error(context, 'No se pudo abrir el manual. Revisa tu conexión e intenta de nuevo.');
+      AppNotice.error(context, 'helpSupport.noPudoAbrirManual'.tr);
     }
   }
 
@@ -439,7 +440,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
 
   void _showComingSoon(BuildContext context) {
     ScaffoldMessenger.of(context).showSnackBar(
-      AppNotice.snackBar('Próximamente disponible'),
+      AppNotice.snackBar('privacySecurity.proximamenteDisponible'.tr),
     );
   }
 }

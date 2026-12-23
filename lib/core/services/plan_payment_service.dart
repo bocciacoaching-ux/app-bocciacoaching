@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
@@ -185,7 +186,7 @@ class PlanPaymentService {
   static const _json = {'Content-Type': 'application/json'};
 
   Future<PlanPaymentResult<MyPlanPayments>> mine() =>
-      _call(() => HttpLogger.get(Uri.parse(_base), showErrorNotices: false), 'No se pudo cargar tu plan.');
+      _call(() => HttpLogger.get(Uri.parse(_base), showErrorNotices: false), 'planPayment.noPudoCargarTu'.tr);
 
   Future<PlanPaymentResult<MyPlanPayments>> submit({
     required String planId,
@@ -214,12 +215,12 @@ class PlanPaymentService {
               'note': note,
               'receipt': receiptDataUrl,
             })),
-        'No se pudo enviar el pago.',
+        'planPayment.noPudoEnviarPago'.tr,
       );
 
   Future<PlanPaymentResult<MyPlanPayments>> cancel(String id) => _call(
         () => HttpLogger.delete(Uri.parse('$_base/$id'), showErrorNotices: false),
-        'No se pudo cancelar el envío.',
+        'planPayment.noPudoCancelarEnvio'.tr,
       );
 
   Future<PlanPaymentResult<MyPlanPayments>> _call(Future<http.Response> Function() request, String fallback) async {
@@ -231,14 +232,14 @@ class PlanPaymentService {
         return PlanPaymentResult(data: MyPlanPayments.fromJson(Map<String, dynamic>.from(body['data'] as Map)));
       }
       if ((res.statusCode == 404 && message == null) || res.statusCode == 405) {
-        return const PlanPaymentResult(error: 'El servidor aún no tiene los pagos de planes. Despliega la API.');
+        return PlanPaymentResult(error: 'planPayment.servidorAunNoTiene'.tr);
       }
       if (res.statusCode == 413) {
-        return const PlanPaymentResult(error: 'El comprobante pesa demasiado. Usa una foto más liviana.');
+        return PlanPaymentResult(error: 'planPayment.comprobantePesaDemasiadoUsa'.tr);
       }
       return PlanPaymentResult(error: message ?? fallback);
     } catch (_) {
-      return const PlanPaymentResult(error: 'Sin conexión con el servidor. Revisa tu internet.');
+      return PlanPaymentResult(error: 'profileVerification.sinConexionConServidor'.tr);
     }
   }
 }

@@ -80,7 +80,7 @@ class _HelpGuideDetailScreenState extends State<HelpGuideDetailScreen> {
                 _StepTile(step: g.steps[_current], state: 0, onTap: () {}),
                 Padding(
                   padding: EdgeInsets.only(top: AppSpace.s8, bottom: AppSpace.s8),
-                  child: Text('Todos los pasos',
+                  child: Text('helpGuideDetail.todosPasos'.tr,
                       style: TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.body, color: AppColors.textPrimary)),
                 ),
                 _StepsPanel(guide: g, current: _current, onSelect: _go, expandActive: false),
@@ -102,7 +102,7 @@ class _Intro extends StatelessWidget {
       children: [
         Text(guide.summary, style: TextStyle(fontSize: AppType.body, color: AppColors.textPrimary, height: 1.4)),
         const SizedBox(height: AppSpace.s6),
-        Text('${guide.steps.length} pasos · unos ${guide.minutes} min',
+        Text('helpGuideDetail.pasosUnosMin'.trParams({'a': '${guide.steps.length}', 'b': '${guide.minutes}'}),
             style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
         if (guide.before != null) ...[
           const SizedBox(height: AppSpace.s12),
@@ -121,7 +121,7 @@ class _Intro extends StatelessWidget {
                 Expanded(
                   child: Text.rich(
                     TextSpan(children: [
-                      const TextSpan(text: 'Antes de empezar: ', style: TextStyle(fontWeight: FontWeight.w700)),
+                      TextSpan(text: 'helpGuideDetail.antesEmpezar'.tr, style: TextStyle(fontWeight: FontWeight.w700)),
                       ...helpRichText(guide.before!),
                     ]),
                     style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textPrimary, height: 1.4),
@@ -146,7 +146,7 @@ class _Illustration extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       image: true,
-      label: 'Ilustración de la pantalla: ${guide.title}. Paso ${step.number}: ${step.title}.',
+      label: 'helpGuideDetail.ilustracionPantallaPaso'.trParams({'a': '${guide.title}', 'b': '${step.number}', 'c': '${step.title}'}),
       child: ExcludeSemantics(
         child: Container(
           decoration: BoxDecoration(
@@ -305,7 +305,7 @@ class _StepTile extends StatelessWidget {
       child: Semantics(
         button: true,
         selected: active,
-        label: 'Paso ${step.number}${done ? ', visto' : ''}',
+        label: (done ? 'hg.pasoVisto' : 'hg.paso').trParams({'a': '${step.number}'}),
         child: Material(
           color: active ? AppColors.surface : Colors.transparent,
           borderRadius: BorderRadius.circular(AppRadius.md),
@@ -392,7 +392,7 @@ class _Tips extends StatelessWidget {
             Row(children: [
               Icon(Icons.lightbulb_outline_rounded, size: 18, color: AppColors.primary),
               SizedBox(width: AppSpace.s6),
-              Text('Consejos', style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.primary)),
+              Text('helpGuideDetail.consejos'.tr, style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.primary)),
             ]),
             for (final t in guide.tips)
               Padding(
@@ -431,18 +431,18 @@ class _NavBar extends StatelessWidget {
               constraints: const BoxConstraints(maxWidth: AppContentWidth.medium),
               child: Row(
                 children: [
-                  AppButton.secondary(onPressed: onPrev, icon: const Icon(Icons.chevron_left_rounded), child: const Text('Anterior')),
+                  AppButton.secondary(onPressed: onPrev, icon: const Icon(Icons.chevron_left_rounded), child: Text('ag.anterior'.tr)),
                   Expanded(
-                    child: Text('Paso ${current + 1} de $total',
+                    child: Text('helpGuideDetail.paso'.trParams({'a': '${current + 1}', 'b': '$total'}),
                         textAlign: TextAlign.center,
                         style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
                   ),
                   if (!last)
-                    AppButton.primary(onPressed: onNext, icon: const Icon(Icons.chevron_right_rounded), child: const Text('Siguiente'))
+                    AppButton.primary(onPressed: onNext, icon: const Icon(Icons.chevron_right_rounded), child: Text('ag.siguiente'.tr))
                   else if (route != null)
-                    AppButton.primary(onPressed: () => Get.toNamed(route!), icon: const Icon(Icons.open_in_new_rounded, size: 18), child: const Text('Ir a la pantalla'))
+                    AppButton.primary(onPressed: () => Get.toNamed(route!), icon: const Icon(Icons.open_in_new_rounded, size: 18), child: Text('helpGuideDetail.irPantalla'.tr))
                   else
-                    AppButton.primary(onPressed: () => Navigator.of(context).pop(), icon: const Icon(Icons.check_rounded, size: 18), child: const Text('Terminé')),
+                    AppButton.primary(onPressed: () => Navigator.of(context).pop(), icon: const Icon(Icons.check_rounded, size: 18), child: Text('helpGuideDetail.termine'.tr)),
                 ],
               ),
             ),
