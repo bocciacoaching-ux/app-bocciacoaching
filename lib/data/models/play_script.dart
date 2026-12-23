@@ -15,7 +15,6 @@ class PlayScript {
   static const maxHits = 6;
   static const colors = ['blanca', 'roja', 'azul'];
   static const kinds = ['rodando', 'aerea', 'banda', 'desplaza', 'montar', 'empuja', 'bloquea'];
-  static const kinds = ['rodando', 'aerea', 'banda', 'desplaza', 'montar', 'empuja', 'bloquea'];
 
   /// Nombre de cada tipo de lanzamiento en el idioma de la app.
   static Map<String, String> get kindLabels => {for (final k in kinds) k: 'ps.kind.$k'.tr};
@@ -293,7 +292,6 @@ class PlayElement {
   PlayElement(
       {required this.id, required this.type, required this.x, required this.y, this.x2, this.y2, this.r, this.label});
 
-  static const types = ['cono', 'obstaculo', 'zona', 'prohibida', 'flecha', 'texto', 'medida', 'linea'];
   static const types = ['cono', 'obstaculo', 'zona', 'prohibida', 'flecha', 'texto', 'medida', 'linea'];
 
   /// Nombre de cada elemento en el idioma de la app.
