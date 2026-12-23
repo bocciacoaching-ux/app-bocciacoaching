@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/services/auth_service.dart';
@@ -99,7 +100,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
     if (result['success'] == true) {
       if (widget.forced) {
         // Los tokens nuevos ya no traen la marca de contraseña temporal.
-        AppMessenger.show('Contraseña actualizada. ¡Bienvenido!');
+        AppMessenger.show('changePassword.contrasenaActualizadaBienvenido'.tr);
         NavigationHelper.goToDashboard(context);
         return;
       }
@@ -114,7 +115,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
     } else {
       setState(() {
         _errorMessage = result['message'] as String? ??
-            'No se pudo actualizar la contraseña.';
+            'changePassword.noPudoActualizarContrasena'.tr;
       });
     }
   }
@@ -138,7 +139,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
       });
     } else {
       setState(() => _errorMessage = result['message'] as String? ??
-          'No se pudo confirmar tu cuenta de Google.');
+          'changePassword.noPudoConfirmarTu'.tr);
     }
   }
 
@@ -157,8 +158,8 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
         Expanded(
           child: Text(
             _googleEmail == null || _googleEmail!.isEmpty
-                ? 'Confirmado con Google. No necesitas tu contraseña actual.'
-                : 'Confirmado con Google ($_googleEmail). No necesitas tu contraseña actual.',
+                ? 'changePassword.confirmadoConGoogleNo'.tr
+                : 'changePassword.confirmadoConGoogleNo2'.trParams({'a': '$_googleEmail'}),
             style: TextStyle(color: AppColors.textPrimary, fontSize: AppType.label),
           ),
         ),
@@ -169,7 +170,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
                     _googleIdToken = null;
                     _googleEmail = null;
                   }),
-          child: const Text('Deshacer'),
+          child: Text('changePassword.deshacer'.tr),
         ),
       ]),
     );
@@ -183,14 +184,14 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
         crossAxisAlignment: WrapCrossAlignment.center,
         spacing: AppSpace.s4,
         children: [
-          Text('¿Creaste tu cuenta con Google?',
+          Text('changePassword.creasteTuCuentaCon'.tr,
               style: TextStyle(color: AppColors.textSecondary, fontSize: AppType.label)),
           TextButton.icon(
             onPressed: _loading || _googleLoading ? null : _confirmWithGoogle,
             icon: _googleLoading
                 ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
                 : const Icon(Icons.g_mobiledata_rounded, size: 22),
-            label: const Text('Confirmar con Google'),
+            label: Text('changePassword.confirmarConGoogle'.tr),
           ),
         ],
       ),
@@ -314,7 +315,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
           SizedBox(width: AppSpace.s8),
           Expanded(
             child: Text(
-              '¡Contraseña actualizada correctamente! Ya puedes usar tu nueva contraseña.',
+              'changePassword.contrasenaActualizadaCorrectamen'.tr,
               style: TextStyle(
                 fontSize: AppType.bodySm,
                 fontWeight: FontWeight.w500,
@@ -369,7 +370,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
         elevation: AppElevation.none,
         centerTitle: true,
         title: Text(
-          'Cambiar contraseña',
+          'perfil.cambiarContrasena'.tr,
           style: TextStyle(
             color: AppColors.textPrimary,
             fontWeight: FontWeight.bold,
@@ -379,7 +380,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
         automaticallyImplyLeading: false,
         leading: forced
             ? null
-            : IconButton(tooltip: 'Volver',
+            : IconButton(tooltip: 'bn.volver'.tr,
                 icon: Icon(Icons.arrow_back_ios_new_rounded,
                     color: AppColors.textSecondary, size: 20),
                 onPressed: () => Navigator.of(context).pop(),
@@ -389,7 +390,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
             TextButton.icon(
               onPressed: _loading ? null : _logout,
               icon: const Icon(Icons.logout_rounded, size: 18),
-              label: const Text('Salir'),
+              label: Text('changePassword.salir'.tr),
               style: TextButton.styleFrom(
                   foregroundColor: AppColors.textSecondary),
             ),
@@ -434,8 +435,8 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
                             children: [
                               Text(
                                 forced
-                                    ? 'Tu contraseña es temporal'
-                                    : 'Actualiza tu contraseña',
+                                    ? 'changePassword.tuContrasenaEsTemporal'.tr
+                                    : 'changePassword.actualizaTuContrasena'.tr,
                                 style: TextStyle(
                                   fontWeight: FontWeight.bold,
                                   fontSize: AppType.body,
@@ -445,8 +446,8 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
                               SizedBox(height: AppSpace.s4),
                               Text(
                                 forced
-                                    ? 'Un administrador te asignó una contraseña temporal. Crea una nueva para continuar.'
-                                    : 'Por tu seguridad, elige una contraseña fuerte que no uses en otros sitios.',
+                                    ? 'changePassword.administradorTeAsignoContrasena'.tr
+                                    : 'changePassword.porTuSeguridadElige'.tr,
                                 style: TextStyle(
                                   fontSize: AppType.label,
                                   color: AppColors.textSecondary,
@@ -477,8 +478,8 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
                           children: [
                             // ── Contraseña actual ─────────────────
                             _label(forced
-                                ? 'Contraseña temporal'
-                                : 'Contraseña actual'),
+                                ? 'changePassword.contrasenaTemporal'.tr
+                                : 'changePassword.contrasenaActual'.tr),
                             if (_googleIdToken != null)
                               _googleConfirmed()
                             else ...[
@@ -489,7 +490,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
                               decoration: _inputDecoration(
                                 hint: '••••••••',
                                 prefixIcon: Icons.lock_outline_rounded,
-                                suffixIcon: IconButton(tooltip: 'Mostrar u ocultar contraseña',
+                                suffixIcon: IconButton(tooltip: 'forgotPassword.mostrarUOcultarContrasena'.tr,
                                   icon: Icon(
                                     _obscureCurrent
                                         ? Icons.visibility_outlined
@@ -503,7 +504,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
                               ),
                               validator: (v) {
                                 if (v == null || v.isEmpty) {
-                                  return 'Introduce tu contraseña actual';
+                                  return 'changePassword.introduceTuContrasenaActual'.tr;
                                 }
                                 return null;
                               },
@@ -514,7 +515,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
                             const SizedBox(height: AppSpace.s20),
 
                             // ── Nueva contraseña ──────────────────
-                            _label('Nueva contraseña'),
+                            _label('forgotPassword.nuevaContrasena'.tr),
                             TextFormField(
                               controller: _newPasswordCtrl,
                               obscureText: _obscureNew,
@@ -523,7 +524,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
                               decoration: _inputDecoration(
                                 hint: '••••••••',
                                 prefixIcon: Icons.lock_outline_rounded,
-                                suffixIcon: IconButton(tooltip: 'Mostrar u ocultar contraseña',
+                                suffixIcon: IconButton(tooltip: 'forgotPassword.mostrarUOcultarContrasena'.tr,
                                   icon: Icon(
                                     _obscureNew
                                         ? Icons.visibility_outlined
@@ -537,19 +538,19 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
                               ),
                               validator: (v) {
                                 if (v == null || v.isEmpty) {
-                                  return 'Introduce la nueva contraseña';
+                                  return 'changePassword.introduceNuevaContrasena'.tr;
                                 }
                                 if (v.length < 8) {
-                                  return 'Mínimo 8 caracteres';
+                                  return 'changePassword.minimo8Caracteres'.tr;
                                 }
                                 // Politica del backend: al menos una letra
                                 // y un número.
                                 if (!v.contains(RegExp(r'[A-Za-zÀ-ÿ]')) ||
                                     !v.contains(RegExp(r'[0-9]'))) {
-                                  return 'Debe tener al menos una letra y un número';
+                                  return 'changePassword.debeTenerMenosLetra'.tr;
                                 }
                                 if (_googleIdToken == null && v == _currentPasswordCtrl.text) {
-                                  return 'La nueva contraseña debe ser diferente a la actual';
+                                  return 'changePassword.nuevaContrasenaDebeSer'.tr;
                                 }
                                 return null;
                               },
@@ -564,9 +565,9 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
                                 children: [
                                   _requirementChip(
                                       '8 caracteres', hasMinLength),
-                                  _requirementChip('Mayúscula', hasUppercase),
-                                  _requirementChip('Número', hasNumber),
-                                  _requirementChip('Símbolo', hasSpecial),
+                                  _requirementChip('changePassword.mayuscula'.tr, hasUppercase),
+                                  _requirementChip('pf.numero'.tr, hasNumber),
+                                  _requirementChip('changePassword.simbolo'.tr, hasSpecial),
                                 ],
                               ),
                             ],
@@ -574,7 +575,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
                             const SizedBox(height: AppSpace.s20),
 
                             // ── Confirmar nueva contraseña ────────
-                            _label('Confirmar nueva contraseña'),
+                            _label('changePassword.confirmarNuevaContrasena'.tr),
                             TextFormField(
                               controller: _confirmPasswordCtrl,
                               obscureText: _obscureConfirm,
@@ -584,7 +585,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
                               decoration: _inputDecoration(
                                 hint: '••••••••',
                                 prefixIcon: Icons.lock_outline_rounded,
-                                suffixIcon: IconButton(tooltip: 'Mostrar u ocultar contraseña',
+                                suffixIcon: IconButton(tooltip: 'forgotPassword.mostrarUOcultarContrasena'.tr,
                                   icon: Icon(
                                     _obscureConfirm
                                         ? Icons.visibility_outlined
@@ -598,10 +599,10 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
                               ),
                               validator: (v) {
                                 if (v == null || v.isEmpty) {
-                                  return 'Confirma la nueva contraseña';
+                                  return 'changePassword.confirmaNuevaContrasena'.tr;
                                 }
                                 if (v != _newPasswordCtrl.text) {
-                                  return 'Las contraseñas no coinciden';
+                                  return 'register.contrasenasNoCoinciden'.tr;
                                 }
                                 return null;
                               },
@@ -631,7 +632,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
                                           color: AppColors.white,
                                         ),
                                       )
-                                    : const Text('Actualizar contraseña')),
+                                    : Text('changePassword.actualizarContrasena'.tr)),
                             ),
 
                             if (_success && !forced) ...[
@@ -639,7 +640,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
                               // Botón secundario para volver
                               SizedBox(
                                 height: 50,
-                                child: AppButton.secondary(onPressed: () => Navigator.of(context).pop(), child: const Text('Volver al perfil')),
+                                child: AppButton.secondary(onPressed: () => Navigator.of(context).pop(), child: Text('changePassword.volverPerfil'.tr)),
                               ),
                             ],
                           ],
@@ -658,7 +659,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
                           size: 14, color: AppColors.iconMuted),
                       SizedBox(width: AppSpace.s6),
                       Text(
-                        'Tu información viaja cifrada de forma segura.',
+                        'editProfile.tuInformacionViajaCifrada'.tr,
                         style: TextStyle(
                           fontSize: AppType.caption,
                           color: AppColors.textSecondary,
