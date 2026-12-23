@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
@@ -26,7 +27,7 @@ class SaremasTemplateService {
     final r = await _call(
       () => HttpLogger.get(Uri.parse(_base), headers: _json, showErrorNotices: false),
       (d) => (d as List<dynamic>).map((e) => SaremasTemplate.fromJson(e as Map<String, dynamic>)).toList(),
-      'No se pudieron cargar las pruebas.',
+      'saremasTemplate.noPudieronCargarPruebas'.tr,
     );
     if (r.ok && (r.data?.isNotEmpty ?? false)) return r;
     return SaremasResult(data: [SaremasTemplate.standard()], error: r.error);
@@ -38,13 +39,13 @@ class SaremasTemplateService {
             : HttpLogger.put(Uri.parse('$_base/${t.id}'),
                 headers: _json, body: jsonEncode(t.toJson()), showErrorNotices: false),
         (d) => SaremasTemplate.fromJson(d as Map<String, dynamic>),
-        'No se pudo guardar la prueba.',
+        'microPlan.noPudoGuardarPrueba'.tr,
       );
 
   Future<SaremasResult<bool>> delete(String id) => _call(
         () => HttpLogger.delete(Uri.parse('$_base/$id'), headers: _json, showErrorNotices: false),
         (_) => true,
-        'No se pudo eliminar la prueba.',
+        'saremasTemplate.noPudoEliminarPrueba'.tr,
       );
 
   Future<SaremasResult<T>> _call<T>(
@@ -60,11 +61,11 @@ class SaremasTemplateService {
         return SaremasResult(data: parse(body['data']));
       }
       if ((res.statusCode == 404 && message == null) || res.statusCode == 405) {
-        return const SaremasResult(error: 'El servidor aún no tiene el diseño de pruebas SAREMAS+. Despliega la API.');
+        return SaremasResult(error: 'saremasTemplate.servidorAunNoTiene'.tr);
       }
       return SaremasResult(error: message ?? fallback);
     } catch (_) {
-      return const SaremasResult(error: 'Sin conexión con el servidor. Revisa tu internet.');
+      return SaremasResult(error: 'profileVerification.sinConexionConServidor'.tr);
     }
   }
 }

@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'dart:convert';
 
 import '../../data/models/my_evaluations.dart';
@@ -33,14 +34,14 @@ class MyEvaluationsService {
         return const MyEvaluationsResult(data: MyEvaluations());
       }
       if (res.statusCode == 404 || res.statusCode == 405) {
-        return const MyEvaluationsResult(
-            error: 'El servidor aún no tiene esta sección. Intenta más tarde.');
+        return MyEvaluationsResult(
+            error: 'myEvaluations.servidorAunNoTiene'.tr);
       }
       final message = body is Map ? body['message']?.toString() : null;
-      return MyEvaluationsResult(error: message ?? 'No se pudieron cargar tus evaluaciones.');
+      return MyEvaluationsResult(error: message ?? 'myEvaluations.noPudieronCargarTus'.tr);
     } catch (_) {
-      return const MyEvaluationsResult(
-          error: 'No se pudo conectar con el servidor. Revisa tu conexión.');
+      return MyEvaluationsResult(
+          error: 'teamHome.noPudoConectarCon'.tr);
     }
   }
 }

@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'dart:convert';
 
 import '../../data/models/app_feature.dart';
@@ -83,9 +84,9 @@ class FeatureService {
       }
       final json = jsonDecode(response.body);
       return (json is Map ? json['message']?.toString() : null) ??
-          'No se pudo enviar la solicitud.';
+          'dataShare.noPudoEnviarSolicitud'.tr;
     } catch (_) {
-      return 'Sin conexión. Inténtalo de nuevo.';
+      return 'feature.sinConexionIntentaloNuevo'.tr;
     }
   }
 }

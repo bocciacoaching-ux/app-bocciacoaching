@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'package:http/http.dart' as http;
@@ -32,7 +33,7 @@ class ApiClient {
       return _handleResponse(response);
     } on SocketException {
       throw NetworkException(
-          'Sin conexión a Internet. Comprueba tu red e inténtalo de nuevo.');
+          'wellness.sinConexionInternetComprueba'.tr);
     } catch (e) {
       if (e is AppException) rethrow;
       throw AppException('Error inesperado: $e');
@@ -51,7 +52,7 @@ class ApiClient {
       return _handleResponse(response);
     } on SocketException {
       throw NetworkException(
-          'Sin conexión a Internet. Comprueba tu red e inténtalo de nuevo.');
+          'wellness.sinConexionInternetComprueba'.tr);
     } catch (e) {
       if (e is AppException) rethrow;
       throw AppException('Error inesperado: $e');
@@ -70,7 +71,7 @@ class ApiClient {
       return _handleResponse(response);
     } on SocketException {
       throw NetworkException(
-          'Sin conexión a Internet. Comprueba tu red e inténtalo de nuevo.');
+          'wellness.sinConexionInternetComprueba'.tr);
     } catch (e) {
       if (e is AppException) rethrow;
       throw AppException('Error inesperado: $e');
@@ -87,7 +88,7 @@ class ApiClient {
       return _handleResponse(response);
     } on SocketException {
       throw NetworkException(
-          'Sin conexión a Internet. Comprueba tu red e inténtalo de nuevo.');
+          'wellness.sinConexionInternetComprueba'.tr);
     } catch (e) {
       if (e is AppException) rethrow;
       throw AppException('Error inesperado: $e');
@@ -105,11 +106,11 @@ class ApiClient {
     }
 
     final message = switch (response.statusCode) {
-      401 => 'No autorizado. Inicia sesión de nuevo.',
-      403 => 'No tienes permiso para realizar esta acción.',
-      404 => 'Recurso no encontrado.',
+      401 => 'apiClient.noAutorizadoIniciaSesion'.tr,
+      403 => 'apiClient.noTienesPermisoPara'.tr,
+      404 => 'apiClient.recursoNoEncontrado'.tr,
       429 => 'Demasiados intentos. Espera unos minutos.',
-      >= 500 => 'Error en el servidor. Inténtalo más tarde.',
+      >= 500 => 'wellness.errorServidorIntentaloMas'.tr,
       _ => body['message'] ?? 'Error desconocido (${response.statusCode}).',
     };
 

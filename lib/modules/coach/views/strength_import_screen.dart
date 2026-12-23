@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -92,7 +93,7 @@ class _StrengthImportScreenState extends State<StrengthImportScreen> {
       _markRepeated();
       _guessAthlete();
     } catch (_) {
-      if (mounted) AppNotice.error(context, 'No se pudieron abrir los archivos.');
+      if (mounted) AppNotice.error(context, 'strengthImport.noPudieronAbrirArchivos'.tr);
     } finally {
       if (mounted) setState(() => _picking = false);
     }
@@ -109,7 +110,7 @@ class _StrengthImportScreenState extends State<StrengthImportScreen> {
       if (first != null && r.status == _RowStatus.listo) {
         r.status = _RowStatus.repetido;
         r.include = false;
-        r.message = 'Igual a $first (misma fecha y calificaciones).';
+        r.message = 'strengthImport.igualMismaFechaCalificaciones'.trParams({'a': '$first'});
       } else if (first == null) {
         seen[key] = r.fileName;
         if (r.status == _RowStatus.repetido) {
@@ -173,7 +174,7 @@ class _StrengthImportScreenState extends State<StrengthImportScreen> {
       initialDate: r.date ?? now,
       firstDate: DateTime(2000),
       lastDate: now,
-      helpText: 'Fecha de la evaluación',
+      helpText: 'strengthImport.fechaEvaluacion'.tr,
     );
     if (picked != null) {
       setState(() {
@@ -213,10 +214,10 @@ class _StrengthImportScreenState extends State<StrengthImportScreen> {
     final failed = pending.length - ok;
     if (failed == 0) {
       AppNotice.success(context,
-          ok == 1 ? 'Se importó 1 evaluación.' : 'Se importaron $ok evaluaciones.');
+          ok == 1 ? 'strengthImport.importo1Evaluacion'.tr : 'strengthImport.importaronEvaluaciones'.trParams({'a': '$ok'}));
     } else {
       AppNotice.warning(context,
-          'Se importaron $ok de ${pending.length}. Revisa los archivos marcados en rojo.');
+          'strengthImport.importaronRevisaArchivosMarcados'.trParams({'a': '$ok', 'b': '${pending.length}'}));
     }
   }
 
@@ -236,7 +237,7 @@ class _StrengthImportScreenState extends State<StrengthImportScreen> {
         elevation: AppElevation.none,
         scrolledUnderElevation: 1,
         shadowColor: AppColors.border,
-        title: Text('Importar evaluaciones de fuerza',
+        title: Text('strengthImport.importarEvaluacionesFuerza'.tr,
             style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: AppType.bodyLg)),
       ),
       bottomNavigationBar: _rows.isEmpty
@@ -253,10 +254,10 @@ class _StrengthImportScreenState extends State<StrengthImportScreen> {
                     Expanded(
                       child: Text(
                         _athleteId == null
-                            ? 'Elige el atleta para importar.'
+                            ? 'strengthImport.eligeAtletaParaImportar'.tr
                             : missingDate > 0
-                                ? 'Falta la fecha en $missingDate archivo${missingDate == 1 ? '' : 's'}.'
-                                : '$ready listo${ready == 1 ? '' : 's'} para importar',
+                                ? (missingDate == 1 ? 'si.faltaFecha1' : 'si.faltaFechaN').trParams({'a': '$missingDate'})
+                                : (ready == 1 ? 'si.listo1' : 'si.listosN').trParams({'a': '$ready'}),
                         style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary),
                       ),
                     ),
@@ -265,7 +266,7 @@ class _StrengthImportScreenState extends State<StrengthImportScreen> {
                           ? const SizedBox(
                               width: 16, height: 16,
                               child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.white))
-                          : const Icon(Icons.cloud_upload_outlined, size: 18), child: Text(ready <= 1 ? 'Importar' : 'Importar $ready')),
+                          : const Icon(Icons.cloud_upload_outlined, size: 18), child: Text(ready <= 1 ? 'strengthImport.importar'.tr : 'strengthImport.importar2'.trParams({'a': '$ready'}))),
                   ],
                 ),
               ),
@@ -273,24 +274,21 @@ class _StrengthImportScreenState extends State<StrengthImportScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s16, AppSpace.s16, AppSpace.s24),
         children: [
-          const InfoCard.info(
-            title: 'Pruebas hechas a mano',
-            message: 'Sube los Excel de control de fuerza (hoja "CONTROL FUERZA"). '
-                'Cada archivo se guarda como una evaluación terminada del atleta, en la '
-                'fecha que indiques, y suma a sus estadísticas. La planilla no tiene la '
-                'posición de la bola, así que esas evaluaciones no aparecen en el mapa de la cancha.',
+          InfoCard.info(
+            title: 'strengthImport.pruebasHechasMano'.tr,
+            message: 'strengthImport.subeExcelControlFuerza'.tr,
             margin: EdgeInsets.zero,
           ),
           const SizedBox(height: AppSpace.s16),
           _Section(
-            title: '1. Atleta',
+            title: 'strengthImport.n1Atleta'.tr,
             child: team == null
-                ? Text('Selecciona un equipo primero.',
+                ? Text('strengthImport.seleccionaEquipoPrimero'.tr,
                     style: TextStyle(color: AppColors.textSecondary))
                 : teams.isMembersLoading && athletes.isEmpty
                     ? const LinearProgressIndicator()
                     : athletes.isEmpty
-                        ? Text('Este equipo no tiene atletas.',
+                        ? Text('strengthImport.esteEquipoNoTiene'.tr,
                             style: TextStyle(color: AppColors.textSecondary))
                         : Wrap(
                             spacing: AppSpace.s12,
@@ -302,8 +300,8 @@ class _StrengthImportScreenState extends State<StrengthImportScreen> {
                                 child: DropdownButtonFormField<String>(
                                   initialValue: _athleteId,
                                   isExpanded: true,
-                                  decoration: const InputDecoration(
-                                      labelText: 'Atleta', border: OutlineInputBorder()),
+                                  decoration: InputDecoration(
+                                      labelText: 'bc.atleta'.tr, border: OutlineInputBorder()),
                                   items: [
                                     for (final TeamMember a in athletes)
                                       DropdownMenuItem(
@@ -320,12 +318,12 @@ class _StrengthImportScreenState extends State<StrengthImportScreen> {
                                 child: DropdownButtonFormField<String?>(
                                   initialValue: _hand,
                                   isExpanded: true,
-                                  decoration: const InputDecoration(
-                                      labelText: 'Mano', border: OutlineInputBorder()),
-                                  items: const [
-                                    DropdownMenuItem(value: null, child: Text('Sin especificar')),
-                                    DropdownMenuItem(value: 'derecha', child: Text('Derecha')),
-                                    DropdownMenuItem(value: 'izquierda', child: Text('Izquierda')),
+                                  decoration: InputDecoration(
+                                      labelText: 'ae.mano'.tr, border: OutlineInputBorder()),
+                                  items: [
+                                    DropdownMenuItem(value: null, child: Text('pf.sinEspecificar'.tr)),
+                                    DropdownMenuItem(value: 'derecha', child: Text('eh.derecha'.tr)),
+                                    DropdownMenuItem(value: 'izquierda', child: Text('eh.izquierda'.tr)),
                                   ],
                                   onChanged: _saving ? null : (v) => setState(() => _hand = v),
                                 ),
@@ -335,15 +333,13 @@ class _StrengthImportScreenState extends State<StrengthImportScreen> {
           ),
           const SizedBox(height: AppSpace.s12),
           _Section(
-            title: '2. Archivos',
+            title: 'strengthImport.n2Archivos'.tr,
             trailing: AppButton.secondary(onPressed: _picking || _saving ? null : _pickFiles, icon: _picking
                   ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Icon(Icons.upload_file_rounded, size: 18), child: Text(_rows.isEmpty ? 'Elegir archivos' : 'Agregar más')),
+                  : const Icon(Icons.upload_file_rounded, size: 18), child: Text(_rows.isEmpty ? 'strengthImport.elegirArchivos'.tr : 'strengthImport.agregarMas'.tr)),
             child: _rows.isEmpty
                 ? Text(
-                    'Puedes elegir varios a la vez, del formato actual (36 lanzamientos) o del '
-                    'anterior (34). La fecha se toma del nombre del archivo (31_07_26 → '
-                    '31/07/2026) o de la hoja DATOS, y puedes cambiarla.',
+                    'strengthImport.puedesElegirVariosVez'.tr,
                     style: TextStyle(color: AppColors.textSecondary, fontSize: AppType.bodySm, height: 1.35))
                 : Column(
                     children: [
@@ -468,10 +464,16 @@ class _FileTile extends StatelessWidget {
                 if (s != null) ...[
                   const SizedBox(height: AppSpace.s4),
                   Text(
-                    '${s.hits} aciertos de ${s.count} (${s.accuracy.toStringAsFixed(1)} %) · '
-                    '${s.points} de ${s.maxPoints} puntos (${s.effectiveness.toStringAsFixed(1)} %)'
-                    '${s.hasDeviation ? ' · con desviación' : ''}'
-                    '${s.isPreviousFormat ? ' · formato anterior' : ''}',
+                    'si.resumen'.trParams({
+                          'a': '${s.hits}',
+                          'b': '${s.count}',
+                          'c': s.accuracy.toStringAsFixed(1),
+                          'd': '${s.points}',
+                          'e': '${s.maxPoints}',
+                          'f': s.effectiveness.toStringAsFixed(1),
+                        }) +
+                        (s.hasDeviation ? ' · ${'si.conDesviacion'.tr}' : '') +
+                        (s.isPreviousFormat ? ' · ${'si.formatoAnterior'.tr}' : ''),
                     style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
                   ),
                   const SizedBox(height: AppSpace.s8),
@@ -480,11 +482,11 @@ class _FileTile extends StatelessWidget {
                     runSpacing: AppSpace.s6,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      AppButton.secondary(onPressed: done || busy ? null : onDate, icon: const Icon(Icons.event_rounded, size: 16), size: AppButtonSize.sm, color: row.date == null ? AppColors.error : null, child: Text(row.date == null ? 'Indicar fecha' : _day(row.date))),
+                      AppButton.secondary(onPressed: done || busy ? null : onDate, icon: const Icon(Icons.event_rounded, size: 16), size: AppButtonSize.sm, color: row.date == null ? AppColors.error : null, child: Text(row.date == null ? 'strengthImport.indicarFecha'.tr : _day(row.date))),
                       if (done)
-                        _Status(icon: Icons.check_circle_rounded, text: 'Guardada', color: AppColors.success)
+                        _Status(icon: Icons.check_circle_rounded, text: 'av.guardadaCorto'.tr, color: AppColors.success)
                       else if (row.status == _RowStatus.guardando)
-                        _Status(icon: Icons.sync_rounded, text: 'Guardando…', color: AppColors.textSecondary),
+                        _Status(icon: Icons.sync_rounded, text: 'availability.guardando'.tr, color: AppColors.textSecondary),
                     ],
                   ),
                 ],
@@ -492,8 +494,8 @@ class _FileTile extends StatelessWidget {
                   const SizedBox(height: AppSpace.s6),
                   Text(
                     otherAthlete
-                        ? 'El archivo es de ${s!.athleteName}, no del atleta elegido.'
-                        : 'Atleta en el archivo: ${s!.athleteName}',
+                        ? 'strengthImport.archivoEsNoAtleta'.trParams({'a': '${s!.athleteName}'})
+                        : 'strengthImport.atletaArchivo'.trParams({'a': '${s!.athleteName}'}),
                     style: TextStyle(
                         fontSize: AppType.label,
                         color: otherAthlete ? AppColors.warning : AppColors.textSecondary,
@@ -502,7 +504,7 @@ class _FileTile extends StatelessWidget {
                 ],
                 if (s != null && s.dateSource == 'datos' && !done && row.date == s.proposedDate) ...[
                   const SizedBox(height: AppSpace.s4),
-                  Text('Fecha tomada de la hoja DATOS: revísala.',
+                  Text('strengthImport.fechaTomadaHojaDatos'.tr,
                       style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
                 ],
                 if (row.message != null) ...[
@@ -517,7 +519,7 @@ class _FileTile extends StatelessWidget {
           ),
           if (!done)
             IconButton(
-              tooltip: 'Quitar',
+              tooltip: 'eq.quitar'.tr,
               onPressed: busy ? null : onRemove,
               icon: Icon(Icons.close_rounded, size: 20, color: AppColors.iconMuted),
             ),

@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'dart:typed_data';
 
 import 'package:excel/excel.dart';
@@ -105,8 +106,8 @@ abstract final class StrengthSheetParser {
     try {
       book = Excel.decodeBytes(bytes);
     } catch (_) {
-      throw const StrengthSheetException(
-          'No se pudo abrir el archivo. Debe ser un Excel (.xlsx).');
+      throw StrengthSheetException(
+          'strengthSheetImport.noPudoAbrirArchivo'.tr);
     }
 
     Sheet? sheet;
@@ -116,8 +117,8 @@ abstract final class StrengthSheetParser {
       if (_norm(entry.key) == 'datos') datos = entry.value;
     }
     if (sheet == null) {
-      throw const StrengthSheetException(
-          'El archivo no tiene la hoja "CONTROL FUERZA".');
+      throw StrengthSheetException(
+          'strengthSheetImport.archivoNoTieneHoja'.tr);
     }
     final rows = sheet.rows;
 
@@ -135,12 +136,12 @@ abstract final class StrengthSheetParser {
       }
     }
     if (seqRow == null) {
-      throw const StrengthSheetException(
-          'No se encontró la fila con la numeración de los lanzamientos (1, 2, 3…).');
+      throw StrengthSheetException(
+          'strengthSheetImport.noEncontroFilaCon'.tr);
     }
     if (!StrengthSheet.allowedThrows.contains(count)) {
       throw StrengthSheetException(
-          'La prueba trae $count lanzamientos; se aceptan de 36 (formato actual) o de 34 (formato anterior).');
+          'strengthSheetImport.pruebaTraeLanzamientosAceptan'.trParams({'a': '$count'}));
     }
 
     int? find(String prefix) {
@@ -162,8 +163,8 @@ abstract final class StrengthSheetParser {
       final d = find('distancia');
       final c = find('calificacion');
       if (d == null || c == null) {
-        throw const StrengthSheetException(
-            'No se encontraron las filas "Distancia" y "Calificación" en la hoja CONTROL FUERZA.');
+        throw StrengthSheetException(
+            'strengthSheetImport.noEncontraronFilasDistancia'.tr);
       }
       distRow = d;
       scoreRow = c;
@@ -175,7 +176,7 @@ abstract final class StrengthSheetParser {
       distRow = seqRow + 1;
       scoreRow = seqRow + 2;
       if (scoreRow >= rows.length) {
-        throw const StrengthSheetException('Faltan las filas de distancia y calificación.');
+        throw StrengthSheetException('strengthSheetImport.faltanFilasDistanciaCalificacion'.tr);
       }
     }
 
@@ -190,20 +191,20 @@ abstract final class StrengthSheetParser {
 
       if (boxRow != null &&
           (box == null || box != box.roundToDouble() || box < 1 || box > StrengthSheet.maxBox)) {
-        throw StrengthSheetException('Lanzamiento $n: falta el cajón o no está entre 1 y 18.');
+        throw StrengthSheetException('strengthSheetImport.lanzamientoFaltaCajonNo'.trParams({'a': '$n'}));
       }
       if (dist == null || dist < 1.5 || dist > 10) {
-        throw StrengthSheetException('Lanzamiento $n: falta la distancia o no está entre 1,5 y 10 m.');
+        throw StrengthSheetException('strengthSheetImport.lanzamientoFaltaDistanciaNo'.trParams({'a': '$n'}));
       }
       if (score == null) {
-        throw StrengthSheetException('Lanzamiento $n: falta la calificación.');
+        throw StrengthSheetException('strengthSheetImport.lanzamientoFaltaCalificacion'.trParams({'a': '$n'}));
       }
       if (score != score.roundToDouble() || score < 0 || score > StrengthSheet.maxScore) {
-        throw StrengthSheetException('Lanzamiento $n: la calificación debe ser un entero de 0 a 5.');
+        throw StrengthSheetException('strengthSheetImport.lanzamientoCalificacionDebeSer'.trParams({'a': '$n'}));
       }
       if (dev != null &&
           (dev != dev.roundToDouble() || dev.abs() > StrengthSheet.maxDeviation)) {
-        throw StrengthSheetException('Lanzamiento $n: la desviación debe ser un entero de -5 a 5.');
+        throw StrengthSheetException('strengthSheetImport.lanzamientoDesviacionDebeSer'.trParams({'a': '$n'}));
       }
       throws.add(SheetThrow(
         order: n,

@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -342,7 +343,7 @@ class ForceTestProvider extends ChangeNotifier {
         // silencio. Ahora se informa el motivo.
         throw EvaluationStartException(
           (result?['message'] as String?) ??
-              'No se pudo crear la evaluación. Revisa tu conexión e inténtalo de nuevo.',
+              'saremas.noPudoCrearEvaluacion'.tr,
         );
       }
       _assessStrengthId = id;
@@ -371,7 +372,7 @@ class ForceTestProvider extends ChangeNotifier {
       _isLoading = false;
       notifyListeners();
       throw EvaluationStartException(
-          'No se pudo crear la evaluación. Revisa tu conexión e inténtalo de nuevo.');
+          'saremas.noPudoCrearEvaluacion'.tr);
     }
 
     _isLoading = false;
@@ -469,9 +470,9 @@ class ForceTestProvider extends ChangeNotifier {
     int effectiveThrows = 0;
     int failedThrows = 0;
     
-    DistanceStats short = DistanceStats(label: "Corta", hits: 0, total: 0, totalPoints: 0);
-    DistanceStats medium = DistanceStats(label: "Media", hits: 0, total: 0, totalPoints: 0);
-    DistanceStats long = DistanceStats(label: "Larga", hits: 0, total: 0, totalPoints: 0);
+    DistanceStats short = DistanceStats(label: 'eh.corta'.tr, hits: 0, total: 0, totalPoints: 0);
+    DistanceStats medium = DistanceStats(label: 'eh.media'.tr, hits: 0, total: 0, totalPoints: 0);
+    DistanceStats long = DistanceStats(label: 'eh.larga'.tr, hits: 0, total: 0, totalPoints: 0);
     
     List<int> distribution = List.filled(6, 0);
     List<double> blocks = List.filled(6, 0);

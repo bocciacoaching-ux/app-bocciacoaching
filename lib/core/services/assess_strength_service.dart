@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'dart:convert';
 import '../network/http_logger.dart';
 import '../offline/offline_outbox.dart';
@@ -30,7 +31,7 @@ class AssessStrengthService {
           if (hand != null) 'hand': hand,
         },
         groupId: tempId,
-        label: 'Fuerza · $description',
+        label: 'assessStrength.fuerza'.trParams({'a': '$description'}),
         captureTempId: tempId,
         captureKeys: const ['assessStrengthId'],
       );
@@ -77,12 +78,12 @@ class AssessStrengthService {
       final body = response.body.isEmpty ? null : jsonDecode(response.body);
       final message = body is Map ? (body['message'] as String?) : null;
       if (response.statusCode == 200 && body is Map && body['success'] == true) {
-        return (true, message ?? 'Evaluación importada');
+        return (true, message ?? 'assessStrength.evaluacionImportada'.tr);
       }
-      if (response.statusCode == 403) return (false, 'No tienes permiso para este equipo.');
-      return (false, message ?? 'No se pudo importar la evaluación.');
+      if (response.statusCode == 403) return (false, 'assessStrength.noTienesPermisoPara'.tr);
+      return (false, message ?? 'assessStrength.noPudoImportarEvaluacion'.tr);
     } catch (_) {
-      return (false, 'No se pudo conectar. Revisa tu conexión e intenta de nuevo.');
+      return (false, 'assessStrength.noPudoConectarRevisa'.tr);
     }
   }
 
@@ -102,7 +103,7 @@ class AssessStrengthService {
           'assessStrengthId': assessStrengthId,
         },
         groupId: assessStrengthId,
-        label: 'Fuerza · atletas',
+        label: 'assessStrength.fuerzaAtletas'.tr,
       );
       if (response == null) return const [];
       if (response.statusCode == 200) {
@@ -137,7 +138,7 @@ class AssessStrengthService {
         method: 'POST',
         path: '/AssessStrength/AddDeatilsToEvaluation',
         groupId: assessStrengthId,
-        label: 'Fuerza · lanzamientos',
+        label: 'assessStrength.fuerzaLanzamientos'.tr,
         body: {
           'boxNumber': boxNumber,
           'throwOrder': throwOrder,
@@ -201,7 +202,7 @@ class AssessStrengthService {
           'state': state,
         },
         groupId: id,
-        label: 'Fuerza · cierre',
+        label: 'assessStrength.fuerzaCierre'.tr,
       );
       if (response == null) return const {'offline': true};
       if (response.statusCode == 200) {

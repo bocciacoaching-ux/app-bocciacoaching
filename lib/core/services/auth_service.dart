@@ -205,8 +205,7 @@ class AuthService {
     return _authenticate(
       ApiEndpoints.authLogin,
       {'email': email, 'password': password},
-      unauthorizedMessage: 'Correo o contraseña incorrectos. '
-          'Revísalos e inténtalo de nuevo.',
+      unauthorizedMessage: 'auth.correoContrasenaIncorrectosRevis'.tr,
     );
   }
 
@@ -216,7 +215,7 @@ class AuthService {
       ApiEndpoints.authGoogle,
       {'idToken': idToken},
       unauthorizedMessage:
-          'No se pudo verificar tu cuenta de Google. Inténtalo de nuevo.',
+          'auth.noPudoVerificarTu'.tr,
     );
   }
 
@@ -248,14 +247,14 @@ class AuthService {
         return {'success': true, 'message': json?['message'], 'data': user};
       }
       if (ok) {
-        return _failure('La respuesta del servidor no incluye la sesión.',
+        return _failure('auth.respuestaServidorNoIncluye'.tr,
             response.statusCode);
       }
       return _failure(
         response.statusCode == 401
             ? (_message(json) ?? unauthorizedMessage)
             : _messageForStatus(response.statusCode, json,
-                fallback: 'No se pudo iniciar sesión.'),
+                fallback: 'auth.noPudoIniciarSesion'.tr),
         response.statusCode,
       );
     } catch (e) {
@@ -316,7 +315,7 @@ class AuthService {
           latest.refreshToken.isEmpty ||
           latest.isRefreshTokenExpired) {
         await _endSession(redirectOnFailure);
-        throw const AuthException('La sesión expiró.', statusCode: 401);
+        throw AuthException('auth.sesionExpiro'.tr, statusCode: 401);
       }
 
       final http.Response response;
@@ -327,7 +326,7 @@ class AuthService {
           body: jsonEncode({'refreshToken': latest.refreshToken}),
         );
       } catch (e) {
-        throw AuthException('Sin conexión al renovar la sesión ($e).');
+        throw AuthException('auth.sinConexionRenovarSesion'.trParams({'a': '$e'}));
       }
 
       final json = _decode(response);
@@ -348,7 +347,7 @@ class AuthService {
         }
         await _endSession(redirectOnFailure);
         throw AuthException(
-          _message(json) ?? 'La sesión expiró. Inicia sesión de nuevo.',
+          _message(json) ?? 'auth.sesionExpiroIniciaSesion'.tr,
           statusCode: 401,
         );
       }
@@ -356,7 +355,7 @@ class AuthService {
       // 429 / 5xx: no se cierra la sesion, se podra reintentar.
       throw AuthException(
         _messageForStatus(response.statusCode, json,
-            fallback: 'No se pudo renovar la sesión.'),
+            fallback: 'auth.noPudoRenovarSesion'.tr),
         statusCode: response.statusCode,
       );
     } finally {
@@ -462,7 +461,7 @@ class AuthService {
       if (!_isSuccess(response, json)) {
         return _failure(
           _messageForStatus(response.statusCode, json,
-              fallback: 'No se pudieron cerrar las sesiones.'),
+              fallback: 'privacySecurity.noPudieronCerrarSesiones'.tr),
           response.statusCode,
         );
       }
@@ -524,14 +523,14 @@ class AuthService {
         }
         return {
           'success': true,
-          'message': _message(json) ?? 'Contraseña actualizada.',
+          'message': _message(json) ?? 'auth.contrasenaActualizada'.tr,
         };
       }
       final message = switch (response.statusCode) {
-        400 => _message(json) ?? 'La contraseña actual es incorrecta.',
-        401 => 'Tu sesión expiró. Inicia sesión de nuevo.',
+        400 => _message(json) ?? 'auth.contrasenaActualEsIncorrecta'.tr,
+        401 => 'wellness.tuSesionExpiroInicia'.tr,
         _ => _messageForStatus(response.statusCode, json,
-            fallback: 'No se pudo actualizar la contraseña.'),
+            fallback: 'changePassword.noPudoActualizarContrasena'.tr),
       };
       return _failure(message, response.statusCode);
     } catch (e) {
@@ -552,12 +551,12 @@ class AuthService {
       if (_isSuccess(response, json)) {
         return {
           'success': true,
-          'message': 'Si el correo está registrado, recibirás un código',
+          'message': 'forgotPassword.siCorreoEstaRegistrado'.tr,
         };
       }
       return _failure(
         _messageForStatus(response.statusCode, json,
-            fallback: 'No se pudo enviar el código.'),
+            fallback: 'forgotPassword.noPudoEnviarCodigo'.tr),
         response.statusCode,
       );
     } catch (e) {
@@ -591,9 +590,9 @@ class AuthService {
       }
       return _failure(
         response.statusCode == 400
-            ? (_message(json) ?? 'El código es incorrecto.')
+            ? (_message(json) ?? 'auth.codigoEsIncorrecto'.tr)
             : _messageForStatus(response.statusCode, json,
-                fallback: 'No se pudo verificar el código.'),
+                fallback: 'auth.noPudoVerificarCodigo'.tr),
         response.statusCode,
       );
     } catch (e) {
@@ -625,10 +624,10 @@ class AuthService {
         return {'success': true, 'message': _message(json)};
       }
       final message = switch (response.statusCode) {
-        401 => 'El código expiró o ya se usó. Solicita uno nuevo.',
-        400 => _message(json) ?? 'La nueva contraseña no es válida.',
+        401 => 'forgotPassword.codigoExpiroYaUso'.tr,
+        400 => _message(json) ?? 'auth.nuevaContrasenaNoEs'.tr,
         _ => _messageForStatus(response.statusCode, json,
-            fallback: 'No se pudo restablecer la contraseña.'),
+            fallback: 'auth.noPudoRestablecerContrasena'.tr),
       };
       return _failure(message, response.statusCode);
     } catch (e) {
@@ -830,7 +829,7 @@ class AuthService {
     return switch (status) {
       429 => AppMessenger.tooManyRequestsMessage,
       403 => _message(json) ?? AppMessenger.forbiddenMessage,
-      >= 500 => 'Error en el servidor. Inténtalo más tarde.',
+      >= 500 => 'wellness.errorServidorIntentaloMas'.tr,
       _ => _message(json) ?? fallback,
     };
   }
@@ -844,7 +843,7 @@ class AuthService {
   static Map<String, dynamic> _networkFailure(Object error) {
     debugPrint('[AuthService] error de red: $error');
     return _failure(
-      'Sin conexión a Internet. Comprueba tu red e inténtalo de nuevo.',
+      'wellness.sinConexionInternetComprueba'.tr,
       null,
     );
   }

@@ -37,7 +37,7 @@ class CoachOnlyView extends StatelessWidget {
         backgroundColor: AppColors.surface,
         elevation: AppElevation.none,
         automaticallyImplyLeading: canPop,
-        title: Text('Evaluaciones',
+        title: Text('menu.evaluaciones'.tr,
             style: TextStyle(color: AppColors.textStrong, fontWeight: FontWeight.bold, fontSize: AppType.titleSm)),
       ),
       body: Center(
@@ -58,20 +58,19 @@ class CoachOnlyView extends StatelessWidget {
                   child: Icon(Icons.lock_person_outlined, color: AppColors.primary, size: 34),
                 ),
                 const SizedBox(height: AppSpace.s16),
-                const Text(
-                  'Solo tu entrenador puede crear evaluaciones',
+                Text(
+                  'coachOnlyGuard.soloTuEntrenadorPuede'.tr,
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: AppType.titleSm, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: AppSpace.s8),
                 Text(
-                  'Cuando termine una evaluación, verás tus resultados, estadísticas y '
-                  'gráficas en "Mis evaluaciones".',
+                  'coachOnlyGuard.cuandoTermineEvaluacionVeras'.tr,
                   textAlign: TextAlign.center,
                   style: TextStyle(color: AppColors.textSecondary, height: 1.4),
                 ),
                 const SizedBox(height: AppSpace.s20),
-                AppButton.primary(onPressed: () => MenuNavigation.go(context, AppRoutes.myEvaluations), icon: const Icon(Icons.insights_rounded, size: 18), child: const Text('Ver mis evaluaciones')),
+                AppButton.primary(onPressed: () => MenuNavigation.go(context, AppRoutes.myEvaluations), icon: const Icon(Icons.insights_rounded, size: 18), child: Text('coachOnlyGuard.verMisEvaluaciones'.tr)),
               ],
             ),
           ),

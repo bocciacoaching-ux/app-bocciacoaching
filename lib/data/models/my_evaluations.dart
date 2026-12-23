@@ -2,6 +2,8 @@
 /// (`GET /api/v1/me/evaluations`).
 library;
 
+import 'package:get/get.dart';
+
 import 'evaluation_hands.dart';
 
 double _d(Object? v) => v is num ? v.toDouble() : double.tryParse('$v') ?? 0;
@@ -13,13 +15,21 @@ List<Map<String, dynamic>> _list(Object? v) =>
 
 /// Tipo de evaluación.
 enum MyEvalKind {
-  fuerza('Fuerza', 'Control de fuerza'),
-  direccion('Dirección', 'Control de dirección'),
-  saremas('SAREMAS+', 'Evaluación SAREMAS+');
+  fuerza,
+  direccion,
+  saremas;
 
-  final String short;
-  final String title;
-  const MyEvalKind(this.short, this.title);
+  /// Nombre corto y título en el idioma de la app.
+  String get short => switch (this) {
+        MyEvalKind.fuerza => 'tablero.fuerza'.tr,
+        MyEvalKind.direccion => 'tablero.direccion'.tr,
+        MyEvalKind.saremas => 'SAREMAS+',
+      };
+  String get title => switch (this) {
+        MyEvalKind.fuerza => 'ev.tituloFuerza'.tr,
+        MyEvalKind.direccion => 'ev.tituloDireccion'.tr,
+        MyEvalKind.saremas => 'ev.tituloSaremas'.tr,
+      };
 }
 
 /// Datos comunes de cualquier resultado.

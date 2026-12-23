@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 
 /// Familias de componente técnico SAREMAS+: definen la animación de cada nivel
@@ -149,7 +150,7 @@ SaremasComponentInfo saremasComponent(String name) {
   for (final c in kSaremasComponents) {
     if (c.name.toLowerCase() == n) return c;
   }
-  return SaremasComponentInfo(name.trim(), SaremasFamily.libre, Icons.edit_note_rounded, 'Componente propio del entrenador.');
+  return SaremasComponentInfo(name.trim(), SaremasFamily.libre, Icons.edit_note_rounded, 'saremasPlan.componentePropioEntrenador'.tr);
 }
 
 /// Un lanzamiento de la prueba.
@@ -273,8 +274,8 @@ class SaremasTemplate {
   });
 
   factory SaremasTemplate.standard() => SaremasTemplate(
-        name: 'SAREMAS+ estándar',
-        description: '28 lanzamientos en 4 bloques de 7: Roja, Azul, Roja, Azul.',
+        name: 'saremasPlan.saremasEstandar'.tr,
+        description: 'saremasPlan.n28Lanzamientos4Bloques'.tr,
         plan: SaremasPlan.standard(),
         isBuiltIn: true,
       );

@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'dart:convert';
 
 import '../../data/models/geo.dart';
@@ -143,8 +144,8 @@ class GeoService {
     }
     final msg = body is Map ? body['message']?.toString() : null;
     throw GeoException(res.statusCode == 404 && msg == null
-        ? 'El servidor aún no tiene el catálogo geográfico. Despliega la API.'
-        : msg ?? 'No se pudo cargar la ubicación.');
+        ? 'geo.servidorAunNoTiene'.tr
+        : msg ?? 'geo.noPudoCargarUbicacion'.tr);
   }
 }
 

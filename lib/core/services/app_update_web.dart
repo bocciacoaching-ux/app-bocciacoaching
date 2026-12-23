@@ -50,12 +50,12 @@ Future<void> _check() async {
 void _showBanner() {
   Get.showSnackbar(
     GetSnackBar(
-      titleText: const Text(
-        'Hay una nueva versión de Boccia Coaching',
+      titleText: Text(
+        'appUpdateWeb.hayNuevaVersionBoccia'.tr,
         style: TextStyle(color: AppColors.white, fontWeight: FontWeight.w800, fontSize: AppType.body),
       ),
       messageText: Text(
-        'Actualiza para ver los últimos cambios. Lo que guardaste no se pierde.',
+        'appUpdateWeb.actualizaParaVerUltimos'.tr,
         style: TextStyle(color: AppColors.onColor.withAlpha(0xE6), fontSize: AppType.bodySm),
       ),
       icon: const Icon(Icons.system_update_alt_rounded, color: AppColors.white),

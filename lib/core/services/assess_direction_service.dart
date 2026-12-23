@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'dart:convert';
 import '../network/http_logger.dart';
 import '../offline/offline_outbox.dart';
@@ -33,7 +34,7 @@ class AssessDirectionService {
           if (hand != null) 'hand': hand,
         },
         groupId: tempId,
-        label: 'Dirección · $description',
+        label: 'assessDirection.direccion'.trParams({'a': '$description'}),
         captureTempId: tempId,
         captureKeys: const ['assessDirectionId', 'id'],
       );
@@ -68,7 +69,7 @@ class AssessDirectionService {
           'assessDirectionId': assessDirectionId,
         },
         groupId: assessDirectionId,
-        label: 'Dirección · atletas',
+        label: 'assessDirection.direccionAtletas'.tr,
       );
       if (response == null) return const {'offline': true};
       if (response.statusCode == 200) {
@@ -105,7 +106,7 @@ class AssessDirectionService {
         method: 'POST',
         path: '/AssessDirection/AddDetailsToEvaluation',
         groupId: assessDirectionId,
-        label: 'Dirección · lanzamientos',
+        label: 'assessDirection.direccionLanzamientos'.tr,
         body: {
           'boxNumber': boxNumber,
           'throwOrder': throwOrder,
@@ -183,7 +184,7 @@ class AssessDirectionService {
         method: 'PUT',
         path: '/AssessDirection/UpdateState',
         groupId: id,
-        label: 'Dirección · cierre',
+        label: 'assessDirection.direccionCierre'.tr,
         body: {
           'id': id,
           'evaluationDate': evaluationDate.toIso8601String(),

@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -5,21 +6,25 @@ import 'package:http/http.dart' as http;
 
 import '../constants/app_config.dart';
 import '../network/http_logger.dart';
+import '../i18n/i18n_dates.dart';
 
 /// Días de la semana (1 = lunes … 7 = domingo).
-const availabilityDayNames = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+/// Días en el idioma de la app (1 = lunes).
+List<String> get availabilityDayNames => [for (var d = 1; d <= 7; d++) nombreDia(d)];
 const availabilityDayShort = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 
 /// Franjas del día en que el atleta puede entrenar.
 enum DaySlot {
-  morning('Mañana', 'antes de 12:00', Icons.wb_twilight_rounded),
-  afternoon('Tarde', '12:00 a 18:00', Icons.wb_sunny_outlined),
-  evening('Noche', 'después de 18:00', Icons.nightlight_outlined);
+  morning(Icons.wb_twilight_rounded),
+  afternoon(Icons.wb_sunny_outlined),
+  evening(Icons.nightlight_outlined);
 
-  final String label;
-  final String hours;
   final IconData icon;
-  const DaySlot(this.label, this.hours, this.icon);
+  const DaySlot(this.icon);
+
+  /// Nombre y horario en el idioma de la app.
+  String get label => 'slot.$name'.tr;
+  String get hours => 'slot.$name.horas'.tr;
 
   /// Franja de una hora del día.
   static DaySlot of(int hour) => hour < 12 ? morning : (hour < 18 ? afternoon : evening);
@@ -54,8 +59,8 @@ class AvailabilityDay {
 
   /// "Mañana y tarde · hasta 2 sesiones"
   String get summary {
-    if (!available) return 'No disponible';
-    final s = slots.length == 3 ? 'Todo el día' : slots.map((x) => x.label).join(' y ');
+    if (!available) return 'availability.noDisponible'.tr;
+    final s = slots.length == 3 ? 'microcycleOverview.todoDia'.tr : slots.map((x) => x.label).join(' y ');
     return '$s · ${maxSessions == 1 ? '1 sesión' : 'hasta $maxSessions sesiones'}';
   }
 
@@ -158,7 +163,7 @@ class MicrocycleAvailability {
   int sessionsOn(int dayOfWeek) => sessions.where((s) => s.dayOfWeek == dayOfWeek).length;
 
   factory MicrocycleAvailability.fromJson(Map<String, dynamic> j) => MicrocycleAvailability(
-        athleteName: j['athleteName']?.toString() ?? 'El atleta',
+        athleteName: j['athleteName']?.toString() ?? 'disp.elAtleta'.tr,
         availability: AthleteAvailability.fromJson((j['availability'] as Map?)?.cast<String, dynamic>() ?? const {}),
         sessions: (j['sessions'] as List? ?? const [])
             .whereType<Map<String, dynamic>>()
@@ -184,17 +189,20 @@ List<String> availabilityWarnings(
   if (a == null || !a.isSet || dayOfWeek < 1 || dayOfWeek > 7) return const [];
   final d = a.day(dayOfWeek);
   final first = athleteName.split(' ').first;
-  final dayName = d.name.toLowerCase();
-  if (!d.available) return ['$first indicó que no puede entrenar los $dayName.'];
+  final dayName = diaEnFrase(dayOfWeek);
+  if (!d.available) return ['av.noPuedeDia'.trParams({'a': first, 'b': dayName})];
   final out = <String>[];
   if (time != null && !d.hasSlot(DaySlot.of(time.hour))) {
     final slot = DaySlot.of(time.hour);
-    out.add('$first no puede entrenar en la ${slot.label.toLowerCase()} de los $dayName '
-        '(puede: ${d.slots.map((s) => s.label.toLowerCase()).join(' y ')}).');
+    out.add('av.noPuedeFranja'.trParams({
+      'a': first,
+      'b': slot.label.toLowerCase(),
+      'c': dayName,
+      'd': d.slots.map((s) => s.label.toLowerCase()).join(' ${'tw.y'.tr} '),
+    }));
   }
   if (existing + 1 > d.maxSessions) {
-    out.add('Con esta serían ${existing + 1} sesiones el $dayName y $first indicó '
-        '${d.maxSessions == 1 ? 'máximo 1 sesión' : 'máximo ${d.maxSessions} sesiones'} ese día.');
+    out.add((d.maxSessions == 1 ? 'av.maxUna' : 'av.maxN').trParams({'a': '${existing + 1}', 'b': dayName, 'c': first, 'd': '${d.maxSessions}'}));
   }
   return out;
 }
@@ -218,7 +226,7 @@ class AvailabilityService {
   Future<AvailabilityResult<AthleteAvailability>> mine() => _call(
         () => HttpLogger.get(Uri.parse('$_base/v1/me/availability'), showErrorNotices: false),
         (d) => AthleteAvailability.fromJson(d as Map<String, dynamic>),
-        'No se pudo cargar tu disponibilidad.',
+        'availability.noPudoCargarTu'.tr,
       );
 
   Future<AvailabilityResult<AthleteAvailability>> save(List<AvailabilityDay> days, String? notes) => _call(
@@ -227,13 +235,13 @@ class AvailabilityService {
             showErrorNotices: false,
             body: jsonEncode({'days': days.map((d) => d.toJson()).toList(), 'notes': notes})),
         (d) => AthleteAvailability.fromJson(d as Map<String, dynamic>),
-        'No se pudo guardar tu disponibilidad.',
+        'availability.noPudoGuardarTu'.tr,
       );
 
   Future<AvailabilityResult<AthleteAvailability>> forAthlete(String athleteId) => _call(
         () => HttpLogger.get(Uri.parse('$_base/v1/coach/athletes/$athleteId/availability'), showErrorNotices: false),
         (d) => AthleteAvailability.fromJson(d as Map<String, dynamic>),
-        'No se pudo cargar la disponibilidad del atleta.',
+        'availability.noPudoCargarDisponibilidad'.tr,
       );
 
   Future<AvailabilityResult<MicrocycleAvailability>> forMicrocycle(String microcycleId, {String? excludeSessionId}) =>
@@ -243,7 +251,7 @@ class AvailabilityService {
                 '${excludeSessionId == null ? '' : '?excludeSessionId=$excludeSessionId'}'),
             showErrorNotices: false),
         (d) => MicrocycleAvailability.fromJson(d as Map<String, dynamic>),
-        'No se pudo cargar la disponibilidad del atleta.',
+        'availability.noPudoCargarDisponibilidad'.tr,
       );
 
   Future<AvailabilityResult<T>> _call<T>(
@@ -259,11 +267,11 @@ class AvailabilityService {
         return AvailabilityResult(data: parse(body['data']), message: message);
       }
       if ((res.statusCode == 404 && message == null) || res.statusCode == 405) {
-        return const AvailabilityResult(error: 'El servidor aún no tiene la disponibilidad. Despliega la API.');
+        return AvailabilityResult(error: 'availability.servidorAunNoTiene'.tr);
       }
       return AvailabilityResult(error: message ?? fallback);
     } catch (_) {
-      return const AvailabilityResult(error: 'Sin conexión con el servidor. Revisa tu internet.');
+      return AvailabilityResult(error: 'profileVerification.sinConexionConServidor'.tr);
     }
   }
 }

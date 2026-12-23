@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
@@ -31,7 +32,7 @@ class BocciaBallService {
             Uri.parse(athleteId == null ? _base : '${AppConfig.baseUrl}/v1/coach/athletes/$athleteId/boccia-balls'),
             showErrorNotices: false),
         (d) => (d as List).whereType<Map<String, dynamic>>().map(BocciaBall.fromJson).toList(),
-        'No se pudieron cargar las bocias.',
+        'bocciaBall.noPudieronCargarBocias'.tr,
       );
 
   Future<BallResult<BocciaBall>> save({
@@ -60,7 +61,7 @@ class BocciaBallService {
             ? HttpLogger.post(Uri.parse(_base), headers: _json, showErrorNotices: false, body: body)
             : HttpLogger.put(Uri.parse('$_base/$ballId'), headers: _json, showErrorNotices: false, body: body),
         (d) => BocciaBall.fromJson(d as Map<String, dynamic>),
-        'No se pudo guardar la bola.',
+        'bocciaBall.noPudoGuardarBola'.tr,
       );
   }
 
@@ -73,20 +74,20 @@ class BocciaBallService {
                 : '${AppConfig.baseUrl}/v1/coach/athletes/$athleteId/boccia-balls/performance'),
             showErrorNotices: false),
         (d) => BallPerformance.fromJson(d as Map<String, dynamic>),
-        'No se pudo cargar el rendimiento.',
+        'organization.noPudoCargarRendimiento'.tr,
       );
 
   Future<BallResult<bool>> delete(String ballId) => _call(
         () => HttpLogger.delete(Uri.parse('$_base/$ballId'), showErrorNotices: false),
         (_) => true,
-        'No se pudo eliminar la bola.',
+        'bocciaBall.noPudoEliminarBola'.tr,
       );
 
   Future<BallResult<BocciaBall>> setSelected(String ballId, bool selected) => _call(
         () => HttpLogger.put(Uri.parse('$_base/$ballId/selected'),
             headers: _json, showErrorNotices: false, body: jsonEncode({'selected': selected})),
         (d) => BocciaBall.fromJson(d as Map<String, dynamic>),
-        'No se pudo cambiar la selección.',
+        'bocciaBall.noPudoCambiarSeleccion'.tr,
       );
 
   Future<BallResult<BocciaBall>> addPoint(String ballId,
@@ -98,7 +99,7 @@ class BocciaBallService {
         () => HttpLogger.post(Uri.parse('$_base/$ballId/points'),
             headers: _json, showErrorNotices: false, body: _pointBody(heightCm, distanceCm, floor, isOut)),
         (d) => BocciaBall.fromJson(d as Map<String, dynamic>),
-        'No se pudo guardar la medición.',
+        'bocciaBall.noPudoGuardarMedicion'.tr,
       );
 
   /// Corrige una medición sin borrarla.
@@ -108,7 +109,7 @@ class BocciaBallService {
         () => HttpLogger.put(Uri.parse('$_base/points/$pointId'),
             headers: _json, showErrorNotices: false, body: _pointBody(heightCm, distanceCm, floor, isOut)),
         (d) => BocciaBall.fromJson(d as Map<String, dynamic>),
-        'No se pudo actualizar la medición.',
+        'bocciaBall.noPudoActualizarMedicion'.tr,
       );
 
   static String _pointBody(double heightCm, double distanceCm, BallFloor floor, bool isOut) => jsonEncode(
@@ -117,7 +118,7 @@ class BocciaBallService {
   Future<BallResult<BocciaBall>> deletePoint(String pointId) => _call(
         () => HttpLogger.delete(Uri.parse('$_base/points/$pointId'), showErrorNotices: false),
         (d) => BocciaBall.fromJson(d as Map<String, dynamic>),
-        'No se pudo eliminar la medición.',
+        'bocciaBall.noPudoEliminarMedicion'.tr,
       );
 
   Future<BallResult<T>> _call<T>(
@@ -133,11 +134,11 @@ class BocciaBallService {
         return BallResult(data: parse(body['data']), message: message);
       }
       if ((res.statusCode == 404 && message == null) || res.statusCode == 405) {
-        return const BallResult(error: 'El servidor aún no tiene la calibración de boccias. Despliega la API.');
+        return BallResult(error: 'bocciaBall.servidorAunNoTiene'.tr);
       }
       return BallResult(error: message ?? fallback);
     } catch (_) {
-      return const BallResult(error: 'Sin conexión con el servidor. Revisa tu internet.');
+      return BallResult(error: 'profileVerification.sinConexionConServidor'.tr);
     }
   }
 }
