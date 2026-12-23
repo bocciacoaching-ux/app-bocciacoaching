@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/services/data_share_service.dart';
@@ -48,11 +49,11 @@ class _SharedWithMeScreenState extends State<SharedWithMeScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.surface,
         elevation: AppElevation.none,
-        title: const Text('Compartido conmigo', style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.titleSm)),
+        title: Text('menu.compartidoConmigo'.tr, style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.titleSm)),
         centerTitle: true,
         actions: [
           IconButton(
-            tooltip: 'Lo que has compartido',
+            tooltip: 'sharedWithMe.loHasCompartido'.tr,
             icon: const Icon(Icons.outbox_outlined),
             onPressed: () => Navigator.of(context)
                 .push(MaterialPageRoute<void>(builder: (_) => const MySharedInfoScreen()))
@@ -73,7 +74,7 @@ class _SharedWithMeScreenState extends State<SharedWithMeScreen> {
                 SizedBox(width: AppSpace.s8),
                 Expanded(
                   child: Text(
-                    'Atletas de otros equipos que aprobaron que veas su información. Es solo lectura y el atleta puede quitar el acceso cuando quiera.',
+                    'sharedWithMe.atletasOtrosEquiposAprobaron'.tr,
                     style: TextStyle(fontSize: AppType.bodySm, height: 1.35),
                   ),
                 ),
@@ -85,7 +86,7 @@ class _SharedWithMeScreenState extends State<SharedWithMeScreen> {
                 onChanged: (v) => setState(() => _query = v),
                 decoration: InputDecoration(
                   prefixIcon: const Icon(Icons.search_rounded, size: 20),
-                  hintText: 'Buscar atleta',
+                  hintText: 'sharedWithMe.buscarAtleta'.tr,
                   isDense: true,
                   filled: true,
                   fillColor: AppColors.surface,
@@ -107,7 +108,7 @@ class _SharedWithMeScreenState extends State<SharedWithMeScreen> {
                   border: Border.all(color: AppColors.border),
                 ),
                 child: Text(
-                  'Todavía nadie ha compartido información contigo. Puedes pedirla desde el perfil de un atleta en la comunidad.',
+                  'sharedWithMe.todaviaNadieHaCompartido'.tr,
                   style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary),
                 ),
               )
@@ -148,7 +149,8 @@ class _SharedWithMeScreenState extends State<SharedWithMeScreen> {
                   Text(a.scopesLine, style: TextStyle(fontSize: AppType.label, color: AppColors.primary, fontWeight: FontWeight.w600)),
                   const SizedBox(height: AppSpace.s2),
                   Text(
-                    'Compartido por ${a.sharedBy.join(', ')} · ${a.until == null ? 'sin vencimiento' : 'hasta el ${shareDate(a.until!)}'}',
+                    (a.until == null ? 'sw.compartidoSinVence' : 'sw.compartidoHasta')
+                        .trParams({'a': a.sharedBy.join(', '), 'b': a.until == null ? '' : shareDate(a.until!)}),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
@@ -216,7 +218,7 @@ class _SharedAthleteScreenState extends State<SharedAthleteScreen> {
               ? const CircularProgressIndicator()
               : Padding(
                   padding: const EdgeInsets.all(AppSpace.s24),
-                  child: Text(_error ?? 'Ya no tienes acceso a la información de este atleta.', textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
+                  child: Text(_error ?? 'sharedWithMe.yaNoTienesAcceso'.tr, textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
                 ),
         ),
       );
@@ -235,7 +237,7 @@ class _SharedAthleteScreenState extends State<SharedAthleteScreen> {
             TextButton.icon(
               onPressed: _askMore,
               icon: const Icon(Icons.add_moderator_outlined, size: 18),
-              label: const Text('Pedir más'),
+              label: Text('sharedWithMe.pedirMas'.tr),
             ),
           ],
           bottom: TabBar(
@@ -258,8 +260,8 @@ class _SharedAthleteScreenState extends State<SharedAthleteScreen> {
               const SizedBox(width: AppSpace.s8),
               Expanded(
                 child: Text(
-                  'Solo lectura · compartido por ${d.sharedBy.join(', ')}'
-                  '${d.until == null ? '' : ' · hasta el ${shareDate(d.until!)}'}',
+                  (d.until == null ? 'sw.soloLectura' : 'sw.soloLecturaHasta')
+                      .trParams({'a': d.sharedBy.join(', '), 'b': d.until == null ? '' : shareDate(d.until!)}),
                   style: const TextStyle(fontSize: AppType.label),
                 ),
               ),
@@ -290,7 +292,7 @@ class _SharedAthleteScreenState extends State<SharedAthleteScreen> {
             ? [
                 Padding(
                   padding: const EdgeInsets.all(AppSpace.s24),
-                  child: Text(empty ?? 'Sin datos todavía.',
+                  child: Text(empty ?? 'sharedWithMe.sinDatosTodavia'.tr,
                       textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
                 ),
               ]
@@ -326,7 +328,7 @@ class _SharedAthleteScreenState extends State<SharedAthleteScreen> {
         if (d.onlyItems)
           Padding(
             padding: EdgeInsets.only(bottom: AppSpace.s8),
-            child: Text('Solo las evaluaciones que eligieron compartir contigo.',
+            child: Text('sharedWithMe.soloEvaluacionesEligieronCompart'.tr,
                 style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
           ),
         for (final e in list)
@@ -358,7 +360,7 @@ class _SharedAthleteScreenState extends State<SharedAthleteScreen> {
             ]),
           ),
       ],
-      empty: 'No hay evaluaciones para mostrar.',
+      empty: 'sharedWithMe.noHayEvaluacionesPara'.tr,
     );
   }
 
@@ -367,7 +369,7 @@ class _SharedAthleteScreenState extends State<SharedAthleteScreen> {
     if (!mounted) return;
     final data = r.data;
     if (data == null) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(r.error ?? 'No se pudo abrir.')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(r.error ?? 'hx.noAbierto'.tr)));
       return;
     }
     final (summary, throws) = data;
@@ -389,7 +391,7 @@ class _SharedAthleteScreenState extends State<SharedAthleteScreen> {
             Text(
               [
                 if (summary.teamName != null) summary.teamName!,
-                '${summary.points} pts en ${summary.throws} lanzamientos',
+                'sharedWithMe.ptsLanzamientos'.trParams({'a': '${summary.points}', 'b': '${summary.throws}'}),
                 if (summary.percent != null) '${summary.percent!.toStringAsFixed(1)} %',
               ].join(' · '),
               style: TextStyle(color: AppColors.textSecondary, fontSize: AppType.bodySm),
@@ -405,7 +407,7 @@ class _SharedAthleteScreenState extends State<SharedAthleteScreen> {
                   child: Text('${t.order}', style: TextStyle(fontSize: AppType.label, color: AppColors.primary)),
                 ),
                 title: Text([
-                  if (t.box != null) 'Cajón ${t.box}',
+                  if (t.box != null) 'sharedWithMe.cajon'.trParams({'a': '${t.box}'}),
                   if (t.distance != null) '${t.distance!.toStringAsFixed(1)} m',
                   if (t.component != null) t.component!,
                   if (t.diagonal != null) t.diagonal!,
@@ -435,7 +437,7 @@ class _SharedAthleteScreenState extends State<SharedAthleteScreen> {
             child: Row(children: [
               Icon(Icons.favorite_rounded, color: AppColors.primary),
               const SizedBox(width: AppSpace.s8),
-              Expanded(child: Text('Promedio de los últimos ${list.take(7).length} registros', style: const TextStyle(fontSize: AppType.bodySm))),
+              Expanded(child: Text('sharedWithMe.promedioUltimosRegistros'.trParams({'a': '${list.take(7).length}'}), style: const TextStyle(fontSize: AppType.bodySm))),
               Text('${avg.toStringAsFixed(1)} / 5', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.bodyLg)),
             ]),
           ),
@@ -446,14 +448,14 @@ class _SharedAthleteScreenState extends State<SharedAthleteScreen> {
               const SizedBox(width: AppSpace.s8),
               SizedBox(width: 96, child: Text(shareDate(w.date), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: AppType.bodySm))),
               Expanded(
-                child: Text('Sueño ${w.sleep} · Fatiga ${w.fatigue} · Dolor ${w.musclePain} · Estrés ${w.stress} · Ánimo ${w.mood}',
+                child: Text('sharedWithMe.suenoFatigaDolorEstres'.trParams({'a': '${w.sleep}', 'b': '${w.fatigue}', 'c': '${w.musclePain}', 'd': '${w.stress}', 'e': '${w.mood}'}),
                     style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
               ),
               Text(w.average.toStringAsFixed(1), style: const TextStyle(fontWeight: FontWeight.w800)),
             ]),
           ),
       ],
-      empty: 'No hay registros de bienestar en los últimos 6 meses.',
+      empty: 'sharedWithMe.noHayRegistrosBienestar'.tr,
     );
   }
 
@@ -466,7 +468,7 @@ class _SharedAthleteScreenState extends State<SharedAthleteScreen> {
             child: Row(children: [
               Icon(Icons.fitness_center_rounded, color: AppColors.primary),
               const SizedBox(width: AppSpace.s8),
-              Expanded(child: Text('$done de ${list.length} sesiones terminadas (6 meses)', style: const TextStyle(fontSize: AppType.bodySm))),
+              Expanded(child: Text('sharedWithMe.sesionesTerminadas6Meses'.trParams({'a': '$done', 'b': '${list.length}'}), style: const TextStyle(fontSize: AppType.bodySm))),
             ]),
           ),
         for (final t in list)
@@ -477,7 +479,7 @@ class _SharedAthleteScreenState extends State<SharedAthleteScreen> {
               const SizedBox(width: AppSpace.s8),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('${shareDate(t.date)} · ${t.duration} min', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodySm)),
+                  Text('sharedWithMe.min'.trParams({'a': '${shareDate(t.date)}', 'b': '${t.duration}'}), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodySm)),
                   if (t.blocks.isNotEmpty)
                     Text(t.blocks.join(' · '),
                         maxLines: 1, overflow: TextOverflow.ellipsis,
@@ -487,12 +489,12 @@ class _SharedAthleteScreenState extends State<SharedAthleteScreen> {
               Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
                 Text('${t.doneThrows}/${t.throws}', style: const TextStyle(fontWeight: FontWeight.w800)),
                 if (t.athleteRpe != null)
-                  Text('RPE ${t.athleteRpe}', style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
+                  Text('sharedWithMe.rpe'.trParams({'a': '${t.athleteRpe}'}), style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
               ]),
             ]),
           ),
       ],
-      empty: 'No hay sesiones en los últimos 6 meses.',
+      empty: 'sharedWithMe.noHaySesionesUltimos'.tr,
     );
   }
 
@@ -510,10 +512,10 @@ class _SharedAthleteScreenState extends State<SharedAthleteScreen> {
           _box(
             child: Wrap(spacing: AppSpace.s16, runSpacing: AppSpace.s8, children: [
               for (final (label, value) in [
-                ('Clasificación', p.category),
+                ('comp.clasificacion'.tr, p.category),
                 ('Club', p.club),
                 ('Mano dominante', p.dominantHand),
-                ('País', p.country),
+                ('register.pais'.tr, p.country),
               ])
                 if (value != null)
                   Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
@@ -540,7 +542,7 @@ class _SharedAthleteScreenState extends State<SharedAthleteScreen> {
             ]),
           ),
       ],
-      empty: 'Sin logros registrados.',
+      empty: 'sharedWithMe.sinLogrosRegistrados'.tr,
     );
   }
 }
