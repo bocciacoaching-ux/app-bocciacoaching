@@ -501,6 +501,7 @@ class AuthService {
     required String currentPassword,
     required String newPassword,
     required String confirmPassword,
+    String? googleIdToken,
   }) async {
     try {
       final response = await HttpLogger.post(
@@ -510,6 +511,7 @@ class AuthService {
           'currentPassword': currentPassword,
           'newPassword': newPassword,
           'confirmPassword': confirmPassword,
+          if (googleIdToken != null) 'googleIdToken': googleIdToken,
         }),
       );
       final json = _decode(response);
