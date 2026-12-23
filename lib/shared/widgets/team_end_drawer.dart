@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 import '../../data/models/team.dart';
 import '../../data/providers/team_provider.dart';
@@ -90,7 +91,7 @@ class TeamEndDrawer extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Cambiar equipo',
+                          'nav.cambiarEquipo'.tr,
                           style: TextStyle(
                             fontSize: AppType.bodyLg,
                             fontWeight: FontWeight.w700,
@@ -98,7 +99,7 @@ class TeamEndDrawer extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          'Selecciona tu equipo activo',
+                          'nav.seleccionaEquipo'.tr,
                           style: TextStyle(
                               fontSize: AppType.label,
                               color: AppColors.textSecondary),
@@ -107,7 +108,7 @@ class TeamEndDrawer extends StatelessWidget {
                     ),
                   ),
                   IconButton(
-                    tooltip: 'Cerrar',
+                    tooltip: 'comun.cerrar'.tr,
                     onPressed: () => Navigator.of(context).pop(),
                     icon: Icon(Icons.close,
                         color: AppColors.textPrimary, size: 20),
@@ -135,7 +136,7 @@ class TeamEndDrawer extends StatelessWidget {
                               padding: const EdgeInsets.fromLTRB(
                                   AppSpace.s16, 0, AppSpace.s16, AppSpace.s8),
                               child: Text(
-                                'EQUIPOS ACTIVOS',
+                                'nav.equiposActivos'.tr,
                                 style: TextStyle(
                                   fontWeight: FontWeight.w600,
                                   fontSize: AppType.label,
@@ -181,7 +182,7 @@ class TeamEndDrawer extends StatelessWidget {
                                 padding: const EdgeInsets.fromLTRB(
                                     AppSpace.s16, 0, AppSpace.s16, AppSpace.s8),
                                 child: Text(
-                                  'ADMINISTRACIÓN',
+                                  'nav.administracion'.tr,
                                   style: TextStyle(
                                     fontWeight: FontWeight.w600,
                                     fontSize: AppType.label,
@@ -192,7 +193,7 @@ class TeamEndDrawer extends StatelessWidget {
                               ),
                               _AdminItem(
                                 icon: Icons.add_circle_outline,
-                                label: 'Crear nuevo equipo',
+                                label: 'nav.crearEquipo'.tr,
                                 onTap: () async {
                                   Navigator.of(context).pop();
                                   final result = await Navigator.of(context)
@@ -210,7 +211,7 @@ class TeamEndDrawer extends StatelessWidget {
                               ),
                               _AdminItem(
                                 icon: Icons.settings_outlined,
-                                label: 'Administrar equipos',
+                                label: 'nav.administrarEquipos'.tr,
                                 onTap: () {
                                   Navigator.of(context).pop();
                                   Navigator.of(context).pushNamed('/teams');
@@ -224,7 +225,7 @@ class TeamEndDrawer extends StatelessWidget {
                                 padding: const EdgeInsets.fromLTRB(
                                     AppSpace.s16, 0, AppSpace.s16, AppSpace.s8),
                                 child: Text(
-                                  'OPCIONES',
+                                  'nav.opciones'.tr,
                                   style: TextStyle(
                                     fontWeight: FontWeight.w600,
                                     fontSize: AppType.label,
@@ -235,7 +236,7 @@ class TeamEndDrawer extends StatelessWidget {
                               ),
                               _AdminItem(
                                 icon: Icons.exit_to_app_rounded,
-                                label: 'Abandonar equipo',
+                                label: 'nav.abandonarEquipo'.tr,
                                 isDanger: true,
                                 onTap: () {
                                   Navigator.of(context).pop();
@@ -261,21 +262,20 @@ class TeamEndDrawer extends StatelessWidget {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
-        title: const Text(
-          'Abandonar equipo',
+        title: Text(
+          'nav.abandonarEquipo'.tr,
           style:
               TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.titleSm),
         ),
         content: Text(
-          '¿Estás seguro de que deseas abandonar el equipo '
-          '"${team.nameTeam}"? Esta acción no se puede deshacer.',
+          'nav.abandonarMsj'.trParams({'equipo': team.nameTeam}),
           style:
               TextStyle(fontSize: AppType.body, color: AppColors.textSecondary),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Cancelar'),
+            child: Text('comun.cancelar'.tr),
           ),
           AppButton.danger(
               onPressed: () {
@@ -283,10 +283,10 @@ class TeamEndDrawer extends StatelessWidget {
                 // TODO: Llamar al endpoint de la API para abandonar el equipo.
                 ScaffoldMessenger.of(context).showSnackBar(
                   AppNotice.snackBar(
-                      'Has abandonado el equipo "${team.nameTeam}"'),
+                      'nav.abandonado'.trParams({'equipo': team.nameTeam})),
                 );
               },
-              child: const Text('Abandonar')),
+              child: Text('nav.abandonar'.tr)),
         ],
       ),
     );
@@ -314,7 +314,7 @@ class TeamEndDrawer extends StatelessWidget {
             ),
             const SizedBox(height: AppSpace.s16),
             Text(
-              'Sin equipos',
+              'nav.sinEquipos'.tr,
               style: TextStyle(
                 color: AppColors.textPrimary,
                 fontWeight: FontWeight.bold,
@@ -324,8 +324,8 @@ class TeamEndDrawer extends StatelessWidget {
             const SizedBox(height: AppSpace.s8),
             Text(
               showAdminSection
-                  ? 'Aún no tienes equipos asignados.\nCrea uno para empezar.'
-                  : 'Cuando tu entrenador te invite,\nverás la invitación en tus notificaciones.',
+                  ? 'nav.sinEquiposCoach'.tr
+                  : 'nav.sinEquiposAtleta'.tr,
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: AppColors.textSecondary,
@@ -352,7 +352,7 @@ class TeamEndDrawer extends StatelessWidget {
                       }
                     },
                     icon: const Icon(Icons.add, size: 18),
-                    child: const Text('Crear nuevo equipo')),
+                    child: Text('nav.crearEquipo'.tr)),
               ),
             ],
           ],
@@ -466,7 +466,7 @@ class _TeamItem extends StatelessWidget {
             const SizedBox(width: AppSpace.s4),
             IconButton(
               onPressed: onEdit,
-              tooltip: 'Editar ${team.nameTeam}',
+              tooltip: 'nav.editarEquipo'.trParams({'equipo': team.nameTeam}),
               constraints: const BoxConstraints.tightFor(width: 44, height: 44),
               icon: Icon(Icons.edit_outlined,
                   color: AppColors.textSecondary, size: 20),
