@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
@@ -404,7 +405,7 @@ class _Play {
     if (caption.isEmpty) {
       final d = (sc.description ?? '').trim();
       final dot = d.indexOf('.');
-      caption = d.isEmpty ? 'Jugada del entrenador' : (dot > 0 ? d.substring(0, dot) : d);
+      caption = d.isEmpty ? 'bocciaShotAnimation.jugadaEntrenador'.tr : (dot > 0 ? d.substring(0, dot) : d);
     }
     // Condición: "Vale si tu roja queda en la zona · no vale si queda en la zona prohibida".
     return _Play(balls, caption, box, target, target.dx - _Court.line, own,
@@ -423,7 +424,7 @@ class _Play {
     final box = (s.box ?? 3).clamp(1, 6);
     final own = s.ballColor == 'azul' ? _blue : _red;
     final rival = s.ballColor == 'azul' ? _red : _blue;
-    final ownName = s.ballColor == 'azul' ? 'azul' : 'roja';
+    final ownName = (s.ballColor == 'azul' ? 'bsa.azul' : 'bsa.roja').tr;
     // Con la blanca ubicada en la cancha, se usa esa distancia (diagonal desde el cajón).
     final meters = s.hasJack ? (s.diagonalMeters ?? _distance(s)) : _distance(s);
 
@@ -459,7 +460,7 @@ class _Play {
           appearAt: 0.04, moves: [_Move(0.06, 0.50, _Play.penaltyCenter, curve: Curves.easeOutQuart)]));
       return _Play(
         balls,
-        'Penal: lanza la bola $ownName al cuadro de 35 × 35 cm del centro; vale si queda dentro sin tocar las líneas',
+        'bocciaShotAnimation.penalLanzaBolaCuadro'.trParams({'a': '$ownName'}),
         box,
         _Play.penaltyCenter,
         5,
@@ -474,7 +475,7 @@ class _Play {
         balls
           ..add(_Ball(_jackColor, launch, moves: [_Move(0.05, 0.33, jack, curve: Curves.easeOutQuart)]))
           ..add(_Ball(own, launch, appearAt: 0.40, moves: [_Move(0.42, 0.70, near, curve: Curves.easeOutQuart)]));
-        caption = 'Salida: lanza la bola blanca y luego la $ownName cerca de ella';
+        caption = 'bocciaShotAnimation.salidaLanzaBolaBlanca'.trParams({'a': '$ownName'});
       case 'Rb': // Golpe / abrir por abajo: saca la bola rival.
         jackStatic();
         rivalStatic();
@@ -486,35 +487,35 @@ class _Play {
             _Move(0.08, 0.40, rivalPos - dir * 0.4, curve: Curves.easeInQuad),
             _Move(0.40, 0.50, rivalPos, curve: Curves.easeOut),
           ]));
-        caption = 'Golpe: abre por abajo y saca la bola del rival';
+        caption = 'bocciaShotAnimation.golpeAbrePorAbajo'.tr;
       case 'Ra': // Bola aérea por encima de la que tapa.
         jackStatic();
         rivalStatic(jack - dir * 1.0);
         balls.add(_Ball(own, launch,
             appearAt: 0.06, moves: [_Move(0.08, 0.50, near, aerial: true, curve: Curves.easeInOutSine)]));
-        caption = 'Bola aérea: pasa por encima de la que tapa y cae junto a la blanca';
+        caption = 'bocciaShotAnimation.bolaAereaPasaPor'.tr;
       case 'Rr': // Rastrera: rodando pegada al piso.
         jackStatic();
         if (!w.ownDiagonal) rivalStatic();
         balls.add(_Ball(own, launch, appearAt: 0.06, moves: [_Move(0.08, 0.62, near, curve: Curves.linear)]));
-        caption = 'Rastrera: la bola rueda despacio hasta la blanca';
+        caption = 'bocciaShotAnimation.rastreraBolaRuedaDespacio'.tr;
       case 'Ez': // Empujar la blanca hacia adentro.
         balls
           ..add(_Ball(_jackColor, jack, moves: [_Move(0.40, 0.62, jack + dir * 0.9)]))
           ..add(_Ball(own, launch, appearAt: 0.06, moves: [_Move(0.08, 0.40, jack - dir * 0.4, curve: Curves.easeInQuad)]));
-        caption = 'Empujar hacia adentro: la $ownName lleva la blanca más al fondo';
+        caption = 'bocciaShotAnimation.empujarHaciaAdentroLleva'.trParams({'a': '$ownName'});
       case 'Ef': // Empujar hacia afuera.
         final side = Offset(0.7, jack.dy >= 3 ? 1.2 : -1.2);
         balls
           ..add(_Ball(_jackColor, jack, moves: [_Move(0.40, 0.62, jack + side)]))
           ..add(_Ball(own, launch, appearAt: 0.06, moves: [_Move(0.08, 0.40, jack - dir * 0.4, curve: Curves.easeInQuad)]));
-        caption = 'Empujar hacia afuera: desplaza la blanca hacia la banda';
+        caption = 'bocciaShotAnimation.empujarHaciaAfueraDesplaza'.tr;
       case 'El': // Empujar en la zona blanca.
         rivalStatic(jack + const Offset(1.0, 0.15));
         balls
           ..add(_Ball(_jackColor, jack, moves: [_Move(0.40, 0.62, jack + dir * 0.75)]))
           ..add(_Ball(own, launch, appearAt: 0.06, moves: [_Move(0.08, 0.40, jack - dir * 0.4, curve: Curves.easeInQuad)]));
-        caption = 'Empujar en la zona blanca: acerca la blanca a tus bolas';
+        caption = 'bocciaShotAnimation.empujarZonaBlancaAcerca'.tr;
       case 'M': // Bola montada encima de otra.
         jackStatic();
         rivalStatic(jack - const Offset(0.4, 0));
@@ -522,7 +523,7 @@ class _Play {
             appearAt: 0.06,
             mountedAtEnd: true,
             moves: [_Move(0.08, 0.52, jack - const Offset(0.4, 0.14), aerial: true, curve: Curves.easeInOutSine)]));
-        caption = 'Bola montada: la $ownName queda encima de la otra bola';
+        caption = 'bocciaShotAnimation.bolaMontadaQuedaEncima'.trParams({'a': '$ownName'});
       case 'At': // Tabla: rebota en la banda.
         jackStatic();
         rivalStatic(jack - dir * 0.9);
@@ -531,14 +532,14 @@ class _Play {
           _Move(0.08, 0.32, wall, curve: Curves.easeInSine),
           _Move(0.32, 0.58, near, curve: Curves.easeOutCubic),
         ]));
-        caption = 'Tabla: la bola rebota en la banda y llega a la blanca';
+        caption = 'bocciaShotAnimation.tablaBolaRebotaBanda'.tr;
       case 'Sa': // Pique aéreo.
         jackStatic();
         balls.add(_Ball(own, launch, appearAt: 0.06, moves: [
           _Move(0.08, 0.34, jack - dir * 1.3, aerial: true, curve: Curves.easeInOutSine),
           _Move(0.34, 0.55, near),
         ]));
-        caption = 'Pique aéreo: la bola cae antes y rueda hasta la blanca';
+        caption = 'bocciaShotAnimation.piqueAereoBolaCae'.tr;
       case 'Sb': // Pique por abajo.
         jackStatic();
         rivalStatic(jack - dir * 0.8);
@@ -546,31 +547,33 @@ class _Play {
           _Move(0.08, 0.36, jack - dir * 1.1, curve: Curves.easeInQuad),
           _Move(0.36, 0.52, near, aerial: true, curve: Curves.easeOutSine),
         ]));
-        caption = 'Pique por abajo: salta sobre la bola que tapa y queda junto a la blanca';
+        caption = 'bocciaShotAnimation.piquePorAbajoSalta'.tr;
       case 'C4': // Defender / cerrar el juego: tapar delante.
         jackStatic();
         balls.add(_Ball(own, launch, appearAt: 0.06, moves: [_Move(0.08, 0.50, jack - dir * 1.1)]));
-        caption = 'Cerrar el juego: deja la bola delante para tapar el camino';
+        caption = 'bocciaShotAnimation.cerrarJuegoDejaBola'.tr;
       default:
         if (part.contains('propul') || name.contains('fuerza') || name.contains('direcci')) {
           // Propulsión: lanzar a la distancia pedida.
           balls.add(_Ball(own, launch, appearAt: 0.04, moves: [_Move(0.06, 0.46, jack, curve: Curves.easeOutQuart)]));
-          caption = 'Lanza la bola $ownName a ${_distLabel(s, meters)}';
+          caption = 'bocciaShotAnimation.lanzaBola'.trParams({'a': '$ownName', 'b': '${_distLabel(s, meters)}'});
         } else {
           // Aproximación y demás: arrimarse a la blanca.
           jackStatic();
           if (!w.ownDiagonal) rivalStatic();
           balls.add(_Ball(own, launch, appearAt: 0.06, moves: [_Move(0.08, 0.48, near, curve: Curves.easeOutQuart)]));
           caption = code == 'Ap' || name.contains('aproxim')
-              ? 'Aproximación: arrima la bola $ownName a la blanca'
-              : 'Lanza la bola $ownName lo más cerca de la blanca';
+              ? 'bocciaShotAnimation.aproximacionArrimaBolaBlanca'.trParams({'a': '$ownName'})
+              : 'bocciaShotAnimation.lanzaBolaLoMas'.trParams({'a': '$ownName'});
         }
     }
     return _Play(balls, caption, box, jack, meters, own);
   }
 
   static String _distLabel(SectionSetup s, double m) =>
-      s.meters != null ? SectionSetup.metersLabel(s.meters!) : '${SectionSetup.distanceLabel(s.distance).toLowerCase()} distancia';
+      s.meters != null
+          ? SectionSetup.metersLabel(s.meters!)
+          : 'bsa.distancia'.trParams({'a': SectionSetup.distanceLabel(s.distance).toLowerCase()});
 }
 
 // ════════════════════════════════════════════════════════════════════
@@ -620,7 +623,7 @@ class _CourtPainter extends CustomPainter {
       );
       final tp = TextPainter(
         text: TextSpan(
-          text: '35 × 35 cm',
+          text: 'bocciaShotAnimation.n3535Cm'.tr,
           style: TextStyle(fontFamily: AppType.fontFamily, color: _line, fontSize: (k * 0.26).clamp(7.0, 11.0), fontWeight: FontWeight.w700),
         ),
         textDirection: TextDirection.ltr,

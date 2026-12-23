@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -90,13 +91,13 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Enviar respuestas'),
+        title: Text('quizTake.enviarRespuestas'.tr),
         content: Text(missing == 0
-            ? 'Respondiste todas las preguntas. Después de enviar no podrás cambiarlas.'
-            : 'Te faltan $missing ${missing == 1 ? 'pregunta' : 'preguntas'} sin responder; contarán como incorrectas. ¿Enviar de todas formas?'),
+            ? 'quizTake.respondisteTodasPreguntasDespues'.tr
+            : (missing == 1 ? 'qt.falta1' : 'qt.faltanN').trParams({'a': '$missing'})),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Revisar')),
-          AppButton.primary(onPressed: () => Navigator.pop(ctx, true), child: const Text('Enviar')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('quizTake.revisar'.tr)),
+          AppButton.primary(onPressed: () => Navigator.pop(ctx, true), child: Text('ticketDetail.enviar'.tr)),
         ],
       ),
     );
@@ -126,11 +127,11 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
         final leave = await showDialog<bool>(
           context: context,
           builder: (ctx) => AlertDialog(
-            title: const Text('¿Salir del cuestionario?'),
-            content: const Text('Tus respuestas no se guardarán hasta que lo envíes.'),
+            title: Text('quizTake.salirCuestionario'.tr),
+            content: Text('quizTake.tusRespuestasNoGuardaran'.tr),
             actions: [
-              TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Seguir')),
-              AppButton.primary(onPressed: () => Navigator.pop(ctx, true), child: const Text('Salir')),
+              TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('publicProfile.seguir'.tr)),
+              AppButton.primary(onPressed: () => Navigator.pop(ctx, true), child: Text('changePassword.salir'.tr)),
             ],
           ),
         );
@@ -165,7 +166,7 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
           const SizedBox(height: AppSpace.s8),
           Text(_error!, textAlign: TextAlign.center),
           const SizedBox(height: AppSpace.s12),
-          TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Volver')),
+          TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text('bn.volver'.tr)),
         ]),
       );
 
@@ -176,7 +177,7 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Align(
             alignment: Alignment.centerLeft,
-            child: IconButton(tooltip: 'Cerrar', icon: const Icon(Icons.close_rounded), onPressed: () => Navigator.of(context).pop(false)),
+            child: IconButton(tooltip: 'comun.cerrar'.tr, icon: const Icon(Icons.close_rounded), onPressed: () => Navigator.of(context).pop(false)),
           ),
           const Spacer(),
           Container(
@@ -192,21 +193,21 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
           const SizedBox(height: AppSpace.s20),
           Text(q.title, textAlign: TextAlign.center, style: const TextStyle(fontSize: AppType.title, fontWeight: FontWeight.w900)),
           const SizedBox(height: AppSpace.s6),
-          Text('Reglamento World Boccia', textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
+          Text('quizTake.reglamentoWorldBoccia'.tr, textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
           if ((q.description ?? '').isNotEmpty) ...[
             const SizedBox(height: AppSpace.s12),
             Text(q.description!, textAlign: TextAlign.center, style: const TextStyle(fontSize: AppType.body, height: 1.4)),
           ],
           const SizedBox(height: AppSpace.s20),
           Wrap(alignment: WrapAlignment.center, spacing: AppSpace.s8, runSpacing: AppSpace.s8, children: [
-            _pill(Icons.help_outline_rounded, '${q.items.length} preguntas'),
-            _pill(Icons.star_outline_rounded, '${formatPoints(q.maxScore)} puntos'),
-            _pill(Icons.emoji_events_outlined, 'Apruebas con ${q.passPercent} %'),
+            _pill(Icons.help_outline_rounded, 'qt.nPreguntas'.trParams({'a': '${q.items.length}'})),
+            _pill(Icons.star_outline_rounded, 'qt.nPuntos'.trParams({'a': formatPoints(q.maxScore)})),
+            _pill(Icons.emoji_events_outlined, 'quizTake.apruebasCon'.trParams({'a': '${q.passPercent}'})),
           ]),
           const Spacer(),
           SizedBox(
             height: 56,
-            child: AppButton.primary(onPressed: () => setState(() => _started = true), child: const Text('Empezar')),
+            child: AppButton.primary(onPressed: () => setState(() => _started = true), child: Text('nu.empezar'.tr)),
           ),
         ]),
       );
@@ -232,7 +233,7 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
       Padding(
         padding: const EdgeInsets.fromLTRB(AppSpace.s8, AppSpace.s8, AppSpace.s16, 0),
         child: Row(children: [
-          IconButton(tooltip: 'Cerrar', icon: Icon(Icons.close_rounded, color: AppColors.iconMuted), onPressed: () => Navigator.maybePop(context)),
+          IconButton(tooltip: 'comun.cerrar'.tr, icon: Icon(Icons.close_rounded, color: AppColors.iconMuted), onPressed: () => Navigator.maybePop(context)),
           Expanded(
             child: ClipRRect(
               borderRadius: BorderRadius.circular(AppRadius.sm),
@@ -294,14 +295,14 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
         child: Row(children: [
           if (_index > 0)
             Expanded(
-              child: AppButton.secondary(onPressed: () => _go(_index - 1), icon: const Icon(Icons.arrow_back_rounded), child: const Text('Anterior')),
+              child: AppButton.secondary(onPressed: () => _go(_index - 1), icon: const Icon(Icons.arrow_back_rounded), child: Text('ag.anterior'.tr)),
             ),
           if (_index > 0) const SizedBox(width: AppSpace.s8),
           Expanded(
             flex: 2,
             child: AppButton.primary(onPressed: _sending ? null : (last ? _submit : () => _go(_index + 1)), icon: _sending
                   ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                  : Icon(last ? Icons.send_rounded : Icons.arrow_forward_rounded), child: Text(last ? 'Enviar respuestas' : 'Siguiente', style: const TextStyle(fontWeight: FontWeight.w800))),
+                  : Icon(last ? Icons.send_rounded : Icons.arrow_forward_rounded), child: Text(last ? 'quizTake.enviarRespuestas'.tr : 'ag.siguiente'.tr, style: const TextStyle(fontWeight: FontWeight.w800))),
           ),
         ]),
       ),
@@ -315,7 +316,7 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
       padding: const EdgeInsets.fromLTRB(AppSpace.s20, AppSpace.s12, AppSpace.s20, AppSpace.s12),
       children: [
         Row(children: [
-          Text('Pregunta $n de $total',
+          Text('quizTake.pregunta'.trParams({'a': '$n', 'b': '$total'}),
               style: TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
           const Spacer(),
           Text('${formatPoints(item.points)} ${item.points == 1 ? 'punto' : 'puntos'}',
@@ -326,10 +327,10 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
         const SizedBox(height: AppSpace.s6),
         Text(
           switch (item.type) {
-            QuestionType.single => 'Elige una respuesta',
-            QuestionType.trueFalse => '¿Verdadero o falso?',
-            QuestionType.multiple => 'Elige todas las respuestas correctas',
-            QuestionType.open => 'Escribe tu respuesta',
+            QuestionType.single => 'quizTake.eligeRespuesta'.tr,
+            QuestionType.trueFalse => 'quizTake.verdaderoFalso'.tr,
+            QuestionType.multiple => 'quizTake.eligeTodasRespuestasCorrectas'.tr,
+            QuestionType.open => 'quizTake.escribeTuRespuesta'.tr,
           },
           style: TextStyle(fontSize: AppType.bodySm, color: color, fontWeight: FontWeight.w700),
         ),
@@ -341,7 +342,7 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
             maxLines: 12,
             onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
-              hintText: 'Responde con tus palabras…',
+              hintText: 'quizTake.respondeConTusPalabras'.tr,
               filled: true,
               fillColor: AppColors.surface,
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
@@ -432,27 +433,26 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
   Widget _resultView(TakeQuiz q, QuizAttempt r) {
     final pending = r.pendingReview;
     final title = pending
-        ? '¡Respuestas enviadas!'
+        ? 'quizTake.respuestasEnviadas'.tr
         : r.passed
-            ? '¡Aprobaste!'
-            : 'Sigue practicando';
+            ? 'quizTake.aprobaste'.tr
+            : 'qt.siguePracticando'.tr;
     final correct = r.answers.where((a) => a.correct == true).length;
     return ListView(
       padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s8, AppSpace.s16, AppSpace.s24),
       children: [
         Align(
           alignment: Alignment.centerLeft,
-          child: IconButton(tooltip: 'Cerrar', icon: const Icon(Icons.close_rounded), onPressed: () => Navigator.of(context).pop(true)),
+          child: IconButton(tooltip: 'comun.cerrar'.tr, icon: const Icon(Icons.close_rounded), onPressed: () => Navigator.of(context).pop(true)),
         ),
-        Center(child: PercentRing(percent: r.percent, passed: pending ? null : r.passed, size: 150, caption: 'tu nota')),
+        Center(child: PercentRing(percent: r.percent, passed: pending ? null : r.passed, size: 150, caption: 'quizTake.tuNota'.tr)),
         const SizedBox(height: AppSpace.s12),
         Text(title, textAlign: TextAlign.center, style: const TextStyle(fontSize: AppType.headline, fontWeight: FontWeight.w900)),
         const SizedBox(height: AppSpace.s6),
         Text(
           pending
-              ? 'Tu entrenador calificará las preguntas abiertas; te llegará una notificación con tu nota final.'
-              : '$correct de ${r.answers.length} correctas · ${formatPoints(r.score)} de ${formatPoints(r.maxScore)} puntos · '
-                  'se aprueba con ${r.passPercent} %',
+              ? 'quizTake.tuEntrenadorCalificaraPreguntas'.tr
+              : 'quizTake.correctasPuntosApruebaCon'.trParams({'a': '$correct', 'b': '${r.answers.length}', 'c': '${formatPoints(r.score)}', 'd': '${formatPoints(r.maxScore)}', 'e': '${r.passPercent}'}),
           textAlign: TextAlign.center,
           style: TextStyle(color: AppColors.textSecondary, height: 1.4),
         ),
@@ -460,14 +460,14 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
         Row(children: [
           Icon(Icons.fact_check_outlined, color: AppColors.primary, size: 20),
           SizedBox(width: AppSpace.s8),
-          Text('Revisa tus respuestas', style: TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.bodyLg)),
+          Text('quizTake.revisaTusRespuestas'.tr, style: TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.bodyLg)),
         ]),
         const SizedBox(height: AppSpace.s8),
         for (final a in r.answers) AnswerReviewCard(answer: a),
         const SizedBox(height: AppSpace.s8),
         SizedBox(
           height: 52,
-          child: AppButton.primary(onPressed: () => Navigator.of(context).pop(true), child: const Text('Continuar')),
+          child: AppButton.primary(onPressed: () => Navigator.of(context).pop(true), child: Text('rc.continuar'.tr)),
         ),
       ],
     );

@@ -129,16 +129,16 @@ class _AthleteSessionCalendarScreenState extends State<AthleteSessionCalendarScr
   String _title() {
     switch (_view!) {
       case _View.day:
-        return '${_cap(_weekdays[_anchor.weekday - 1])} ${_anchor.day} de ${_months[_anchor.month - 1]} ${_anchor.year}';
+        return diaYFechaConAnio(_anchor);
       case _View.month:
-        return '${_cap(_months[_anchor.month - 1])} ${_anchor.year}';
+        return mesYAnio(_anchor);
       case _View.week:
       case _View.agenda:
         final a = _mondayOf(_anchor);
         final b = a.add(const Duration(days: 6));
         return a.month == b.month
-            ? '${a.day} – ${b.day} ${_short(b.month)} ${b.year}'
-            : '${a.day} ${_short(a.month)} – ${b.day} ${_short(b.month)} ${b.year}';
+            ? '${a.day} – ${b.day} ${mesCorto(b.month)} ${b.year}'
+            : '${a.day} ${mesCorto(a.month)} – ${b.day} ${mesCorto(b.month)} ${b.year}';
     }
   }
 
@@ -207,10 +207,10 @@ class _AthleteSessionCalendarScreenState extends State<AthleteSessionCalendarScr
   Widget _toolbar(double width) {
     final compact = width < 600;
     final views = {
-      _View.day: ('Día', Icons.view_day_outlined),
-      _View.week: ('Semana', Icons.view_week_outlined),
-      _View.month: ('Mes', Icons.calendar_view_month_outlined),
-      _View.agenda: ('Agenda', Icons.view_agenda_outlined),
+      _View.day: ('athleteSessionCalendar.dia'.tr, Icons.view_day_outlined),
+      _View.week: ('cal.semana'.tr, Icons.view_week_outlined),
+      _View.month: ('cal.mes'.tr, Icons.calendar_view_month_outlined),
+      _View.agenda: ('cal.agenda'.tr, Icons.view_agenda_outlined),
     };
 
     final nav = Row(mainAxisSize: MainAxisSize.min, children: [
@@ -344,7 +344,7 @@ class _AthleteSessionCalendarScreenState extends State<AthleteSessionCalendarScr
                               if (list.length > shown.length)
                                 Padding(
                                   padding: const EdgeInsets.only(left: AppSpace.s4, top: 1),
-                                  child: Text('+${list.length - shown.length} más',
+                                  child: Text('athleteSessionCalendar.mas'.trParams({'a': '${list.length - shown.length}'}),
                                       style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
                                 ),
                             ]);
@@ -399,7 +399,7 @@ class _AthleteSessionCalendarScreenState extends State<AthleteSessionCalendarScr
             if (newMonth)
               Padding(
                 padding: const EdgeInsets.fromLTRB(AppSpace.s12, AppSpace.s12, 0, AppSpace.s6),
-                child: Text('${_cap(_months[day.month - 1])} ${day.year}',
+                child: Text(mesYAnio(day),
                     style: TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
               ),
             Padding(
@@ -408,7 +408,7 @@ class _AthleteSessionCalendarScreenState extends State<AthleteSessionCalendarScr
                 SizedBox(
                   width: 60,
                   child: Column(children: [
-                    Text(_weekdays[day.weekday - 1].substring(0, 3).toUpperCase(),
+                    Text(diaCorto(day.weekday),
                         style: TextStyle(
                             fontSize: AppType.caption,
                             fontWeight: FontWeight.w600,
@@ -477,8 +477,7 @@ class _AthleteSessionCalendarScreenState extends State<AthleteSessionCalendarScr
                   Text(e.title, style: const TextStyle(fontSize: AppType.title, fontWeight: FontWeight.w600)),
                   const SizedBox(height: AppSpace.s4),
                   Text(
-                    '${_cap(_weekdays[e.day.weekday - 1])}, ${e.day.day} de ${_months[e.day.month - 1]}'
-                    '${e.timed ? ' · ${_hhmm(e.start!)} – ${_hhmm(e.end!)}' : ' · Sin hora definida'}',
+                    diaYFechaLarga(e.day) + (e.timed ? ' · ${_hhmm(e.start!)} – ${_hhmm(e.end!)}' : ' · ${'cal.sinHoraDefinida'.tr}'),
                     style: TextStyle(color: AppColors.textSecondary),
                   ),
                 ]),
@@ -487,9 +486,9 @@ class _AthleteSessionCalendarScreenState extends State<AthleteSessionCalendarScr
             const SizedBox(height: AppSpace.s16),
             _detailRow(Icons.flag_outlined, status.$1, color: status.$2),
             if ((s.macrocycleName ?? '').isNotEmpty)
-              _detailRow(Icons.calendar_month_outlined, '${s.macrocycleName} · Semana ${s.microcycleNumber}'),
-            if (s.duration > 0) _detailRow(Icons.timer_outlined, '${s.duration} minutos de entrenamiento'),
-            _detailRow(Icons.checklist_rounded, '${s.totalSections} ejercicios en ${s.totalParts} bloques'),
+              _detailRow(Icons.calendar_month_outlined, 'trainingPlayer.semana'.trParams({'a': '${s.macrocycleName}', 'b': '${s.microcycleNumber}'})),
+            if (s.duration > 0) _detailRow(Icons.timer_outlined, 'athleteSessionCalendar.minutosEntrenamiento'.trParams({'a': '${s.duration}'})),
+            _detailRow(Icons.checklist_rounded, 'athleteSessionCalendar.ejerciciosBloques'.trParams({'a': '${s.totalSections}', 'b': '${s.totalParts}'})),
             if (!s.isCompleted && s.statusKey != 'cancelada' && !canTrain)
               _detailRow(Icons.lock_clock_outlined,
                   e.day.isAfter(now) ? 'ag.podrasEntrenar'.tr : 'ag.yaPaso'.tr,
@@ -500,7 +499,7 @@ class _AthleteSessionCalendarScreenState extends State<AthleteSessionCalendarScr
                 child: AppButton.secondary(onPressed: () {
                     Navigator.pop(ctx);
                     Navigator.of(context).pushNamed('/training-session-detail', arguments: s.trainingSessionId);
-                  }, icon: const Icon(Icons.list_alt_rounded, size: 18), child: const Text('Ver detalle')),
+                  }, icon: const Icon(Icons.list_alt_rounded, size: 18), child: Text('profile.verDetalle'.tr)),
               ),
               if (!s.isCompleted && s.statusKey != 'cancelada' && canTrain) ...[
                 const SizedBox(width: AppSpace.s8),
@@ -532,13 +531,6 @@ class _AthleteSessionCalendarScreenState extends State<AthleteSessionCalendarScr
 
   // ── Textos ────────────────────────────────────────────────────────
 
-  static const _weekdays = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
-  static const _months = [
-    'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
-    'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre',
-  ];
-  static String _short(int m) => _months[m - 1].substring(0, 3);
-  static String _cap(String s) => s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
 }
 
 String _hhmm(int minutes) {
@@ -864,7 +856,7 @@ class _EventBlock extends StatelessWidget {
                 Text('${_hhmm(event.start!)} – ${_hhmm(event.end!)}',
                     maxLines: 1, style: TextStyle(fontSize: AppType.caption, color: fg.withValues(alpha: 0.9))),
               if (c.maxHeight > 66)
-                Text('${s.totalSections} ejercicios',
+                Text('athleteSessionCalendar.ejercicios'.trParams({'a': '${s.totalSections}'}),
                     maxLines: 1, style: TextStyle(fontSize: AppType.caption, color: fg.withValues(alpha: 0.9))),
                 ]),
               ),
@@ -957,7 +949,7 @@ class _AgendaCard extends StatelessWidget {
                   [
                     event.timed ? '${_hhmm(event.start!)} – ${_hhmm(event.end!)}' : 'ag.sinHora'.tr,
                     if (s.duration > 0) '${s.duration} min',
-                    '${s.totalSections} ejercicios',
+                    'tp.nEjercicios'.trParams({'a': '${s.totalSections}'}),
                   ].join(' · '),
                   style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
                 ),

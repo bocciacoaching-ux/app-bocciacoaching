@@ -8,6 +8,7 @@ import '../../../core/reports/athlete_home.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../shared/widgets/stats_layout.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../core/i18n/i18n_dates.dart';
 
 /// "Mi bienestar" del inicio del atleta: puntaje de hoy, resumen del período
 /// (14, 30 o 90 días), evolución diaria sobre franjas de estado, dimensiones del
@@ -56,9 +57,9 @@ class _WellnessPanelState extends State<WellnessPanel> {
       };
 
   static String levelName(String level) => switch (level) {
-        'Green' => 'Óptimo',
-        'Yellow' => 'Precaución',
-        _ => 'Riesgo',
+        'Green' => 'ih.optimo'.tr,
+        'Yellow' => 'ih.precaucion'.tr,
+        _ => 'ih.riesgo'.tr,
       };
 
   static String _n(double v, [int dec = 1]) => v.toStringAsFixed(dec).replaceAll('.', ',');
@@ -86,19 +87,19 @@ class _WellnessPanelState extends State<WellnessPanel> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text('Mi bienestar', style: TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.bold, color: AppColors.textStrong)),
+                  Text('nav.miBienestar'.tr, style: TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.bold, color: AppColors.textStrong)),
                   SizedBox(height: AppSpace.s2),
-                  Text('Cuestionario diario de McLean · más alto es mejor (1 a 5)',
+                  Text('wellness.cuestionarioDiarioMcleanMas'.tr,
                       style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
                 ],
               ),
               SegmentedButton<int>(
                 key: widget.rangeKey,
                 showSelectedIcon: false,
-                segments: const [
-                  ButtonSegment(value: 14, label: Text('14 días')),
-                  ButtonSegment(value: 30, label: Text('30 días')),
-                  ButtonSegment(value: 90, label: Text('90 días')),
+                segments: [
+                  ButtonSegment(value: 14, label: Text('wellness.n14Dias'.tr)),
+                  ButtonSegment(value: 30, label: Text('teamOverview.n30Dias'.tr)),
+                  ButtonSegment(value: 90, label: Text('wellness.n90Dias'.tr)),
                 ],
                 selected: {_days},
                 onSelectionChanged: (s) => setState(() => _days = s.first),
@@ -110,7 +111,7 @@ class _WellnessPanelState extends State<WellnessPanel> {
             Padding(
               padding: const EdgeInsets.symmetric(vertical: AppSpace.s24),
               child: Center(
-                child: Text('No respondiste el cuestionario en los últimos $_days días.',
+                child: Text('wellness.noRespondisteCuestionarioUltimos'.trParams({'a': '$_days'}),
                     style: TextStyle(color: AppColors.textSecondary)),
               ),
             )
@@ -118,9 +119,9 @@ class _WellnessPanelState extends State<WellnessPanel> {
             LayoutBuilder(builder: (context, c) {
               final wide = c.maxWidth >= 820;
               final summary = KeyedSubtree(key: widget.summaryKey, child: _summary(p));
-              final daily = _section('Evolución diaria', _dailyChart(p));
-              final dims = _section('Por dimensión', _dimensionBars(p));
-              final dimLines = _section('Dimensiones en el tiempo', _dimensionChart(p));
+              final daily = _section('wellness.evolucionDiaria'.tr, _dailyChart(p));
+              final dims = _section('wellness.porDimension'.tr, _dimensionBars(p));
+              final dimLines = _section('wellness.dimensionesTiempo'.tr, _dimensionChart(p));
               final tip = _tip(p);
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -180,7 +181,6 @@ class _WellnessPanelState extends State<WellnessPanel> {
     final dropped = p.droppedToday;
     final dist = p.distribution;
     final total = math.max(1, dist.green + dist.yellow + dist.red);
-    const days = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
 
     Widget mini(String label, String value, String suffix) => Expanded(
           child: Container(
@@ -221,14 +221,14 @@ class _WellnessPanelState extends State<WellnessPanel> {
                 ),
                 Column(mainAxisSize: MainAxisSize.min, children: [
                   Text(_n(last.score), style: const TextStyle(fontSize: AppType.title, fontWeight: FontWeight.w800)),
-                  Text('de 5', style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
+                  Text('wellness.n5'.tr, style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
                 ]),
               ]),
             ),
             const SizedBox(width: AppSpace.s12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(isToday ? 'Hoy · ${days[last.date.weekday - 1]} ${last.date.day}' : 'Último registro · ${last.date.day}/${last.date.month}',
+                Text(isToday ? 'wellness.hoy'.trParams({'a': diaEnFrase(last.date.weekday), 'b': '${last.date.day}'}) : 'wellness.ultimoRegistro'.trParams({'a': '${last.date.day}', 'b': '${last.date.month}'}),
                     style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
                 const SizedBox(height: AppSpace.s4),
                 Container(
@@ -239,7 +239,7 @@ class _WellnessPanelState extends State<WellnessPanel> {
                 if (diff != null) ...[
                   const SizedBox(height: AppSpace.s6),
                   Text(
-                    '${diff >= 0 ? '▲' : '▼'} ${_n(diff.abs())} vs tu promedio de 7 días',
+                    'wp.vsTuPromedio7'.trParams({'a': '${diff >= 0 ? '▲' : '▼'} ${_n(diff.abs())}'}),
                     style: TextStyle(
                         fontSize: AppType.label,
                         color: diff.abs() < 0.05 ? AppColors.textSecondary : (diff > 0 ? AppColors.success : AppColors.error)),
@@ -254,14 +254,14 @@ class _WellnessPanelState extends State<WellnessPanel> {
         ),
         const SizedBox(height: AppSpace.s8),
         Row(children: [
-          mini('Promedio', _n(p.average!), ' /5'),
+          mini('ep.promedio'.tr, _n(p.average!), ' /5'),
           const SizedBox(width: AppSpace.s8),
-          mini('Respondiste', '${p.answered}', '/$_days'),
+          mini('wp.respondiste'.tr, '${p.answered}', '/$_days'),
           const SizedBox(width: AppSpace.s8),
-          mini('Racha', '${p.streak}', p.streak == 1 ? ' día' : ' días'),
+          mini('wp.racha'.tr, '${p.streak}', p.streak == 1 ? 'wellness.dia'.tr : 'wellness.dias'.tr),
         ]),
         const SizedBox(height: AppSpace.s12),
-        Text('Días por estado', style: TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w700, color: AppColors.textStrong)),
+        Text('wellness.diasPorEstado'.tr, style: TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w700, color: AppColors.textStrong)),
         const SizedBox(height: AppSpace.s8),
         ClipRRect(
           borderRadius: BorderRadius.circular(AppRadius.sm),
@@ -271,9 +271,9 @@ class _WellnessPanelState extends State<WellnessPanel> {
           ),
         ),
         StatsLegend([
-          ('Óptimo ${_n(dist.green * 100 / total, 0)} %', _green),
-          ('Precaución ${_n(dist.yellow * 100 / total, 0)} %', _yellow),
-          ('Riesgo ${_n(dist.red * 100 / total, 0)} %', _red),
+          ('wellness.optimo'.trParams({'a': '${_n(dist.green * 100 / total, 0)}'}), _green),
+          ('wellness.precaucion'.trParams({'a': '${_n(dist.yellow * 100 / total, 0)}'}), _yellow),
+          ('wp.riesgoPct'.trParams({'a': _n(dist.red * 100 / total, 0)}), _red),
         ]),
       ],
     );
@@ -348,7 +348,7 @@ class _WellnessPanelState extends State<WellnessPanel> {
                               '${levelName(WellnessPeriod.levelOf(line[s.x.round()].$2!))}',
                               const TextStyle(fontFamily: AppType.fontFamily, color: Colors.white, fontSize: AppType.caption),
                             )
-                          : LineTooltipItem('Promedio 7 días: ${_n(s.y)}',
+                          : LineTooltipItem('wellness.promedio7Dias'.trParams({'a': '${_n(s.y)}'}),
                               const TextStyle(fontFamily: AppType.fontFamily, color: Colors.white70, fontSize: AppType.caption)),
                   ],
                 ),
@@ -389,7 +389,7 @@ class _WellnessPanelState extends State<WellnessPanel> {
             ),
           ),
         ),
-        StatsLegend([('Puntaje del día', AppColors.primary), ('Promedio de 7 días', AppColors.iconMuted)]),
+        StatsLegend([('wellness.puntajeDia'.tr, AppColors.primary), ('wellness.promedio7Dias2'.tr, AppColors.iconMuted)]),
       ],
     );
   }
@@ -441,7 +441,7 @@ class _WellnessPanelState extends State<WellnessPanel> {
             );
           }(),
         const SizedBox(height: AppSpace.s4),
-        Text('Promedio del período y cambio frente al período anterior.',
+        Text('wellness.promedioPeriodoCambioFrente'.tr,
             style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
       ],
     );
@@ -452,7 +452,7 @@ class _WellnessPanelState extends State<WellnessPanel> {
     if (series.length < 2) {
       return Padding(
         padding: EdgeInsets.symmetric(vertical: AppSpace.s20),
-        child: Text('Se necesitan más respuestas para ver la tendencia.',
+        child: Text('wellness.necesitanMasRespuestasPara'.tr,
             style: TextStyle(color: AppColors.textSecondary)),
       );
     }
@@ -505,8 +505,8 @@ class _WellnessPanelState extends State<WellnessPanel> {
                   getTooltipItems: (spots) => [
                     for (final s in spots)
                       LineTooltipItem(
-                        '${s.barIndex == 0 ? '${_days <= 14 ? '' : 'Semana del '}${series[s.x.round()].$1}\n' : ''}'
-                        '${WellnessDimension.values[s.barIndex].label}: ${_n(s.y)}',
+                        '${s.barIndex == 0 ? '${_days <= 14 ? series[s.x.round()].$1 : 'wp.semanaDel'.trParams({'a': series[s.x.round()].$1})}\n' : ''}'
+                        '${WellnessDimension.values[s.barIndex].trLabel}: ${_n(s.y)}',
                         TextStyle(fontFamily: AppType.fontFamily, color: Colors.white, fontSize: AppType.caption),
                       ),
                   ],
@@ -533,21 +533,16 @@ class _WellnessPanelState extends State<WellnessPanel> {
 
   // ── Consejo ────────────────────────────────────────────────────────
 
-  static const _advice = {
-    WellnessDimension.sleep: 'Dormir bien antes de entrenar te ayuda a recuperarte y a concentrarte.',
-    WellnessDimension.fatigue: 'Cuida tu descanso entre sesiones y cuéntale a tu entrenador si sigues cansado.',
-    WellnessDimension.musclePain: 'Haz tu calentamiento y estiramientos, y avisa a tu entrenador si el dolor sigue.',
-    WellnessDimension.stress: 'Respira profundo antes de cada lanzamiento y habla con tu entrenador si algo te preocupa.',
-    WellnessDimension.mood: 'Comparte con tu equipo y tu entrenador cómo te sientes: no tienes que cargarlo solo.',
-  };
+  /// Consejo para la dimensión más baja, en el idioma de la app.
+  static String _advice(WellnessDimension d) => 'wp.consejo.${d.name}'.tr;
 
   TextSpan? _tip(WellnessPeriod p) {
     final low = p.lowest;
     if (low == null || low.$2 >= 4.2) return null;
     return TextSpan(children: [
-      const TextSpan(text: '💡 Tu '),
-      TextSpan(text: low.$1.label.toLowerCase(), style: const TextStyle(fontWeight: FontWeight.w700)),
-      TextSpan(text: ' es la dimensión más baja del período (${_n(low.$2)} / 5). ${_advice[low.$1]}'),
+      TextSpan(text: 'wp.tipAntes'.tr),
+      TextSpan(text: low.$1.trLabel.toLowerCase(), style: const TextStyle(fontWeight: FontWeight.w700)),
+      TextSpan(text: 'wp.tipDespues'.trParams({'a': _n(low.$2), 'b': _advice(low.$1)})),
     ]);
   }
 }

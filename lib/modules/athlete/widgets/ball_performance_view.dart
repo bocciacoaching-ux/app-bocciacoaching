@@ -1,10 +1,12 @@
 import 'dart:math' as math;
 
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../data/models/boccia_ball.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../core/i18n/i18n_dates.dart';
 
 /// Color de cada área en la gráfica (paleta validada para daltonismo).
 const Map<String, Color> ballAreaColors = {
@@ -13,10 +15,9 @@ const Map<String, Color> ballAreaColors = {
   'saremas': Color(0xFF7A5BB5),
 };
 
-const _months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
 /// "18 nov".
-String ballDay(DateTime d) => '${d.day} ${_months[d.month - 1]}';
+String ballDay(DateTime d) => fechaCorta(d, year: false);
 
 Color get _red => AppColors.teamRed;
 Color get _blue => AppColors.teamBlue;
@@ -42,11 +43,8 @@ class BallPerformanceView extends StatelessWidget {
           Expanded(
             child: Text(
               readOnly
-                  ? 'Aún no hay datos para comparar. Cuando el atleta cambie las bolas con las que juega (★) '
-                      'y tenga evaluaciones, aquí verás si su rendimiento sube o baja con cada cambio.'
-                  : 'Aún no hay datos para comparar. Marca con ★ las bolas con las que juegas: cada vez que '
-                      'cambies alguna quedará registrado y se comparará con tus evaluaciones de control de '
-                      'fuerza, control de dirección y SAREMAS+.',
+                  ? 'ballPerformance.aunNoHayDatos'.tr
+                  : 'ballPerformance.aunNoHayDatos2'.tr,
               style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.bodySm, color: AppColors.textSecondary, height: 1.4),
             ),
           ),
@@ -57,15 +55,15 @@ class BallPerformanceView extends StatelessWidget {
     final insights = [for (final i in data.insights) _InsightCard(i)];
     final chart = _Box(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        const Text('Rendimiento con cada juego de bolas',
+        Text('ballPerformance.rendimientoConCadaJuego'.tr,
             style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.bodySm, fontWeight: FontWeight.w800)),
-        Text('Efectividad en evaluaciones · las líneas punteadas marcan cada cambio',
+        Text('ballPerformance.efectividadEvaluacionesLineasPun'.tr,
             style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.caption, color: AppColors.textSecondary)),
         const SizedBox(height: AppSpace.s8),
         if (data.evaluations.isEmpty)
           Padding(
             padding: EdgeInsets.symmetric(vertical: AppSpace.s16),
-            child: Text('Sin evaluaciones todavía: haz una de control de fuerza, dirección o SAREMAS+.',
+            child: Text('ballPerformance.sinEvaluacionesTodaviaHaz'.tr,
                 textAlign: TextAlign.center, style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.label, color: AppColors.textSecondary)),
           )
         else
@@ -75,12 +73,12 @@ class BallPerformanceView extends StatelessWidget {
           for (final e in ballPerformanceAreas.entries)
             if (data.evaluations.any((p) => p.area == e.key))
               _Legend(color: ballAreaColors[e.key]!, label: e.value),
-          if (data.changes.isNotEmpty) _Legend(color: AppColors.iconMuted, label: 'Cambio de bolas', dashed: true),
+          if (data.changes.isNotEmpty) _Legend(color: AppColors.iconMuted, label: 'ballPerformance.cambioBolas'.tr, dashed: true),
         ]),
       ]),
     );
     final periods = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      const Text('Juegos de bolas', style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.body, fontWeight: FontWeight.w900)),
+      Text('ballPerformance.juegosBolas'.tr, style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.body, fontWeight: FontWeight.w900)),
       const SizedBox(height: AppSpace.s2),
       for (final p in data.periods) _PeriodCard(p),
     ]);
@@ -170,15 +168,15 @@ class _PeriodCard extends StatelessWidget {
   const _PeriodCard(this.p);
 
   String get _title {
-    if (p.current) return 'Juego actual';
-    if (p.from == null) return 'Antes del ${ballDay(p.to!)}';
+    if (p.current) return 'bp.juegoActual'.tr;
+    if (p.from == null) return 'ballPerformance.antes'.trParams({'a': '${ballDay(p.to!)}'});
     final end = p.to!.subtract(const Duration(days: 1));
     return '${ballDay(p.from!)} – ${ballDay(end)}';
   }
 
   String get _subtitle {
-    final evals = '${p.evaluations} ${p.evaluations == 1 ? 'evaluación' : 'evaluaciones'}';
-    if (p.current && p.from != null) return 'desde ${ballDay(p.from!)} · $evals';
+    final evals = (p.evaluations == 1 ? 'bp.unaEval' : 'athleteEvaluations.evaluaciones').trParams({'a': '${p.evaluations}'});
+    if (p.current && p.from != null) return 'bp.desde'.trParams({'a': ballDay(p.from!), 'b': evals});
     return evals;
   }
 
@@ -267,8 +265,8 @@ class _AreaCell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final label = switch (a.area) {
-      'fuerza' => 'Fuerza',
-      'direccion' => 'Dirección',
+      'fuerza' => 'tablero.fuerza'.tr,
+      'direccion' => 'tablero.direccion'.tr,
       _ => 'SAREMAS+',
     };
     final c = a.change;
@@ -328,7 +326,7 @@ class _PerformanceChartState extends State<_PerformanceChart> {
           behavior: HitTestBehavior.opaque,
           onTapDown: (e) => _pick(geo, e.localPosition),
           child: Semantics(
-            label: 'Gráfica de efectividad en evaluaciones con los cambios de bolas',
+            label: 'ballPerformance.graficaEfectividadEvaluacionesCo'.tr,
             child: CustomPaint(size: size, painter: _ChartPainter(widget.data, geo, _selected)),
           ),
         ),
@@ -425,7 +423,7 @@ class _ChartPainter extends CustomPainter {
     // Meses en el eje X.
     var m = DateTime(g.start.year, g.start.month + 1);
     while (!m.isAfter(g.end)) {
-      _text(canvas, _months[m.month - 1], Offset(g.x(m), p.bottom + 12), align: TextAlign.center);
+      _text(canvas, mesCorto(m.month), Offset(g.x(m), p.bottom + 12), align: TextAlign.center);
       m = DateTime(m.year, m.month + 1);
     }
     // Cambios de bolas: línea punteada y etiqueta.

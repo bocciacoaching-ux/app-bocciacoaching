@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/services/achievement_service.dart';
@@ -78,7 +79,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
       builder: (_) => _AchievementEditor(initial: a, coaches: _coaches, teams: _teams),
     );
     if (saved == true && mounted) {
-      showMacroSnack(context, a == null ? 'Logro agregado' : 'Logro actualizado', success: true);
+      showMacroSnack(context, (a == null ? 'ach.agregado' : 'ach.actualizado').tr, success: true);
       _load();
     }
   }
@@ -94,7 +95,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
         backgroundColor: AppColors.surface,
         elevation: AppElevation.none,
         title: Text(
-          _isOwn ? 'Mis logros' : 'Logros · ${name ?? ''}',
+          _isOwn ? 'menu.misLogros'.tr : 'ach.logrosDe'.trParams({'a': name ?? ''}),
           style: const TextStyle(fontWeight: FontWeight.w600),
         ),
       ),
@@ -104,7 +105,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
               backgroundColor: AppColors.primaryFill,
               foregroundColor: Colors.white,
               icon: const Icon(Icons.emoji_events_outlined),
-              label: const Text('Agregar logro'),
+              label: Text('communityProfileEdit.agregarLogro'.tr),
             )
           : null,
       body: SafeArea(
@@ -125,10 +126,10 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
           const SizedBox(height: AppSpace.s64),
           Icon(Icons.info_outline_rounded, size: 48, color: AppColors.iconMuted),
           const SizedBox(height: AppSpace.s12),
-          Text(_error ?? 'Sin datos.', textAlign: TextAlign.center),
+          Text(_error ?? 'bn.sinDatos'.tr, textAlign: TextAlign.center),
           const SizedBox(height: AppSpace.s16),
           Center(
-            child: AppButton.primary(onPressed: _load, icon: const Icon(Icons.refresh_rounded), child: const Text('Reintentar')),
+            child: AppButton.primary(onPressed: _load, icon: const Icon(Icons.refresh_rounded), child: Text('ic.reintentar'.tr)),
           ),
         ],
       );
@@ -145,16 +146,16 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
       padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s16, AppSpace.s16, 96),
       children: [
         MacroHeader(
-          title: _isOwn ? 'Mi palmarés' : 'Palmarés',
+          title: _isOwn ? 'achievements.miPalmares'.tr : 'achievements.palmares'.tr,
           subtitle: _isOwn
-              ? 'Tus medallas y torneos, con el entrenador que te acompañó.'
+              ? 'achievements.tusMedallasTorneosCon'.tr
               : data.athleteName,
           icon: Icons.emoji_events_outlined,
           chips: [
-            MacroHeaderChip(icon: Icons.emoji_events_rounded, label: '${data.gold} oro', highlight: data.gold > 0),
-            MacroHeaderChip(icon: Icons.emoji_events_rounded, label: '${data.silver} plata'),
-            MacroHeaderChip(icon: Icons.emoji_events_rounded, label: '${data.bronze} bronce'),
-            MacroHeaderChip(icon: Icons.stadium_outlined, label: '${data.tournaments} torneos'),
+            MacroHeaderChip(icon: Icons.emoji_events_rounded, label: 'achievements.oro'.trParams({'a': '${data.gold}'}), highlight: data.gold > 0),
+            MacroHeaderChip(icon: Icons.emoji_events_rounded, label: 'achievements.plata'.trParams({'a': '${data.silver}'})),
+            MacroHeaderChip(icon: Icons.emoji_events_rounded, label: 'achievements.bronce'.trParams({'a': '${data.bronze}'})),
+            MacroHeaderChip(icon: Icons.stadium_outlined, label: 'achievements.torneos'.trParams({'a': '${data.tournaments}'})),
           ],
         ),
         const SizedBox(height: AppSpace.s16),
@@ -163,11 +164,11 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
         if (data.byTeam.isNotEmpty && (data.byTeam.length > 1 || !data.byTeam.first.current)) ...[
           const SizedBox(height: AppSpace.s8),
           MacroSectionTitle(
-            title: 'Por equipo',
+            title: 'achievements.porEquipo'.tr,
             icon: Icons.shield_outlined,
             subtitle: _isOwn
-                ? 'Tus logros son tuyos: se suman los de todos tus equipos y clubes.'
-                : 'Logros con todos los equipos y clubes en los que ha estado.',
+                ? 'achievements.tusLogrosSonTuyos'.tr
+                : 'achievements.logrosConTodosEquipos'.tr,
           ),
           _TeamTallyList(teams: data.byTeam),
           const SizedBox(height: AppSpace.s8),
@@ -219,7 +220,7 @@ class _LevelSummary extends StatelessWidget {
       runSpacing: AppSpace.s8,
       children: [
         ChoiceChip(
-          label: const Text('Todos'),
+          label: Text('tk.filTodos'.tr),
           selected: selected == null,
           onSelected: (_) => onSelect(null),
           selectedColor: AppColors.primary10,
@@ -262,16 +263,16 @@ class _Empty extends StatelessWidget {
           const SizedBox(height: AppSpace.s8),
           Text(
             filtered
-                ? 'No hay logros en este nivel.'
+                ? 'achievements.noHayLogrosEste'.tr
                 : isOwn
-                    ? 'Aún no registras logros. Agrega tus torneos y medallas.'
-                    : 'Este atleta aún no registra logros.',
+                    ? 'achievements.aunNoRegistrasLogros'.tr
+                    : 'achievements.esteAtletaAunNo'.tr,
             textAlign: TextAlign.center,
             style: TextStyle(color: AppColors.textSecondary),
           ),
           if (isOwn && !filtered) ...[
             const SizedBox(height: AppSpace.s12),
-            AppButton.primary(onPressed: onAdd, icon: const Icon(Icons.add_rounded), child: const Text('Agregar logro')),
+            AppButton.primary(onPressed: onAdd, icon: const Icon(Icons.add_rounded), child: Text('communityProfileEdit.agregarLogro'.tr)),
           ],
         ],
       ),
@@ -367,7 +368,7 @@ class _AchievementCard extends StatelessWidget {
                       Icon(Icons.shield_outlined, size: 16, color: AppColors.iconMuted),
                       const SizedBox(width: AppSpace.s6),
                       Expanded(
-                        child: Text('Con: ${a.teamName}',
+                        child: Text('achievements.con'.trParams({'a': '${a.teamName}'}),
                             style: TextStyle(color: AppColors.textSecondary, fontSize: AppType.label)),
                       ),
                     ],
@@ -523,12 +524,12 @@ class _AchievementEditorState extends State<_AchievementEditor> {
   List<(String, List<AchievementCoach>)> get _coachGroups {
     final groups = <String, List<AchievementCoach>>{};
     for (final c in widget.coaches.where((c) => c.current)) {
-      (groups[(c.teamName ?? '').trim().isEmpty ? 'Mis equipos' : c.teamName!.trim()] ??= []).add(c);
+      (groups[(c.teamName ?? '').trim().isEmpty ? 'perfil.misEquipos'.tr : c.teamName!.trim()] ??= []).add(c);
     }
     final past = widget.coaches.where((c) => !c.current).toList();
     return [
       for (final e in groups.entries) (e.key, e.value),
-      if (past.isNotEmpty) ('De logros anteriores', past),
+      if (past.isNotEmpty) ('achievements.logrosAnteriores'.tr, past),
     ];
   }
 
@@ -558,7 +559,7 @@ class _AchievementEditorState extends State<_AchievementEditor> {
                   : Text(_initials(c.name), style: const TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w700)),
             ),
             title: Text(c.name, style: const TextStyle(fontWeight: FontWeight.w600)),
-            subtitle: c.current || (c.teamName ?? '').isEmpty ? null : Text('${c.teamName} · anterior'),
+            subtitle: c.current || (c.teamName ?? '').isEmpty ? null : Text('achievements.anterior'.trParams({'a': '${c.teamName}'})),
           ),
         ),
       );
@@ -568,8 +569,7 @@ class _AchievementEditorState extends State<_AchievementEditor> {
       Padding(
         padding: EdgeInsets.only(bottom: AppSpace.s8),
         child: Text(
-          'Marca a todos los que te acompañaron: selección, región y club. El logro les llega y cada '
-          'entrenador decide si lo muestra en su perfil de la comunidad.',
+          'achievements.marcaTodosTeAcompanaron'.tr,
           style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
         ),
       ),
@@ -584,13 +584,13 @@ class _AchievementEditorState extends State<_AchievementEditor> {
       if (widget.coaches.isEmpty)
         Padding(
           padding: EdgeInsets.only(bottom: AppSpace.s6),
-          child: Text('Cuando pertenezcas a un equipo, podrás elegir a tus entrenadores de la lista.',
+          child: Text('achievements.cuandoPertenezcasEquipoPodras'.tr,
               style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
         ),
       if (_freeCoaches.isNotEmpty) ...[
         Padding(
           padding: EdgeInsets.only(top: AppSpace.s6, bottom: AppSpace.s6),
-          child: Text('SIN CUENTA EN LA APP',
+          child: Text('achievements.sinCuentaApp'.tr,
               style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w700, color: AppColors.textSecondary, letterSpacing: 0.3)),
         ),
         Wrap(spacing: AppSpace.s6, runSpacing: AppSpace.s6, children: [
@@ -604,10 +604,10 @@ class _AchievementEditorState extends State<_AchievementEditor> {
         textCapitalization: TextCapitalization.words,
         maxLength: 150,
         onFieldSubmitted: (_) => _addFreeCoach(),
-        decoration: _dec('Agregar entrenador por nombre', icon: Icons.person_add_alt_outlined, hint: 'Si no está en la app').copyWith(
+        decoration: _dec('achievements.agregarEntrenadorPorNombre'.tr, icon: Icons.person_add_alt_outlined, hint: 'achievements.siNoEstaApp'.tr).copyWith(
           counterText: '',
           suffixIcon: IconButton(
-            tooltip: 'Agregar',
+            tooltip: 'eq.agregar'.tr,
             icon: const Icon(Icons.add_circle_outline_rounded),
             onPressed: _addFreeCoach,
           ),
@@ -631,7 +631,7 @@ class _AchievementEditorState extends State<_AchievementEditor> {
       for (final n in _freeCoaches) AchievementCoachRef(name: n),
     ];
     if (coaches.length > 8) {
-      setState(() => _error = 'Puedes marcar máximo 8 entrenadores por logro.');
+      setState(() => _error = 'achievements.puedesMarcarMaximo8'.tr);
       return;
     }
     String? teamId;
@@ -680,11 +680,11 @@ class _AchievementEditorState extends State<_AchievementEditor> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Eliminar logro'),
-        content: Text('¿Eliminar "${widget.initial!.tournament}"?'),
+        title: Text('communityProfileEdit.eliminarLogro'.tr),
+        content: Text('bocciaCalibration.eliminar'.trParams({'a': '${widget.initial!.tournament}'})),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
-          AppButton.danger(onPressed: () => Navigator.pop(ctx, true), child: const Text('Eliminar')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('comun.cancelar'.tr)),
+          AppButton.danger(onPressed: () => Navigator.pop(ctx, true), child: Text('privacySecurity.eliminar'.tr)),
         ],
       ),
     );
@@ -749,12 +749,12 @@ class _AchievementEditorState extends State<_AchievementEditor> {
                       MedalBadge(medal: _medal, size: 40),
                       const SizedBox(width: AppSpace.s12),
                       Expanded(
-                        child: Text(widget.initial == null ? 'Nuevo logro' : 'Editar logro',
+                        child: Text(widget.initial == null ? 'achievements.nuevoLogro'.tr : 'achievements.editarLogro'.tr,
                             style: const TextStyle(fontSize: AppType.titleSm, fontWeight: FontWeight.w700)),
                       ),
                       if (widget.initial != null)
                         IconButton(
-                          tooltip: 'Eliminar',
+                          tooltip: 'privacySecurity.eliminar'.tr,
                           onPressed: _saving ? null : _delete,
                           icon: Icon(Icons.delete_outline_rounded, color: AppColors.error),
                         ),
@@ -764,8 +764,8 @@ class _AchievementEditorState extends State<_AchievementEditor> {
                   TextFormField(
                     controller: _tournament,
                     textCapitalization: TextCapitalization.sentences,
-                    decoration: _dec('Torneo', icon: Icons.stadium_outlined, hint: 'Ej. Campeonato Nacional de Boccia'),
-                    validator: (v) => (v ?? '').trim().length < 3 ? 'Escribe el nombre del torneo' : null,
+                    decoration: _dec('ach.torneo'.tr, icon: Icons.stadium_outlined, hint: 'achievements.ejCampeonatoNacionalBoccia'.tr),
+                    validator: (v) => (v ?? '').trim().length < 3 ? 'achievements.escribeNombreTorneo'.tr : null,
                   ),
                   const SizedBox(height: AppSpace.s12),
                   pair(
@@ -773,13 +773,13 @@ class _AchievementEditorState extends State<_AchievementEditor> {
                       onTap: _pickDate,
                       borderRadius: BorderRadius.circular(AppRadius.md),
                       child: InputDecorator(
-                        decoration: _dec('Fecha', icon: Icons.event_outlined),
+                        decoration: _dec('ae.fecha'.tr, icon: Icons.event_outlined),
                         child: Text('${_date.day.toString().padLeft(2, '0')}/${_date.month.toString().padLeft(2, '0')}/${_date.year}'),
                       ),
                     ),
                     PlaceSearchField(
                       initialCode: _placeCode,
-                      label: 'Ciudad',
+                      label: 'lp.ciudad'.tr,
                       decoration: (label, icon, {hint}) => _dec(label, icon: icon, hint: hint),
                       onChanged: (p) => _placeCode = p?.placeCode,
                     ),
@@ -788,9 +788,9 @@ class _AchievementEditorState extends State<_AchievementEditor> {
                   TextFormField(
                     controller: _location,
                     textCapitalization: TextCapitalization.words,
-                    decoration: _dec('Sede o escenario (opcional)', icon: Icons.stadium_outlined),
+                    decoration: _dec('teamMacrocycle.sedeEscenarioOpcional'.tr, icon: Icons.stadium_outlined),
                   ),
-                  _label('Nivel del torneo'),
+                  _label('achievements.nivelTorneo'.tr),
                   Wrap(
                     spacing: AppSpace.s8,
                     runSpacing: AppSpace.s8,
@@ -807,7 +807,7 @@ class _AchievementEditorState extends State<_AchievementEditor> {
                         ),
                     ],
                   ),
-                  _label('Resultado'),
+                  _label('achievements.resultado'.tr),
                   Wrap(
                     spacing: AppSpace.s8,
                     runSpacing: AppSpace.s8,
@@ -831,25 +831,25 @@ class _AchievementEditorState extends State<_AchievementEditor> {
                     TextFormField(
                       controller: _position,
                       keyboardType: TextInputType.number,
-                      decoration: _dec('Puesto (opcional)', icon: Icons.format_list_numbered_rounded),
+                      decoration: _dec('ach.puestoOpcional'.tr, icon: Icons.format_list_numbered_rounded),
                       validator: (v) {
                         final t = (v ?? '').trim();
                         if (t.isEmpty) return null;
                         final n = int.tryParse(t);
-                        return n == null || n < 1 || n > 500 ? 'Puesto no válido' : null;
+                        return n == null || n < 1 || n > 500 ? 'achievements.puestoNoValido'.tr : null;
                       },
                     ),
                     DropdownButtonFormField<String?>(
                       initialValue: _category,
-                      decoration: _dec('Categoría', icon: Icons.category_outlined),
+                      decoration: _dec('editProfile.categoria'.tr, icon: Icons.category_outlined),
                       items: [
-                        const DropdownMenuItem(value: null, child: Text('Sin categoría')),
+                        DropdownMenuItem(value: null, child: Text('achievements.sinCategoria'.tr)),
                         for (final c in kBocciaCategories) DropdownMenuItem(value: c, child: Text(c)),
                       ],
                       onChanged: (v) => setState(() => _category = v),
                     ),
                   ),
-                  _label('Modalidad'),
+                  _label('comp.modalidad'.tr),
                   Wrap(
                     spacing: AppSpace.s8,
                     children: [
@@ -862,19 +862,19 @@ class _AchievementEditorState extends State<_AchievementEditor> {
                         ),
                     ],
                   ),
-                  _label('Equipo o club'),
+                  _label('achievements.equipoClub'.tr),
                   DropdownButtonFormField<String>(
                     initialValue: _teamChoice,
                     isExpanded: true,
-                    decoration: _dec('¿Con qué equipo compitió?', icon: Icons.shield_outlined),
+                    decoration: _dec('achievements.conEquipoCompitio'.tr, icon: Icons.shield_outlined),
                     items: [
-                      const DropdownMenuItem(value: _none, child: Text('Sin equipo')),
+                      DropdownMenuItem(value: _none, child: Text('tablero.sinEquipo'.tr)),
                       for (final t in widget.teams)
                         DropdownMenuItem(
                           value: _teamValue(t),
-                          child: Text(t.current ? t.name : '${t.name} · anterior', overflow: TextOverflow.ellipsis),
+                          child: Text(t.current ? t.name : 'achievements.anterior'.trParams({'a': '${t.name}'}), overflow: TextOverflow.ellipsis),
                         ),
-                      const DropdownMenuItem(value: _other, child: Text('Otro equipo, club o selección…')),
+                      DropdownMenuItem(value: _other, child: Text('achievements.otroEquipoClubSeleccion'.tr)),
                     ],
                     onChanged: (v) => setState(() => _teamChoice = v ?? _none),
                   ),
@@ -884,25 +884,25 @@ class _AchievementEditorState extends State<_AchievementEditor> {
                       controller: _teamName,
                       textCapitalization: TextCapitalization.words,
                       maxLength: 150,
-                      decoration: _dec('Nombre del equipo o club', icon: Icons.groups_2_outlined,
-                          hint: 'Ej. Club Boccia Montería, Selección Córdoba'),
+                      decoration: _dec('achievements.nombreEquipoClub'.tr, icon: Icons.groups_2_outlined,
+                          hint: 'achievements.ejClubBocciaMonteria'.tr),
                       validator: (v) =>
-                          _teamChoice == _other && (v ?? '').trim().length < 2 ? 'Escribe el nombre' : null,
+                          _teamChoice == _other && (v ?? '').trim().length < 2 ? 'athleteAddDialogs.escribeNombre'.tr : null,
                     ),
                   ],
                   Padding(
                     padding: EdgeInsets.only(top: AppSpace.s6),
-                    child: Text('El logro es tuyo: se sigue viendo aunque cambies de equipo.',
+                    child: Text('achievements.logroEsTuyoSigue'.tr,
                         style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
                   ),
-                  _label('Entrenadores que comparten este logro'),
+                  _label('achievements.entrenadoresCompartenEsteLogro'.tr),
                   _coachSelector(),
                   const SizedBox(height: AppSpace.s12),
                   TextFormField(
                     controller: _notes,
                     maxLines: 3,
                     maxLength: 1000,
-                    decoration: _dec('Notas (opcional)', hint: 'Rivales, marcador, anécdotas…'),
+                    decoration: _dec('comp.notas'.tr, hint: 'achievements.rivalesMarcadorAnecdotas'.tr),
                   ),
                   if (_error != null)
                     Padding(
@@ -913,7 +913,7 @@ class _AchievementEditorState extends State<_AchievementEditor> {
                   Row(
                     children: [
                       Expanded(
-                        child: AppButton.secondary(onPressed: _saving ? null : () => Navigator.pop(context), child: const Text('Cancelar')),
+                        child: AppButton.secondary(onPressed: _saving ? null : () => Navigator.pop(context), child: Text('comun.cancelar'.tr)),
                       ),
                       const SizedBox(width: AppSpace.s12),
                       Expanded(
@@ -922,7 +922,7 @@ class _AchievementEditorState extends State<_AchievementEditor> {
                                   width: 18,
                                   height: 18,
                                   child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                              : const Icon(Icons.check_rounded), child: const Text('Guardar')),
+                              : const Icon(Icons.check_rounded), child: Text('comun.guardar'.tr)),
                       ),
                     ],
                   ),
@@ -975,7 +975,7 @@ class _TeamTallyList extends StatelessWidget {
                       ),
                       if (teams[i].current) ...[
                         const SizedBox(width: AppSpace.s6),
-                        MacroTag(label: 'Actual', color: AppColors.primary),
+                        MacroTag(label: 'privacySecurity.actual'.tr, color: AppColors.primary),
                       ],
                     ]),
                     Text('${teams[i].tournaments} ${teams[i].tournaments == 1 ? 'torneo' : 'torneos'}',

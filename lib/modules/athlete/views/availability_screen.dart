@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/services/availability_service.dart';
@@ -8,6 +9,7 @@ import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/profile_menu_button.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../shared/widgets/app_button.dart';
+import '../../../core/i18n/i18n_dates.dart';
 
 /// "Mis días de entrenamiento": el atleta indica qué días puede entrenar, en qué
 /// franjas (mañana, tarde, noche) y cuántas sesiones puede hacer cada día.
@@ -69,11 +71,11 @@ class _AvailabilityScreenState extends State<AvailabilityScreen> {
     final days = _days;
     if (days == null || _saving) return;
     if (!days.any((d) => d.available)) {
-      _snack('Marca al menos un día en el que puedas entrenar.', error: true);
+      _snack('availability.marcaMenosDiaPuedas'.tr, error: true);
       return;
     }
     if (days.any((d) => d.available && d.slots.isEmpty)) {
-      _snack('Elige al menos una franja (mañana, tarde o noche) en cada día disponible.', error: true);
+      _snack('availability.eligeMenosFranjaManana'.tr, error: true);
       return;
     }
     setState(() => _saving = true);
@@ -88,7 +90,7 @@ class _AvailabilityScreenState extends State<AvailabilityScreen> {
         _updatedAt = r.data!.updatedAt ?? DateTime.now();
       }
     });
-    _snack(r.ok ? (r.message ?? 'Disponibilidad guardada.') : r.error!, error: !r.ok);
+    _snack(r.ok ? (r.message ?? 'av.guardada'.tr) : r.error!, error: !r.ok);
   }
 
   void _snack(String text, {bool error = false}) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -109,17 +111,17 @@ class _AvailabilityScreenState extends State<AvailabilityScreen> {
         backgroundColor: AppColors.surface,
         elevation: AppElevation.none,
         leading: Navigator.of(context).canPop() && !AppScaffold.usesPersistentDrawer(context)
-            ? IconButton(tooltip: 'Volver',
+            ? IconButton(tooltip: 'bn.volver'.tr,
                 icon: Icon(Icons.arrow_back, color: AppColors.textSecondary),
                 onPressed: () => Navigator.of(context).maybePop(),
               )
             : (AppScaffold.usesPersistentDrawer(context)
                 ? null
-                : IconButton(tooltip: 'Abrir menú',
+                : IconButton(tooltip: 'athletes.abrirMenu'.tr,
                     icon: Icon(Icons.menu, color: AppColors.textSecondary),
                     onPressed: () => _scaffoldKey.currentState?.openDrawer(),
                   )),
-        title: Text('Mis días de entrenamiento', style: AppTextStyles.titleLarge.copyWith(fontSize: AppType.titleSm)),
+        title: Text('menu.misDias'.tr, style: AppTextStyles.titleLarge.copyWith(fontSize: AppType.titleSm)),
         centerTitle: true,
         actions: const [ProfileMenuButton(), SizedBox(width: AppSpace.s8)],
       ),
@@ -134,7 +136,7 @@ class _AvailabilityScreenState extends State<AvailabilityScreen> {
                         const SizedBox(height: AppSpace.s8),
                         Text(_error!, textAlign: TextAlign.center),
                         const SizedBox(height: AppSpace.s8),
-                        AppButton.secondary(onPressed: _load, child: const Text('Reintentar')),
+                        AppButton.secondary(onPressed: _load, child: Text('ic.reintentar'.tr)),
                       ]),
                     ),
             )
@@ -161,8 +163,8 @@ class _AvailabilityScreenState extends State<AvailabilityScreen> {
                     maxLength: 300,
                     onChanged: (_) => setState(() => _dirty = true),
                     decoration: InputDecoration(
-                      labelText: 'Notas para tu entrenador (opcional)',
-                      hintText: 'Ej.: los martes salgo de clase a las 4 p. m.; el sábado solo hasta mediodía.',
+                      labelText: 'availability.notasParaTuEntrenador'.tr,
+                      hintText: 'availability.ejMartesSalgoClase'.tr,
                       filled: true,
                       fillColor: AppColors.surface,
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
@@ -174,7 +176,7 @@ class _AvailabilityScreenState extends State<AvailabilityScreen> {
                     child: AppButton.primary(onPressed: _saving || !_dirty ? null : _save, icon: _saving
                           ? const SizedBox(
                               width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.white))
-                          : const Icon(Icons.save_outlined), child: Text(_saving ? 'Guardando…' : (_dirty ? 'Guardar disponibilidad' : 'Guardada'))),
+                          : const Icon(Icons.save_outlined), child: Text(_saving ? 'availability.guardando'.tr : (_dirty ? 'av.guardarDisp' : 'av.guardadaCorto').tr)),
                   ),
                 ],
               );
@@ -194,9 +196,9 @@ class _AvailabilityScreenState extends State<AvailabilityScreen> {
           Expanded(
             child: Text(
               _isSet
-                  ? 'Tu entrenador ve estos días al programar tus sesiones y recibe un aviso si elige uno en el que no puedes.'
-                      '${_updatedAt == null ? '' : ' Última actualización: ${_updatedAt!.day}/${_updatedAt!.month}/${_updatedAt!.year}.'}'
-                  : 'Aún no has indicado tus días. Marca cuándo puedes entrenar, en qué franjas y cuántas sesiones puedes hacer cada día, y guarda.',
+                  ? 'av.tuEntrenadorVe'.tr +
+                      (_updatedAt == null ? '' : ' ${'av.ultimaAct'.trParams({'a': fechaCorta(_updatedAt!)})}')
+                  : 'availability.aunNoHasIndicado'.tr,
               style: AppTextStyles.bodySmall.copyWith(color: AppColors.primary, height: 1.4),
             ),
           ),
@@ -231,7 +233,7 @@ class _DayCard extends StatelessWidget {
                   color: d.available ? AppColors.primaryStrong : AppColors.textSecondary,
                 )),
           ),
-          Text(d.available ? 'Puedo' : 'No puedo',
+          Text(d.available ? 'availability.puedo'.tr : 'availability.noPuedo'.tr,
               style: TextStyle(fontSize: AppType.label, color: d.available ? AppColors.success : AppColors.textSecondary)),
           Switch(
             value: d.available,
@@ -242,7 +244,7 @@ class _DayCard extends StatelessWidget {
           ),
         ]),
         if (d.available) ...[
-          Text('¿En qué franjas?', style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
+          Text('availability.franjas'.tr, style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
           const SizedBox(height: AppSpace.s6),
           Wrap(spacing: AppSpace.s6, runSpacing: AppSpace.s6, children: [
             for (final s in DaySlot.values)
@@ -267,21 +269,21 @@ class _DayCard extends StatelessWidget {
           if (d.slots.isEmpty)
             Padding(
               padding: EdgeInsets.only(top: AppSpace.s6),
-              child: Text('Elige al menos una franja.', style: TextStyle(fontSize: AppType.label, color: AppColors.error)),
+              child: Text('availability.eligeMenosFranja'.tr, style: TextStyle(fontSize: AppType.label, color: AppColors.error)),
             ),
           const SizedBox(height: AppSpace.s8),
           Row(children: [
             Expanded(
-              child: Text('Sesiones que puedo hacer ese día',
+              child: Text('availability.sesionesPuedoHacerEse'.tr,
                   style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
             ),
-            IconButton(tooltip: 'Restar',
+            IconButton(tooltip: 'teamTrainingSettings.restar'.tr,
               onPressed: d.maxSessions > 1 ? () => onChanged(d.copyWith(maxSessions: d.maxSessions - 1)) : null,
               icon: const Icon(Icons.remove_circle_outline),
               color: AppColors.primary,
             ),
             Text('${d.maxSessions}', style: const TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.w800)),
-            IconButton(tooltip: 'Sumar',
+            IconButton(tooltip: 'teamTrainingSettings.sumar'.tr,
               onPressed: d.maxSessions < 4 ? () => onChanged(d.copyWith(maxSessions: d.maxSessions + 1)) : null,
               icon: const Icon(Icons.add_circle_outline),
               color: AppColors.primary,

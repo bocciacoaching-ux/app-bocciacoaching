@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/services/athlete_training_service.dart';
@@ -12,6 +13,7 @@ import '../../coach/widgets/macrocycle_style.dart';
 import 'training_player_screen.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../shared/widgets/app_button.dart';
+import '../../../core/i18n/i18n_dates.dart';
 
 /// "Entrenar": racha, nivel y la sesión de hoy del deportista. Desde aquí se
 /// abre el modo entrenamiento (tarjetas que se deslizan).
@@ -58,7 +60,7 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.surface,
         elevation: AppElevation.none,
-        title: Text('Entrenar',
+        title: Text('menu.entrenar'.tr,
             style: TextStyle(color: AppColors.textStrong, fontWeight: FontWeight.bold, fontSize: AppType.titleSm)),
         actions: const [ProfileMenuButton(), SizedBox(width: AppSpace.s8)],
       ),
@@ -98,9 +100,9 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
           child: Column(children: [
             Icon(Icons.cloud_off_rounded, color: AppColors.primary, size: 36),
             const SizedBox(height: AppSpace.s8),
-            Text(_error ?? 'No se pudo cargar tu progreso.', textAlign: TextAlign.center),
+            Text(_error ?? 'trainingHub.noPudoCargarTu'.tr, textAlign: TextAlign.center),
             const SizedBox(height: AppSpace.s12),
-            AppButton.primary(onPressed: _load, icon: const Icon(Icons.refresh_rounded, size: 18), child: const Text('Reintentar')),
+            AppButton.primary(onPressed: _load, icon: const Icon(Icons.refresh_rounded, size: 18), child: Text('ic.reintentar'.tr)),
           ]),
         ),
       ];
@@ -114,12 +116,12 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
       if (s.current != null) ...[
         MacroSectionTitle(
           title: s.current!.inProgress
-              ? 'Sesión en curso'
+              ? 'trainingHub.sesionCurso'.tr
               : s.today.length > 1
-                  ? 'Tus sesiones de hoy (${s.today.where((t) => t.isDone).length} de ${s.today.length} hechas)'
-                  : 'Tu sesión de hoy',
+                  ? 'trainingHub.tusSesionesHoyHechas'.trParams({'a': '${s.today.where((t) => t.isDone).length}', 'b': '${s.today.length}'})
+                  : 'trainingHub.tuSesionHoy'.tr,
           icon: Icons.sports_handball_rounded,
-          subtitle: s.current!.inProgress ? 'Retómala donde la dejaste' : 'Desliza cada ejercicio a medida que lo haces',
+          subtitle: s.current!.inProgress ? 'trainingHub.retomalaDondeDejaste'.tr : 'trainingHub.deslizaCadaEjercicioMedida'.tr,
         ),
         _sessionCta(s.current!, primary: true),
         const SizedBox(height: AppSpace.s20),
@@ -127,9 +129,9 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
         _noSessionToday(s),
       if (s.upcoming.isNotEmpty) ...[
         MacroSectionTitle(
-          title: 'Próximas sesiones',
+          title: 'tablero.proximasSesiones'.tr,
           icon: Icons.upcoming_outlined,
-          subtitle: '${s.upcoming.length} programadas por tu entrenador',
+          subtitle: 'trainingHub.programadasPorTuEntrenador'.trParams({'a': '${s.upcoming.length}'}),
         ),
         for (final u in s.upcoming) ...[
           _sessionRow(u),
@@ -140,7 +142,7 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
       _statsRow(s),
       if (s.recent.isNotEmpty) ...[
         const SizedBox(height: AppSpace.s20),
-        const MacroSectionTitle(title: 'Completadas', icon: Icons.history_rounded),
+        MacroSectionTitle(title: 'trainingHub.completadas'.tr, icon: Icons.history_rounded),
         for (final r in s.recent) ...[
           _sessionRow(r),
           const SizedBox(height: AppSpace.s8),
@@ -191,7 +193,7 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text('${s.currentStreak}',
                     style: const TextStyle(color: AppColors.white, fontSize: 40, fontWeight: FontWeight.w900, height: 1)),
-                Text(s.currentStreak == 1 ? 'sesión seguida' : 'sesiones seguidas',
+                Text(s.currentStreak == 1 ? 'rc.seguida1'.tr : 'rc.seguidasN'.tr,
                     style: TextStyle(color: AppColors.onColorMuted, fontSize: AppType.body, fontWeight: FontWeight.w600)),
                 const SizedBox(height: AppSpace.s6),
                 Text(s.message, style: const TextStyle(color: AppColors.white, fontSize: AppType.bodySm, height: 1.3)),
@@ -212,12 +214,12 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
             const SizedBox(width: AppSpace.s6),
             Expanded(
               child: Text(
-                'Mejor racha: ${s.bestStreak} · Semana: ${s.weekCompleted}/${s.weekScheduled}',
+                'trainingHub.mejorRachaSemana'.trParams({'a': '${s.bestStreak}', 'b': '${s.weekCompleted}', 'c': '${s.weekScheduled}'}),
                 style: const TextStyle(color: AppColors.white, fontSize: AppType.label, fontWeight: FontWeight.w600),
               ),
             ),
             if (s.streakAtRisk)
-              const MacroHeaderChip(icon: Icons.warning_amber_rounded, label: 'En riesgo', highlight: true),
+              MacroHeaderChip(icon: Icons.warning_amber_rounded, label: 'trainingHub.riesgo'.tr, highlight: true),
           ]),
         ],
       ),
@@ -277,9 +279,9 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
-              Text('Nivel ${s.level}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.body)),
+              Text('trainingHub.nivel'.trParams({'a': '${s.level}'}), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.body)),
               const Spacer(),
-              Text('${s.levelXp} / ${s.levelGoal} XP',
+              Text('trainingHub.xp'.trParams({'a': '${s.levelXp}', 'b': '${s.levelGoal}'}),
                   style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary, fontWeight: FontWeight.w600)),
             ]),
             const SizedBox(height: AppSpace.s8),
@@ -298,7 +300,7 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
               ),
             ),
             const SizedBox(height: AppSpace.s4),
-            Text('+10 XP por ejercicio · +50 XP por sesión terminada · ${s.xp} XP en total',
+            Text('trainingHub.n10XpPorEjercicio'.trParams({'a': '${s.xp}'}),
                 style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
           ]),
         ),
@@ -319,7 +321,7 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(_dayTitle(s), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.bodyLg)),
               const SizedBox(height: AppSpace.s2),
-              Text('${s.macrocycleName} · Semana ${s.microcycleNumber}',
+              Text('trainingPlayer.semana'.trParams({'a': '${s.macrocycleName}', 'b': '${s.microcycleNumber}'}),
                   maxLines: 1, overflow: TextOverflow.ellipsis,
                   style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
             ]),
@@ -329,7 +331,7 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
         const SizedBox(height: AppSpace.s12),
         Wrap(spacing: AppSpace.s8, runSpacing: AppSpace.s8, children: [
           if (s.duration > 0) _pill(Icons.timer_outlined, '~${s.duration} min'),
-          _pill(Icons.checklist_rounded, '${s.sections} ejercicios'),
+          _pill(Icons.checklist_rounded, 'tp.nEjercicios'.trParams({'a': '${s.sections}'})),
         ]),
         if (s.inProgress && s.sections > 0) ...[
           const SizedBox(height: AppSpace.s12),
@@ -343,13 +345,13 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
             ),
           ),
           const SizedBox(height: AppSpace.s4),
-          Text('${s.sectionsDone} de ${s.sections} ejercicios hechos',
+          Text('trainingHub.ejerciciosHechos'.trParams({'a': '${s.sectionsDone}', 'b': '${s.sections}'}),
               style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
         ],
         const SizedBox(height: AppSpace.s12),
         SizedBox(
           height: 52,
-          child: AppButton.primary(onPressed: () => _open(s), icon: Icon(s.inProgress ? Icons.play_circle_fill_rounded : Icons.bolt_rounded), color: s.inProgress ? AppColors.inProgress : AppColors.primaryFill, child: Text(s.inProgress ? 'Continuar' : '¡Entrenar ahora!')),
+          child: AppButton.primary(onPressed: () => _open(s), icon: Icon(s.inProgress ? Icons.play_circle_fill_rounded : Icons.bolt_rounded), color: s.inProgress ? AppColors.inProgress : AppColors.primaryFill, child: Text(s.inProgress ? 'rc.continuar'.tr : 'trainingHub.entrenarAhora'.tr)),
         ),
       ]),
     );
@@ -370,11 +372,11 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
           const SizedBox(width: AppSpace.s12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('Hoy no tienes sesión', style: TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.body)),
+              Text('trainingHub.hoyNoTienesSesion'.tr, style: TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.body)),
               Text(
                 next == null
-                    ? 'Tu entrenador aún no ha programado más sesiones.'
-                    : 'La próxima es el ${_dayTitle(next).toLowerCase()}. Descansa y recupera.',
+                    ? 'trainingHub.tuEntrenadorAunNo'.tr
+                    : 'trainingHub.proximaEsDescansaRecupera'.trParams({'a': '${_dayTitle(next).toLowerCase()}'}),
                 style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
               ),
             ]),
@@ -402,9 +404,9 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
             Text(_dayTitle(s), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.body)),
             Text(
               s.isDone
-                  ? '${s.sectionsDone}/${s.sections} ejercicios'
-                      '${s.durationSeconds != null ? ' · ${formatElapsed(s.durationSeconds!)}' : ''}'
-                  : '${s.duration > 0 ? '~${s.duration} min · ' : ''}${s.sections} ejercicios',
+                  ? 'tp.nEjercicios'.trParams({'a': '${s.sectionsDone}/${s.sections}'}) +
+                      (s.durationSeconds != null ? ' · ${formatElapsed(s.durationSeconds!)}' : '')
+                  : (s.duration > 0 ? '~${s.duration} min · ' : '') + 'tp.nEjercicios'.trParams({'a': '${s.sections}'}),
               style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
             ),
           ]),
@@ -429,11 +431,11 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
           ),
         );
     return Row(children: [
-      tile(Icons.check_circle_outline_rounded, '${s.totalCompleted}', 'sesiones', AppColors.chart3),
+      tile(Icons.check_circle_outline_rounded, '${s.totalCompleted}', 'th.sesiones'.tr, AppColors.chart3),
       const SizedBox(width: AppSpace.s8),
-      tile(Icons.timer_outlined, '${s.totalMinutes}', 'minutos', AppColors.primary),
+      tile(Icons.timer_outlined, '${s.totalMinutes}', 'th.minutos'.tr, AppColors.primary),
       const SizedBox(width: AppSpace.s8),
-      tile(Icons.sports_baseball_outlined, '${s.totalThrows}', 'lanzamientos', AppColors.chart3),
+      tile(Icons.sports_baseball_outlined, '${s.totalThrows}', 'th.lanzamientos'.tr, AppColors.chart3),
     ]);
   }
 
@@ -447,8 +449,6 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
         ]),
       );
 
-  static const _days = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
-  static const _months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
   /// Día de la sesión y, si hay varias ese día o tiene hora, "Sesión 2 de 2 · 16:00".
   static String _dayTitle(TrainingSessionCard s) {
@@ -459,14 +459,14 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
 
   static String _dayOnly(TrainingSessionCard s) {
     final d = s.date;
-    if (d == null) return s.dayOfWeek;
+    if (d == null) return diaDelServidor(s.dayOfWeek);
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final day = DateTime(d.year, d.month, d.day);
     final diff = day.difference(today).inDays;
-    final base = '${_days[d.weekday - 1]} ${d.day} ${_months[d.month - 1]}';
-    if (diff == 0) return 'Hoy · $base';
-    if (diff == 1) return 'Mañana · $base';
+    final base = diaYFecha(d);
+    if (diff == 0) return 'th.hoy'.trParams({'a': base});
+    if (diff == 1) return 'trainingHub.manana'.trParams({'a': '$base'});
     return base;
   }
 }
