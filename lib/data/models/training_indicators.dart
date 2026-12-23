@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 
@@ -275,6 +276,13 @@ class TrainingAnalysis {
 
   static String _n(double v, [int dec = 0]) => v.toStringAsFixed(dec).replaceAll('.', ',');
 
+  /// Nombre de un grupo en el idioma de la app (la API manda el nombre en español).
+  static String _groupLabel(TrainingGroup g) => switch (g.key) {
+        'corta' || 'media' || 'larga' => 'srange.${g.key}'.tr,
+        _ when int.tryParse(g.key) != null => 'sectionSetup.cajon'.trParams({'a': g.key}),
+        _ => g.label,
+      };
+
   /// Hallazgos con **negritas**, calculados con los cortes del período.
   List<String> insights() {
     final out = <String>[];
@@ -284,17 +292,20 @@ class TrainingAnalysis {
       final worst = ranges.reduce((a, b) => a.v.effectiveness! <= b.v.effectiveness! ? a : b);
       final best = ranges.reduce((a, b) => a.v.effectiveness! >= b.v.effectiveness! ? a : b);
       if (best.v.effectiveness! - worst.v.effectiveness! >= 10) {
-        out.add('En **${worst.label.toLowerCase()} distancia** se acierta el **${_n(worst.v.effectiveness!)} %**, '
-            'frente al ${_n(best.v.effectiveness!)} % en ${best.label.toLowerCase()}: es el punto a trabajar.');
+        out.add('ti.peorDistancia'.trParams({
+          'a': _groupLabel(worst).toLowerCase(),
+          'b': _n(worst.v.effectiveness!),
+          'c': _n(best.v.effectiveness!),
+          'd': _groupLabel(best).toLowerCase(),
+        }));
       }
     }
 
     final hands = {for (final g in _usable(byHand)) g.key: g};
     final r = hands['derecha'], l = hands['izquierda'];
     if (r != null && l != null && (r.v.effectiveness! - l.v.effectiveness!).abs() >= 8) {
-      final weak = r.v.effectiveness! < l.v.effectiveness! ? 'derecha' : 'izquierda';
-      out.add('Con la **mano $weak** se acierta **${_n((r.v.effectiveness! - l.v.effectiveness!).abs())} pts menos** '
-          'que con la otra.');
+      final rightWeak = r.v.effectiveness! < l.v.effectiveness!;
+      out.add((rightWeak ? 'ti.manoDer' : 'ti.manoIzq').trParams({'a': _n((r.v.effectiveness! - l.v.effectiveness!).abs())}));
     }
 
     final boxes = _usable(byBox);
@@ -303,30 +314,27 @@ class TrainingAnalysis {
       final others = boxes.where((b) => b != worst).toList();
       final avg = others.map((b) => b.v.effectiveness!).reduce((a, b) => a + b) / others.length;
       if (avg - worst.v.effectiveness! >= 10) {
-        out.add('Desde el **${worst.label.toLowerCase()}** el rendimiento cae al ${_n(worst.v.effectiveness!)} % '
-            '(el resto ronda el ${_n(avg)} %).');
+        out.add('ti.peorCajon'.trParams({'a': _groupLabel(worst).toLowerCase(), 'b': _n(worst.v.effectiveness!), 'c': _n(avg)}));
       }
     }
 
     final moments = {for (final g in _usable(bySessionMoment)) g.key: g};
     final start = moments['inicio'], end = moments['final'];
     if (start != null && end != null && start.v.effectiveness! - end.v.effectiveness! >= 5) {
-      out.add('En la **última parte de las sesiones** la efectividad baja '
-          '${_n(start.v.effectiveness! - end.v.effectiveness!)} pts: posible fatiga.');
+      out.add('trainingIndicators.ultimaParteSesionesEfectividad'.trParams({'a': '${_n(start.v.effectiveness! - end.v.effectiveness!)}'}));
     }
 
     final gap = validationGap;
     if (gap != null && validatedSets >= 5 && gap.abs() >= 5) {
       out.add(gap > 0
-          ? 'Los atletas registran **${_n(gap, 1)} pts más** aciertos de los que valida el entrenador.'
-          : 'El entrenador valida **${_n(-gap, 1)} pts más** aciertos de los que registran los atletas.');
+          ? 'trainingIndicators.atletasRegistranPtsMas'.trParams({'a': '${_n(gap, 1)}'})
+          : 'trainingIndicators.entrenadorValidaPtsMas'.trParams({'a': '${_n(-gap, 1)}'}));
     }
 
     final diag = {for (final g in _usable(byDiagonal)) g.key: g};
     final own = diag['propia'], other = diag['contraria'];
     if (own != null && other != null && own.v.effectiveness! - other.v.effectiveness! >= 8) {
-      out.add('Desde la **diagonal contraria** se acierta ${_n(own.v.effectiveness! - other.v.effectiveness!)} pts '
-          'menos que desde la propia.');
+      out.add('trainingIndicators.desdeDiagonalContrariaAcierta'.trParams({'a': '${_n(own.v.effectiveness! - other.v.effectiveness!)}'}));
     }
     return out;
   }

@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -24,7 +25,7 @@ class AthleteReportService {
       if (response.statusCode == 200 && response.bodyBytes.isNotEmpty) {
         return (response.bodyBytes, null);
       }
-      String message = 'No se pudo generar el informe. Intenta de nuevo.';
+      String message = 'athleteReport.noPudoGenerarInforme'.tr;
       try {
         final decoded = jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
         if (decoded['message'] is String && (decoded['message'] as String).isNotEmpty) {
@@ -33,7 +34,7 @@ class AthleteReportService {
       } catch (_) {}
       return (null, message);
     } catch (_) {
-      return (null, 'Sin conexión: el informe se genera en el servidor. Inténtalo cuando vuelva la señal.');
+      return (null, 'athleteReport.sinConexionInformeGenera'.tr);
     }
   }
 }

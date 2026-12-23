@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/foundation.dart';
 import '../../core/services/assess_strength_service.dart';
 import '../../core/services/assess_direction_service.dart';
@@ -86,11 +87,11 @@ class StatisticsProvider extends ChangeNotifier {
         }
         _evaluationsStatus = StatsLoadingStatus.success;
       } else {
-        _evaluationsError = 'No se pudieron cargar las evaluaciones.';
+        _evaluationsError = 'dataShare.noPudieronCargarEvaluaciones'.tr;
         _evaluationsStatus = StatsLoadingStatus.error;
       }
     } catch (e) {
-      _evaluationsError = 'Error al cargar las evaluaciones: $e';
+      _evaluationsError = 'statistics.errorCargarEvaluaciones'.trParams({'a': '$e'});
       _evaluationsStatus = StatsLoadingStatus.error;
     }
 
@@ -126,11 +127,11 @@ class StatisticsProvider extends ChangeNotifier {
         }
         _statsStatus = StatsLoadingStatus.success;
       } else {
-        _statsError = 'No se pudieron cargar las estadísticas.';
+        _statsError = 'athleteProfile.noPudieronCargarEstadisticas'.tr;
         _statsStatus = StatsLoadingStatus.error;
       }
     } catch (e) {
-      _statsError = 'Error al cargar las estadísticas: $e';
+      _statsError = 'statistics.errorCargarEstadisticas'.trParams({'a': '$e'});
       _statsStatus = StatsLoadingStatus.error;
     }
 
@@ -152,11 +153,11 @@ class StatisticsProvider extends ChangeNotifier {
             : result;
         _detailsStatus = StatsLoadingStatus.success;
       } else {
-        _detailsError = 'No se pudieron cargar los detalles.';
+        _detailsError = 'statistics.noPudieronCargarDetalles'.tr;
         _detailsStatus = StatsLoadingStatus.error;
       }
     } catch (e) {
-      _detailsError = 'Error al cargar los detalles: $e';
+      _detailsError = 'statistics.errorCargarDetalles'.trParams({'a': '$e'});
       _detailsStatus = StatsLoadingStatus.error;
     }
 

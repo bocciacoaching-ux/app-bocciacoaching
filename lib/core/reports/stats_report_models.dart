@@ -1,3 +1,5 @@
+import 'package:get/get.dart';
+
 // Modelos del modulo de estadisticas e informes.
 //
 // Todos los `fromJson` son tolerantes: la API mezcla numeros enteros,
@@ -380,7 +382,7 @@ class EvaluationSummary {
 
   String get title => description.trim().isNotEmpty
       ? description.trim()
-      : 'Evaluación ${formatShortDate(date)}';
+      : 'statsReportModels.evaluacion'.trParams({'a': '${formatShortDate(date)}'});
 
   factory EvaluationSummary.fromJson(Map<String, dynamic> j) =>
       EvaluationSummary(

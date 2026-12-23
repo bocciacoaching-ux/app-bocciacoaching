@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
@@ -24,7 +25,7 @@ class AchievementService {
   Future<AchievementResult<AchievementsSummary>> mine() => _call(
         () => HttpLogger.get(Uri.parse(_me), headers: _json, showErrorNotices: false),
         (d) => AchievementsSummary.fromJson(d as Map<String, dynamic>),
-        'No se pudieron cargar tus logros.',
+        'achievement.noPudieronCargarTus'.tr,
       );
 
   /// Logros de un atleta (para su entrenador; solo lectura).
@@ -32,7 +33,7 @@ class AchievementService {
         () => HttpLogger.get(Uri.parse('${AppConfig.baseUrl}/v1/athletes/$athleteId/achievements'),
             headers: _json, showErrorNotices: false),
         (d) => AchievementsSummary.fromJson(d as Map<String, dynamic>),
-        'No se pudieron cargar los logros.',
+        'achievement.noPudieronCargarLogros'.tr,
       );
 
   /// Medallas de varios atletas (miniaturas de perfil).
@@ -43,20 +44,20 @@ class AchievementService {
             headers: _json,
             showErrorNotices: false),
         (d) => (d as List<dynamic>).map((e) => MedalTally.fromJson(e as Map<String, dynamic>)).toList(),
-        'No se pudieron cargar las medallas.',
+        'achievement.noPudieronCargarMedallas'.tr,
       );
 
   Future<AchievementResult<List<AchievementCoach>>> coaches() => _call(
         () => HttpLogger.get(Uri.parse('$_me/coaches'), headers: _json, showErrorNotices: false),
         (d) => (d as List<dynamic>).map((e) => AchievementCoach.fromJson(e as Map<String, dynamic>)).toList(),
-        'No se pudieron cargar tus entrenadores.',
+        'achievement.noPudieronCargarTus2'.tr,
       );
 
   /// Equipos actuales y los usados en logros anteriores (otros equipos o clubes).
   Future<AchievementResult<List<AchievementTeam>>> teams() => _call(
         () => HttpLogger.get(Uri.parse('$_me/teams'), headers: _json, showErrorNotices: false),
         (d) => (d as List<dynamic>).map((e) => AchievementTeam.fromJson(e as Map<String, dynamic>)).toList(),
-        'No se pudieron cargar tus equipos.',
+        'teamMembership.noPudieronCargarTus'.tr,
       );
 
   Future<AchievementResult<Achievement>> save(Achievement a) => _call(
@@ -65,13 +66,13 @@ class AchievementService {
             : HttpLogger.put(Uri.parse('$_me/${a.id}'),
                 headers: _json, body: jsonEncode(a.toJson()), showErrorNotices: false),
         (d) => Achievement.fromJson(d as Map<String, dynamic>),
-        'No se pudo guardar el logro.',
+        'achievement.noPudoGuardarLogro'.tr,
       );
 
   Future<AchievementResult<bool>> delete(String id) => _call(
         () => HttpLogger.delete(Uri.parse('$_me/$id'), headers: _json, showErrorNotices: false),
         (_) => true,
-        'No se pudo eliminar el logro.',
+        'achievement.noPudoEliminarLogro'.tr,
       );
 
   Future<AchievementResult<T>> _call<T>(
@@ -87,11 +88,11 @@ class AchievementService {
         return AchievementResult(data: parse(body['data']));
       }
       if ((res.statusCode == 404 && message == null) || res.statusCode == 405) {
-        return const AchievementResult(error: 'El servidor aún no tiene los logros. Despliega la API.');
+        return AchievementResult(error: 'achievement.servidorAunNoTiene'.tr);
       }
       return AchievementResult(error: message ?? fallback);
     } catch (_) {
-      return const AchievementResult(error: 'Sin conexión con el servidor. Revisa tu internet.');
+      return AchievementResult(error: 'profileVerification.sinConexionConServidor'.tr);
     }
   }
 }
