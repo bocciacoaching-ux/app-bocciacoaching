@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
@@ -22,7 +23,7 @@ class VisibilityPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final (bg, fg) = visibilityColors(visibility);
     return Semantics(
-      label: 'Visible para: ${visibility.label}',
+      label: 'communityAbout.visiblePara'.trParams({'a': '${visibility.label}'}),
       excludeSemantics: true,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s2),
@@ -70,15 +71,15 @@ class CommunityAboutView extends StatelessWidget {
         const SizedBox(height: AppSpace.s12),
         Text(
           about.isMe
-              ? 'Cuéntale a la comunidad quién eres: tu biografía, tus logros y tu experiencia. Tú decides quién ve cada cosa.'
-              : 'Esta persona aún no comparte su presentación contigo.',
+              ? 'communityAbout.cuentaleComunidadQuienEres'.tr
+              : 'communityAbout.estaPersonaAunNo'.tr,
           textAlign: TextAlign.center,
           style: TextStyle(color: AppColors.textSecondary, height: 1.4),
         ),
         if (onEdit != null) ...[
           const SizedBox(height: AppSpace.s16),
           Center(
-            child: AppButton.primary(onPressed: onEdit, icon: const Icon(Icons.edit_outlined, size: 18), child: const Text('Completar mi perfil')),
+            child: AppButton.primary(onPressed: onEdit, icon: const Icon(Icons.edit_outlined, size: 18), child: Text('onboardingIntro.completarMiPerfil'.tr)),
           ),
         ],
       ]);
@@ -88,9 +89,9 @@ class CommunityAboutView extends StatelessWidget {
     final achievements = about.achievements.isEmpty
         ? null
         : _Card(
-            title: 'Logros',
+            title: 'athleteProfile.logros'.tr,
             icon: Icons.emoji_events_outlined,
-            trailing: '${about.achievements.length} · más recientes primero',
+            trailing: 'communityAbout.masRecientesPrimero'.trParams({'a': '${about.achievements.length}'}),
             child: LayoutBuilder(builder: (context, c) {
               final cols = c.maxWidth >= 520 ? 2 : 1;
               final w = (c.maxWidth - 10 * (cols - 1)) / cols;
@@ -102,7 +103,7 @@ class CommunityAboutView extends StatelessWidget {
     final experience = about.experience.isEmpty
         ? null
         : _Card(
-            title: 'Experiencia',
+            title: 'communityProfileEdit.experiencia'.tr,
             icon: Icons.work_outline_rounded,
             child: Column(children: [
               for (final (i, e) in about.experience.indexed)
@@ -138,7 +139,7 @@ class CommunityAboutView extends StatelessWidget {
         if (onEdit != null) ...[
           const SizedBox(height: AppSpace.s12),
           Center(
-            child: AppButton.secondary(onPressed: onEdit, icon: const Icon(Icons.edit_outlined, size: 18), child: const Text('Editar perfil')),
+            child: AppButton.secondary(onPressed: onEdit, icon: const Icon(Icons.edit_outlined, size: 18), child: Text('perfil.editar'.tr)),
           ),
         ],
       ]);
@@ -188,7 +189,7 @@ class _BioCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final facts = intro.facts;
     return _Card(
-      title: 'Sobre mí',
+      title: 'communityProfileEdit.sobreMi'.tr,
       icon: Icons.person_outline_rounded,
       badge: isMe && intro.visibility != null ? VisibilityPill(intro.visibility!) : null,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -343,26 +344,26 @@ class _AthletesCardState extends State<_AthletesCard> {
         );
 
     return _Card(
-      title: 'Logros de mis deportistas',
+      title: 'communityProfileEdit.logrosMisDeportistas'.tr,
       icon: Icons.military_tech_outlined,
       badge: widget.isMe && d.visibility != null ? VisibilityPill(d.visibility!) : null,
-      trailing: widget.isMe ? null : 'registrados por sus deportistas',
+      trailing: widget.isMe ? null : 'communityAbout.registradosPorSusDeportistas'.tr,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text(
           widget.isMe
-              ? 'Logros en los que tus deportistas te marcaron como entrenador. Tú decides cuáles se muestran.'
-              : 'Medallas y torneos en los que sus deportistas lo marcaron como entrenador',
+              ? 'communityAbout.logrosTusDeportistasTe'.tr
+              : 'communityAbout.medallasTorneosSusDeportistas'.tr,
           style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
         ),
         const SizedBox(height: AppSpace.s8),
         Row(children: [
-          tally('🥇', d.gold, 'Oro'),
+          tally('🥇', d.gold, 'ih.oro'.tr),
           const SizedBox(width: AppSpace.s8),
-          tally('🥈', d.silver, 'Plata'),
+          tally('🥈', d.silver, 'ih.plata'.tr),
           const SizedBox(width: AppSpace.s8),
-          tally('🥉', d.bronze, 'Bronce'),
+          tally('🥉', d.bronze, 'ih.bronce'.tr),
           const SizedBox(width: AppSpace.s8),
-          tally('', d.tournaments, 'Torneos'),
+          tally('', d.tournaments, 'ca.torneos'.tr),
         ]),
         const SizedBox(height: AppSpace.s8),
         for (final (i, a) in items.indexed) ...[
@@ -373,7 +374,7 @@ class _AthletesCardState extends State<_AthletesCard> {
           Center(
             child: TextButton(
               onPressed: () => setState(() => _all = !_all),
-              child: Text(_all ? 'Ver menos' : 'Ver los ${d.items.length} logros'),
+              child: Text(_all ? 'athleteReadiness.verMenos'.tr : 'communityAbout.verLogros'.trParams({'a': '${d.items.length}'})),
             ),
           ),
       ]),
@@ -383,7 +384,7 @@ class _AthletesCardState extends State<_AthletesCard> {
   Widget _row(CommunityAthleteAchievement a) {
     final busy = _busy.contains(a.id);
     final detail = a.detail;
-    final also = widget.isMe && a.otherCoaches.isNotEmpty ? 'También: ${a.otherCoaches.join(', ')}' : null;
+    final also = widget.isMe && a.otherCoaches.isNotEmpty ? 'ca.tambien'.trParams({'a': a.otherCoaches.join(', ')}) : null;
     return Opacity(
       opacity: a.hidden ? 0.55 : 1,
       child: InkWell(
@@ -431,7 +432,7 @@ class _AthletesCardState extends State<_AthletesCard> {
                       child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
                     )
                   : IconButton(
-                      tooltip: a.hidden ? 'Mostrar en mi perfil' : 'Ocultar de mi perfil',
+                      tooltip: a.hidden ? 'communityAbout.mostrarMiPerfil'.tr : 'communityAbout.ocultarMiPerfil'.tr,
                       icon: Icon(a.hidden ? Icons.visibility_off_outlined : Icons.visibility_outlined,
                           color: a.hidden ? AppColors.error : AppColors.primary),
                       onPressed: () async {

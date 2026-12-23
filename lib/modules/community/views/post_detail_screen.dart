@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -107,11 +108,11 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Borrar comentario'),
-        content: Text(c.mine ? '¿Borrar tu comentario?' : '¿Borrar el comentario de ${c.author.name} en tu publicación?'),
+        title: Text('postDetail.borrarComentario'.tr),
+        content: Text(c.mine ? 'postDetail.borrarTuComentario'.tr : 'postDetail.borrarComentarioTuPublicacion'.trParams({'a': '${c.author.name}'})),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
-          AppButton.danger(onPressed: () => Navigator.pop(ctx, true), child: const Text('Borrar')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('comun.cancelar'.tr)),
+          AppButton.danger(onPressed: () => Navigator.pop(ctx, true), child: Text('signatureEditor.borrar'.tr)),
         ],
       ),
     );
@@ -173,7 +174,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
         _reply(c);
       case 'copy':
         await Clipboard.setData(ClipboardData(text: c.text));
-        if (mounted) feedSnack(context, 'Texto copiado.');
+        if (mounted) feedSnack(context, 'fw.copiado'.tr);
       case 'report':
         final alsoBlocked = await reportFeedComment(context, c);
         if (alsoBlocked && mounted) _removeAuthor(c.author.userId);
@@ -189,11 +190,11 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
   List<(String, IconData, String, bool)> _commentOptions(FeedComment c) {
     final hidden = _post?.hidden ?? false;
     return [
-      if (!hidden) ('reply', Icons.reply_rounded, 'Responder', false),
-      ('copy', Icons.copy_rounded, 'Copiar texto', false),
-      if (!c.mine) ('report', Icons.flag_outlined, 'Reportar comentario', false),
-      if (!c.mine) ('block', Icons.block_rounded, 'Bloquear a ${c.author.name}', true),
-      if (c.canDelete) ('delete', Icons.delete_outline_rounded, 'Borrar comentario', true),
+      if (!hidden) ('reply', Icons.reply_rounded, 'wt.responder'.tr, false),
+      ('copy', Icons.copy_rounded, 'fw.copiarTexto'.tr, false),
+      if (!c.mine) ('report', Icons.flag_outlined, 'feed.reportarComentario'.tr, false),
+      if (!c.mine) ('block', Icons.block_rounded, 'fw.bloquearA'.trParams({'a': c.author.name}), true),
+      if (c.canDelete) ('delete', Icons.delete_outline_rounded, 'postDetail.borrarComentario'.tr, true),
     ];
   }
 
@@ -246,10 +247,10 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
           out.add(_commentTile(r, reply: true));
         }
         if (replies.length > 2) {
-          out.add(_threadToggle(c.id, 'Ocultar respuestas', false));
+          out.add(_threadToggle(c.id, 'pd.ocultar'.tr, false));
         }
       } else {
-        out.add(_threadToggle(c.id, 'Ver ${replies.length} respuestas', true));
+        out.add(_threadToggle(c.id, 'pd.verRespuestas'.trParams({'a': '${replies.length}'}), true));
       }
     }
     return out;
@@ -286,7 +287,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
           backgroundColor: AppColors.surface,
           elevation: AppElevation.none,
           leading: BackButton(onPressed: _close),
-          title: const Text('Publicación', style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodyLg)),
+          title: Text('postDetail.publicacion'.tr, style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodyLg)),
           centerTitle: true,
         ),
         body: post == null
@@ -324,7 +325,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                       else if (_comments!.isEmpty)
                         Padding(
                           padding: EdgeInsets.all(AppSpace.s24),
-                          child: Text('Sé el primero en comentar.',
+                          child: Text('postDetail.primeroComentar'.tr,
                               textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
                         )
                       else
@@ -343,7 +344,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Semantics(
             button: true,
-            label: 'Ver perfil de ${c.author.name}',
+            label: 'feed.verPerfil'.trParams({'a': '${c.author.name}'}),
             excludeSemantics: true,
             child: InkWell(
               onTap: () => openFeedProfile(context, c.author.userId),
@@ -403,7 +404,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: AppSpace.s6, vertical: AppSpace.s4),
                       child: Text(
-                        c.myReaction != null ? '${c.myReaction!.emoji} ${c.myReaction!.label}' : 'Reaccionar',
+                        c.myReaction != null ? '${c.myReaction!.emoji} ${c.myReaction!.label}' : 'feed.reaccionar'.tr,
                         style: TextStyle(
                           fontSize: AppType.label,
                           fontWeight: FontWeight.w700,
@@ -418,7 +419,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                       onTap: () => _reply(c),
                       child: Padding(
                         padding: EdgeInsets.symmetric(horizontal: AppSpace.s6, vertical: AppSpace.s4),
-                        child: Text('Responder',
+                        child: Text('wt.responder'.tr,
                             style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
                       ),
                     ),
@@ -433,7 +434,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
           ]),
         ),
           PopupMenuButton<String>(
-            tooltip: 'Opciones del comentario',
+            tooltip: 'postDetail.opcionesComentario'.tr,
             padding: EdgeInsets.zero,
             iconSize: 18,
             icon: Icon(Icons.more_horiz_rounded, color: AppColors.iconMuted),
@@ -478,7 +479,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                 Expanded(
                   child: Text.rich(
                     TextSpan(children: [
-                      const TextSpan(text: 'Respondiendo a '),
+                      TextSpan(text: 'postDetail.respondiendo'.tr),
                       TextSpan(text: _replyTo!.author.name, style: const TextStyle(fontWeight: FontWeight.w800)),
                     ]),
                     maxLines: 1,
@@ -487,7 +488,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                   ),
                 ),
                 IconButton(
-                  tooltip: 'No responder',
+                  tooltip: 'postDetail.noResponder'.tr,
                   visualDensity: VisualDensity.compact,
                   iconSize: 18,
                   onPressed: () => setState(() => _replyTo = null),
@@ -508,7 +509,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                 onSubmitted: (_) => _send(),
                 decoration: InputDecoration(
                   counterText: '',
-                  hintText: _replyTo != null ? 'Escribe tu respuesta…' : 'Escribe un comentario…',
+                  hintText: _replyTo != null ? 'postDetail.escribeTuRespuesta'.tr : 'postDetail.escribeComentario'.tr,
                   isDense: true,
                   filled: true,
                   fillColor: AppColors.background,
@@ -524,7 +525,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
               icon: _sending
                   ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                   : const Icon(Icons.send_rounded, size: 20),
-              tooltip: 'Enviar',
+              tooltip: 'ticketDetail.enviar'.tr,
             ),
           ]),
           ]),

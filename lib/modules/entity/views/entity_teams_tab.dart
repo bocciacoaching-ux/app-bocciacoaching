@@ -263,7 +263,7 @@ class _TeamEditorState extends State<_TeamEditor> {
     return ListView(padding: const EdgeInsets.all(AppSpace.s16), children: [
       Row(children: [
         Expanded(child: Text(t.name, style: const TextStyle(fontSize: AppType.titleSm, fontWeight: FontWeight.w800))),
-        TextButton.icon(onPressed: _busy ? null : _edit, icon: const Icon(Icons.edit_outlined, size: 18), label: const Text('Editar')),
+        TextButton.icon(onPressed: _busy ? null : _edit, icon: const Icon(Icons.edit_outlined, size: 18), label: Text('comp.editar'.tr)),
       ]),
       if (t.categories.isNotEmpty)
         Wrap(spacing: AppSpace.s6, children: [for (final c in t.categories) EntityTag(text: c)]),

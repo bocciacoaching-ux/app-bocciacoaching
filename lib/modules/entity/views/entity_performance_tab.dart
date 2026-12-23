@@ -154,10 +154,10 @@ class _EntityPerformanceTabState extends State<EntityPerformanceTab> {
         const SizedBox(height: AppSpace.s16),
         StatsCard(
           title: 'menu.atletas'.tr,
-          subtitle: '${d.athletes.length} ${d.athletes.length == 1 ? 'atleta' : 'atletas'} · toca uno para ver sus evaluaciones (solo lectura)',
+          subtitle: (d.athletes.length == 1 ? 'ep.uno' : 'ep.varios').trParams({'a': '${d.athletes.length}'}),
           child: d.athletes.isEmpty
-              ? const StatsMessage(
-                  icon: Icons.insights_outlined, text: 'Cuando tus atletas acepten la invitación verás aquí su rendimiento.')
+              ? StatsMessage(
+                  icon: Icons.insights_outlined, text: 'ent.rosterVacio'.tr)
               : PerformanceTable(rows: d.athletes, onAthlete: _open),
         ),
       ]),
@@ -217,9 +217,9 @@ class PerformanceTable extends StatelessWidget {
                 subtitle: [
                   a.teams.isEmpty ? 'tablero.sinEquipo'.tr : a.teams.join(', '),
                   a.lastEvaluationDate == null
-                      ? 'sin evaluaciones'
+                      ? 'ih.sinEvaluaciones'.tr
                       : '${_kindLabel(a.lastEvaluationKind)} · ${entityDate(a.lastEvaluationDate!)}',
-                  'sesiones ${a.sessionsDone}/${a.sessionsPlanned}',
+                  'ep.sesiones'.trParams({'a': '${a.sessionsDone}/${a.sessionsPlanned}'}),
                 ].join(' · '),
                 trailing: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
                   effectiveness(a.lastEffectiveness),

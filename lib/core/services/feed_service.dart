@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
@@ -42,20 +43,20 @@ class FeedService {
     return _call(
       () => HttpLogger.get(Uri.parse(_base).replace(queryParameters: q), showErrorNotices: false),
       (d) => FeedPage.fromJson(d as Map<String, dynamic>),
-      'No se pudo cargar la comunidad.',
+      'feed.noPudoCargarComunidad'.tr,
     );
   }
 
   Future<FeedResult<FeedPost>> post(String id) => _call(
         () => HttpLogger.get(Uri.parse('$_base/posts/$id'), showErrorNotices: false),
         (d) => FeedPost.fromJson(d as Map<String, dynamic>),
-        'No se pudo cargar la publicación.',
+        'feed.noPudoCargarPublicacion'.tr,
       );
 
   Future<FeedResult<FeedComposeOptions>> composeOptions() => _call(
         () => HttpLogger.get(Uri.parse('$_base/compose-options'), showErrorNotices: false),
         (d) => FeedComposeOptions.fromJson(d as Map<String, dynamic>),
-        'No se pudieron cargar tus opciones de publicación.',
+        'feed.noPudieronCargarTus'.tr,
       );
 
   Future<FeedResult<FeedPost>> create({
@@ -77,7 +78,7 @@ class FeedService {
               if (mentions.isNotEmpty) 'mentions': mentions,
             })),
         (d) => FeedPost.fromJson(d as Map<String, dynamic>),
-        'No se pudo publicar.',
+        'feed.noPudoPublicar'.tr,
       );
 
   Future<FeedResult<FeedPost>> update(
@@ -98,26 +99,26 @@ class FeedService {
               if (mentions.isNotEmpty) 'mentions': mentions,
             })),
         (d) => FeedPost.fromJson(d as Map<String, dynamic>),
-        'No se pudo guardar la publicación.',
+        'feed.noPudoGuardarPublicacion'.tr,
       );
 
   Future<FeedResult<bool>> delete(String id) => _call(
         () => HttpLogger.delete(Uri.parse('$_base/posts/$id'), showErrorNotices: false),
         (_) => true,
-        'No se pudo borrar la publicación.',
+        'feed.noPudoBorrarPublicacion'.tr,
       );
 
   Future<FeedResult<FeedReactResult>> react(String id, FeedReaction? reaction) => _call(
         () => HttpLogger.post(Uri.parse('$_base/posts/$id/reaction'),
             headers: _json, showErrorNotices: false, body: jsonEncode({'kind': reaction?.key})),
         (d) => FeedReactResult.fromJson(d as Map<String, dynamic>),
-        'No se pudo guardar tu reacción.',
+        'feed.noPudoGuardarTu'.tr,
       );
 
   Future<FeedResult<List<FeedComment>>> comments(String id) => _call(
         () => HttpLogger.get(Uri.parse('$_base/posts/$id/comments'), showErrorNotices: false),
         (d) => (d as List).whereType<Map<String, dynamic>>().map(FeedComment.fromJson).toList(),
-        'No se pudieron cargar los comentarios.',
+        'feed.noPudieronCargarComentarios'.tr,
       );
 
   /// Comenta la publicación o, con [parentId], responde a un comentario.
@@ -137,34 +138,34 @@ class FeedService {
               if (mentions.isNotEmpty) 'mentions': mentions,
             })),
         (d) => FeedComment.fromJson(d as Map<String, dynamic>),
-        'No se pudo enviar el comentario.',
+        'feed.noPudoEnviarComentario'.tr,
       );
 
   Future<FeedResult<bool>> deleteComment(String commentId) => _call(
         () => HttpLogger.delete(Uri.parse('$_base/comments/$commentId'), showErrorNotices: false),
         (_) => true,
-        'No se pudo borrar el comentario.',
+        'feed.noPudoBorrarComentario'.tr,
       );
 
   Future<FeedResult<FeedReactResult>> reactComment(String commentId, FeedReaction? reaction) => _call(
         () => HttpLogger.post(Uri.parse('$_base/comments/$commentId/reaction'),
             headers: _json, showErrorNotices: false, body: jsonEncode({'kind': reaction?.key})),
         (d) => FeedReactResult.fromJson(d as Map<String, dynamic>),
-        'No se pudo guardar tu reacción.',
+        'feed.noPudoGuardarTu'.tr,
       );
 
   Future<FeedResult<bool>> report(String id, String reason, String? details) => _call(
         () => HttpLogger.post(Uri.parse('$_base/posts/$id/report'),
             headers: _json, showErrorNotices: false, body: jsonEncode({'reason': reason, 'details': details})),
         (_) => true,
-        'No se pudo enviar el reporte.',
+        'feed.noPudoEnviarReporte'.tr,
       );
 
   Future<FeedResult<bool>> reportComment(String commentId, String reason, String? details) => _call(
         () => HttpLogger.post(Uri.parse('$_base/comments/$commentId/report'),
             headers: _json, showErrorNotices: false, body: jsonEncode({'reason': reason, 'details': details})),
         (_) => true,
-        'No se pudo enviar el reporte.',
+        'feed.noPudoEnviarReporte'.tr,
       );
 
   /// Guarda o quita de guardados. Devuelve si quedó guardada.
@@ -173,7 +174,7 @@ class FeedService {
             ? HttpLogger.post(Uri.parse('$_base/posts/$id/save'), headers: _json, showErrorNotices: false)
             : HttpLogger.delete(Uri.parse('$_base/posts/$id/save'), showErrorNotices: false),
         (d) => d == true,
-        save ? 'No se pudo guardar la publicación.' : 'No se pudo quitar de guardados.',
+        save ? 'feed.noPudoGuardarPublicacion'.tr : 'feed.noPudoQuitarGuardados'.tr,
       );
 
   /// Bloquea o desbloquea. Devuelve si quedó bloqueado.
@@ -182,13 +183,13 @@ class FeedService {
             ? HttpLogger.post(Uri.parse('$_base/users/$userId/block'), headers: _json, showErrorNotices: false)
             : HttpLogger.delete(Uri.parse('$_base/users/$userId/block'), showErrorNotices: false),
         (d) => d == true,
-        block ? 'No se pudo bloquear.' : 'No se pudo desbloquear.',
+        block ? 'feed.noPudoBloquear'.tr : 'feed.noPudoDesbloquear'.tr,
       );
 
   Future<FeedResult<List<FeedBlocked>>> blocked() => _call(
         () => HttpLogger.get(Uri.parse('$_base/blocks'), showErrorNotices: false),
         (d) => (d as List).whereType<Map<String, dynamic>>().map(FeedBlocked.fromJson).toList(),
-        'No se pudo cargar la lista.',
+        'feed.noPudoCargarLista'.tr,
       );
 
   /// Sin [query]: etiquetas de la semana. Con [query]: las que empiezan así
@@ -201,7 +202,7 @@ class FeedService {
             }),
             showErrorNotices: false),
         (d) => (d as List).whereType<Map<String, dynamic>>().map(FeedTag.fromJson).toList(),
-        'No se pudieron cargar las etiquetas.',
+        'feed.noPudieronCargarEtiquetas'.tr,
       );
 
   /// Personas para mencionar con @.
@@ -210,7 +211,7 @@ class FeedService {
             Uri.parse('$_base/mention-suggestions').replace(queryParameters: {'q': query.trim()}),
             showErrorNotices: false),
         (d) => (d as List).whereType<Map<String, dynamic>>().map(FeedPerson.fromJson).toList(),
-        'No se pudo buscar.',
+        'feed.noPudoBuscar'.tr,
       );
 
   /// Etiquetas, personas y publicaciones. Con [posts] en false solo trae
@@ -226,13 +227,13 @@ class FeedService {
             }),
             showErrorNotices: false),
         (d) => FeedSearchResult.fromJson(d as Map<String, dynamic>),
-        'No se pudo buscar.',
+        'feed.noPudoBuscar'.tr,
       );
 
   Future<FeedResult<FeedProfile>> profile(String userId) => _call(
         () => HttpLogger.get(Uri.parse('$_base/users/$userId'), showErrorNotices: false),
         (d) => FeedProfile.fromJson(d as Map<String, dynamic>),
-        'No se pudo cargar el perfil.',
+        'feed.noPudoCargarPerfil'.tr,
       );
 
   // ── Perfil: presentación, logros y experiencia ──
@@ -240,14 +241,14 @@ class FeedService {
   Future<FeedResult<CommunityAbout>> about(String userId) => _call(
         () => HttpLogger.get(Uri.parse('$_base/users/$userId/about'), showErrorNotices: false),
         (d) => CommunityAbout.fromJson(d as Map<String, dynamic>),
-        'No se pudo cargar el perfil.',
+        'feed.noPudoCargarPerfil'.tr,
       );
 
   Future<FeedResult<CommunityAbout>> saveIntro(CommunityIntro intro, ProfileVisibility visibility) => _call(
         () => HttpLogger.put(Uri.parse('$_base/me/about'),
             headers: _json, body: jsonEncode(intro.toJson(visibility)), showErrorNotices: false),
         (d) => CommunityAbout.fromJson(d as Map<String, dynamic>),
-        'No se pudo guardar la presentación.',
+        'feed.noPudoGuardarPresentacion'.tr,
       );
 
   Future<FeedResult<CommunityAbout>> saveItem(CommunityItem item) => _call(
@@ -257,27 +258,27 @@ class FeedService {
             : HttpLogger.put(Uri.parse('$_base/me/about/items/${item.id}'),
                 headers: _json, body: jsonEncode(item.toJson()), showErrorNotices: false),
         (d) => CommunityAbout.fromJson(d as Map<String, dynamic>),
-        'No se pudo guardar.',
+        'pf.noGuardado'.tr,
       );
 
   Future<FeedResult<CommunityAbout>> setAthletesVisibility(ProfileVisibility v) => _call(
         () => HttpLogger.put(Uri.parse('$_base/me/about/athletes'),
             headers: _json, body: jsonEncode({'visibility': v.key}), showErrorNotices: false),
         (d) => CommunityAbout.fromJson(d as Map<String, dynamic>),
-        'No se pudo guardar.',
+        'pf.noGuardado'.tr,
       );
 
   Future<FeedResult<CommunityAbout>> showAthleteAchievement(String achievementId, bool show) => _call(
         () => HttpLogger.put(Uri.parse('$_base/me/about/athletes/$achievementId'),
             headers: _json, body: jsonEncode({'show': show}), showErrorNotices: false),
         (d) => CommunityAbout.fromJson(d as Map<String, dynamic>),
-        'No se pudo guardar.',
+        'pf.noGuardado'.tr,
       );
 
   Future<FeedResult<CommunityAbout>> deleteItem(String id) => _call(
         () => HttpLogger.delete(Uri.parse('$_base/me/about/items/$id'), showErrorNotices: false),
         (d) => CommunityAbout.fromJson(d as Map<String, dynamic>),
-        'No se pudo eliminar.',
+        'feed.noPudoEliminar'.tr,
       );
 
   Future<FeedResult<FeedProfile>> follow(String userId, bool follow) => _call(
@@ -285,7 +286,7 @@ class FeedService {
             ? HttpLogger.post(Uri.parse('$_base/users/$userId/follow'), headers: _json, showErrorNotices: false)
             : HttpLogger.delete(Uri.parse('$_base/users/$userId/follow'), showErrorNotices: false),
         (d) => FeedProfile.fromJson(d as Map<String, dynamic>),
-        follow ? 'No se pudo seguir.' : 'No se pudo dejar de seguir.',
+        follow ? 'feed.noPudoSeguir'.tr : 'feed.noPudoDejarSeguir'.tr,
       );
 
   Future<FeedResult<List<FeedPerson>>> people({String? query}) => _call(
@@ -293,14 +294,14 @@ class FeedService {
             Uri.parse('$_base/people').replace(queryParameters: (query ?? '').trim().isEmpty ? null : {'q': query!.trim()}),
             showErrorNotices: false),
         (d) => (d as List).whereType<Map<String, dynamic>>().map(FeedPerson.fromJson).toList(),
-        'No se pudo buscar.',
+        'feed.noPudoBuscar'.tr,
       );
 
   Future<FeedResult<List<FeedPerson>>> followList(String userId, {required bool followers}) => _call(
         () => HttpLogger.get(Uri.parse('$_base/users/$userId/${followers ? 'followers' : 'following'}'),
             showErrorNotices: false),
         (d) => (d as List).whereType<Map<String, dynamic>>().map(FeedPerson.fromJson).toList(),
-        'No se pudo cargar la lista.',
+        'feed.noPudoCargarLista'.tr,
       );
 
   Future<FeedResult<T>> _call<T>(
@@ -316,11 +317,11 @@ class FeedService {
         return FeedResult(data: parse(body['data']), message: message);
       }
       if ((res.statusCode == 404 && message == null) || res.statusCode == 405) {
-        return const FeedResult(error: 'El servidor aún no tiene la Comunidad. Despliega la API.');
+        return FeedResult(error: 'feed.servidorAunNoTiene'.tr);
       }
       return FeedResult(error: message ?? fallback);
     } catch (_) {
-      return const FeedResult(error: 'Sin conexión con el servidor. Revisa tu internet.');
+      return FeedResult(error: 'profileVerification.sinConexionConServidor'.tr);
     }
   }
 }

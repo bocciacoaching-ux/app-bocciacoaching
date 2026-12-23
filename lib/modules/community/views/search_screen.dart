@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -26,13 +27,17 @@ class CommunitySearchScreen extends StatefulWidget {
 }
 
 enum _Tab {
-  all('Todo'),
-  posts('Publicaciones'),
-  tags('Etiquetas'),
-  people('Personas');
+  all,
+  posts,
+  tags,
+  people;
 
-  final String label;
-  const _Tab(this.label);
+  String get label => switch (this) {
+        _Tab.all => 'sa.todo'.tr,
+        _Tab.posts => 'publicProfile.publicaciones'.tr,
+        _Tab.tags => 'ss.etiquetas'.tr,
+        _Tab.people => 'ss.personas'.tr,
+      };
 }
 
 class _CommunitySearchScreenState extends State<CommunitySearchScreen> {
@@ -151,7 +156,7 @@ class _CommunitySearchScreenState extends State<CommunitySearchScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.surface,
         elevation: AppElevation.none,
-        title: const Text('Buscar', style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodyLg)),
+        title: Text('search.buscar'.tr, style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodyLg)),
         centerTitle: true,
       ),
       body: Column(children: [
@@ -168,12 +173,12 @@ class _CommunitySearchScreenState extends State<CommunitySearchScreen> {
               _search();
             },
             decoration: InputDecoration(
-              hintText: 'Personas, #etiquetas o publicaciones',
+              hintText: 'search.personasEtiquetasPublicaciones'.tr,
               prefixIcon: const Icon(Icons.search_rounded),
               suffixIcon: _query.text.isEmpty
                   ? null
                   : IconButton(
-                      tooltip: 'Borrar',
+                      tooltip: 'signatureEditor.borrar'.tr,
                       icon: const Icon(Icons.close_rounded, size: 20),
                       onPressed: () {
                         _query.clear();
@@ -285,15 +290,15 @@ class _CommunitySearchScreenState extends State<CommunitySearchScreen> {
     }
     return [
       if (_trending.isNotEmpty) ...[
-        _section('ETIQUETAS DE LA SEMANA'),
+        _section('search.etiquetasSemana'.tr),
         _box([for (final t in _trending) FeedTagTile(t)]),
       ],
       if (_suggested.isNotEmpty) ...[
-        _section('SUGERENCIAS PARA TI'),
+        _section('search.sugerenciasParaTi'.tr),
         _box([for (var i = 0; i < _suggested.length; i++) _personTile(_suggested, i)]),
       ],
       if (_trending.isEmpty && _suggested.isEmpty)
-        _note('Busca personas por su nombre, etiquetas con # o cualquier palabra de una publicación.'),
+        _note('search.buscaPersonasPorSu'.tr),
     ];
   }
 
@@ -304,7 +309,7 @@ class _CommunitySearchScreenState extends State<CommunitySearchScreen> {
     if (_error != null) {
       return [
         _note(_error!),
-        Center(child: AppButton.secondary(onPressed: _search, child: const Text('Reintentar'))),
+        Center(child: AppButton.secondary(onPressed: _search, child: Text('ic.reintentar'.tr))),
       ];
     }
     final more = _loadingMore
@@ -313,30 +318,30 @@ class _CommunitySearchScreenState extends State<CommunitySearchScreen> {
     switch (_tab) {
       case _Tab.tags:
         return _tags.isEmpty
-            ? [_note('No hay etiquetas que empiecen así.')]
+            ? [_note('search.noHayEtiquetasEmpiecen'.tr)]
             : [const SizedBox(height: AppSpace.s8), _box([for (final t in _tags) FeedTagTile(t)])];
       case _Tab.people:
         return _people.isEmpty
-            ? [_note('No encontramos a nadie con ese nombre.')]
+            ? [_note('search.noEncontramosNadieCon'.tr)]
             : [const SizedBox(height: AppSpace.s8), _box([for (var i = 0; i < _people.length; i++) _personTile(_people, i)])];
       case _Tab.posts:
         return _posts.isEmpty
-            ? [_note('No hay publicaciones con ese texto que puedas ver.')]
+            ? [_note('search.noHayPublicacionesCon'.tr)]
             : [const SizedBox(height: AppSpace.s8), for (final p in _posts) _postCard(p), more];
       case _Tab.all:
         if (_tags.isEmpty && _people.isEmpty && _posts.isEmpty) {
-          return [_note('No encontramos nada con “$_text”. Prueba con otra palabra, un nombre o una #etiqueta.')];
+          return [_note('search.noEncontramosNadaCon'.trParams({'a': '$_text'}))];
         }
         return [
           if (_tags.isNotEmpty) ...[
             _section('ETIQUETAS'),
             _box([for (final t in _tags.take(3)) FeedTagTile(t)]),
-            if (_tags.length > 3) _seeAll('Ver las ${_tags.length} etiquetas', _Tab.tags),
+            if (_tags.length > 3) _seeAll('search.verEtiquetas'.trParams({'a': '${_tags.length}'}), _Tab.tags),
           ],
           if (_people.isNotEmpty) ...[
             _section('PERSONAS'),
             _box([for (var i = 0; i < _people.length && i < 3; i++) _personTile(_people, i)]),
-            if (_people.length > 3) _seeAll('Ver las ${_people.length} personas', _Tab.people),
+            if (_people.length > 3) _seeAll('search.verPersonas'.trParams({'a': '${_people.length}'}), _Tab.people),
           ],
           if (_posts.isNotEmpty) ...[
             _section('PUBLICACIONES'),
@@ -530,7 +535,7 @@ class _CommunitySearchBoxState extends State<CommunitySearchBox> {
           if (!_loading && _result != null && tags.isEmpty && people.isEmpty)
             Padding(
               padding: EdgeInsets.fromLTRB(AppSpace.s12, AppSpace.s12, AppSpace.s12, AppSpace.s6),
-              child: Text('Sin etiquetas ni personas con ese texto.',
+              child: Text('search.sinEtiquetasNiPersonas'.tr,
                   style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
             ),
           const Divider(height: 1),
@@ -542,7 +547,7 @@ class _CommunitySearchBoxState extends State<CommunitySearchBox> {
                 Icon(Icons.search_rounded, size: 17, color: AppColors.primary),
                 const SizedBox(width: AppSpace.s8),
                 Expanded(
-                  child: Text('Ver todos los resultados de “$_text”',
+                  child: Text('search.verTodosResultados'.trParams({'a': '$_text'}),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w700, color: AppColors.primary)),
@@ -570,7 +575,7 @@ class _CommunitySearchBoxState extends State<CommunitySearchBox> {
             onSubmitted: (_) => _openAll(),
             style: const TextStyle(fontSize: AppType.bodySm),
             decoration: InputDecoration(
-              hintText: 'Buscar personas, #etiquetas o publicaciones',
+              hintText: 'search.buscarPersonasEtiquetasPublicaci'.tr,
               hintStyle: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary),
               prefixIcon: const Icon(Icons.search_rounded, size: 19),
               prefixIconConstraints: const BoxConstraints(minWidth: 38),

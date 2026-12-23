@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
@@ -12,16 +13,16 @@ double? _double(Object? v) => v is num ? v.toDouble() : double.tryParse('$v');
 List<String> _strings(Object? v) => (v as List? ?? const []).map((e) => '$e').toList();
 
 String orgKindLabel(String kind) => switch (kind) {
-      'federacion' => 'Federación',
-      'liga' => 'Liga',
-      'club' => 'Club',
-      _ => 'Entidad',
+      'federacion' => 'ent.kind.federacion'.tr,
+      'liga' => 'teamLevel.liga'.tr,
+      'club' => 'ent.kind.club'.tr,
+      _ => 'ent.entidad'.tr,
     };
 
 String orgRoleLabel(String role) => switch (role) {
-      'coach' => 'Entrenador',
-      'admin' => 'Administrador',
-      _ => 'Atleta',
+      'coach' => 'nav.entrenador'.tr,
+      'admin' => 'ent.rolAdminM'.tr,
+      _ => 'bc.atleta'.tr,
     };
 
 /// Entidad (federación, liga, club) con su paquete de cupos.
@@ -485,7 +486,7 @@ List<String> taxIdTypesFor(String? countryCode) => switch ((countryCode ?? '').t
       'DE' => ['Steuernummer', 'USt-IdNr.'],
       'GB' => ['Company number', 'VAT'],
       'CA' => ['Business Number (BN)'],
-      _ => ['Identificación fiscal', 'VAT'],
+      _ => ['organization.identificacionFiscal'.tr, 'VAT'],
     };
 
 /// Documentos de identidad comunes para el representante legal.
@@ -552,26 +553,26 @@ class OrganizationService {
   Future<OrgResult<List<OrgSummary>>> mine() => _call(
         () => HttpLogger.get(Uri.parse('$_base/mine'), showErrorNotices: false),
         (d) => (d as List).whereType<Map<String, dynamic>>().map(OrgSummary.fromJson).toList(),
-        'No se pudieron cargar tus entidades.',
+        'organization.noPudieronCargarTus'.tr,
       );
 
   Future<OrgResult<OrgHome>> home(String orgId) => _call(
         () => HttpLogger.get(Uri.parse('$_base/$orgId/home'), showErrorNotices: false),
         (d) => OrgHome.fromJson(d as Map<String, dynamic>),
-        'No se pudo cargar el inicio.',
+        'organization.noPudoCargarInicio'.tr,
       );
 
   /// Atletas que salieron de la entidad (su historial queda visible hasta la salida).
   Future<OrgResult<List<OrgMember>>> formerAthletes(String orgId) => _call(
         () => HttpLogger.get(Uri.parse('$_base/$orgId/former-athletes'), showErrorNotices: false),
         (d) => (d as List).whereType<Map<String, dynamic>>().map(OrgMember.fromJson).toList(),
-        'No se pudieron cargar los antiguos atletas.',
+        'organization.noPudieronCargarAntiguos'.tr,
       );
 
   Future<OrgResult<List<OrgMember>>> members(String orgId) => _call(
         () => HttpLogger.get(Uri.parse('$_base/$orgId/members'), showErrorNotices: false),
         (d) => (d as List).whereType<Map<String, dynamic>>().map(OrgMember.fromJson).toList(),
-        'No se pudieron cargar los miembros.',
+        'organization.noPudieronCargarMiembros'.tr,
       );
 
   Future<OrgResult<OrgMember>> invite(String orgId, {required String email, required String role, String? teamId}) => _call(
@@ -580,25 +581,25 @@ class OrganizationService {
             showErrorNotices: false,
             body: jsonEncode({'email': email, 'role': role, 'teamId': teamId})),
         (d) => OrgMember.fromJson(d as Map<String, dynamic>),
-        'No se pudo enviar la invitación.',
+        'athleteAddDialogs.noPudoEnviarInvitacion'.tr,
       );
 
   Future<OrgResult<bool>> resend(String orgId, String memberId) => _call(
         () => HttpLogger.post(Uri.parse('$_base/$orgId/invitations/$memberId/resend'), headers: _json, showErrorNotices: false),
         (_) => true,
-        'No se pudo reenviar.',
+        'organization.noPudoReenviar'.tr,
       );
 
   Future<OrgResult<bool>> removeMember(String orgId, String memberId) => _call(
         () => HttpLogger.delete(Uri.parse('$_base/$orgId/members/$memberId'), showErrorNotices: false),
         (_) => true,
-        'No se pudo retirar.',
+        'organization.noPudoRetirar'.tr,
       );
 
   Future<OrgResult<List<OrgTeam>>> teams(String orgId) => _call(
         () => HttpLogger.get(Uri.parse('$_base/$orgId/teams'), showErrorNotices: false),
         (d) => (d as List).whereType<Map<String, dynamic>>().map(OrgTeam.fromJson).toList(),
-        'No se pudieron cargar los equipos.',
+        'organization.noPudieronCargarEquipos'.tr,
       );
 
   Future<OrgResult<OrgTeam>> saveTeam(String orgId,
@@ -611,20 +612,20 @@ class OrganizationService {
               : HttpLogger.put(Uri.parse('$_base/$orgId/teams/$teamId'), headers: _json, showErrorNotices: false, body: body);
         },
         (d) => OrgTeam.fromJson(d as Map<String, dynamic>),
-        'No se pudo guardar el equipo.',
+        'organization.noPudoGuardarEquipo'.tr,
       );
 
   Future<OrgResult<OrgTeam>> addAthletes(String orgId, String teamId, List<String> userIds) => _call(
         () => HttpLogger.post(Uri.parse('$_base/$orgId/teams/$teamId/athletes'),
             headers: _json, showErrorNotices: false, body: jsonEncode({'userIds': userIds})),
         (d) => OrgTeam.fromJson(d as Map<String, dynamic>),
-        'No se pudieron agregar los atletas.',
+        'organization.noPudieronAgregarAtletas'.tr,
       );
 
   Future<OrgResult<OrgTeam>> removeAthlete(String orgId, String teamId, String athleteId) => _call(
         () => HttpLogger.delete(Uri.parse('$_base/$orgId/teams/$teamId/athletes/$athleteId'), showErrorNotices: false),
         (d) => OrgTeam.fromJson(d as Map<String, dynamic>),
-        'No se pudo retirar al atleta.',
+        'organization.noPudoRetirarAtleta'.tr,
       );
 
   Future<OrgResult<OrgPerformance>> performance(String orgId, {String? teamId, String? category, int days = 30}) {
@@ -634,58 +635,58 @@ class OrganizationService {
     return _call(
       () => HttpLogger.get(Uri.parse('$_base/$orgId/performance').replace(queryParameters: q), showErrorNotices: false),
       (d) => OrgPerformance.fromJson(d as Map<String, dynamic>),
-      'No se pudo cargar el rendimiento.',
+      'organization.noPudoCargarRendimiento'.tr,
     );
   }
 
   Future<OrgResult<OrgProfile>> profile(String orgId) => _call(
         () => HttpLogger.get(Uri.parse('$_base/$orgId/profile'), showErrorNotices: false),
         (d) => OrgProfile.fromJson(d as Map<String, dynamic>),
-        'No se pudo cargar el perfil de la entidad.',
+        'organization.noPudoCargarPerfil'.tr,
       );
 
   Future<OrgResult<OrgProfile>> saveProfile(String orgId, Map<String, dynamic> body) => _call(
         () => HttpLogger.put(Uri.parse('$_base/$orgId/profile'), headers: _json, showErrorNotices: false, body: jsonEncode(body)),
         (d) => OrgProfile.fromJson(d as Map<String, dynamic>),
-        'No se pudo guardar el perfil.',
+        'organization.noPudoGuardarPerfil'.tr,
       );
 
   // ── Entrenadores y atletas ──
   Future<OrgResult<MyOrganizations>> myOrganizations() => _call(
         () => HttpLogger.get(Uri.parse(_me), showErrorNotices: false),
         (d) => MyOrganizations.fromJson(d as Map<String, dynamic>),
-        'No se pudieron cargar tus entidades.',
+        'organization.noPudieronCargarTus'.tr,
       );
 
   Future<OrgResult<MyOrganizations>> accept(String memberId) => _call(
         () => HttpLogger.post(Uri.parse('$_me/invitations/$memberId/accept'), headers: _json, showErrorNotices: false),
         (d) => MyOrganizations.fromJson(d as Map<String, dynamic>),
-        'No se pudo aceptar la invitación.',
+        'organization.noPudoAceptarInvitacion'.tr,
       );
 
   Future<OrgResult<MyOrganizations>> decline(String memberId) => _call(
         () => HttpLogger.post(Uri.parse('$_me/invitations/$memberId/decline'), headers: _json, showErrorNotices: false),
         (d) => MyOrganizations.fromJson(d as Map<String, dynamic>),
-        'No se pudo rechazar la invitación.',
+        'notificationUi.noPudoRechazarInvitacion'.tr,
       );
 
   Future<OrgResult<MyOrganizations>> leave(String orgId) => _call(
         () => HttpLogger.delete(Uri.parse('$_me/$orgId'), showErrorNotices: false),
         (d) => MyOrganizations.fromJson(d as Map<String, dynamic>),
-        'No se pudo salir de la entidad.',
+        'organization.noPudoSalirEntidad'.tr,
       );
 
   // ── Avisos a los miembros ──
   Future<OrgResult<List<OrgAnnouncement>>> announcements(String orgId) => _call(
         () => HttpLogger.get(Uri.parse('$_base/$orgId/announcements'), showErrorNotices: false),
         (d) => [for (final e in (d as List?) ?? const []) OrgAnnouncement.fromJson(e as Map<String, dynamic>)],
-        'No se pudieron cargar los avisos.',
+        'organization.noPudieronCargarAvisos'.tr,
       );
 
   Future<OrgResult<int>> announcementRecipients(String orgId, String audience) => _call(
         () => HttpLogger.get(Uri.parse('$_base/$orgId/announcements/recipients?audience=$audience'), showErrorNotices: false),
         (d) => _int(d),
-        'No se pudo contar a los destinatarios.',
+        'organization.noPudoContarDestinatarios'.tr,
       );
 
   Future<OrgResult<OrgAnnouncement>> sendAnnouncement(String orgId,
@@ -696,7 +697,7 @@ class OrganizationService {
             showErrorNotices: false,
             body: jsonEncode({'title': title, 'message': message, 'audience': audience})),
         (d) => OrgAnnouncement.fromJson(d as Map<String, dynamic>),
-        'No se pudo enviar el aviso.',
+        'organization.noPudoEnviarAviso'.tr,
       );
 
   Future<OrgResult<T>> _call<T>(Future<http.Response> Function() request, T Function(Object? data) parse, String fallback) async {
@@ -708,11 +709,11 @@ class OrganizationService {
         return OrgResult(data: parse(body['data']), message: message);
       }
       if ((res.statusCode == 404 && message == null) || res.statusCode == 405) {
-        return const OrgResult(error: 'El servidor aún no tiene las entidades. Despliega la API.');
+        return OrgResult(error: 'organization.servidorAunNoTiene'.tr);
       }
       return OrgResult(error: message ?? fallback);
     } catch (_) {
-      return const OrgResult(error: 'Sin conexión con el servidor. Revisa tu internet.');
+      return OrgResult(error: 'profileVerification.sinConexionConServidor'.tr);
     }
   }
 }

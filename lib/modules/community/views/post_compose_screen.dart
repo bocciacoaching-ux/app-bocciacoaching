@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -111,19 +112,19 @@ class _PostComposeScreenState extends State<PostComposeScreen> {
       };
 
   String _title(FeedAudience a) => switch (a) {
-        FeedAudience.national => 'Nacional${_options?.countryName != null ? ' · ${_options!.countryName}' : ''}',
-        FeedAudience.regional => 'Regional${_options?.subdivisionName != null ? ' · ${_options!.subdivisionName}' : ''}',
+        FeedAudience.national => FeedAudience.national.label + (_options?.countryName != null ? ' · ${_options!.countryName}' : ''),
+        FeedAudience.regional => FeedAudience.regional.label + (_options?.subdivisionName != null ? ' · ${_options!.subdivisionName}' : ''),
         _ => a.label,
       };
 
   String _hint(FeedAudience a) {
     final o = _options;
     return switch (a) {
-      FeedAudience.national => o?.countryCode == null ? 'Agrega tu país en tu perfil' : 'Usuarios de tu país',
-      FeedAudience.regional => o?.subdivisionCode == null ? 'Agrega tu departamento o estado en tu perfil' : 'Usuarios de tu departamento o estado',
-      FeedAudience.team => (o?.teams.isEmpty ?? true) ? 'No perteneces a ningún equipo' : 'Solo los miembros del equipo que elijas',
+      FeedAudience.national => o?.countryCode == null ? 'postCompose.agregaTuPaisTu'.tr : 'postCompose.usuariosTuPais'.tr,
+      FeedAudience.regional => o?.subdivisionCode == null ? 'postCompose.agregaTuDepartamentoEstado'.tr : 'postCompose.usuariosTuDepartamentoEstado'.tr,
+      FeedAudience.team => (o?.teams.isEmpty ?? true) ? 'postCompose.noPertenecesNingunEquipo'.tr : 'postCompose.soloMiembrosEquipoElijas'.tr,
       FeedAudience.followers => '${o?.followers ?? 0} ${(o?.followers ?? 0) == 1 ? 'persona te sigue' : 'personas te siguen'}',
-      FeedAudience.global => 'Toda la comunidad de Boccia Coaching',
+      FeedAudience.global => 'postCompose.todaComunidadBocciaCoaching'.tr,
     };
   }
 
@@ -152,22 +153,22 @@ class _PostComposeScreenState extends State<PostComposeScreen> {
       }
       if (!mounted) return;
       setState(() {});
-      if (files.length > room) feedSnack(context, 'Puedes subir máximo $_maxImages imágenes.');
-      if (skipped > 0) feedSnack(context, 'Algunas imágenes pesan más de 3 MB y no se agregaron.', error: true);
+      if (files.length > room) feedSnack(context, 'postCompose.puedesSubirMaximoImagenes'.trParams({'a': '$_maxImages'}));
+      if (skipped > 0) feedSnack(context, 'postCompose.algunasImagenesPesanMas'.tr, error: true);
     } catch (_) {
-      if (mounted) feedSnack(context, 'No se pudo abrir la cámara o la galería.', error: true);
+      if (mounted) feedSnack(context, 'profileVerification.noPudoAbrirCamara'.tr, error: true);
     }
   }
 
   Future<void> _submit() async {
     final text = _text.text.trim();
-    if (text.isEmpty && _images.isEmpty && !_editing) return feedSnack(context, 'Escribe algo o agrega una imagen.');
+    if (text.isEmpty && _images.isEmpty && !_editing) return feedSnack(context, 'postCompose.escribeAlgoAgregaImagen'.tr);
     final audience = _audience ?? FeedAudience.global;
     if (audience == FeedAudience.team && _teamId == null) {
       if (_options?.teams.length == 1) {
         _teamId = _options!.teams.first.id;
       } else {
-        return feedSnack(context, 'Elige el equipo.');
+        return feedSnack(context, 'postCompose.eligeEquipo'.tr);
       }
     }
     setState(() => _sending = true);
@@ -199,8 +200,8 @@ class _PostComposeScreenState extends State<PostComposeScreen> {
         backgroundColor: AppColors.surface,
         elevation: AppElevation.none,
         leadingWidth: 96,
-        leading: TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancelar')),
-        title: Text(_editing ? 'Editar publicación' : 'Nueva publicación',
+        leading: TextButton(onPressed: () => Navigator.of(context).pop(), child: Text('comun.cancelar'.tr)),
+        title: Text(_editing ? 'postCompose.editarPublicacion'.tr : 'postCompose.nuevaPublicacion'.tr,
             style: const TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodyLg)),
         centerTitle: true,
         actions: [
@@ -208,7 +209,7 @@ class _PostComposeScreenState extends State<PostComposeScreen> {
             padding: const EdgeInsets.only(right: AppSpace.s12),
             child: AppButton.primary(onPressed: canSend ? _submit : null, child: _sending
                   ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                  : Text(_editing ? 'Guardar' : 'Publicar')),
+                  : Text(_editing ? 'comun.guardar'.tr : 'publicProfile.publicar'.tr)),
           ),
         ],
       ),
@@ -226,8 +227,8 @@ class _PostComposeScreenState extends State<PostComposeScreen> {
               maxLength: 4000,
               textCapitalization: TextCapitalization.sentences,
               style: const TextStyle(fontSize: AppType.body, height: 1.45),
-              decoration: const InputDecoration(
-                hintText: '¿Qué quieres compartir? Un logro, un ejercicio, una convocatoria o un enlace de YouTube…',
+              decoration: InputDecoration(
+                hintText: 'postCompose.quieresCompartirLogroEjercicio'.tr,
                 border: InputBorder.none,
                 counterText: '',
               ),
@@ -242,20 +243,20 @@ class _PostComposeScreenState extends State<PostComposeScreen> {
               onPressed: () => _mentions.insertSymbol('@'),
               style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
               icon: const Icon(Icons.alternate_email_rounded, size: 17),
-              label: const Text('Mencionar'),
+              label: Text('postCompose.mencionar'.tr),
             ),
             TextButton.icon(
               onPressed: () => _mentions.insertSymbol('#'),
               style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
               icon: const Icon(Icons.tag_rounded, size: 17),
-              label: const Text('Etiqueta'),
+              label: Text('postCompose.etiqueta'.tr),
             ),
           ]),
         ),
         Padding(
           padding: EdgeInsets.only(bottom: AppSpace.s8),
           child: Text(
-            'Escribe @ para mencionar a alguien (recibe una notificación) y # para añadir una etiqueta.',
+            'pc.ayuda'.tr,
             style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary, height: 1.4),
           ),
         ),
@@ -267,7 +268,7 @@ class _PostComposeScreenState extends State<PostComposeScreen> {
           FeedGallery(widget.editing!.images, maxHeight: 260),
           Padding(
             padding: EdgeInsets.only(top: AppSpace.s6),
-            child: Text('Las imágenes no se pueden cambiar al editar.',
+            child: Text('postCompose.imagenesNoPuedenCambiar'.tr,
                 style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
           ),
         ],
@@ -283,7 +284,7 @@ class _PostComposeScreenState extends State<PostComposeScreen> {
               children: [
                 for (var i = 0; i < _images.length; i++)
                   Stack(fit: StackFit.expand, children: [
-                    ClipRRect(borderRadius: BorderRadius.circular(AppRadius.md), child: Image.memory(_images[i].bytes, fit: BoxFit.cover, semanticLabel: 'Imagen ${i + 1} adjunta')),
+                    ClipRRect(borderRadius: BorderRadius.circular(AppRadius.md), child: Image.memory(_images[i].bytes, fit: BoxFit.cover, semanticLabel: 'postCompose.imagenAdjunta'.trParams({'a': '${i + 1}'}))),
                     Positioned(
                       top: 6,
                       right: 6,
@@ -293,9 +294,9 @@ class _PostComposeScreenState extends State<PostComposeScreen> {
                         child: InkWell(
                           customBorder: const CircleBorder(),
                           onTap: () => setState(() => _images.removeAt(i)),
-                          child: const Padding(
+                          child: Padding(
                             padding: EdgeInsets.all(AppSpace.s4),
-                            child: Icon(Icons.close_rounded, size: 18, color: Colors.white, semanticLabel: 'Quitar imagen'),
+                            child: Icon(Icons.close_rounded, size: 18, color: Colors.white, semanticLabel: 'supportTicketUi.quitarImagen'.tr),
                           ),
                         ),
                       ),
@@ -306,7 +307,7 @@ class _PostComposeScreenState extends State<PostComposeScreen> {
           Padding(
             padding: const EdgeInsets.only(top: AppSpace.s6),
             child: Text(
-              '${_images.length} de $_maxImages imágenes · sin videos por ahora',
+              'postCompose.imagenesSinVideosPor'.trParams({'a': '${_images.length}', 'b': '$_maxImages'}),
               style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary),
             ),
           ),
@@ -315,18 +316,18 @@ class _PostComposeScreenState extends State<PostComposeScreen> {
             TextButton.icon(
               onPressed: _images.length >= _maxImages ? null : () => _add(ImageSource.gallery),
               icon: const Icon(Icons.photo_library_outlined),
-              label: const Text('Galería'),
+              label: Text('exerciseBank.galeria'.tr),
             ),
             if (!kIsWeb)
               TextButton.icon(
                 onPressed: _images.length >= _maxImages ? null : () => _add(ImageSource.camera),
                 icon: const Icon(Icons.photo_camera_outlined),
-                label: const Text('Cámara'),
+                label: Text('privacySecurity.camara'.tr),
               ),
           ]),
         ],
         const Divider(height: 24),
-        const Text('¿Quién puede verla?', style: TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w800)),
+        Text('postCompose.quienPuedeVerla'.tr, style: TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w800)),
         const SizedBox(height: AppSpace.s4),
         for (final a in FeedAudience.values) _audienceTile(a),
         if (_audience == FeedAudience.team && (_options?.teams.length ?? 0) > 1)
@@ -335,20 +336,19 @@ class _PostComposeScreenState extends State<PostComposeScreen> {
             child: DropdownButtonFormField<String>(
               initialValue: _teamId,
               decoration: InputDecoration(
-                labelText: 'Equipo',
+                labelText: 'teamMacrocycle.equipo'.tr,
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
               ),
               items: [
                 for (final t in _options!.teams)
-                  DropdownMenuItem(value: t.id, child: Text('${t.name} (${t.members} personas)')),
+                  DropdownMenuItem(value: t.id, child: Text('postCompose.personas'.trParams({'a': '${t.name}', 'b': '${t.members}'}))),
               ],
               onChanged: (v) => setState(() => _teamId = v),
             ),
           ),
         const SizedBox(height: AppSpace.s8),
         Text(
-          'Tus seguidores ven lo que publicas en Regional, Nacional y Global aunque vivan en otro lugar. '
-          'Lo de "Mi equipo" solo lo ve el equipo.',
+          'postCompose.tusSeguidoresVenLo'.tr,
           style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary, height: 1.4),
         ),
       ]),
@@ -384,9 +384,9 @@ class _PostComposeScreenState extends State<PostComposeScreen> {
               const SizedBox(width: AppSpace.s12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(team != null ? 'Mi equipo · ${team.name}' : _title(a),
+                  Text(team != null ? 'postCompose.miEquipo'.trParams({'a': '${team.name}'}) : _title(a),
                       style: const TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w800)),
-                  Text(team != null ? '${team.members} personas' : _hint(a),
+                  Text(team != null ? 'postCompose.personas2'.trParams({'a': '${team.members}'}) : _hint(a),
                       style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
                 ]),
               ),

@@ -1,6 +1,9 @@
 /// Comunidad (`/api/v1/feed`): publicaciones, reacciones, comentarios y seguidores.
 library;
 
+import 'package:get/get.dart';
+
+import '../../core/i18n/i18n_dates.dart';
 import '../../core/constants/app_config.dart';
 
 String _s(Object? v) => v?.toString() ?? '';
@@ -12,16 +15,18 @@ List<Map<String, dynamic>> _maps(Object? v) =>
 
 /// Alcance de una publicación.
 enum FeedAudience {
-  global('global', 'Global', 'Toda la comunidad de Boccia Coaching'),
-  national('national', 'Nacional', 'Usuarios de tu país'),
-  regional('regional', 'Regional', 'Usuarios de tu departamento o estado'),
-  team('team', 'Mi equipo', 'Solo los miembros del equipo'),
-  followers('followers', 'Solo seguidores', 'Las personas que te siguen');
+  global('global'),
+  national('national'),
+  regional('regional'),
+  team('team'),
+  followers('followers');
 
   final String key;
-  final String label;
-  final String hint;
-  const FeedAudience(this.key, this.label, this.hint);
+  const FeedAudience(this.key);
+
+  /// Nombre y descripción en el idioma de la app.
+  String get label => 'aud.$key'.tr;
+  String get hint => 'aud.$key.hint'.tr;
 
   static FeedAudience parse(String? v) =>
       FeedAudience.values.firstWhere((a) => a.key == v, orElse: () => FeedAudience.followers);
@@ -29,16 +34,18 @@ enum FeedAudience {
 
 /// Reacciones disponibles.
 enum FeedReaction {
-  like('like', '❤️', 'Me gusta'),
-  clap('clap', '👏', 'Aplausos'),
-  strength('strength', '💪', 'Fuerza'),
-  precision('precision', '🎯', 'Precisión'),
-  fire('fire', '🔥', 'Fuego');
+  like('like', '❤️'),
+  clap('clap', '👏'),
+  strength('strength', '💪'),
+  precision('precision', '🎯'),
+  fire('fire', '🔥');
 
   final String key;
   final String emoji;
-  final String label;
-  const FeedReaction(this.key, this.emoji, this.label);
+  const FeedReaction(this.key, this.emoji);
+
+  /// Nombre en el idioma de la app.
+  String get label => 'react.$key'.tr;
 
   static FeedReaction? parse(String? v) {
     for (final r in FeedReaction.values) {
@@ -50,17 +57,19 @@ enum FeedReaction {
 
 /// Filtros del feed.
 enum FeedFilter {
-  all('all', 'Para ti'),
-  following('following', 'Siguiendo'),
-  saved('saved', 'Guardados'),
-  team('team', 'Mi equipo'),
-  regional('regional', 'Regional'),
-  national('national', 'Nacional'),
-  global('global', 'Global');
+  all('all'),
+  following('following'),
+  saved('saved'),
+  team('team'),
+  regional('regional'),
+  national('national'),
+  global('global');
 
   final String key;
-  final String label;
-  const FeedFilter(this.key, this.label);
+  const FeedFilter(this.key);
+
+  /// Nombre en el idioma de la app.
+  String get label => 'ffilter.$key'.tr;
 }
 
 class FeedAuthor {
@@ -77,7 +86,7 @@ class FeedAuthor {
 
   FeedAuthor.fromJson(Map<String, dynamic> j)
       : userId = _s(j['userId']),
-        name = _sn(j['name']) ?? 'Usuario',
+        name = _sn(j['name']) ?? 'nav.usuario'.tr,
         image = _sn(j['image']),
         verified = j['verified'] == true,
         role = _sn(j['role']) ?? 'athlete',
@@ -86,9 +95,9 @@ class FeedAuthor {
         teamLevel = _sn(j['teamLevel']);
 
   String get roleLabel => switch (role) {
-        'coach' => 'Entrenador',
+        'coach' => 'nav.entrenador'.tr,
         'admin' => 'Boccia Coaching',
-        _ => 'Atleta',
+        _ => 'bc.atleta'.tr,
       };
 
   /// "Atleta · BC2 · Club Paraboccia Córdoba".
@@ -410,7 +419,7 @@ class FeedTag {
   /// "128 publicaciones · 12 esta semana".
   String get summary => [
         '$posts ${posts == 1 ? 'publicación' : 'publicaciones'}',
-        if (week > 0) '$week esta semana',
+        if (week > 0) 'feed.estaSemana'.trParams({'a': '$week'}),
       ].join(' · ');
 }
 
@@ -448,7 +457,7 @@ class FeedTeamOption {
 
   FeedTeamOption.fromJson(Map<String, dynamic> j)
       : id = _s(j['teamId']),
-        name = _sn(j['name']) ?? 'Equipo',
+        name = _sn(j['name']) ?? 'teamMacrocycle.equipo'.tr,
         level = _sn(j['level']) ?? 'club',
         members = _i(j['members']);
 }
@@ -472,13 +481,12 @@ class FeedComposeOptions {
 
 /// "hace 5 min", "hace 2 h", "ayer", "3 dic".
 String feedTimeAgo(DateTime d) {
-  const months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
   final diff = DateTime.now().difference(d);
-  if (diff.inMinutes < 1) return 'ahora';
-  if (diff.inMinutes < 60) return 'hace ${diff.inMinutes} min';
-  if (diff.inHours < 24) return 'hace ${diff.inHours} h';
-  if (diff.inDays == 1) return 'ayer';
-  if (diff.inDays < 7) return 'hace ${diff.inDays} días';
+  if (diff.inMinutes < 1) return 'fd.ahora'.tr;
+  if (diff.inMinutes < 60) return 'fd.haceMin'.trParams({'a': '${diff.inMinutes}'});
+  if (diff.inHours < 24) return 'fd.haceH'.trParams({'a': '${diff.inHours}'});
+  if (diff.inDays == 1) return 'fd.ayer'.tr;
+  if (diff.inDays < 7) return 'feed.haceDias'.trParams({'a': '${diff.inDays}'});
   final year = d.year == DateTime.now().year ? '' : ' ${d.year}';
-  return '${d.day} ${months[d.month - 1]}$year';
+  return '${fechaCorta(d, year: false)}$year';
 }
