@@ -181,3 +181,21 @@ String diaEnFrase(int weekday) => switch (_lang()) {
       'pt' => _diasPt[weekday - 1],
       _ => _diasEs[weekday - 1],
     };
+
+int _indiceDia(String nombre) {
+  String plano(String x) => x.toLowerCase().replaceAll('é', 'e').replaceAll('á', 'a').trim();
+  return _diasEs.indexWhere((d) => plano(d) == plano(nombre));
+}
+
+/// Día que manda el servidor en español, dentro de una frase: "lunes" / "Monday" / "segunda-feira".
+String diaDelServidorEnFrase(String nombre) {
+  final i = _indiceDia(nombre);
+  return i < 0 ? nombre.toLowerCase() : diaEnFrase(i + 1);
+}
+
+/// Día que manda el servidor en español, abreviado: "Lun" / "Mon" / "Seg".
+String diaDelServidorCorto(String nombre) {
+  final i = _indiceDia(nombre);
+  if (i >= 0) return diaTres(i + 1);
+  return nombre.length <= 3 ? nombre : nombre.substring(0, 3);
+}

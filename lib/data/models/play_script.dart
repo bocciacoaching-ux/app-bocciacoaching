@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'dart:convert';
 import 'dart:ui' show Offset;
 
@@ -14,19 +15,20 @@ class PlayScript {
   static const maxHits = 6;
   static const colors = ['blanca', 'roja', 'azul'];
   static const kinds = ['rodando', 'aerea', 'banda', 'desplaza', 'montar', 'empuja', 'bloquea'];
-  static const kindLabels = {
-    'rodando': 'Rodando',
-    'aerea': 'Aérea',
-    'banda': 'Banda',
-    'desplaza': 'Desplaza',
-    'montar': 'Montar',
-    'empuja': 'Empuja la blanca',
-    'bloquea': 'Bloquea',
-  };
+
+  /// Nombre de cada tipo de lanzamiento en el idioma de la app.
+  static Map<String, String> get kindLabels => {for (final k in kinds) k: 'ps.kind.$k'.tr};
+
+  /// Color de bola en el idioma de la app, en minúscula ("roja" / "red" / "vermelha").
+  static String colorLabel(String color) {
+    final k = 'ps.color.$color';
+    final t = k.tr;
+    return t == k ? color : t;
+  }
 
   /// Fuerza del lanzamiento: cambia la velocidad de la animación (null = media).
   static const forces = ['suave', 'media', 'fuerte'];
-  static const forceLabels = {'suave': 'Suave', 'media': 'Media', 'fuerte': 'Fuerte'};
+  static Map<String, String> get forceLabels => {for (final f in forces) f: 'ps.force.$f'.tr};
 
   String? description;
   String? caption;
@@ -68,7 +70,7 @@ class PlayScript {
     final forbidden = e?.type == 'prohibida';
     final z = forbidden ? forbiddenZones : zones;
     final i = z.indexWhere((e) => e.id == id);
-    final base = forbidden ? 'la zona prohibida' : 'la zona';
+    final base = forbidden ? 'playScript.zonaProhibida'.tr : 'playScript.zona'.tr;
     return z.length <= 1 ? base : '$base ${i + 1}';
   }
 
@@ -84,10 +86,10 @@ class PlayScript {
     switch (e.type) {
       case 'zona':
         final z = zones;
-        return z.length > 1 ? 'ZONA ${z.indexOf(e) + 1}' : 'ZONA OBJETIVO';
+        return z.length > 1 ? 'ps.zonaN'.trParams({'a': '${z.indexOf(e) + 1}'}) : 'ps.zonaObjetivo'.tr;
       case 'prohibida':
         final z = forbiddenZones;
-        return z.length > 1 ? 'NO VALE ${z.indexOf(e) + 1}' : 'NO VALE';
+        return z.length > 1 ? 'playScript.noVale'.trParams({'a': '${z.indexOf(e) + 1}'}) : 'playScript.noVale2'.tr;
       default:
         return null;
     }
@@ -98,13 +100,13 @@ class PlayScript {
     final parts = <String>[];
     for (final t in throws) {
       if (t.successZoneId != null && elementById(t.successZoneId) != null) {
-        parts.add('Vale si tu ${t.color} queda en ${zoneLabel(t.successZoneId!)}');
+        parts.add('playScript.valeSiTuQueda'.trParams({'a': colorLabel(t.color), 'b': '${zoneLabel(t.successZoneId!)}'}));
         break;
       }
     }
     for (final t in throws) {
       if (t.failZoneId != null && elementById(t.failZoneId) != null) {
-        parts.add('no vale si queda en ${zoneLabel(t.failZoneId!)}');
+        parts.add('playScript.noValeSiQueda'.trParams({'a': '${zoneLabel(t.failZoneId!)}'}));
         break;
       }
     }
@@ -177,9 +179,10 @@ class PlayScript {
   /// Nombre legible de una bola: "Blanca", "Azul 1", "Roja (lanz. 2)".
   String ballLabel(String id) {
     final c = colorOf(id) ?? '';
-    final name = c.isEmpty ? id : '${c[0].toUpperCase()}${c.substring(1)}';
+    final shown = colorLabel(c);
+    final name = c.isEmpty ? id : '${shown[0].toUpperCase()}${shown.substring(1)}';
     for (var i = 0; i < throws.length; i++) {
-      if (throws[i].id == id) return '$name (lanz. ${i + 1})';
+      if (throws[i].id == id) return 'ps.lanzN'.trParams({'a': name, 'b': '${i + 1}'});
     }
     final same = balls.where((b) => b.color == c).toList();
     if (same.length <= 1) return name;
@@ -290,16 +293,9 @@ class PlayElement {
       {required this.id, required this.type, required this.x, required this.y, this.x2, this.y2, this.r, this.label});
 
   static const types = ['cono', 'obstaculo', 'zona', 'prohibida', 'flecha', 'texto', 'medida', 'linea'];
-  static const labels = {
-    'cono': 'Cono',
-    'obstaculo': 'Obstáculo',
-    'zona': 'Zona objetivo',
-    'prohibida': 'Zona prohibida',
-    'flecha': 'Flecha',
-    'texto': 'Texto',
-    'medida': 'Medida',
-    'linea': 'Línea en el piso',
-  };
+
+  /// Nombre de cada elemento en el idioma de la app.
+  static Map<String, String> get labels => {for (final t in types) t: 'ps.el.$t'.tr};
 
   /// Elementos con dos puntas.
   bool get hasEnd => endTypes.contains(type);

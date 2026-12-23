@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -28,6 +29,7 @@ import 'throw_time_screen.dart';
 import '../../../shared/widgets/app_modal.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../shared/widgets/app_button.dart';
+import '../../../core/i18n/i18n_dates.dart';
 
 /// "Planificar semana": genera las sesiones de un microciclo con el formato
 /// de la Selección (VPM → % del día → componentes → ejercicios), teniendo en
@@ -168,15 +170,15 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
         icon: Icon(Icons.warning_amber_rounded, color: AppColors.warning, size: 32),
-        title: const Text('Fuera de la disponibilidad del atleta'),
+        title: Text('microPlanner.fueraDisponibilidadAtleta'.tr),
         content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           for (final w in warnings) Padding(padding: const EdgeInsets.only(bottom: AppSpace.s6), child: Text('• $w')),
           const SizedBox(height: AppSpace.s4),
-          const Text('¿Quieres programar de todas formas?', style: TextStyle(fontWeight: FontWeight.w600)),
+          Text('microPlanner.quieresProgramarTodasFormas'.tr, style: TextStyle(fontWeight: FontWeight.w600)),
         ]),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Revisar')),
-          AppButton.primary(onPressed: () => Navigator.pop(ctx, true), color: AppColors.warningFill, child: const Text('Programar igual')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('quizTake.revisar'.tr)),
+          AppButton.primary(onPressed: () => Navigator.pop(ctx, true), color: AppColors.warningFill, child: Text('microPlanner.programarIgual'.tr)),
         ],
       ),
     );
@@ -234,17 +236,15 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
         icon: Icon(Icons.speed_rounded, color: AppColors.primary, size: 32),
-        title: const Text('¿Qué intensidad esperas?'),
+        title: Text('microPlanner.intensidadEsperas'.tr),
         content: Text(
           missing.length == 1
-              ? 'No indicaste la intensidad esperada del ${missing.first.label.toLowerCase()}. '
-                  'Con ella comparamos tu percepción con el RPE del atleta para calibrar la carga.'
-              : 'No indicaste la intensidad esperada de ${missing.map((d) => d.label.toLowerCase()).join(', ')}. '
-                  'Con ella comparamos tu percepción con el RPE del atleta para calibrar la carga.',
+              ? 'microPlanner.noIndicasteIntensidadEsperada'.trParams({'a': diaDelServidorEnFrase(missing.first.label)})
+              : 'microPlanner.noIndicasteIntensidadEsperada'.trParams({'a': joinNatural([for (final d in missing) diaDelServidorEnFrase(d.label)])}),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Guardar sin ella')),
-          AppButton.primary(onPressed: () => Navigator.pop(ctx, false), child: const Text('Indicarla')),
+          TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text('microPlanner.guardarSinElla'.tr)),
+          AppButton.primary(onPressed: () => Navigator.pop(ctx, false), child: Text('microPlanner.indicarla'.tr)),
         ],
       ),
     );
@@ -302,9 +302,9 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
     final same = all.every((s) => s.setup == first);
     final result = await showSectionSetupSheet(
       context,
-      title: 'Montaje de todo el ${day.label.toLowerCase()}',
+      title: 'microPlanner.montajeTodo'.trParams({'a': diaDelServidorEnFrase(day.label)}),
       initial: same ? first : SectionSetup.individualRed,
-      applyLabel: 'Aplicar a ${all.length} ejercicios',
+      applyLabel: 'microPlanner.aplicarEjercicios'.trParams({'a': '${all.length}'}),
       profile: _distance,
     );
     if (result == null) return;
@@ -342,7 +342,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
       day.setVolume(plan.weekVpm, ref);
       _dirty = true;
     });
-    showMacroSnack(context, '${day.label}: volumen igual al macro (${day.throws} lanzamientos)', success: true);
+    showMacroSnack(context, 'microPlanner.volumenIgualMacroLanzamientos'.trParams({'a': diaDelServidor(day.label), 'b': '${day.throws}'}), success: true);
   }
 
   /// Al soltar el control de volumen del día: si se sale del macro, lo confirma.
@@ -354,16 +354,13 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
         icon: Icon(Icons.warning_amber_rounded, color: AppColors.warning),
-        title: const Text('El volumen del día viene del macrociclo'),
+        title: Text('microPlanner.volumenDiaVieneMacrociclo'.tr),
         content: Text(
-          'El macro le asigna al ${day.label.toLowerCase()} $expected lanzamientos '
-          '(${_pctOfVpm(plan, expected)} % del VPM). Con el cambio quedan ${day.throws} '
-          '(${_pctOfVpm(plan, day.throws)} %), así que la semana dejará de coincidir con los porcentajes del macro.\n\n'
-          'Para repartir distinto sin cambiar el total, ajusta los bloques: lo que le subas a uno se descuenta de los otros.',
+          'microPlanner.macroLeAsignaLanzamientos'.trParams({'a': diaDelServidorEnFrase(day.label), 'b': '$expected', 'c': '${_pctOfVpm(plan, expected)}', 'd': '${day.throws}', 'e': '${_pctOfVpm(plan, day.throws)}'}),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Volver al macro')),
-          AppButton.primary(onPressed: () => Navigator.pop(ctx, true), color: AppColors.warningFill, child: const Text('Mantener el cambio')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('microPlanner.volverMacro'.tr)),
+          AppButton.primary(onPressed: () => Navigator.pop(ctx, true), color: AppColors.warningFill, child: Text('microPlanner.mantenerCambio'.tr)),
         ],
       ),
     );
@@ -382,12 +379,11 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
         const SizedBox(width: AppSpace.s8),
         Expanded(
           child: Text(
-            'Fuera del macro: el macro da $expected lanzamientos (${_pctOfVpm(plan, expected)} %), '
-            'el día tiene ${day.throws} (${_pctOfVpm(plan, day.throws)} %).',
+            'microPlanner.fueraMacroMacroDa'.trParams({'a': '$expected', 'b': '${_pctOfVpm(plan, expected)}', 'c': '${day.throws}', 'd': '${_pctOfVpm(plan, day.throws)}'}),
             style: TextStyle(fontSize: AppType.label, color: AppColors.warning, fontWeight: FontWeight.w600),
           ),
         ),
-        TextButton(onPressed: () => _backToMacro(plan, day), child: const Text('Ajustar al macro')),
+        TextButton(onPressed: () => _backToMacro(plan, day), child: Text('microPlanner.ajustarMacro'.tr)),
       ]),
     );
   }
@@ -407,7 +403,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
     if (r == RebalanceResult.clamped) {
       _changed();
       showMacroSnack(context,
-          '${c.name} tiene ${c.throws} lanzamientos. Para darle más a "${s.name}", sube el volumen del bloque: se descuenta de los otros bloques.');
+          'microPlanner.tieneLanzamientosParaDarle'.trParams({'a': '${c.name}', 'b': '${c.throws}', 'c': '${s.name}'}));
       return;
     }
     // Único ejercicio del bloque: cambiarlo cambia el bloque.
@@ -417,20 +413,20 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
         icon: Icon(Icons.balance_rounded, color: AppColors.warning),
-        title: Text('Cambiar "${s.name}"'),
+        title: Text('microPlanner.cambiar'.trParams({'a': '${s.name}'})),
         content: Text(
-          '"${s.name}" es el único ejercicio de ${c.name}: pasar de ${s.throws} a $v lanzamientos cambia el bloque.'
-          '${canCompensate ? '\n\nRecomendado: compensar con los otros bloques para que el día mantenga sus ${day.throws} lanzamientos del macro.' : '\n\nEs el único bloque con lanzamientos: el cambio modifica el volumen del día que define el macro.'}',
+          '${'mp.unicoEjercicio'.trParams({'a': s.name, 'b': c.name, 'c': '${s.throws}', 'd': '$v'})}\n\n'
+          '${canCompensate ? 'mp.recomendadoCompensar'.trParams({'a': '${day.throws}'}) : 'mp.unicoBloque'.tr}',
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text('comun.cancelar'.tr)),
           TextButton(
             onPressed: () => Navigator.pop(ctx, 'day'),
             style: TextButton.styleFrom(foregroundColor: AppColors.warning),
-            child: const Text('Cambiar el día'),
+            child: Text('microPlanner.cambiarDia'.tr),
           ),
           if (canCompensate)
-            AppButton.primary(onPressed: () => Navigator.pop(ctx, 'blocks'), child: const Text('Compensar con otros bloques')),
+            AppButton.primary(onPressed: () => Navigator.pop(ctx, 'blocks'), child: Text('microPlanner.compensarConOtrosBloques'.tr)),
         ],
       ),
     );
@@ -439,12 +435,12 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
       final res = day.rebalanceComponent(c, v);
       _changed();
       if (res == RebalanceResult.clamped) {
-        showMacroSnack(context, 'El día tiene ${day.throws} lanzamientos: ${c.name} quedó con el máximo posible.');
+        showMacroSnack(context, 'microPlanner.diaTieneLanzamientosQuedo'.trParams({'a': '${day.throws}', 'b': '${c.name}'}));
       }
     } else {
       s.throws = v;
       _changed();
-      showMacroSnack(context, '${day.label}: ${day.throws} lanzamientos, ya no coincide con el macro.', error: true);
+      showMacroSnack(context, 'microPlanner.lanzamientosYaNoCoincide'.trParams({'a': diaDelServidor(day.label), 'b': '${day.throws}'}), error: true);
     }
   }
 
@@ -465,7 +461,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
       _loadApplied = true;
       _dirty = true;
     });
-    showMacroSnack(context, 'Volumen ajustado al ${(f * 100).round()} % por el estado del atleta', success: true);
+    showMacroSnack(context, 'microPlanner.volumenAjustadoPorEstado'.trParams({'a': '${(f * 100).round()}'}), success: true);
   }
 
   /// Da un 25 % más de peso a los componentes que salieron bajos en las
@@ -488,7 +484,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
       _focusApplied = true;
       _dirty = true;
     });
-    showMacroSnack(context, 'Se dio más peso a ${focus.map(componentLabel).join(' y ')}', success: true);
+    showMacroSnack(context, 'mp.masPeso'.trParams({'a': joinNatural(focus.map(componentLabel).toList())}), success: true);
   }
 
   Future<bool> _confirmDiscard() async {
@@ -497,11 +493,11 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
-        title: const Text('Descartar cambios'),
-        content: const Text('Se perderán los ajustes que hiciste en esta semana. ¿Continuar?'),
+        title: Text('microPlanner.descartarCambios'.tr),
+        content: Text('microPlanner.perderanAjustesHicisteEsta'.tr),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
-          AppButton.primary(onPressed: () => Navigator.pop(ctx, true), child: const Text('Descartar')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('comun.cancelar'.tr)),
+          AppButton.primary(onPressed: () => Navigator.pop(ctx, true), child: Text('ps.descartar'.tr)),
         ],
       ),
     );
@@ -540,8 +536,8 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
-          AppButton.primary(onPressed: () => Navigator.pop(ctx, int.tryParse(ctrl.text)), child: const Text('Aplicar')),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text('comun.cancelar'.tr)),
+          AppButton.primary(onPressed: () => Navigator.pop(ctx, int.tryParse(ctrl.text)), child: Text('sl.aplicar'.tr)),
         ],
       ),
     );
@@ -550,10 +546,10 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
   Future<void> _editWeekVpm() async {
     final plan = _plan!;
     final value = await _askNumber(
-      title: 'VPM de esta semana',
-      label: 'Lanzamientos al 100 %',
+      title: 'microPlanner.vpmEstaSemana'.tr,
+      label: 'microPlanner.lanzamientos100'.tr,
       initial: plan.weekVpm,
-      help: 'Escala todos los días manteniendo los % y el reparto que tengas.',
+      help: 'microPlanner.escalaTodosDiasManteniendo'.tr,
     );
     if (value == null || value <= 0 || !mounted) return;
     setState(() {
@@ -565,11 +561,10 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
   Future<void> _editBaseVpm() async {
     final plan = _plan!;
     final value = await _askNumber(
-      title: 'VPM base de ${plan.athleteName.split(' ').first}',
-      label: 'VPM base (lanzamientos al 100 %)',
+      title: 'mp.vpmBaseDe'.trParams({'a': plan.athleteName.split(' ').first}),
+      label: 'microPlanner.vpmBaseLanzamientos100'.tr,
       initial: plan.vpm.base,
-      help: 'Se guarda en el perfil del atleta y se usa en todas sus semanas. '
-          'La app lo ajusta según la etapa del macrociclo.',
+      help: 'microPlanner.guardaPerfilAtletaUsa'.tr,
     );
     if (value == null || value <= 0 || !mounted) return;
     if (!await _confirmDiscard()) return;
@@ -581,7 +576,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
       showMacroSnack(context, result.error!, error: true);
       return;
     }
-    showMacroSnack(context, 'VPM base actualizado', success: true);
+    showMacroSnack(context, 'mp.vpmActualizado'.tr, success: true);
     await _load(type: plan.templateKey);
   }
 
@@ -595,9 +590,9 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Padding(
+            Padding(
               padding: EdgeInsets.fromLTRB(AppSpace.s20, 0, AppSpace.s20, AppSpace.s8),
-              child: Text('Usar la plantilla de…', style: TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.bold)),
+              child: Text('microPlanner.usarPlantilla'.tr, style: TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.bold)),
             ),
             for (final e in microTemplateTypes.entries)
               ListTile(
@@ -607,7 +602,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                 ),
                 title: Text(e.value),
                 subtitle: e.key == normalizeKey(plan.context.microcycleType)
-                    ? const Text('Tipo de esta semana en el macrociclo')
+                    ? Text('microPlanner.tipoEstaSemanaMacrociclo'.tr)
                     : null,
                 onTap: () => Navigator.pop(ctx, e.key),
               ),
@@ -629,7 +624,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
     showMacroSnack(
       context,
       result.ok
-          ? 'Plantilla "${plan.templateName}" guardada: tus próximas semanas de este tipo la usarán.'
+          ? 'microPlanner.plantillaGuardadaTusProximas'.trParams({'a': '${plan.templateName}'})
           : result.error!,
       error: !result.ok,
       success: result.ok,
@@ -647,7 +642,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
       showMacroSnack(context, result.error!, error: true);
       return;
     }
-    showMacroSnack(context, 'Se restauró la plantilla por defecto', success: true);
+    showMacroSnack(context, 'microPlanner.restauroPlantillaPorDefecto'.tr, success: true);
     await _load(type: plan.templateKey);
   }
 
@@ -656,7 +651,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
     if (_single) return _createOne(plan);
     final trainingDays = plan.days.where((d) => !d.blocked && d.throws > 0).length;
     if (trainingDays == 0) {
-      showMacroSnack(context, 'No hay lanzamientos programados en ningún día.', error: true);
+      showMacroSnack(context, 'microPlanner.noHayLanzamientosProgramados'.tr, error: true);
       return;
     }
     if (!_withinBalance(plan)) return;
@@ -686,22 +681,22 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
         icon: Icon(r.created > 0 ? Icons.check_circle_rounded : Icons.info_outline_rounded,
             color: r.created > 0 ? AppColors.success : AppColors.warning, size: 34),
-        title: Text(r.created > 0 ? 'Semana planificada' : 'Sin sesiones nuevas'),
+        title: Text(r.created > 0 ? 'microPlanner.semanaPlanificada'.tr : 'microPlanner.sinSesionesNuevas'.tr),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(r.created == 1 ? 'Se creó 1 sesión.' : 'Se crearon ${r.created} sesiones.'),
-            if (r.replaced > 0) Text('Se reemplazaron ${r.replaced} sesiones programadas.'),
+            Text(r.created == 1 ? 'microPlanner.creo1Sesion'.tr : 'microPlanner.crearonSesiones'.trParams({'a': '${r.created}'})),
+            if (r.replaced > 0) Text('microPlanner.reemplazaronSesionesProgramadas'.trParams({'a': '${r.replaced}'})),
             if (r.skipped.isNotEmpty) ...[
               const SizedBox(height: AppSpace.s8),
-              const Text('Días sin cambios:', style: TextStyle(fontWeight: FontWeight.w600)),
+              Text('microPlanner.diasSinCambios'.tr, style: TextStyle(fontWeight: FontWeight.w600)),
               for (final s in r.skipped) Text('• $s', style: const TextStyle(fontSize: AppType.bodySm)),
             ],
           ],
         ),
         actions: [
-          AppButton.primary(onPressed: () => Navigator.pop(ctx), child: const Text('Listo')),
+          AppButton.primary(onPressed: () => Navigator.pop(ctx), child: Text('athleteAddDialogs.listo'.tr)),
         ],
       ),
     );
@@ -713,7 +708,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
   Future<void> _createOne(MicroPlan plan) async {
     final day = plan.days[_dayIndex];
     if (day.blocked || day.throws == 0) {
-      showMacroSnack(context, 'Este día no tiene lanzamientos para la sesión.', error: true);
+      showMacroSnack(context, 'microPlanner.esteDiaNoTiene'.tr, error: true);
       return;
     }
     if (plan.doubleLoadBlocked(day.day)) {
@@ -721,8 +716,8 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
       showMacroSnack(
           context,
           dl.pending
-              ? 'La Selección aún no autoriza el ${day.label.toLowerCase()}: espera su respuesta.'
-              : 'El ${day.label.toLowerCase()} ${plan.athleteName} está con ${dl.nationalTeamName}: pide autorización primero.',
+              ? 'microPlanner.seleccionAunNoAutoriza'.trParams({'a': diaDelServidorEnFrase(day.label)})
+              : 'microPlanner.estaConPideAutorizacion'.trParams({'a': diaDelServidorEnFrase(day.label), 'b': '${plan.athleteName}', 'c': '${dl.nationalTeamName}'}),
           error: true);
       return;
     }
@@ -747,16 +742,16 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
     final r = result.data!;
     if (_editing) {
       _dirty = false;
-      showMacroSnack(context, 'Sesión del ${day.label.toLowerCase()} actualizada · ${day.throws} lanzamientos', success: true);
+      showMacroSnack(context, 'microPlanner.sesionActualizadaLanzamientos'.trParams({'a': diaDelServidorEnFrase(day.label), 'b': '${day.throws}'}), success: true);
       Navigator.of(context).pop(true);
       return;
     }
     if (r.created == 0) {
-      showMacroSnack(context, r.skipped.isEmpty ? 'No se creó la sesión.' : r.skipped.first, error: true);
+      showMacroSnack(context, r.skipped.isEmpty ? 'microPlanner.noCreoSesion'.tr : r.skipped.first, error: true);
       return;
     }
     _dirty = false;
-    showMacroSnack(context, 'Sesión del ${day.label.toLowerCase()} creada · ${day.throws} lanzamientos', success: true);
+    showMacroSnack(context, 'microPlanner.sesionCreadaLanzamientos'.trParams({'a': diaDelServidorEnFrase(day.label), 'b': '${day.throws}'}), success: true);
     Navigator.of(context).pop(true);
   }
 
@@ -784,10 +779,10 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
           scrolledUnderElevation: 1,
           title: Text(
             plan == null
-                ? (widget.title ?? (_editing ? 'Editar sesión' : _single ? 'Nueva sesión' : 'Planificar semana'))
+                ? (widget.title ?? (_editing ? 'microPlanner.editarSesion'.tr : _single ? 'microPlanner.nuevaSesion'.tr : 'mp.planificarSemana'.tr))
                 : _single
                     ? '${_editing ? 'Editar sesión' : 'Nueva sesión'} · ${plan.days[_dayIndex].label}'
-                    : 'Semana ${plan.context.weekNumber}',
+                    : 'microPlanner.semana'.trParams({'a': '${plan.context.weekNumber}'}),
             style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: AppType.titleSm),
           ),
           actions: [
@@ -814,14 +809,14 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                 itemBuilder: (_) => [
                   // Al editar una sesión, el día trae lo que ya tiene: las plantillas no aplican.
                   if (!_editing) ...[
-                    _menuItem('type', Icons.swap_horiz_rounded, 'Usar otra plantilla'),
-                    _menuItem('save', Icons.bookmark_add_outlined, 'Guardar como mi plantilla "${plan.templateName}"'),
+                    _menuItem('type', Icons.swap_horiz_rounded, 'mp.otraPlantilla'.tr),
+                    _menuItem('save', Icons.bookmark_add_outlined, 'microPlanner.guardarComoMiPlantilla'.trParams({'a': '${plan.templateName}'})),
                     if (plan.templateIsCustom)
-                      _menuItem('reset', Icons.restart_alt_rounded, 'Restaurar plantilla por defecto'),
+                      _menuItem('reset', Icons.restart_alt_rounded, 'microPlanner.restaurarPlantillaPorDefecto'.tr),
                     const PopupMenuDivider(),
                   ],
-                  _menuItem('base', Icons.tune_rounded, 'Cambiar VPM base del atleta'),
-                  if (!_editing) _menuItem('reload', Icons.refresh_rounded, 'Recalcular desde la plantilla'),
+                  _menuItem('base', Icons.tune_rounded, 'microPlanner.cambiarVpmBaseAtleta'.tr),
+                  if (!_editing) _menuItem('reload', Icons.refresh_rounded, 'microPlanner.recalcularDesdePlantilla'.tr),
                 ],
               ),
           ],
@@ -861,9 +856,9 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               Icon(Icons.cloud_off_rounded, color: AppColors.primary, size: 36),
               const SizedBox(height: AppSpace.s8),
-              Text(_error ?? 'No se pudo generar el plan.', textAlign: TextAlign.center),
+              Text(_error ?? 'microPlanner.noPudoGenerarPlan'.tr, textAlign: TextAlign.center),
               const SizedBox(height: AppSpace.s12),
-              AppButton.primary(onPressed: _load, icon: const Icon(Icons.refresh_rounded, size: 18), child: const Text('Reintentar')),
+              AppButton.primary(onPressed: _load, icon: const Icon(Icons.refresh_rounded, size: 18), child: Text('ic.reintentar'.tr)),
             ]),
           ),
         ),
@@ -907,13 +902,13 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
       _balanceCard(plan),
       const SizedBox(height: AppSpace.s20),
       MacroSectionTitle(
-        title: '${day.label}${day.date == null ? '' : ' · ${MacroStyle.date(day.date!)}'}',
+        title: '${diaDelServidor(day.label)}${day.date == null ? '' : ' · ${MacroStyle.date(day.date!)}'}',
         icon: Icons.today_rounded,
         subtitle: _editing
-            ? 'Cambia el volumen, los ejercicios y sus tandas'
+            ? 'microPlanner.cambiaVolumenEjerciciosSus'.tr
             : sameDay > 0
-                ? 'Ya hay $sameDay ${sameDay == 1 ? 'sesión' : 'sesiones'} este día: la nueva se agrega'
-                : 'Ajusta el volumen y los ejercicios de la sesión',
+                ? (sameDay == 1 ? 'mp.yaHay1' : 'mp.yaHayN').trParams({'a': '$sameDay'})
+                : 'microPlanner.ajustaVolumenEjerciciosSesion'.tr,
       ),
       // Días de entrenamiento del atleta: aviso si este día no puede o ya está lleno.
       if (!_editing)
@@ -956,17 +951,17 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
           if (plan.doubleLoad.isNotEmpty) ...[const SizedBox(height: AppSpace.s12), _doubleLoadSummary(plan)],
           const SizedBox(height: AppSpace.s20),
           Row(children: [
-            const Expanded(
+            Expanded(
               child: MacroSectionTitle(
-                title: 'Sesiones de la semana',
+                title: 'ic.sesionesSemana'.tr,
                 icon: Icons.view_week_outlined,
-                subtitle: 'Toca un día para ajustar su volumen y sus ejercicios',
+                subtitle: 'microPlanner.tocaDiaParaAjustar'.tr,
               ),
             ),
             SegmentedButton<bool>(
-              segments: const [
-                ButtonSegment(value: true, label: Text('Por número')),
-                ButtonSegment(value: false, label: Text('Calendario')),
+              segments: [
+                ButtonSegment(value: true, label: Text('microPlanner.porNumero'.tr)),
+                ButtonSegment(value: false, label: Text('teamMacrocycle.calendario'.tr)),
               ],
               selected: {_bySequence},
               showSelectedIcon: false,
@@ -980,10 +975,10 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
           const SizedBox(height: AppSpace.s8),
           _dayEditor(plan, plan.days[_dayIndex]),
           const SizedBox(height: AppSpace.s20),
-          const MacroSectionTitle(
-            title: 'Resumen de la semana',
+          MacroSectionTitle(
+            title: 'microPlanner.resumenSemana'.tr,
             icon: Icons.table_chart_outlined,
-            subtitle: 'Lanzamientos por componente y día',
+            subtitle: 'microPlanner.lanzamientosPorComponenteDia'.tr,
           ),
           _weekSummary(plan),
     ];
@@ -993,17 +988,17 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
 
   /// Qué significa el tipo de semana para planificar.
   static String? _typeHint(MicrocycleType t) => switch (t) {
-        MicrocycleType.choque => 'Volumen alto: alterna días fuertes y días suaves.',
+        MicrocycleType.choque => 'microPlanner.volumenAltoAlternaDias'.tr,
         MicrocycleType.competitivo =>
-          'Semana competitiva: el foco es registrar y evaluar los partidos más que planificar entrenamientos.',
-        MicrocycleType.transitorio => 'Transición después de competir: descarga, poco volumen.',
-        MicrocycleType.descarga => 'Descarga: baja el volumen para asimilar la carga.',
-        MicrocycleType.recuperacion => 'Recuperación: regeneración después de cargas altas o competencias.',
-        MicrocycleType.activacion => 'Previa a competencia: volumen moderado y activación.',
-        MicrocycleType.estabilizacion => 'Estabilización: consolida lo trabajado con volumen medio y técnica estable.',
+          'microPlanner.semanaCompetitivaFocoEs'.tr,
+        MicrocycleType.transitorio => 'microPlanner.transicionDespuesCompetirDescarg'.tr,
+        MicrocycleType.descarga => 'microPlanner.descargaBajaVolumenPara'.tr,
+        MicrocycleType.recuperacion => 'microPlanner.recuperacionRegeneracionDespuesC'.tr,
+        MicrocycleType.activacion => 'microPlanner.previaCompetenciaVolumenModerado'.tr,
+        MicrocycleType.estabilizacion => 'microPlanner.estabilizacionConsolidaLoTrabaja'.tr,
         MicrocycleType.intensidad =>
-          'Intensidad: menos lanzamientos y más calidad; usa metas de aciertos y escenarios con presión.',
-        MicrocycleType.evaluacion => 'Semana de evaluación: marca el día de las pruebas o del partido simulado.',
+          'microPlanner.intensidadMenosLanzamientosMas'.tr,
+        MicrocycleType.evaluacion => 'microPlanner.semanaEvaluacionMarcaDia'.tr,
         _ => null,
       };
 
@@ -1031,14 +1026,14 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
 
   Widget _headerCard(MicroPlan plan, MicroPlanContext c, MicrocycleType type) {
     return MacroHeader(
-      title: 'Semana ${c.weekNumber} · ${type.label}',
+      title: 'microPlanner.semana2'.trParams({'a': '${c.weekNumber}', 'b': '${type.label}'}),
       subtitle: [
         if (plan.athleteName.isNotEmpty) plan.athleteName,
         if (c.startDate != null && c.endDate != null) MacroStyle.range(c.startDate!, c.endDate!),
       ].join(' · '),
       icon: Icons.event_note_rounded,
       chips: [
-        MacroHeaderChip(icon: Icons.timeline_rounded, label: 'Semana ${c.weekNumber} de ${c.totalWeeks}'),
+        MacroHeaderChip(icon: Icons.timeline_rounded, label: 'microPlanner.semana3'.trParams({'a': '${c.weekNumber}', 'b': '${c.totalWeeks}'})),
         if ((c.periodName ?? '').isNotEmpty) MacroHeaderChip(icon: Icons.flag_outlined, label: c.periodName!),
         if ((c.mesocycleName ?? '').isNotEmpty)
           MacroHeaderChip(
@@ -1048,10 +1043,10 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                 : c.mesocycleName!,
           ),
         if (c.hasPeakPerformance)
-          const MacroHeaderChip(icon: Icons.trending_up_rounded, label: 'Pico de rendimiento', highlight: true),
+          MacroHeaderChip(icon: Icons.trending_up_rounded, label: 'microPlanner.picoRendimiento'.tr, highlight: true),
         MacroHeaderChip(
           icon: Icons.description_outlined,
-          label: 'Plantilla: ${plan.templateName}${plan.templateIsCustom ? ' (tuya)' : ''}',
+          label: (plan.templateIsCustom ? 'mp.plantillaTuya' : 'mp.plantilla').trParams({'a': plan.templateName}),
         ),
       ],
     );
@@ -1068,11 +1063,11 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
           Row(children: [
             Icon(Icons.explore_outlined, color: AppColors.primary, size: 18),
             SizedBox(width: AppSpace.s8),
-            Text('Dónde estás en el macrociclo', style: TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.body)),
+            Text('microPlanner.dondeEstasMacrociclo'.tr, style: TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.body)),
           ]),
           if (c.focus != null) ...[
             const SizedBox(height: AppSpace.s8),
-            MacroTag(label: 'Enfoque: ${c.focus}', color: AppColors.chart2, icon: Icons.center_focus_strong_outlined),
+            MacroTag(label: 'microPlanner.enfoque'.trParams({'a': '${c.focus}'}), color: AppColors.chart2, icon: Icons.center_focus_strong_outlined),
           ],
           for (final e in c.events) ...[
             const SizedBox(height: AppSpace.s8),
@@ -1140,13 +1135,13 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
           Row(children: [
             Icon(Icons.speed_rounded, color: AppColors.primary, size: 18),
             const SizedBox(width: AppSpace.s8),
-            const Expanded(
-              child: Text('VPM · volumen máximo de práctica',
+            Expanded(
+              child: Text('microPlanner.vpmVolumenMaximoPractica'.tr,
                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.body)),
             ),
-            TextButton(onPressed: _editBaseVpm, child: const Text('VPM base')),
+            TextButton(onPressed: _editBaseVpm, child: Text('microPlanner.vpmBase'.tr)),
             IconButton(
-              tooltip: 'Prueba de tiempo (10 bolas)',
+              tooltip: 'microPlanner.pruebaTiempo10Bolas'.tr,
               icon: Icon(Icons.timer_outlined, color: AppColors.primary),
               onPressed: () async {
                 await Navigator.of(context).push(MaterialPageRoute(
@@ -1158,48 +1153,48 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
             ),
           ]),
           const SizedBox(height: AppSpace.s4),
-          Text('Lanzamientos de una sesión al 100 %. Cada día trabaja un % de este valor.',
+          Text('microPlanner.lanzamientosSesion100Cada'.tr,
               style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
           const SizedBox(height: AppSpace.s12),
           if (plan.macroLoad?.matches == true && !v.isOverride)
             // El VPM sale de la distribución del macrociclo para esta semana.
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              factor('Sesión de referencia', '${plan.macroLoad!.sessionMinutes} min', caption: 'Perfil del atleta'),
+              factor('microPlanner.sesionReferencia'.tr, '${plan.macroLoad!.sessionMinutes} min', caption: 'microPlanner.perfilAtleta'.tr),
               op,
               factor(
-                'Lanzamientos en el macro',
+                'microPlanner.lanzamientosMacro'.tr,
                 '${(plan.macroLoad!.items.where((i) => i.isThrows).fold<double>(0, (a, i) => a + i.percent) * 100).round()} %',
-                caption: 'F. específica + técnica + táctica',
+                caption: 'microPlanner.fEspecificaTecnicaTactica'.tr,
               ),
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: AppSpace.s6),
                 child: Text('÷', style: TextStyle(fontSize: AppType.titleSm, color: AppColors.textSecondary)),
               ),
-              factor('Tiempo por bola', '${plan.macroLoad!.secondsPerBall!.toStringAsFixed(1)} s',
-                  caption: 'Prueba de 10 bolas'),
+              factor('microPlanner.tiempoPorBola'.tr, '${plan.macroLoad!.secondsPerBall!.toStringAsFixed(1)} s',
+                  caption: 'microPlanner.prueba10Bolas'.tr),
             ])
           else
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              factor('Base del atleta', '${v.base}', caption: v.baseSource),
+              factor('microPlanner.baseAtleta'.tr, '${v.base}', caption: v.baseSource),
               op,
-              factor('Etapa', '${(v.stageFactor * 100).round()} %', caption: v.stageLabel),
+              factor('mp.etapa'.tr, '${(v.stageFactor * 100).round()} %', caption: v.stageLabel),
               op,
-              factor('Progresión', '${(v.progressionFactor * 100).round()} %',
-                  caption: v.progressionFactor < 1 ? 'Semana de carga progresiva' : 'Sin ajuste'),
+              factor('microPlanner.progresion'.tr, '${(v.progressionFactor * 100).round()} %',
+                  caption: v.progressionFactor < 1 ? 'microPlanner.semanaCargaProgresiva'.tr : 'microPlanner.sinAjuste'.tr),
             ]),
           const Divider(height: 24),
           Row(children: [
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('VPM de esta semana', style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
-                Text('${plan.weekVpm} lanzamientos',
+                Text('microPlanner.vpmEstaSemana'.tr, style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
+                Text('microPlanner.lanzamientos'.trParams({'a': '${plan.weekVpm}'}),
                     style: TextStyle(fontSize: AppType.title, fontWeight: FontWeight.bold, color: AppColors.primary)),
                 if (edited || v.isOverride)
-                  Text('Calculado: ${v.calculated} · ajustado a mano',
+                  Text('microPlanner.calculadoAjustadoMano'.trParams({'a': '${v.calculated}'}),
                       style: TextStyle(fontSize: AppType.caption, color: AppColors.warning)),
               ]),
             ),
-            AppButton.secondary(onPressed: _editWeekVpm, icon: const Icon(Icons.edit_outlined, size: 16), child: const Text('Ajustar')),
+            AppButton.secondary(onPressed: _editWeekVpm, icon: const Icon(Icons.edit_outlined, size: 16), child: Text('microPlanner.ajustar'.tr)),
           ]),
         ],
       ),
@@ -1256,7 +1251,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                       Icon(_doubleLoadIcon(dl), size: 12, color: selected ? AppColors.white : _doubleLoadColor(dl)),
                       const SizedBox(width: AppSpace.s2),
                     ],
-                    Text(_bySequence && d.sequence != null ? 'Día ${d.sequence}' : d.label.substring(0, 3),
+                    Text(_bySequence && d.sequence != null ? 'microPlanner.dia'.trParams({'a': '${d.sequence}'}) : diaDelServidorCorto(d.label),
                         style: TextStyle(
                             fontWeight: FontWeight.bold,
                             color: selected ? AppColors.white : AppColors.textPrimary)),
@@ -1264,10 +1259,10 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                   const SizedBox(height: AppSpace.s2),
                   Text(
                     d.mark != null && d.throws == 0
-                        ? (d.isHoliday ? 'Festivo' : d.mark == 'evaluacion' ? 'Evaluación' : 'Partido')
+                        ? (d.isHoliday ? 'mp.festivo'.tr : d.mark == 'evaluacion' ? 'tablero.evaluacion'.tr : 'mp.partido'.tr)
                         : d.blocked
-                            ? 'Evento'
-                            : (rest ? 'Libre' : '${d.throws}'),
+                            ? 'ic.tipoEvento'.tr
+                            : (rest ? 'mp.libre'.tr : '${d.throws}'),
                     style: TextStyle(
                       fontSize: AppType.body,
                       fontWeight: FontWeight.w800,
@@ -1280,7 +1275,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                   ),
                   Text(
                     _bySequence && d.sequence != null
-                        ? '${d.label.substring(0, 3)}${d.date == null ? '' : ' ${d.date!.day}/${d.date!.month}'}'
+                        ? '${diaDelServidorCorto(d.label)}${d.date == null ? '' : ' ${d.date!.day}/${d.date!.month}'}'
                         : rest
                             ? (d.date == null ? '' : '${d.date!.day}/${d.date!.month}')
                             : '${(d.throws * 100 / (plan.weekVpm == 0 ? 1 : plan.weekVpm)).round()} %',
@@ -1311,10 +1306,10 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(
-                      '${day.label}${day.date == null ? '' : ' ${day.date!.day}/${day.date!.month}'}',
+                      '${diaDelServidor(day.label)}${day.date == null ? '' : ' ${day.date!.day}/${day.date!.month}'}',
                       style: const TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.bold),
                     ),
-                    Text('${day.throws} lanzamientos · ${(pct * 100).round()} % del VPM',
+                    Text('microPlanner.lanzamientosVpm'.trParams({'a': '${day.throws}', 'b': '${(pct * 100).round()}'}),
                         style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
                   ]),
                 ),
@@ -1322,7 +1317,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                   // Hora (opcional): ordena varias sesiones del mismo día.
                   ActionChip(
                     avatar: Icon(Icons.schedule_rounded, size: 16, color: AppColors.primary),
-                    label: Text(day.scheduledTime ?? 'Hora'),
+                    label: Text(day.scheduledTime ?? 'microPlanner.hora'.tr),
                     backgroundColor: AppColors.primary10,
                     side: BorderSide.none,
                     onPressed: () async {
@@ -1333,7 +1328,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                       final t = await showTimePicker(
                         context: context,
                         initialTime: initial,
-                        helpText: 'Hora de la sesión',
+                        helpText: 'microPlanner.horaSesion'.tr,
                         builder: (ctx, child) => MediaQuery(
                           data: MediaQuery.of(ctx).copyWith(alwaysUse24HourFormat: true),
                           child: child!,
@@ -1350,11 +1345,11 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                 if (!day.blocked)
                   ActionChip(
                     avatar: Icon(Icons.timer_outlined, size: 16, color: AppColors.primary),
-                    label: Text('${day.duration} min'),
+                    label: Text('microPlanner.min'.trParams({'a': '${day.duration}'})),
                     backgroundColor: AppColors.primary10,
                     side: BorderSide.none,
                     onPressed: () async {
-                      final v = await _askNumber(title: 'Duración de la sesión', label: 'Minutos', initial: day.duration);
+                      final v = await _askNumber(title: 'microPlanner.duracionSesion'.tr, label: 'microPlanner.minutos'.tr, initial: day.duration);
                       if (v != null && v > 0) {
                         day.duration = v;
                         _changed();
@@ -1381,7 +1376,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
               if (!day.blocked) ...[
                 const SizedBox(height: AppSpace.s12),
                 Row(children: [
-                  const Text('Volumen', style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w600)),
+                  Text('microPlanner.volumen'.tr, style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w600)),
                   Expanded(
                     child: Slider(
                       value: (pct * 100).clamp(0.0, 100.0).toDouble(),
@@ -1416,7 +1411,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                   }),
                 ),
                 const SizedBox(height: AppSpace.s12),
-                AppButton.secondary(onPressed: () => _editDaySetup(day), icon: const Icon(Icons.tune_rounded, size: 18), child: const Text('Montaje del día: modalidad, cajón, color, distancia y manos')),
+                AppButton.secondary(onPressed: () => _editDaySetup(day), icon: const Icon(Icons.tune_rounded, size: 18), child: Text('microPlanner.montajeDiaModalidadCajon'.tr)),
               ],
             ],
           ),
@@ -1431,9 +1426,9 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
             AppButton.secondary(
               onPressed: () => _openBank(plan, day),
               icon: const Icon(Icons.local_library_outlined, size: 18),
-              child: const Text('Agregar del banco de ejercicios'),
+              child: Text('microPlanner.agregarBancoEjercicios'.tr),
             ),
-            AppButton.secondary(onPressed: () => _addCustomBlock(day), icon: const Icon(Icons.add_box_outlined, size: 18), child: const Text('Agregar bloque de entrenamiento')),
+            AppButton.secondary(onPressed: () => _addCustomBlock(day), icon: const Icon(Icons.add_box_outlined, size: 18), child: Text('microPlanner.agregarBloqueEntrenamiento'.tr)),
           ]),
         ],
       ],
@@ -1458,7 +1453,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
-        title: Text(askBlock ? 'Nuevo bloque' : 'Nuevo ejercicio'),
+        title: Text(askBlock ? 'microPlanner.nuevoBloque'.tr : 'microPlanner.nuevoEjercicio'.tr),
         content: SizedBox(
           width: 380,
           child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -1467,9 +1462,9 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                 controller: block,
                 autofocus: true,
                 maxLength: 80,
-                decoration: const InputDecoration(
-                  labelText: 'Nombre del bloque',
-                  hintText: 'Ej.: Calentamiento técnico',
+                decoration: InputDecoration(
+                  labelText: 'microPlanner.nombreBloque'.tr,
+                  hintText: 'microPlanner.ejCalentamientoTecnico'.tr,
                   border: OutlineInputBorder(),
                 ),
               ),
@@ -1479,9 +1474,9 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
               controller: exercise,
               autofocus: !askBlock,
               maxLength: 80,
-              decoration: const InputDecoration(
-                labelText: 'Ejercicio',
-                hintText: 'Ej.: Precisión al jack',
+              decoration: InputDecoration(
+                labelText: 'microPlanner.ejercicio'.tr,
+                hintText: 'microPlanner.ejPrecisionJack'.tr,
                 border: OutlineInputBorder(),
               ),
             ),
@@ -1489,19 +1484,19 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
             TextField(
               controller: throws,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(labelText: 'Lanzamientos', border: OutlineInputBorder()),
+              decoration: InputDecoration(labelText: 'sx.lanzamientos'.tr, border: OutlineInputBorder()),
             ),
           ]),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text('comun.cancelar'.tr)),
           AppButton.primary(onPressed: () {
               final b = block.text.trim();
               final e = exercise.text.trim();
               final t = int.tryParse(throws.text.trim()) ?? 0;
               if ((askBlock && b.isEmpty) || e.isEmpty || t <= 0) return;
               Navigator.pop(ctx, (askBlock ? b : null, e, t));
-            }, child: const Text('Agregar')),
+            }, child: Text('eq.agregar'.tr)),
         ],
       ),
     );
@@ -1565,7 +1560,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
     if (r == null || !mounted) return;
     final (block, exercise, throws) = r;
     if (day.components.any((c) => c.name.toLowerCase() == block!.toLowerCase())) {
-      showMacroSnack(context, 'Ya hay un bloque con ese nombre en este día.', error: true);
+      showMacroSnack(context, 'microPlanner.yaHayBloqueCon'.tr, error: true);
       return;
     }
     final before = day.throws;
@@ -1592,10 +1587,10 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
     final r = day.rebalanceComponent(c, c.throws, keepTotal: before);
     setState(() => _dirty = true);
     if (r == RebalanceResult.noPeers) {
-      showMacroSnack(context, '${day.label}: ${day.throws} lanzamientos, ya no coincide con el macro.', error: true);
+      showMacroSnack(context, 'microPlanner.lanzamientosYaNoCoincide'.trParams({'a': diaDelServidor(day.label), 'b': '${day.throws}'}), error: true);
     } else {
       showMacroSnack(context,
-          'Se descontaron $added lanzamientos de los otros bloques para mantener los $before del día.');
+          'microPlanner.descontaronLanzamientosOtrosBloq'.trParams({'a': '$added', 'b': '$before'}));
     }
   }
 
@@ -1634,16 +1629,15 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
             Flexible(child: Text(c.name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.body))),
             if (plan.alerts?.focusComponents.contains(c.key) == true) ...[
               const SizedBox(width: AppSpace.s6),
-              MacroTag(label: 'Reforzar', color: AppColors.chart3, icon: Icons.center_focus_strong_rounded),
+              MacroTag(label: 'microPlanner.reforzar'.tr, color: AppColors.chart3, icon: Icons.center_focus_strong_rounded),
             ],
           ]),
           subtitle: Text(
-              '${c.throws} lanzamientos · ${(share * 100).round()} % del día'
-              '${_macroExpected(plan, day, c)}',
+              'microPlanner.lanzamientosDia'.trParams({'a': '${c.throws}', 'b': '${(share * 100).round()}', 'c': '${_macroExpected(plan, day, c)}'}),
               style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
           children: [
             Row(children: [
-              Text('Volumen', style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
+              Text('microPlanner.volumen'.tr, style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
               Expanded(
                 child: Slider(
                   // El máximo es el total del día: lo que se le sube al bloque se
@@ -1665,13 +1659,13 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
             if (day.components.where((o) => !identical(o, c) && o.sections.isNotEmpty).isEmpty)
               Padding(
                 padding: EdgeInsets.only(bottom: AppSpace.s4),
-                child: Text('Único bloque del día: su volumen es el del día (ajústalo arriba).',
+                child: Text('microPlanner.unicoBloqueDiaSu'.tr,
                     style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
               )
             else
               Padding(
                 padding: EdgeInsets.only(bottom: AppSpace.s4),
-                child: Text('Lo que le subas o bajes se compensa con los otros bloques: el total del día no cambia.',
+                child: Text('microPlanner.loLeSubasBajes'.tr,
                     style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
               ),
             for (final s in c.sections) _sectionRow(plan, day, c, s, color),
@@ -1680,7 +1674,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                 TextButton.icon(
                   onPressed: () => _addCustomExercise(day, c),
                   icon: const Icon(Icons.add_rounded, size: 18),
-                  label: const Text('Ejercicio'),
+                  label: Text('microPlanner.ejercicio'.tr),
                 ),
                 const Spacer(),
                 TextButton.icon(
@@ -1694,12 +1688,12 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                       _dirty = true;
                     });
                     if (freed > 0 && day.throws == before) {
-                      showMacroSnack(context, 'Sus $freed lanzamientos se repartieron entre los otros bloques.');
+                      showMacroSnack(context, 'microPlanner.susLanzamientosRepartieronEntre'.trParams({'a': '$freed'}));
                     }
                   },
                   style: TextButton.styleFrom(foregroundColor: AppColors.error),
                   icon: const Icon(Icons.delete_outline_rounded, size: 18),
-                  label: const Text('Quitar bloque'),
+                  label: Text('microPlanner.quitarBloque'.tr),
                 ),
               ]),
             const SizedBox(height: AppSpace.s4),
@@ -1745,7 +1739,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
                         Icon(Icons.tune_rounded, size: 14, color: AppColors.primary),
                         SizedBox(width: AppSpace.s4),
-                        Text('Definir montaje',
+                        Text('microPlanner.definirMontaje'.tr,
                             style: TextStyle(fontSize: AppType.caption, color: AppColors.primary, fontWeight: FontWeight.w600)),
                       ]),
                     )
@@ -1767,10 +1761,9 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
           onTapValue: () async {
             final v = await _askNumber(
               title: s.name,
-              label: 'Lanzamientos',
+              label: 'sx.lanzamientos'.tr,
               initial: s.throws,
-              help: '${c.isTwoByOne ? 'En el 2x1 el volumen va en pares: si escribes un impar se sube al par siguiente. ' : ''}'
-                  'La diferencia se compensa con los otros ejercicios del bloque.',
+              help: (c.isTwoByOne ? '${'mp.dosPorUno'.tr} ' : '') + 'mp.diferenciaCompensa'.tr,
             );
             if (v != null && v >= 0) await _setSectionThrows(plan, day, c, s, v);
           },
@@ -1816,11 +1809,11 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
         avg != null &&
         (s.minHitsPerSet! / size) < avg - 0.005;
     final text = s.isOpenGoal
-        ? 'Solo aciertos: ${s.targetHits}'
+        ? 'mp.soloAciertosN'.trParams({'a': '${s.targetHits}'})
         : (s.minHitsPerSet ?? 0) > 0
-            ? 'Meta ${s.minHitsPerSet}/$size'
-            : 'Sin meta';
-    final color = low ? AppColors.warning : (text == 'Sin meta' ? AppColors.textSecondary : AppColors.success);
+            ? 'mp.metaFrac'.trParams({'a': '${s.minHitsPerSet}', 'b': '$size'})
+            : 'microPlanner.sinMeta'.tr;
+    final color = low ? AppColors.warning : (text == 'microPlanner.sinMeta'.tr ? AppColors.textSecondary : AppColors.success);
     return InkWell(
       borderRadius: BorderRadius.circular(AppRadius.sm),
       onTap: () => _editGoal(plan, c, s),
@@ -1859,7 +1852,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
               padding: const EdgeInsets.only(top: AppSpace.s8),
               child: Row(children: [
                 Expanded(child: Text(label, style: const TextStyle(fontSize: AppType.bodySm))),
-                IconButton.filledTonal(tooltip: 'Restar',
+                IconButton.filledTonal(tooltip: 'teamTrainingSettings.restar'.tr,
                   onPressed: value > min ? () => setSheet(() => onChanged(value - 1)) : null,
                   icon: const Icon(Icons.remove_rounded),
                 ),
@@ -1868,7 +1861,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                   child: Text('$value',
                       textAlign: TextAlign.center, style: const TextStyle(fontSize: AppType.titleSm, fontWeight: FontWeight.w800)),
                 ),
-                IconButton.filledTonal(tooltip: 'Sumar',
+                IconButton.filledTonal(tooltip: 'teamTrainingSettings.sumar'.tr,
                   onPressed: value < max ? () => setSheet(() => onChanged(value + 1)) : null,
                   icon: const Icon(Icons.add_rounded),
                 ),
@@ -1878,27 +1871,28 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(AppSpace.s16, 0, AppSpace.s16, AppSpace.s16),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-              const Text('Meta del ejercicio', style: TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.bold)),
+              Text('microPlanner.metaEjercicio'.tr, style: TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.bold)),
               const SizedBox(height: AppSpace.s2),
               Text('${s.code.isEmpty ? '' : '${s.code} · '}${s.name}',
                   style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
               const SizedBox(height: AppSpace.s12),
               SegmentedButton<bool>(
-                segments: const [
-                  ButtonSegment(value: false, label: Text('Volumen + aciertos')),
-                  ButtonSegment(value: true, label: Text('Solo aciertos')),
+                segments: [
+                  ButtonSegment(value: false, label: Text('microPlanner.volumenAciertos'.tr)),
+                  ButtonSegment(value: true, label: Text('microPlanner.soloAciertos'.tr)),
                 ],
                 selected: {open},
                 showSelectedIcon: false,
                 onSelectionChanged: (v) => setSheet(() => open = v.first),
               ),
               if (!open) ...[
-                stepper('Aciertos mínimos por tanda de $size', minHits, 0, size, (v) => minHits = v),
+                stepper('microPlanner.aciertosMinimosPorTanda'.trParams({'a': '$size'}), minHits, 0, size, (v) => minHits = v),
                 const SizedBox(height: AppSpace.s6),
                 Text(
                   minHits == 0
-                      ? 'Sin meta: el atleta solo registra sus aciertos.'
-                      : 'Meta ${(goalPct * 100).round()} %${avg == null ? '' : ' · promedio del atleta en ${s.code}: ${(avg * 100).round()} %'}',
+                      ? 'microPlanner.sinMetaAtletaSolo'.tr
+                      : 'mp.metaPct'.trParams({'a': '${(goalPct * 100).round()}'}) +
+                          (avg == null ? '' : ' · ${'mp.promedioEn'.trParams({'a': s.code, 'b': '${(avg * 100).round()}'})}'),
                   style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
                 ),
                 if (low) ...[
@@ -1908,27 +1902,27 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                     decoration: BoxDecoration(
                         color: AppColors.warning.withValues(alpha: 0.10), borderRadius: BorderRadius.circular(AppRadius.md)),
                     child: Text(
-                      'La meta está por debajo de su promedio (${(avg * 100).round()} %). Para mantenerlo: '
-                      '${(avg * size).ceil()} de $size; para subir 1–2 %: ${((avg + 0.02) * size).ceil().clamp(0, size)} de $size.',
+                      'microPlanner.metaEstaPorDebajo'.trParams({'a': '${(avg * 100).round()}', 'b': '${(avg * size).ceil()}', 'c': '$size', 'd': '${((avg + 0.02) * size).ceil().clamp(0, size)}', 'e': '$size'}),
                       style: const TextStyle(fontSize: AppType.label),
                     ),
                   ),
                 ],
               ] else ...[
-                stepper('Aciertos pedidos', target, 1, cap, (v) => target = v),
-                stepper('Tope de lanzamientos', cap, target, 500, (v) => cap = v),
+                stepper('mp.aciertosPedidos'.tr, target, 1, cap, (v) => target = v),
+                stepper('microPlanner.topeLanzamientos'.tr, cap, target, 500, (v) => cap = v),
                 const SizedBox(height: AppSpace.s6),
                 Text(
-                  'El atleta lanza hasta lograr $target aciertos. Los tiros que use salen del saldo del bloque '
-                  '(se reservan $cap) y la app calcula su efectividad real.'
-                  '${avg == null ? '' : ' Su promedio en ${s.code}: ${(avg * 100).round()} %, unos ${(target / (avg <= 0 ? 1 : avg)).ceil()} lanzamientos.'}',
+                  'mp.lanzaHasta'.trParams({'a': '$target', 'b': '$cap'}) +
+                      (avg == null
+                          ? ''
+                          : ' ${'mp.suPromedio'.trParams({'a': s.code, 'b': '${(avg * 100).round()}', 'c': '${(target / (avg <= 0 ? 1 : avg)).ceil()}'})}'),
                   style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
                 ),
               ],
               const SizedBox(height: AppSpace.s16),
               SizedBox(
                 width: double.infinity,
-                child: AppButton.primary(onPressed: () => Navigator.pop(ctx, true), child: const Text('Listo')),
+                child: AppButton.primary(onPressed: () => Navigator.pop(ctx, true), child: Text('athleteAddDialogs.listo'.tr)),
               ),
             ]),
           ),
@@ -1984,7 +1978,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                     SizedBox(width: 92, child: Text(title, style: const TextStyle(fontWeight: FontWeight.bold))),
                     Expanded(
                       child: Text(
-                        '${size == 0 ? '1 tanda de ${s.throws}' : setsLabel(sets)}${size == team ? ' · valor del equipo' : ''}',
+                        (size == 0 ? 'mp.unaTanda'.trParams({'a': '${s.throws}'}) : setsLabel(sets)) + (size == team ? ' · ${'mp.valorEquipo'.tr}' : ''),
                         style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
                       ),
                     ),
@@ -2000,9 +1994,9 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
             child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(AppSpace.s16, 0, AppSpace.s16, AppSpace.s16),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                const Text('Lanzamientos por tanda', style: TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.bold)),
+                Text('teamTrainingSettings.lanzamientosPorTanda'.tr, style: TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.bold)),
                 const SizedBox(height: AppSpace.s2),
-                Text('${s.code.isEmpty ? '' : '${s.code} · '}${s.name} · ${s.throws} lanzamientos',
+                Text('${s.code.isEmpty ? '' : '${s.code} · '}${s.name} · ${'microPlanner.lanzamientos'.trParams({'a': '${s.throws}'})}',
                     style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
                 for (final o in options) option(o, '$o'),
                 if (!options.contains(selected) && selected > 0) option(selected, '$selected'),
@@ -2012,10 +2006,10 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                     borderRadius: BorderRadius.circular(AppRadius.md),
                     onTap: () async {
                       final v = await _askNumber(
-                        title: 'Lanzamientos por tanda',
-                        label: 'Lanzamientos',
+                        title: 'teamTrainingSettings.lanzamientosPorTanda'.tr,
+                        label: 'sx.lanzamientos'.tr,
                         initial: selected > 0 ? selected : 10,
-                        help: 'Entre 1 y 100. Si no da exacto, las tandas se reparten parejo.',
+                        help: 'microPlanner.entre1100Si'.tr,
                       );
                       if (v != null && v > 0 && v <= 100) setSheet(() => selected = v);
                     },
@@ -2026,9 +2020,9 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                         border: Border.all(color: AppColors.border, width: 1.5),
                       ),
                       child: Row(children: [
-                        SizedBox(width: 92, child: Text('Otro', style: TextStyle(fontWeight: FontWeight.bold))),
+                        SizedBox(width: 92, child: Text('editProfile.docOtro'.tr, style: TextStyle(fontWeight: FontWeight.bold))),
                         Expanded(
-                          child: Text('Escribe el tamaño',
+                          child: Text('microPlanner.escribeTamano'.tr,
                               style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
                         ),
                         Icon(Icons.edit_rounded, color: AppColors.iconMuted, size: 18),
@@ -2036,7 +2030,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                     ),
                   ),
                 ),
-                option(0, 'Sin dividir'),
+                option(0, 'teamTrainingSettings.sinDividir'.tr),
                 const SizedBox(height: AppSpace.s6),
                 CheckboxListTile(
                   value: allDay,
@@ -2045,12 +2039,12 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                   controlAffinity: ListTileControlAffinity.leading,
                   activeColor: AppColors.primary,
                   dense: true,
-                  title: Text('Aplicar a todos los ejercicios del ${day.label.toLowerCase()}'),
+                  title: Text('microPlanner.aplicarTodosEjercicios'.trParams({'a': diaDelServidorEnFrase(day.label)})),
                 ),
                 const SizedBox(height: AppSpace.s4),
                 SizedBox(
                   width: double.infinity,
-                  child: AppButton.primary(onPressed: () => Navigator.pop(ctx, selected), child: const Text('Listo')),
+                  child: AppButton.primary(onPressed: () => Navigator.pop(ctx, selected), child: Text('athleteAddDialogs.listo'.tr)),
                 ),
               ]),
             ),
@@ -2088,7 +2082,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
             padding: EdgeInsets.zero,
             iconSize: 18,
             onPressed: onTap,
-            tooltip: icon == Icons.add_rounded ? 'Sumar' : 'Restar',
+            tooltip: icon == Icons.add_rounded ? 'teamTrainingSettings.sumar'.tr : 'teamTrainingSettings.restar'.tr,
             icon: Icon(icon, color: onTap == null ? AppColors.border : AppColors.primary),
           ),
         );
@@ -2129,7 +2123,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
     if (used <= plan.weekTarget) return true;
     showMacroSnack(
       context,
-      'Te pasas del saldo de la semana: $used de ${plan.weekTarget} lanzamientos. Baja ${used - plan.weekTarget} para guardar.',
+      'microPlanner.tePasasSaldoSemana'.trParams({'a': '$used', 'b': '${plan.weekTarget}', 'c': '${used - plan.weekTarget}'}),
       error: true,
     );
     return false;
@@ -2159,8 +2153,8 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
         Row(children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Saldo de la semana', style: TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.body)),
-              Text('Lo que da el macro a la semana = 100 % · no se puede pasar',
+              Text('microPlanner.saldoSemana'.tr, style: TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.body)),
+              Text('microPlanner.loDaMacroSemana'.tr,
                   style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
             ]),
           ),
@@ -2205,8 +2199,8 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
         const SizedBox(height: AppSpace.s6),
         Text(
           over
-              ? 'Te pasas ${used - target} lanzamientos: baja el volumen de algún día o componente.'
-              : 'Quedan ${target - used} lanzamientos para repartir.',
+              ? 'microPlanner.tePasasLanzamientosBaja'.trParams({'a': '${used - target}'})
+              : 'microPlanner.quedanLanzamientosParaRepartir'.trParams({'a': '${target - used}'}),
           style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w600, color: over ? AppColors.error : AppColors.textPrimary),
         ),
       ]),
@@ -2244,6 +2238,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
     for (final x in plan.days) {
       if (x.day == d.day) label = x.label;
     }
+    label = diaDelServidor(label);
     return d.date == null ? label : '$label ${d.date!.day}';
   }
 
@@ -2258,14 +2253,13 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
           Icon(Icons.shield_outlined, color: AppColors.error, size: 20),
           const SizedBox(width: AppSpace.s8),
           Expanded(
-            child: Text('Doble carga · $team',
+            child: Text('microPlanner.dobleCarga'.trParams({'a': '$team'}),
                 style: const TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.body)),
           ),
         ]),
         const SizedBox(height: AppSpace.s4),
         Text(
-          '${plan.athleteName} también entrena con $team. '
-          '${blocked == 0 ? 'Todos sus días con la Selección están autorizados.' : 'La Selección tiene prioridad: esos días necesitan su autorización.'}',
+          '${'mp.tambienEntrena'.trParams({'a': plan.athleteName, 'b': team})} ${(blocked == 0 ? 'mp.todosAutorizados' : 'mp.seleccionPrioridad').tr}',
           style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
         ),
         const SizedBox(height: AppSpace.s8),
@@ -2289,10 +2283,10 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                 ),
                 Text(
                   switch (d.status) {
-                    DoubleLoadStatus.approved => 'Autorizado',
-                    DoubleLoadStatus.pending => 'Pendiente',
-                    DoubleLoadStatus.rejected => 'Rechazado',
-                    _ => 'Bloqueado',
+                    DoubleLoadStatus.approved => 'mp.autorizado'.tr,
+                    DoubleLoadStatus.pending => 'mi.pendiente'.tr,
+                    DoubleLoadStatus.rejected => 'mp.rechazado'.tr,
+                    _ => 'featureLock.bloqueado'.tr,
                   },
                   style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w700, color: _doubleLoadColor(d)),
                 ),
@@ -2310,17 +2304,17 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
     final String title;
     final String text;
     if (d.approved) {
-      title = '$when · autorizado por ${d.nationalTeamName}';
+      title = 'microPlanner.autorizadoPor'.trParams({'a': '$when', 'b': '${d.nationalTeamName}'});
       text = (d.decisionNote ?? '').isEmpty ? d.detail : '“${d.decisionNote}”';
     } else if (d.pending) {
-      title = '$when · autorización pendiente';
-      text = '${d.detail} · enviada a ${d.nationalTeamName}. Mientras responde, el día no se guarda.';
+      title = 'microPlanner.autorizacionPendiente'.trParams({'a': '$when'});
+      text = 'microPlanner.enviadaMientrasRespondeDia'.trParams({'a': '${d.detail}', 'b': '${d.nationalTeamName}'});
     } else if (d.rejected) {
-      title = '$when · la Selección no autorizó';
-      text = (d.decisionNote ?? '').isEmpty ? d.detail : 'Motivo: ${d.decisionNote}';
+      title = 'microPlanner.seleccionNoAutorizo'.trParams({'a': '$when'});
+      text = (d.decisionNote ?? '').isEmpty ? d.detail : 'mp.motivo'.trParams({'a': d.decisionNote!});
     } else {
-      title = '$when · ${plan.athleteName} entrena con ${d.nationalTeamName}';
-      text = '${d.detail}. La Selección tiene prioridad: para programar doble carga necesitas su autorización.';
+      title = 'microPlanner.entrenaCon'.trParams({'a': '$when', 'b': '${plan.athleteName}', 'c': '${d.nationalTeamName}'});
+      text = 'microPlanner.seleccionTienePrioridadPara'.trParams({'a': '${d.detail}'});
     }
     final canRequest = !d.approved && !d.pending;
     return Container(
@@ -2343,17 +2337,17 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
             ]),
           ),
           if (d.pending && d.requestId != null)
-            TextButton(onPressed: () => _cancelDoubleLoad(plan, d), child: const Text('Cancelar')),
+            TextButton(onPressed: () => _cancelDoubleLoad(plan, d), child: Text('comun.cancelar'.tr)),
         ]),
         if (canRequest) ...[
           const SizedBox(height: AppSpace.s8),
           Wrap(spacing: AppSpace.s8, runSpacing: AppSpace.s8, children: [
-            AppButton.danger(onPressed: () => _requestDoubleLoad(plan, day, d), icon: const Icon(Icons.send_rounded, size: 18), child: Text(d.rejected ? 'Pedir de nuevo' : 'Pedir autorización')),
+            AppButton.danger(onPressed: () => _requestDoubleLoad(plan, day, d), icon: const Icon(Icons.send_rounded, size: 18), child: Text(d.rejected ? 'microPlanner.pedirNuevo'.tr : 'microPlanner.pedirAutorizacion'.tr)),
             if (day.throws > 0)
               AppButton.secondary(onPressed: () => setState(() {
                   day.setVolume(plan.weekVpm, 0);
                   _dirty = true;
-                }), child: const Text('Dejar el día libre')),
+                }), child: Text('microPlanner.dejarDiaLibre'.tr)),
           ]),
         ],
       ]),
@@ -2390,7 +2384,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
       builder: (ctx) => Padding(
         padding: EdgeInsets.fromLTRB(AppSpace.s20, 0, AppSpace.s20, AppSpace.s20 + MediaQuery.of(ctx).viewInsets.bottom),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          const Text('Pedir autorización a la Selección', style: TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.bodyLg)),
+          Text('microPlanner.pedirAutorizacionSeleccion'.tr, style: TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.bodyLg)),
           const SizedBox(height: AppSpace.s4),
           Text('${plan.athleteName} · ${_dlDate(plan, d).toLowerCase()} · ${d.detail} (${d.nationalTeamName})',
               style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
@@ -2401,8 +2395,8 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
             maxLines: 3,
             minLines: 2,
             decoration: InputDecoration(
-              labelText: '¿Qué quieres hacer ese día? (opcional)',
-              hintText: day.throws > 0 ? '${day.throws} lanzamientos…' : 'Ej.: fogueo regional por la tarde',
+              labelText: 'microPlanner.quieresHacerEseDia'.tr,
+              hintText: day.throws > 0 ? 'microPlanner.lanzamientos2'.trParams({'a': '${day.throws}'}) : 'microPlanner.ejFogueoRegionalPor'.tr,
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
             ),
           ),
@@ -2414,14 +2408,14 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
               SizedBox(width: AppSpace.s8),
               Expanded(
                 child: Text(
-                  'Les llega una notificación a los entrenadores de la Selección. Mientras responden, el día queda bloqueado; el resto de la semana se guarda normal.',
+                  'microPlanner.lesLlegaNotificacionEntrenadores'.tr,
                   style: TextStyle(fontSize: AppType.label),
                 ),
               ),
             ]),
           ),
           const SizedBox(height: AppSpace.s12),
-          AppButton.primary(onPressed: () => Navigator.pop(ctx, true), child: const Text('Enviar solicitud')),
+          AppButton.primary(onPressed: () => Navigator.pop(ctx, true), child: Text('microPlanner.enviarSolicitud'.tr)),
         ]),
       ),
     );
@@ -2435,7 +2429,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
       return;
     }
     _replaceDoubleLoad(plan, d, status: DoubleLoadStatus.pending, requestId: r.data!.requestId);
-    showMacroSnack(context, 'Solicitud enviada a ${d.nationalTeamName}', success: true);
+    showMacroSnack(context, 'mp.solicitudEnviada'.trParams({'a': d.nationalTeamName}), success: true);
   }
 
   Future<void> _cancelDoubleLoad(MicroPlan plan, DoubleLoadDay d) async {
@@ -2446,7 +2440,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
       return;
     }
     _replaceDoubleLoad(plan, d, status: DoubleLoadStatus.notRequested);
-    showMacroSnack(context, 'Solicitud cancelada', success: true);
+    showMacroSnack(context, 'mp.solicitudCancelada'.tr, success: true);
   }
 
   /// Antes de guardar: los días con la Selección sin autorización no se guardan.
@@ -2455,7 +2449,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
     if (blocked.isEmpty) return true;
     final others = plan.days.where((d) => !d.blocked && d.throws > 0 && !plan.doubleLoadBlocked(d.day)).length;
     if (others == 0) {
-      showMacroSnack(context, 'Todos los días con lanzamientos están con la Selección sin autorización.', error: true);
+      showMacroSnack(context, 'microPlanner.todosDiasConLanzamientos'.tr, error: true);
       return false;
     }
     final go = await showDialog<bool>(
@@ -2463,19 +2457,19 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
         icon: Icon(Icons.lock_rounded, color: AppColors.error, size: 32),
-        title: const Text('Días con la Selección'),
+        title: Text('microPlanner.diasConSeleccion'.tr),
         content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text('Estos días no tienen autorización y no se guardan:'),
+          Text('microPlanner.estosDiasNoTienen'.tr),
           const SizedBox(height: AppSpace.s8),
           for (final d in blocked)
-            Text('• ${d.label}: ${plan.doubleLoadFor(d.day)!.detail}'
+            Text('• ${diaDelServidor(d.label)}: ${plan.doubleLoadFor(d.day)!.detail}'
                 '${plan.doubleLoadFor(d.day)!.pending ? ' (pendiente)' : ''}'),
           const SizedBox(height: AppSpace.s8),
-          const Text('El resto de la semana se guarda normal.'),
+          Text('microPlanner.restoSemanaGuardaNormal'.tr),
         ]),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Volver')),
-          AppButton.primary(onPressed: () => Navigator.pop(ctx, true), child: const Text('Guardar el resto')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('bn.volver'.tr)),
+          AppButton.primary(onPressed: () => Navigator.pop(ctx, true), child: Text('microPlanner.guardarResto'.tr)),
         ],
       ),
     );
@@ -2497,20 +2491,20 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
       else
         const Spacer(),
       PopupMenuButton<String>(
-        tooltip: 'Marcar el día',
+        tooltip: 'microPlanner.marcarDia'.tr,
         onSelected: (v) => _setMark(plan, day, v == 'none' ? null : v),
         itemBuilder: (_) => [
-          const PopupMenuItem(value: 'festivo', child: Text('Festivo o día perdido (la secuencia corre)')),
-          const PopupMenuItem(value: 'partido_simulado', child: Text('Partido simulado')),
-          const PopupMenuItem(value: 'evaluacion', child: Text('Evaluación')),
-          if (day.mark != null) const PopupMenuItem(value: 'none', child: Text('Quitar la marca')),
+          PopupMenuItem(value: 'festivo', child: Text('microPlanner.festivoDiaPerdidoSecuencia'.tr)),
+          PopupMenuItem(value: 'partido_simulado', child: Text('microPlanner.partidoSimulado'.tr)),
+          PopupMenuItem(value: 'evaluacion', child: Text('tablero.evaluacion'.tr)),
+          if (day.mark != null) PopupMenuItem(value: 'none', child: Text('microPlanner.quitarMarca'.tr)),
         ],
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s6),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             Icon(Icons.flag_outlined, size: 18, color: AppColors.primary),
             const SizedBox(width: AppSpace.s4),
-            Text(day.mark == null ? 'Marcar el ${day.label.toLowerCase()}' : 'Cambiar marca',
+            Text(day.mark == null ? 'microPlanner.marcar'.trParams({'a': diaDelServidorEnFrase(day.label)}) : 'microPlanner.cambiarMarca'.tr,
                 style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700, fontSize: AppType.bodySm)),
           ]),
         ),
@@ -2523,11 +2517,11 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
       final go = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('Marcar el día'),
-          content: const Text('La semana se vuelve a calcular con la marca y se pierden los cambios sin guardar. ¿Seguir?'),
+          title: Text('microPlanner.marcarDia'.tr),
+          content: Text('microPlanner.semanaVuelveCalcularCon'.tr),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
-            AppButton.primary(onPressed: () => Navigator.pop(ctx, true), child: const Text('Seguir')),
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('comun.cancelar'.tr)),
+            AppButton.primary(onPressed: () => Navigator.pop(ctx, true), child: Text('publicProfile.seguir'.tr)),
           ],
         ),
       );
@@ -2539,7 +2533,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
       showMacroSnack(context, r.error!, error: true);
       return;
     }
-    showMacroSnack(context, r.message ?? 'Listo', success: true);
+    showMacroSnack(context, r.message ?? 'athleteAddDialogs.listo'.tr, success: true);
     for (final n in r.data ?? const <String>[]) {
       showMacroSnack(context, n, error: true);
     }
@@ -2568,10 +2562,10 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
               columnSpacing: 16,
               horizontalMargin: 4,
               columns: [
-                DataColumn(label: Text('Componente', style: head)),
-                for (final d in plan.days) DataColumn(numeric: true, label: Text(d.label.substring(0, 3), style: head)),
-                DataColumn(numeric: true, label: Text('Total', style: head)),
-                DataColumn(numeric: true, label: Text('% semana', style: head)),
+                DataColumn(label: Text('microPlanner.componente'.tr, style: head)),
+                for (final d in plan.days) DataColumn(numeric: true, label: Text(diaDelServidorCorto(d.label), style: head)),
+                DataColumn(numeric: true, label: Text('st.total'.tr, style: head)),
+                DataColumn(numeric: true, label: Text('microPlanner.semana4'.tr, style: head)),
               ],
               rows: [
                 for (final k in keys)
@@ -2594,7 +2588,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                 DataRow(
                   color: WidgetStatePropertyAll(AppColors.background),
                   cells: [
-                    const DataCell(Text('Total del día', style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.bold))),
+                    DataCell(Text('microPlanner.totalDia'.tr, style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.bold))),
                     for (final d in plan.days)
                       DataCell(Text(d.blocked ? '—' : '${d.throws}',
                           style: const TextStyle(fontSize: AppType.label, fontWeight: FontWeight.bold))),
@@ -2610,7 +2604,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
     );
   }
 
-  static String _sessionsLabel(int n) => n == 1 ? '1 sesión' : '$n sesiones';
+  static String _sessionsLabel(int n) => n == 1 ? 'microPlanner.n1Sesion'.tr : 'mp.nSesiones'.trParams({'a': '$n'});
 
   // ── Barra inferior ────────────────────────────────────────────────
 
@@ -2620,7 +2614,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
     if (load == null || !load.matches || c.key == '2x1' || c.key == 'escenarios') return '';
     final item = load.itemFor(c.key);
     if (item?.throws == null) return '';
-    return ' · macro: ${(item!.throws! * day.percent).round()}';
+    return ' · ${'mp.macroN'.trParams({'a': '${(item!.throws! * day.percent).round()}'})}';
   }
 
   Widget _singleSaveBar(MicroPlan plan) {
@@ -2642,7 +2636,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
             ),
             Expanded(
               child: Text(
-                'Reemplazar ${scheduled == 1 ? 'la sesión programada' : 'las $scheduled sesiones programadas'} del ${day.label.toLowerCase()}',
+                (scheduled == 1 ? 'mp.reemplazar1Del' : 'mp.reemplazarNDel').trParams({'a': '$scheduled', 'b': diaDelServidorEnFrase(day.label)}),
                 style: const TextStyle(fontSize: AppType.label),
               ),
             ),
@@ -2650,12 +2644,12 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
         Row(children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-              Text('${day.throws} lanzamientos', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.body)),
-              Text('${day.duration} min · ${(day.percent * 100).round()} % del VPM ${plan.weekVpm}',
+              Text('microPlanner.lanzamientos'.trParams({'a': '${day.throws}'}), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.body)),
+              Text('microPlanner.minVpm'.trParams({'a': '${day.duration}', 'b': '${(day.percent * 100).round()}', 'c': '${plan.weekVpm}'}),
                   style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
             ]),
           ),
-          AppButton.primary(onPressed: _saving || day.blocked || day.throws == 0 ? null : _create, icon: Icon(_editing ? Icons.save_rounded : Icons.add_task_rounded, size: 20), child: Text(_editing ? 'Guardar cambios' : 'Crear sesión')),
+          AppButton.primary(onPressed: _saving || day.blocked || day.throws == 0 ? null : _create, icon: Icon(_editing ? Icons.save_rounded : Icons.add_task_rounded, size: 20), child: Text(_editing ? 'pf.guardarCambios'.tr : 'microPlanner.crearSesion'.tr)),
         ]),
       ]),
     );
@@ -2684,8 +2678,8 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
               Expanded(
                 child: Text(
                   [
-                    if (scheduled > 0) 'Reemplazar $scheduled ${scheduled == 1 ? 'sesión programada' : 'sesiones programadas'}',
-                    if (started > 0) '$started ya iniciadas no se tocan',
+                    if (scheduled > 0) (scheduled == 1 ? 'mp.reemplazar1' : 'mp.reemplazarN').trParams({'a': '$scheduled'}),
+                    if (started > 0) 'microPlanner.yaIniciadasNoTocan'.trParams({'a': '$started'}),
                   ].join(' · '),
                   style: const TextStyle(fontSize: AppType.label),
                 ),
@@ -2694,15 +2688,22 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
           Row(children: [
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                Text('${plan.weekThrows} lanzamientos', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.body)),
-                Text('${_sessionsLabel(plan.days.where((d) => !d.blocked && d.throws > 0).length)} · VPM ${plan.weekVpm}',
+                Text('microPlanner.lanzamientos'.trParams({'a': '${plan.weekThrows}'}), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.body)),
+                Text('microPlanner.vpm'.trParams({'a': '${_sessionsLabel(plan.days.where((d) => !d.blocked && d.throws > 0).length)}', 'b': '${plan.weekVpm}'}),
                     style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
               ]),
             ),
-            AppButton.primary(onPressed: _saving ? null : _create, icon: const Icon(Icons.playlist_add_check_rounded, size: 20), child: const Text('Crear sesiones')),
+            AppButton.primary(onPressed: _saving ? null : _create, icon: const Icon(Icons.playlist_add_check_rounded, size: 20), child: Text('microPlanner.crearSesiones'.tr)),
           ]),
         ],
       ),
     );
   }
 }
+
+/// «A», «A y B», «A, B y C» en el idioma de la app.
+String joinNatural(List<String> items) => switch (items.length) {
+      0 => '',
+      1 => items.first,
+      _ => '${items.sublist(0, items.length - 1).join(', ')} ${'tw.y'.tr} ${items.last}',
+    };
