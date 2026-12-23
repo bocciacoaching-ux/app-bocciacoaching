@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 import '../../../core/routes/app_routes.dart';
 import '../../../core/services/athlete_training_service.dart';
@@ -50,7 +51,7 @@ class _TrainingStreakCardState extends State<TrainingStreakCard> {
     final s = _streak;
     if (s == null) return const SizedBox.shrink();
     final hasCurrent = s.current != null;
-    final action = hasCurrent ? (s.current!.inProgress ? 'Continuar' : 'Entrenar') : 'Ver';
+    final action = hasCurrent ? (s.current!.inProgress ? 'rc.continuar'.tr : 'menu.entrenar'.tr) : 'tablero.ver'.tr;
     if (widget.inHeader) return _headerBox(s, action);
     return Material(
       color: Colors.transparent,
@@ -75,7 +76,7 @@ class _TrainingStreakCardState extends State<TrainingStreakCard> {
             const SizedBox(width: AppSpace.s12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(s.currentStreak == 1 ? 'sesión seguida' : 'sesiones seguidas',
+                Text(s.currentStreak == 1 ? 'rc.seguida1'.tr : 'rc.seguidasN'.tr,
                     style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
                 Text(s.message, maxLines: 2, overflow: TextOverflow.ellipsis,
                     style: const TextStyle(color: Colors.white, fontSize: AppType.label)),
@@ -99,7 +100,12 @@ class _TrainingStreakCardState extends State<TrainingStreakCard> {
 
   Widget _headerBox(TrainingStreak s, String action) => Semantics(
         button: true,
-        label: 'Racha: ${s.currentStreak} ${s.currentStreak == 1 ? 'sesión seguida' : 'sesiones seguidas'}. ${s.message}. $action',
+        label: 'rc.semantica'.trParams({
+          'n': '${s.currentStreak}',
+          'seguidas': s.currentStreak == 1 ? 'rc.seguida1'.tr : 'rc.seguidasN'.tr,
+          'mensaje': s.message,
+          'accion': action,
+        }),
         excludeSemantics: true,
         child: Material(
           color: Colors.transparent,
@@ -120,13 +126,13 @@ class _TrainingStreakCardState extends State<TrainingStreakCard> {
               constraints: const BoxConstraints(minWidth: 220, maxWidth: 300),
               padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s12),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                const Text('RACHA DE ENTRENAMIENTO',
+                Text('rc.titulo'.tr,
                     style: TextStyle(fontSize: AppType.caption, letterSpacing: 0.4, color: Colors.white)),
                 const SizedBox(height: AppSpace.s2),
                 Row(mainAxisSize: MainAxisSize.min, children: [
                   const Icon(Icons.local_fire_department_rounded, color: Colors.white, size: 26),
                   const SizedBox(width: AppSpace.s4),
-                  Text('${s.currentStreak} ${s.currentStreak == 1 ? 'sesión' : 'sesiones'}',
+                  Text((s.currentStreak == 1 ? 'rc.sesion1' : 'rc.sesionesN').trParams({'n': '${s.currentStreak}'}),
                       style: const TextStyle(fontSize: AppType.headline, fontWeight: FontWeight.bold, color: Colors.white)),
                 ]),
                 Text(s.message,

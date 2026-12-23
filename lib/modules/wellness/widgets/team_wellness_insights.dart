@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:fl_chart/fl_chart.dart';
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/reports/athlete_home.dart';
@@ -32,10 +33,10 @@ abstract final class TeamWellnessStyle {
       };
 
   static String levelName(String? level) => switch (level) {
-        'Green' => 'Óptimo',
-        'Yellow' => 'Precaución',
-        'Red' => 'Riesgo',
-        _ => 'Sin semáforo',
+        'Green' => 'ih.optimo'.tr,
+        'Yellow' => 'ih.precaucion'.tr,
+        'Red' => 'ih.riesgo'.tr,
+        _ => 'ic.sinSemaforo'.tr,
       };
 
   static String n(double v) => v.toStringAsFixed(1).replaceAll('.', ',');
@@ -43,10 +44,10 @@ abstract final class TeamWellnessStyle {
   static const weekdays = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
 
   static List<(String, Color)> get legend => [
-    ('Óptimo', green),
-    ('Precaución', yellow),
-    ('Riesgo', red),
-    ('Sin respuesta', AppColors.borderStrong),
+    ('ih.optimo'.tr, green),
+    ('ih.precaucion'.tr, yellow),
+    ('ih.riesgo'.tr, red),
+    ('ic.sinRespuesta'.tr, AppColors.borderStrong),
   ];
 }
 

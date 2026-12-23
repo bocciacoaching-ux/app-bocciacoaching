@@ -1,4 +1,6 @@
 import 'dart:async';
+import '../../../core/i18n/i18n_dates.dart';
+import 'package:get/get.dart';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -75,10 +77,10 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
   final _stats = StatsReportService();
 
   static String _kindLabel(String kind) => switch (kind) {
-        'fuerza' => 'Fuerza',
-        'direccion' => 'Dirección',
+        'fuerza' => 'tablero.fuerza'.tr,
+        'direccion' => 'tablero.direccion'.tr,
         'saremas' => 'SAREMAS+',
-        _ => 'Evaluación',
+        _ => 'tablero.evaluacion'.tr,
       };
 
   static Color _kindColor(String kind) => switch (kind) {
@@ -166,16 +168,15 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
     if (_unsupported) {
       body = widget.fallback();
     } else if (teamId == null) {
-      body = _message(Icons.groups_outlined, 'Selecciona un equipo',
-          'Elige un equipo en la parte superior para ver su resumen.');
+      body = _message(Icons.groups_outlined, 'ic.seleccionaEquipo'.tr, 'ic.seleccionaEquipoSub'.tr);
     } else if (home == null && _error == null) {
       body = Padding(
         padding: EdgeInsets.symmetric(vertical: 80),
         child: Center(child: CircularProgressIndicator(color: AppColors.primary)),
       );
     } else if (home == null) {
-      body = _message(Icons.cloud_off_rounded, 'No pudimos cargar el resumen', _error!,
-          action: AppButton.primary(onPressed: () => _load(teamId), icon: const Icon(Icons.refresh_rounded, size: 18), child: const Text('Reintentar')));
+      body = _message(Icons.cloud_off_rounded, 'ic.errorResumen'.tr, _error!,
+          action: AppButton.primary(onPressed: () => _load(teamId), icon: const Icon(Icons.refresh_rounded, size: 18), child: Text('ic.reintentar'.tr)));
     } else {
       body = _content(home, teamProvider.members);
       // La primera vez que hay resumen, el recorrido de bienvenida.
@@ -343,17 +344,17 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
     final firstName = context.watch<SessionProvider>().session?.firstName ?? '';
     final today = h.today ?? DateTime.now();
     return CoachHero(
-      greeting: firstName.isEmpty ? '¡Hola!' : '¡Hola, ${firstName.split(' ').first}!',
+      greeting: firstName.isEmpty ? 'ic.hola'.tr : 'ic.holaNombre'.trParams({'nombre': firstName.split(' ').first}),
       subtitle: [
         h.teamName,
         if ((h.country ?? '').isNotEmpty) h.country!,
         _weekday(today),
       ].join(' · '),
       chips: [
-        '${h.athletesTotal} ${h.athletesTotal == 1 ? 'deportista' : 'deportistas'}',
+        (h.athletesTotal == 1 ? 'ic.deportistas1' : 'ic.deportistasN').trParams({'n': '${h.athletesTotal}'}),
         for (final c in h.byCategory.take(4)) '${c.label} · ${c.count}',
         if (h.todaySessionsPlanned > 0)
-          '${h.todaySessionsPlanned} ${h.todaySessionsPlanned == 1 ? 'sesión' : 'sesiones'} hoy',
+          (h.todaySessionsPlanned == 1 ? 'ic.sesionesHoy1' : 'ic.sesionesHoyN').trParams({'n': '${h.todaySessionsPlanned}'}),
       ],
       next: dash.nextCompetition,
     );
@@ -378,23 +379,25 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
         CoachKpi(
           Icons.favorite_rounded,
           w.red > 0 ? TeamWellnessStyle.red : (w.yellow > 0 ? TeamWellnessStyle.yellow : AppColors.success),
-          'Bienestar hoy',
+          'ic.bienestarHoy'.tr,
           '${w.completed}/${w.total}',
           [
-            if (w.red > 0) '${w.red} en riesgo',
-            if (w.pending > 0) '${w.pending} sin responder',
-          ].join(' · ').ifEmpty('Todos respondieron'),
+            if (w.red > 0) 'ic.enRiesgo'.trParams({'n': '${w.red}'}),
+            if (w.pending > 0) 'ic.sinResponderN'.trParams({'n': '${w.pending}'}),
+          ].join(' · ').ifEmpty('ic.todosRespondieron'.tr),
           tone: w.red > 0 || w.pending > 0 ? -1 : 1,
           spark: dash.wellnessSpark(7),
         ),
       CoachKpi(
         Icons.task_alt_rounded,
         AppColors.success,
-        'Cumplimiento · 8 semanas',
+        'ic.cumplimiento8'.tr,
         compliance == null ? '—' : '${f0(compliance)} %',
         compDiff == null
-            ? (k == null ? 'Sesiones terminadas' : '${k.sessionsDone} terminadas · ${k.sessionsMissed} perdidas')
-            : '${compDiff >= 0 ? '▲' : '▼'} ${f0(compDiff.abs())} pts vs período anterior',
+            ? (k == null
+                ? 'ic.sesionesTerminadas'.tr
+                : 'ic.terminadasPerdidas'.trParams({'n': '${k.sessionsDone}', 'm': '${k.sessionsMissed}'}))
+            : 'ic.ptsVsAnterior'.trParams({'cambio': '${compDiff >= 0 ? '▲' : '▼'} ${f0(compDiff.abs())}'}),
         tone: compDiff == null || compDiff.abs() < 1 ? 0 : (compDiff > 0 ? 1 : -1),
         spark: [
           for (final b in buckets)
@@ -404,21 +407,21 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
       CoachKpi(
         Icons.bolt_rounded,
         AppColors.primary,
-        'Carga semanal / atleta',
+        'ic.cargaSemanal'.tr,
         k?.weeklyLoad == null ? '—' : f0(k!.weeklyLoad!),
-        'UA · RPE × minutos',
+        'ic.cargaUnidad'.tr,
         spark: [for (final b in buckets) if (b.loadPerAthlete != null) b.loadPerAthlete!],
       ),
       CoachKpi(
         Icons.insights_rounded,
         AppColors.chart3,
-        'Rendimiento medio',
+        'tablero.kpiRendimientoMedio'.tr,
         perf.overall == null ? '—' : '${perf.overall!.toStringAsFixed(1).replaceAll('.', ',')} %',
         [
           if (perf.strengthAverage != null) 'F ${f0(perf.strengthAverage!)}',
           if (perf.directionAverage != null) 'D ${f0(perf.directionAverage!)}',
           if (perf.saremasAverage != null) 'S+ ${f0(perf.saremasAverage!)}',
-        ].join(' · ').ifEmpty('Última evaluación de cada uno'),
+        ].join(' · ').ifEmpty('ic.ultimaEvaluacion'.tr),
         spark: [
           for (final m in o?.months ?? const <OverviewMonth>[])
             if ([m.strength, m.direction, m.saremas].any((v) => v != null))
@@ -429,20 +432,22 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
       CoachKpi(
         Icons.event_available_rounded,
         AppColors.warning,
-        'Sesiones de la semana',
+        'ic.sesionesSemana'.tr,
         '${h.weekSessionsCompleted}/${h.weekSessionsPlanned}',
-        h.weekSessionsPlanned == 0 ? 'Sin sesiones programadas' : (pending > 0 ? '$pending por hacer' : 'Semana completa'),
+        h.weekSessionsPlanned == 0
+            ? 'ic.sinSesionesProgramadas'.tr
+            : (pending > 0 ? 'ic.porHacer'.trParams({'n': '$pending'}) : 'ic.semanaCompleta'.tr),
         tone: h.weekSessionsPlanned > 0 && pending == 0 ? 1 : 0,
         spark: [for (final b in buckets) b.sessionsDone.toDouble()],
       ),
       CoachKpi(
         Icons.assignment_turned_in_outlined,
         AppColors.primary,
-        'Evaluaciones · 30 días',
+        'ic.evaluaciones30'.tr,
         '${e.last30Days}',
         e.previous30Days == 0 && e.last30Days == 0
-            ? 'Sin evaluaciones recientes'
-            : '${evalDiff >= 0 ? '▲' : '▼'} ${evalDiff.abs()} vs mes anterior',
+            ? 'ic.sinEvalRecientes'.tr
+            : 'ic.vsMesAnterior'.trParams({'cambio': '${evalDiff >= 0 ? '▲' : '▼'} ${evalDiff.abs()}'}),
         tone: evalDiff == 0 ? 0 : (evalDiff > 0 ? 1 : -1),
         spark: [
           for (final m in o?.months ?? const <OverviewMonth>[])
@@ -459,18 +464,18 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         MacroSectionTitle(
-          title: 'Planificación en curso',
+          title: 'ic.planificacion'.tr,
           icon: Icons.calendar_month_outlined,
           subtitle: h.macrocycles.isEmpty
-              ? 'Sin macrociclos activos'
-              : '${h.macrocycles.length} ${h.macrocycles.length == 1 ? 'macrociclo activo' : 'macrociclos activos'}',
+              ? 'ic.sinMacros'.tr
+              : (h.macrocycles.length == 1 ? 'ic.macros1' : 'ic.macrosN').trParams({'n': '${h.macrocycles.length}'}),
           trailing: TextButton(
             onPressed: () => Navigator.of(context).pushNamed(AppRoutes.macrocycles),
-            child: const Text('Ver todos'),
+            child: Text('tablero.verTodos'.tr),
           ),
         ),
         if (h.macrocycles.isEmpty)
-          _emptyCard(Icons.event_note_outlined, 'Crea un macrociclo para planificar la temporada de tus deportistas.')
+          _emptyCard(Icons.event_note_outlined, 'ic.creaMacro'.tr)
         else
           MacroCard(
             padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s8),
@@ -499,7 +504,7 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.body)),
             ),
-            Text('Semana ${m.currentWeek}/${m.totalWeeks}',
+            Text('ic.semanaDe'.trParams({'n': '${m.currentWeek}', 'm': '${m.totalWeeks}'}),
                 style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w600, color: AppColors.primary)),
           ]),
           const SizedBox(height: AppSpace.s2),
@@ -533,12 +538,12 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         MacroSectionTitle(
-          title: 'Próximos eventos',
+          title: 'ic.proximosEventos'.tr,
           icon: Icons.emoji_events_outlined,
-          subtitle: h.events.isEmpty ? 'Nada en los próximos 4 meses' : 'Competencias y concentraciones',
+          subtitle: h.events.isEmpty ? 'ic.nadaProximos'.tr : 'ic.competenciasConcentraciones'.tr,
         ),
         if (h.events.isEmpty)
-          _emptyCard(Icons.event_busy_outlined, 'Agrega competencias a los macrociclos para verlas aquí.')
+          _emptyCard(Icons.event_busy_outlined, 'ic.agregaCompetencias'.tr)
         else
           MacroCard(
             padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s8),
@@ -582,7 +587,7 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
                 [
                   if ((e.location ?? '').isNotEmpty) e.location!,
                   if (e.athletes.isNotEmpty)
-                    e.athletes.length == 1 ? e.athletes.first : '${e.athletes.length} deportistas',
+                    e.athletes.length == 1 ? e.athletes.first : 'ic.deportistasN'.trParams({'n': '${e.athletes.length}'}),
                 ].join(' · ').ifEmpty(_typeLabel(e.type)),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -591,7 +596,9 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
             ]),
           ),
           MacroTag(
-            label: e.daysLeft == 0 ? 'Hoy' : (e.daysLeft == 1 ? 'Mañana' : 'En ${e.daysLeft} días'),
+            label: e.daysLeft == 0
+                ? 'tablero.hoy'.tr
+                : (e.daysLeft == 1 ? 'tablero.manana'.tr : 'tablero.enDias'.trParams({'n': '${e.daysLeft}'})),
             color: e.daysLeft <= 14 ? AppColors.warning : AppColors.primary,
           ),
         ],
@@ -607,13 +614,13 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         MacroSectionTitle(
-          title: 'Evaluaciones',
+          title: 'menu.evaluaciones'.tr,
           icon: Icons.assignment_outlined,
-          subtitle: '${e.total} terminadas en total',
-          trailing: TextButton(onPressed: widget.onOpenEvaluations, child: const Text('Ir a evaluaciones')),
+          subtitle: 'ic.terminadasTotal'.trParams({'n': '${e.total}'}),
+          trailing: TextButton(onPressed: widget.onOpenEvaluations, child: Text('ic.irEvaluaciones'.tr)),
         ),
         if (e.active.isEmpty && e.recent.isEmpty)
-          _emptyCard(Icons.assignment_add, 'Aún no hay evaluaciones del equipo. Empieza con una de fuerza, dirección o SAREMAS+.')
+          _emptyCard(Icons.assignment_add, 'ic.sinEvaluacionesEquipo'.tr)
         else
           MacroCard(
             padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s8),
@@ -652,11 +659,11 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
                   Text(a.description.isEmpty ? _kindLabel(a.kind) : a.description,
                       maxLines: 1, overflow: TextOverflow.ellipsis,
                       style: const TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.body)),
-                  Text('${_kindLabel(a.kind)} · ${a.athletes} ${a.athletes == 1 ? 'deportista' : 'deportistas'}',
+                  Text('${_kindLabel(a.kind)} · ${(a.athletes == 1 ? 'ic.deportistas1' : 'ic.deportistasN').trParams({'n': '${a.athletes}'})}',
                       style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
                 ]),
               ),
-              MacroTag(label: 'En curso', color: AppColors.inProgress, icon: Icons.timelapse_rounded),
+              MacroTag(label: 'ic.enCurso'.tr, color: AppColors.inProgress, icon: Icons.timelapse_rounded),
             ]),
             const SizedBox(height: AppSpace.s8),
             Row(children: [
@@ -672,7 +679,7 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
                 ),
               ),
               const SizedBox(width: AppSpace.s8),
-              Text('${a.throwsDone}/${a.totalThrows} lanz.',
+              Text('ic.lanzCorto'.trParams({'n': '${a.throwsDone}', 'm': '${a.totalThrows}'}),
                   style: const TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w600)),
             ]),
           ],
@@ -694,7 +701,7 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
                 style: const TextStyle(fontWeight: FontWeight.w600, fontSize: AppType.bodySm)),
             Text(
               '${_kindLabel(r.kind)} · ${r.date == null ? '' : MacroStyle.date(r.date!.toLocal())} · '
-              '${r.athletes} ${r.athletes == 1 ? 'deportista' : 'deportistas'}',
+              '${(r.athletes == 1 ? 'ic.deportistas1' : 'ic.deportistasN').trParams({'n': '${r.athletes}'})}',
               style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
             ),
           ]),
@@ -703,7 +710,7 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
           Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
             Text('${r.average!.toStringAsFixed(1)}%',
                 style: TextStyle(fontSize: AppType.body, fontWeight: FontWeight.bold, color: _kindColor(r.kind))),
-            Text('promedio', style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
+            Text('ic.promedio'.tr, style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
           ]),
       ]),
     );
@@ -755,22 +762,17 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
         ),
       );
 
-  static const _months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
-  static const _weekdays = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
 
-  static String _month(int m) => _months[m - 1].toUpperCase();
-  static String _weekday(DateTime d) {
-    final w = _weekdays[d.weekday - 1];
-    return '${w[0].toUpperCase()}${w.substring(1)} ${d.day} de ${_months[d.month - 1]}';
-  }
+  static String _month(int m) => mesCorto(m).toUpperCase();
+  static String _weekday(DateTime d) => diaYFecha(d);
 
   static String _typeLabel(String type) => switch (type.toLowerCase()) {
-        'competencia' => 'Competencia',
-        'concentracion' || 'concentración' => 'Concentración',
+        'competencia' => 'ic.tipoCompetencia'.tr,
+        'concentracion' || 'concentración' => 'ic.tipoConcentracion'.tr,
         'campus' => 'Campus',
-        'evaluacion' || 'evaluación' => 'Evaluación',
-        'descanso' => 'Descanso',
-        _ => 'Evento',
+        'evaluacion' || 'evaluación' => 'tablero.evaluacion'.tr,
+        'descanso' => 'ih.diaDescanso'.tr,
+        _ => 'ic.tipoEvento'.tr,
       };
 }
 

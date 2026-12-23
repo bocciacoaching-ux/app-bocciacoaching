@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_dimens.dart';
@@ -64,7 +65,7 @@ class _SetupProgressCardState extends State<SetupProgressCard> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(children: [
-          Text('Tu perfil',
+          Text('nu.tuPerfil'.tr,
               style: TextStyle(fontSize: AppType.titleSm, fontWeight: FontWeight.w600, height: 20 / 18, color: AppColors.textStrong)),
           const SizedBox(width: AppSpace.s8),
           const Spacer(),
@@ -73,8 +74,8 @@ class _SetupProgressCardState extends State<SetupProgressCard> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s4),
               decoration: BoxDecoration(color: chipBg, borderRadius: BorderRadius.circular(AppRadius.xl)),
-              child: Text('$done de $total pasos',
-                  semanticsLabel: '$done de $total pasos completados',
+              child: Text('nu.pasos'.trParams({'n': '$done', 'm': '$total'}),
+                  semanticsLabel: 'nu.pasosCompletados'.trParams({'n': '$done', 'm': '$total'}),
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w600, height: 20 / 14, color: chipText)),
             ),
@@ -114,7 +115,7 @@ class _SetupProgressCardState extends State<SetupProgressCard> {
               Semantics(
                 button: true,
                 expanded: _open,
-                hint: _open ? 'Ocultar los pasos' : 'Ver los pasos',
+                hint: _open ? 'nu.ocultarPasos'.tr : 'nu.verPasos'.tr,
                 child: InkWell(
                   onTap: () => setState(() => _open = !_open),
                   borderRadius: BorderRadius.circular(AppRadius.sm),
@@ -174,10 +175,10 @@ class _SetupProgressCardState extends State<SetupProgressCard> {
           )),
       Text(step.subtitle, style: TextStyle(fontSize: AppType.body, height: 20 / 14, color: AppColors.textPrimary)),
     ]);
-    final start = AppButton.primary(size: AppButtonSize.sm, onPressed: onTap, child: const Text('Empezar'));
+    final start = AppButton.primary(size: AppButtonSize.sm, onPressed: onTap, child: Text('nu.empezar'.tr));
 
     return Semantics(
-      label: step.completed ? 'Paso completado' : (highlight ? 'Siguiente paso' : 'Paso pendiente'),
+      label: step.completed ? 'nu.pasoCompletado'.tr : (highlight ? 'nu.pasoSiguiente'.tr : 'nu.pasoPendiente'.tr),
       child: Padding(
         padding: EdgeInsets.symmetric(vertical: highlight ? AppSpace.s4 : 0),
         child: Material(
@@ -226,10 +227,10 @@ class _SetupProgressCardState extends State<SetupProgressCard> {
           const SizedBox(height: AppSpace.s8),
           _tile(Icons.check_circle_rounded, done: true),
           const SizedBox(height: AppSpace.s16),
-          Text('¡Felicitaciones! Tu perfil está completo.',
+          Text('nu.felicitaciones'.tr,
               style: TextStyle(fontSize: AppType.titleSm, fontWeight: FontWeight.w600, height: 20 / 18, color: AppColors.textStrong)),
           const SizedBox(height: AppSpace.s4),
-          Text('Completa tus evaluaciones semanales para mejorar tu rendimiento.',
+          Text('nu.felicitacionesSub'.tr,
               style: TextStyle(fontSize: AppType.bodyLg, height: 24 / 16, color: AppColors.textPrimary)),
           const SizedBox(height: AppSpace.s24),
           Row(children: [
@@ -237,7 +238,7 @@ class _SetupProgressCardState extends State<SetupProgressCard> {
               child: AppButton.secondary(
                 size: AppButtonSize.sm,
                 onPressed: widget.onClose,
-                child: const Text('Cerrar'),
+                child: Text('comun.cerrar'.tr),
               ),
             ),
             const SizedBox(width: AppSpace.s16),
@@ -245,7 +246,7 @@ class _SetupProgressCardState extends State<SetupProgressCard> {
               child: AppButton.primary(
                 size: AppButtonSize.sm,
                 onPressed: widget.onGoToEvaluations,
-                child: const Text('Ir a evaluaciones'),
+                child: Text('ic.irEvaluaciones'.tr),
               ),
             ),
           ]),

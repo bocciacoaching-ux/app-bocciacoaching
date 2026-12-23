@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 import '../../core/offline/offline_outbox.dart';
 import '../../core/theme/app_colors.dart';
@@ -22,12 +23,8 @@ class PendingSyncBanner extends StatelessWidget {
         final hasFailed = failed.isNotEmpty;
         final color = hasFailed ? AppColors.error : AppColors.warning;
         final text = hasFailed && pending.isEmpty
-            ? (failed.length == 1
-                ? 'El servidor rechazó 1 evaluación guardada en el teléfono.'
-                : 'El servidor rechazó ${failed.length} evaluaciones guardadas en el teléfono.')
-            : (pending.length == 1
-                ? '1 evaluación guardada en el teléfono, pendiente de enviarse.'
-                : '${pending.length} evaluaciones guardadas en el teléfono, pendientes de enviarse.');
+            ? (failed.length == 1 ? 'ps.rechazada1'.tr : 'ps.rechazadasN'.trParams({'n': '${failed.length}'}))
+            : (pending.length == 1 ? 'ps.pendiente1'.tr : 'ps.pendientesN'.trParams({'n': '${pending.length}'}));
         return Padding(
           padding: const EdgeInsets.only(bottom: AppSpace.s12),
           child: Material(
@@ -51,10 +48,10 @@ class PendingSyncBanner extends StatelessWidget {
                   if (pending.isNotEmpty)
                     TextButton(
                       onPressed: outbox.syncing ? null : () => outbox.sync(),
-                      child: const Text('Sincronizar'),
+                      child: Text('ps.sincronizar'.tr),
                     )
                   else
-                    TextButton(onPressed: () => _showDetail(context), child: const Text('Ver')),
+                    TextButton(onPressed: () => _showDetail(context), child: Text('tablero.ver'.tr)),
                 ]),
               ),
             ),
@@ -84,15 +81,15 @@ class _PendingSyncDialog extends StatelessWidget {
         final pending = outbox.pendingGroups;
         final failed = outbox.failedGroups;
         return AlertDialog(
-          title: const Text('Guardado en el teléfono'),
+          title: Text('ps.titulo'.tr),
           content: SizedBox(
             width: 420,
             child: SingleChildScrollView(
               child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 if (pending.isEmpty && failed.isEmpty)
-                  const Text('Todo se envió. No queda nada pendiente.'),
+                  Text('ps.todoEnviado'.tr),
                 if (pending.isNotEmpty) ...[
-                  Text('Se enviarán solos al volver la conexión, o con «Sincronizar ahora».',
+                  Text('ps.seEnviaran'.tr,
                       style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary)),
                   const SizedBox(height: AppSpace.s8),
                   for (final g in pending)
@@ -101,12 +98,12 @@ class _PendingSyncDialog extends StatelessWidget {
                       dense: true,
                       leading: Icon(Icons.schedule_rounded, color: AppColors.warning),
                       title: Text(g.label),
-                      subtitle: Text('${g.operations} ${g.operations == 1 ? 'registro' : 'registros'}'),
+                      subtitle: Text((g.operations == 1 ? 'ps.registro1' : 'ps.registrosN').trParams({'n': '${g.operations}'})),
                     ),
                 ],
                 if (failed.isNotEmpty) ...[
                   const SizedBox(height: AppSpace.s8),
-                  Text('Rechazadas por el servidor (no se volverán a intentar):',
+                  Text('ps.rechazadasTitulo'.tr,
                       style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary)),
                   const SizedBox(height: AppSpace.s4),
                   for (final f in failed)
@@ -118,7 +115,7 @@ class _PendingSyncDialog extends StatelessWidget {
                       subtitle: Text(f.message),
                       trailing: TextButton(
                         onPressed: () => OfflineOutbox.instance.discardGroup(f.groupId),
-                        child: const Text('Descartar'),
+                        child: Text('ps.descartar'.tr),
                       ),
                     ),
                 ],
@@ -126,11 +123,11 @@ class _PendingSyncDialog extends StatelessWidget {
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cerrar')),
+            TextButton(onPressed: () => Navigator.pop(context), child: Text('comun.cerrar'.tr)),
             if (pending.isNotEmpty)
               FilledButton(
                 onPressed: outbox.syncing ? null : () => outbox.sync(),
-                child: Text(outbox.syncing ? 'Sincronizando…' : 'Sincronizar ahora'),
+                child: Text(outbox.syncing ? 'ps.sincronizando'.tr : 'ps.sincronizarAhora'.tr),
               ),
           ],
         );
