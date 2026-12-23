@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -30,8 +31,8 @@ class ProfilePhotoService {
 
   Future<ProfilePhotoResult> upload(Uint8List bytes, {String? mimeType}) async {
     if (bytes.length > maxBytes) {
-      return const ProfilePhotoResult(
-          success: false, message: 'La imagen supera el máximo de 2 MB.');
+      return ProfilePhotoResult(
+          success: false, message: 'profilePhoto.imagenSuperaMaximo2'.tr);
     }
     try {
       final mime = mimeType ?? 'image/jpeg';
@@ -54,12 +55,12 @@ class ProfilePhotoService {
       return ProfilePhotoResult(
         success: false,
         message: body['message']?.toString() ??
-            'No se pudo actualizar la foto de perfil.',
+            'profile.noPudoActualizarFoto'.tr,
       );
     } catch (_) {
-      return const ProfilePhotoResult(
+      return ProfilePhotoResult(
           success: false,
-          message: 'No se pudo actualizar la foto. Revisa tu conexión.');
+          message: 'profilePhoto.noPudoActualizarFoto'.tr);
     }
   }
 
@@ -73,12 +74,12 @@ class ProfilePhotoService {
       return ProfilePhotoResult(
         success: false,
         message:
-            body['message']?.toString() ?? 'No se pudo quitar la foto de perfil.',
+            body['message']?.toString() ?? 'profilePhoto.noPudoQuitarFoto'.tr,
       );
     } catch (_) {
-      return const ProfilePhotoResult(
+      return ProfilePhotoResult(
           success: false,
-          message: 'No se pudo quitar la foto. Revisa tu conexión.');
+          message: 'profilePhoto.noPudoQuitarFoto2'.tr);
     }
   }
 

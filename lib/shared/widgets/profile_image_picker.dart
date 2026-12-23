@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -28,8 +29,8 @@ abstract final class ProfileImagePicker {
   static Future<ProfilePhotoChoice?> pickOrRemove(
     BuildContext context, {
     bool canRemove = false,
-    String title = 'Foto de perfil',
-    String removeSubtitle = 'Volver a mostrar tus iniciales',
+    String? title,
+    String? removeSubtitle,
     bool frontCamera = true,
   }) async {
     final action = await showAppModal<_SheetAction>(
@@ -38,8 +39,8 @@ abstract final class ProfileImagePicker {
       isScrollControlled: false,
       builder: (ctx) => _SourcePickerSheet(
         canRemove: canRemove,
-        title: title,
-        removeSubtitle: removeSubtitle,
+        title: title ?? 'profileImagePicker.fotoPerfil'.tr,
+        removeSubtitle: removeSubtitle ?? 'profileImagePicker.volverIniciales'.tr,
       ),
     );
 
@@ -70,7 +71,7 @@ abstract final class ProfileImagePicker {
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          AppNotice.snackBar('No se pudo acceder a la imagen: $e', type: NoticeType.error),
+          AppNotice.snackBar('profileImagePicker.noPudoAccederImagen'.trParams({'a': '$e'}), type: NoticeType.error),
         );
       }
       return null;
@@ -100,8 +101,8 @@ class _SourcePickerSheet extends StatelessWidget {
   final String removeSubtitle;
   const _SourcePickerSheet({
     this.canRemove = false,
-    this.title = 'Foto de perfil',
-    this.removeSubtitle = 'Volver a mostrar tus iniciales',
+    required this.title,
+    required this.removeSubtitle,
   });
 
   @override
@@ -134,7 +135,7 @@ class _SourcePickerSheet extends StatelessWidget {
               ),
               const SizedBox(height: AppSpace.s4),
               Text(
-                'Selecciona el origen de la imagen',
+                'profileImagePicker.seleccionaOrigenImagen'.tr,
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: AppType.label,
@@ -144,22 +145,22 @@ class _SourcePickerSheet extends StatelessWidget {
               const SizedBox(height: AppSpace.s20),
               _SourceOption(
                 icon: Icons.photo_camera_rounded,
-                title: 'Tomar foto',
-                subtitle: 'Usa la cámara del dispositivo',
+                title: 'profileImagePicker.tomarFoto'.tr,
+                subtitle: 'profileImagePicker.usaCamaraDispositivo'.tr,
                 onTap: () => Navigator.of(context).pop(_SheetAction.camera),
               ),
               const SizedBox(height: AppSpace.s8),
               _SourceOption(
                 icon: Icons.photo_library_rounded,
-                title: 'Elegir de la galería',
-                subtitle: 'Selecciona una foto existente',
+                title: 'profileImagePicker.elegirGaleria'.tr,
+                subtitle: 'profileImagePicker.seleccionaFotoExistente'.tr,
                 onTap: () => Navigator.of(context).pop(_SheetAction.gallery),
               ),
               if (canRemove) ...[
                 const SizedBox(height: AppSpace.s8),
                 _SourceOption(
                   icon: Icons.delete_outline_rounded,
-                  title: 'Quitar foto actual',
+                  title: 'profileImagePicker.quitarFotoActual'.tr,
                   subtitle: removeSubtitle,
                   danger: true,
                   onTap: () => Navigator.of(context).pop(_SheetAction.remove),
@@ -172,8 +173,8 @@ class _SourcePickerSheet extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(vertical: AppSpace.s12),
                   foregroundColor: AppColors.textSecondary,
                 ),
-                child: const Text(
-                  'Cancelar',
+                child: Text(
+                  'comun.cancelar'.tr,
                   style: TextStyle(fontWeight: FontWeight.w600),
                 ),
               ),

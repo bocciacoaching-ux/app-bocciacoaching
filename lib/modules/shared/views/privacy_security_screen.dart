@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/app_dialog.dart';
@@ -31,22 +32,22 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
 
   // ── Estado de sesiones ──
   final List<_SessionItem> _activeSessions = [
-    const _SessionItem(
+    _SessionItem(
       device: 'iPhone 15 Pro · iOS 17',
-      location: 'Ciudad de México, MX',
+      location: 'privacySecurity.ciudadMexicoMx'.tr,
       lastActive: 'Activa ahora',
       isCurrent: true,
     ),
-    const _SessionItem(
+    _SessionItem(
       device: 'MacBook Pro · macOS 14',
-      location: 'Ciudad de México, MX',
+      location: 'privacySecurity.ciudadMexicoMx'.tr,
       lastActive: 'Hace 2 horas',
       isCurrent: false,
     ),
-    const _SessionItem(
+    _SessionItem(
       device: 'iPad Air · iPadOS 17',
       location: 'Guadalajara, MX',
-      lastActive: 'Hace 3 días',
+      lastActive: 'privacySecurity.hace3Dias'.tr,
       isCurrent: false,
     ),
   ];
@@ -82,13 +83,13 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
         elevation: AppElevation.none,
         scrolledUnderElevation: 1,
         shadowColor: AppColors.border,
-        leading: IconButton(tooltip: 'Volver',
+        leading: IconButton(tooltip: 'bn.volver'.tr,
           icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18),
           color: AppColors.textSecondary,
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
-          'Privacidad y seguridad',
+          'perfil.privacidad'.tr,
           style: TextStyle(
             color: AppColors.textPrimary,
             fontWeight: FontWeight.bold,
@@ -109,13 +110,13 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
               const SizedBox(height: AppSpace.s24),
 
               // ── Permisos del dispositivo ────────────────────────────
-              _sectionTitle('Permisos del dispositivo'),
+              _sectionTitle('privacySecurity.permisosDispositivo'.tr),
               const SizedBox(height: AppSpace.s12),
               _permissionToggle(
                 icon: Icons.location_on_outlined,
                 iconColor: AppColors.chart4,
-                title: 'Ubicación',
-                subtitle: 'Usada para registrar la sede de los entrenamientos',
+                title: 'editProfile.ubicacion'.tr,
+                subtitle: 'privacySecurity.usadaParaRegistrarSede'.tr,
                 value: _locationPermission,
                 onChanged: (v) => setState(() => _locationPermission = v),
               ),
@@ -123,24 +124,24 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
               _permissionToggle(
                 icon: Icons.camera_alt_outlined,
                 iconColor: AppColors.chart6,
-                title: 'Cámara',
-                subtitle: 'Necesaria para capturar fotos de perfil y ejercicios',
+                title: 'privacySecurity.camara'.tr,
+                subtitle: 'privacySecurity.necesariaParaCapturarFotos'.tr,
                 value: _cameraPermission,
                 onChanged: (v) => setState(() => _cameraPermission = v),
               ),
               const SizedBox(height: AppSpace.s24),
 
               // ── Recopilación de datos ───────────────────────────────
-              _sectionTitle('Recopilación de datos'),
+              _sectionTitle('privacySecurity.recopilacionDatos'.tr),
               const SizedBox(height: AppSpace.s4),
               _infoText(
-                  'Estos datos nos ayudan a mejorar la experiencia de la aplicación. No se comparten con terceros sin tu consentimiento.'),
+                  'privacySecurity.estosDatosNosAyudan'.tr),
               const SizedBox(height: AppSpace.s12),
               _permissionToggle(
                 icon: Icons.bar_chart_rounded,
                 iconColor: AppColors.chart2,
-                title: 'Análisis de uso',
-                subtitle: 'Estadísticas anónimas sobre cómo usas la app',
+                title: 'privacySecurity.analisisUso'.tr,
+                subtitle: 'privacySecurity.estadisticasAnonimasSobreComo'.tr,
                 value: _analyticsEnabled,
                 onChanged: (v) => setState(() => _analyticsEnabled = v),
               ),
@@ -148,8 +149,8 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
               _permissionToggle(
                 icon: Icons.bug_report_outlined,
                 iconColor: AppColors.error,
-                title: 'Reportes de errores',
-                subtitle: 'Envío automático de fallos para corregirlos',
+                title: 'privacySecurity.reportesErrores'.tr,
+                subtitle: 'privacySecurity.envioAutomaticoFallosPara'.tr,
                 value: _crashReportsEnabled,
                 onChanged: (v) => setState(() => _crashReportsEnabled = v),
               ),
@@ -157,19 +158,19 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
               _permissionToggle(
                 icon: Icons.mail_outline_rounded,
                 iconColor: AppColors.chart3,
-                title: 'Correos de marketing',
-                subtitle: 'Novedades, promociones y actualizaciones del plan',
+                title: 'privacySecurity.correosMarketing'.tr,
+                subtitle: 'privacySecurity.novedadesPromocionesActualizacio'.tr,
                 value: _marketingEmails,
                 onChanged: (v) => setState(() => _marketingEmails = v),
               ),
               const SizedBox(height: AppSpace.s24),
 
               // ── Comunidad ───────────────────────────────────────────
-              _sectionTitle('Comunidad'),
+              _sectionTitle('menu.comunidad'.tr),
               const SizedBox(height: AppSpace.s12),
               _legalItem(
                 icon: Icons.block_rounded,
-                title: 'Usuarios bloqueados',
+                title: 'privacySecurity.usuariosBloqueados'.tr,
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute(builder: (_) => const BlockedUsersScreen()),
                 ),
@@ -177,10 +178,10 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
               const SizedBox(height: AppSpace.s24),
 
               // ── Sesiones activas ────────────────────────────────────
-              _sectionTitle('Sesiones activas'),
+              _sectionTitle('privacySecurity.sesionesActivas'.tr),
               const SizedBox(height: AppSpace.s4),
               _infoText(
-                  'Revisa los dispositivos donde tienes sesión iniciada. Cierra las que no reconozcas.'),
+                  'privacySecurity.revisaDispositivosDondeTienes'.tr),
               const SizedBox(height: AppSpace.s12),
               ..._activeSessions.map((s) => Padding(
                     padding: const EdgeInsets.only(bottom: AppSpace.s8),
@@ -188,39 +189,39 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
                   )),
               const SizedBox(height: AppSpace.s4),
               _dangerButton(
-                label: 'Cerrar sesión en todos los dispositivos',
+                label: 'privacySecurity.cerrarSesionTodosDispositivos'.tr,
                 icon: Icons.logout_rounded,
                 onTap: () => _confirmCloseAllSessions(context),
               ),
               const SizedBox(height: AppSpace.s24),
 
               // ── Documentos legales ──────────────────────────────────
-              _sectionTitle('Documentos legales'),
+              _sectionTitle('privacySecurity.documentosLegales'.tr),
               const SizedBox(height: AppSpace.s12),
               _legalItem(
                 icon: Icons.description_outlined,
-                title: 'Política de privacidad',
+                title: 'privacySecurity.politicaPrivacidad'.tr,
                 onTap: () => _showComingSoon(context),
               ),
               const SizedBox(height: AppSpace.s8),
               _legalItem(
                 icon: Icons.gavel_rounded,
-                title: 'Términos y condiciones',
+                title: 'register.terminosCondiciones'.tr,
                 onTap: () => _showComingSoon(context),
               ),
               const SizedBox(height: AppSpace.s8),
               _legalItem(
                 icon: Icons.cookie_outlined,
-                title: 'Política de cookies',
+                title: 'privacySecurity.politicaCookies'.tr,
                 onTap: () => _showComingSoon(context),
               ),
               const SizedBox(height: AppSpace.s24),
 
               // ── Zona de peligro ─────────────────────────────────────
-              _sectionTitle('Zona de peligro'),
+              _sectionTitle('privacySecurity.zonaPeligro'.tr),
               const SizedBox(height: AppSpace.s12),
               _dangerButton(
-                label: 'Eliminar mi cuenta',
+                label: 'privacySecurity.eliminarMiCuenta'.tr,
                 icon: Icons.delete_forever_rounded,
                 onTap: () => _confirmDeleteAccount(context),
               ),
@@ -284,7 +285,7 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Tu cuenta está protegida',
+                  'privacySecurity.tuCuentaEstaProtegida'.tr,
                   style: TextStyle(
                     color: AppColors.white,
                     fontWeight: FontWeight.bold,
@@ -293,7 +294,7 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
                 ),
                 SizedBox(height: AppSpace.s4),
                 Text(
-                  'Última verificación de seguridad: hoy',
+                  'privacySecurity.ultimaVerificacionSeguridadHoy'.tr,
                   style: TextStyle(
                     color: AppColors.secondary,
                     fontSize: AppType.label,
@@ -433,7 +434,7 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
                             borderRadius: BorderRadius.circular(AppRadius.sm),
                           ),
                           child: Text(
-                            'Actual',
+                            'privacySecurity.actual'.tr,
                             style: TextStyle(
                               fontSize: AppType.caption,
                               color: AppColors.primary,
@@ -460,7 +461,7 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
                 icon: Icon(Icons.logout_rounded,
                     color: AppColors.error, size: 18),
                 onPressed: () => _confirmCloseSession(context, session),
-                tooltip: 'Cerrar sesión',
+                tooltip: 'nav.cerrarSesion'.tr,
               ),
           ],
         ),
@@ -555,16 +556,16 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
 
   void _showComingSoon(BuildContext context) {
     ScaffoldMessenger.of(context).showSnackBar(
-      AppNotice.snackBar('Próximamente disponible'),
+      AppNotice.snackBar('privacySecurity.proximamenteDisponible'.tr),
     );
   }
 
   void _confirmCloseSession(BuildContext ctx, _SessionItem session) async {
     final confirmed = await AppDialog.destructive(
       ctx,
-      title: 'Cerrar sesión remota',
-      message: '¿Deseas cerrar la sesión en "${session.device}"?',
-      confirmLabel: 'Cerrar sesión',
+      title: 'privacySecurity.cerrarSesionRemota'.tr,
+      message: 'privacySecurity.deseasCerrarSesion'.trParams({'a': '${session.device}'}),
+      confirmLabel: 'nav.cerrarSesion'.tr,
       icon: Icons.logout_rounded,
     );
     if (confirmed && mounted) {
@@ -577,10 +578,9 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
   void _confirmCloseAllSessions(BuildContext ctx) async {
     final confirmed = await AppDialog.destructive(
       ctx,
-      title: 'Cerrar todas las sesiones',
-      message: 'Se cerrará la sesión en todos tus dispositivos, incluido '
-          'este. Tendrás que volver a iniciar sesión.',
-      confirmLabel: 'Cerrar todas',
+      title: 'privacySecurity.cerrarTodasSesiones'.tr,
+      message: 'privacySecurity.cerraraSesionTodosTus'.tr,
+      confirmLabel: 'privacySecurity.cerrarTodas'.tr,
       icon: Icons.devices_rounded,
     );
     if (!confirmed || !mounted) return;
@@ -591,7 +591,7 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
     } else if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         AppNotice.snackBar(result['message'] as String? ??
-              'No se pudieron cerrar las sesiones.'),
+              'privacySecurity.noPudieronCerrarSesiones'.tr),
       );
     }
   }
@@ -601,22 +601,22 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
       context: ctx,
       builder: (dCtx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
-        title: Text('Eliminar cuenta',
+        title: Text('privacySecurity.eliminarCuenta'.tr,
             style: TextStyle(
                 fontWeight: FontWeight.bold, color: AppColors.error)),
-        content: const Text(
-            'Esta acción es irreversible. Todos tus datos, deportistas y evaluaciones serán eliminados permanentemente.'),
+        content: Text(
+            'privacySecurity.estaAccionEsIrreversible'.tr),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dCtx).pop(),
-            child: const Text('Cancelar'),
+            child: Text('comun.cancelar'.tr),
           ),
           TextButton(
             onPressed: () {
               Navigator.of(dCtx).pop();
               _showComingSoon(ctx);
             },
-            child: Text('Eliminar',
+            child: Text('privacySecurity.eliminar'.tr,
                 style: TextStyle(color: AppColors.error)),
           ),
         ],

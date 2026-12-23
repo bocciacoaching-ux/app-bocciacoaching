@@ -249,7 +249,7 @@ class _NotificationSettingsScreenState
                     child: ListTile(
                       leading: Icon(Icons.schedule_rounded, color: AppColors.primary),
                       title: Text('nf.horaBienestar'.tr),
-                      subtitle: Text('${_reminders!.wellnessHour.toString().padLeft(2, '0')}:00, hora de tu dispositivo'),
+                      subtitle: Text('notificationSettings.horaDispositivo'.trParams({'a': '${_reminders!.wellnessHour.toString().padLeft(2, '0')}:00'})),
                       trailing: const Icon(Icons.chevron_right_rounded),
                       onTap: _savingReminders
                           ? null

@@ -69,7 +69,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   final BiometricService _biometricService = BiometricService();
   bool _biometricAvailable = false;
   bool _biometricEnabled = false;
-  String _biometricLabel = 'Biometría';
+  String _biometricLabel = 'register.biometria'.tr;
 
   @override
   void initState() {
@@ -98,7 +98,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (value) {
       // Al activar, verificamos que el usuario puede autenticarse.
       final authenticated = await _biometricService.authenticate(
-        reason: 'Autentícate para activar el desbloqueo con $_biometricLabel',
+        reason: 'profile.autenticateParaActivarDesbloqueo'.trParams({'a': '$_biometricLabel'}),
       );
       if (!authenticated) return;
     }
@@ -128,10 +128,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
       };
 
   static String _roleDescription(String rolId) => switch (rolId) {
-        AppConstants.roleCoachId => 'Equipos, evaluaciones y planificación',
-        AppConstants.roleAthleteId => 'Tu calendario, bienestar y estadísticas',
-        AppConstants.roleEntityId => 'Miembros, equipos y rendimiento de tu entidad',
-        _ => 'Rol asignado a tu cuenta',
+        AppConstants.roleCoachId => 'profile.equiposEvaluacionesPlanificacion'.tr,
+        AppConstants.roleAthleteId => 'profile.tuCalendarioBienestarEstadistica'.tr,
+        AppConstants.roleEntityId => 'profile.miembrosEquiposRendimientoTu'.tr,
+        _ => 'profile.rolAsignadoTuCuenta'.tr,
       };
 
   static IconData _roleIcon(String rolId) => switch (rolId) {
@@ -171,7 +171,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         title: Text('perfil.titulo'.tr,
             style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: AppType.titleSm)),
         leading: Navigator.of(context).canPop()
-            ? IconButton(tooltip: 'Volver',
+            ? IconButton(tooltip: 'bn.volver'.tr,
                 icon: Icon(Icons.arrow_back_ios_new_rounded, size: 18, color: AppColors.textSecondary),
                 onPressed: () => Navigator.of(context).pop(),
               )
@@ -217,7 +217,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 _Tile(
                   icon: Icons.edit_outlined,
                   title: 'perfil.editarInfo'.tr,
-                  subtitle: 'Nombre, documento, contacto, tallas${isAthlete ? ' y categoría' : ''}',
+                  subtitle: isAthlete ? 'profile.datosAtleta'.tr : 'profile.datosCoach'.tr,
                   onTap: _openEditProfile,
                 ),
                 if (isAthlete)
@@ -258,10 +258,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                 _Tile(
                   icon: Icons.handshake_outlined,
-                  title: isAthlete ? 'Mi información compartida' : 'Compartido conmigo',
+                  title: isAthlete ? 'profile.miInformacionCompartida'.tr : 'menu.compartidoConmigo'.tr,
                   subtitle: isAthlete
-                      ? 'Aprueba o quita lo que ven entrenadores de otros equipos'
-                      : 'Atletas de otros equipos que te compartieron su información',
+                      ? 'profile.apruebaQuitaLoVen'.tr
+                      : 'profile.atletasOtrosEquiposTe'.tr,
                   onTap: () => Navigator.of(context).push(MaterialPageRoute(
                       builder: (_) => isAthlete ? MySharedInfoScreen() : SharedWithMeScreen())),
                 ),
@@ -285,8 +285,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     icon: Icons.sports_baseball_outlined,
                     title: 'menu.misBoccias'.tr,
                     subtitle: (session?.categories ?? []).any((c) => c.toUpperCase().contains('BC3'))
-                        ? 'Tus bolas, su calibración en la rampa y el PDF para competir'
-                        : 'Marca, dureza y peso de tus bolas y tu rendimiento con cada cambio',
+                        ? 'profile.tusBolasSuCalibracion'.tr
+                        : 'profile.marcaDurezaPesoTus'.tr,
                     onTap: () => Get.toNamed(AppRoutes.bocciaBalls),
                   ),
                 _Tile(
@@ -391,7 +391,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
               SizedBox(height: AppSpace.s16),
               Center(
-                child: Text('Boccia Coaching · v${AppConstants.appVersion}',
+                child: Text('profile.bocciaCoachingV'.trParams({'a': '${AppConstants.appVersion}'}),
                     style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
               ),
             ];
@@ -458,7 +458,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      fullName.isEmpty ? 'Usuario' : fullName,
+                      fullName.isEmpty ? 'nav.usuario'.tr : fullName,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -496,14 +496,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     _HeaderChip(
                       icon: Icons.emoji_events_outlined,
                       label: (session?.isAthlete ?? false)
-                          ? 'Categoría $category'
+                          ? 'profile.categoria'.trParams({'a': '$category'})
                           : '${session!.categories.length == 1 ? 'Categoría' : 'Categorías'} ${session.categories.join(' · ')}',
                     ),
-                  if (session?.age case final a?) _HeaderChip(icon: Icons.cake_outlined, label: '$a años'),
+                  if (session?.age case final a?) _HeaderChip(icon: Icons.cake_outlined, label: 'profile.anos'.trParams({'a': '$a'})),
                   if (session?.yearsInSport case final y?)
                     _HeaderChip(
                       icon: Icons.flag_outlined,
-                      label: y == 0 ? 'Nuevo en la boccia' : '$y ${y == 1 ? 'año' : 'años'} en la boccia',
+                      label: y == 0 ? 'profile.nuevoBoccia'.tr : (y == 1 ? 'profile.unAnoBoccia'.tr : 'profile.anosBoccia'.trParams({'a': '$y'})),
                     ),
                   if ((session?.club ?? '').isNotEmpty) _HeaderChip(icon: Icons.shield_outlined, label: session!.club!),
                   if (since != null) _HeaderChip(icon: Icons.calendar_today_outlined, label: since),
@@ -524,7 +524,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
               SizedBox(width: AppSpace.s8),
               IconButton.filled(
-                tooltip: 'Cambiar foto',
+                tooltip: 'profile.cambiarFoto'.tr,
                 onPressed: _uploadingPhoto ? null : _onQuickPhotoTap,
                 style: IconButton.styleFrom(
                   backgroundColor: AppColors.onColorOverlay,
@@ -591,18 +591,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      plan?.name ?? (features.loaded ? 'Sin plan' : 'Cargando…'),
+                      plan?.name ?? (features.loaded ? 'profile.sinPlan'.tr : 'Cargando…'),
                       style: TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.body),
                     ),
                     SizedBox(height: AppSpace.s2),
                     Text(
-                      features.loaded ? features.planValidityLabel : 'Consultando tu plan…',
+                      features.loaded ? features.planValidityLabel : 'profile.consultandoTuPlan'.tr,
                       style: TextStyle(color: AppColors.textSecondary, fontSize: AppType.label),
                     ),
                   ],
                 ),
               ),
-              Text('Ver detalle',
+              Text('profile.verDetalle'.tr,
                   style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600, fontSize: AppType.label)),
               Icon(Icons.chevron_right_rounded, color: AppColors.primary),
             ],
@@ -610,10 +610,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
           if (features.loaded && roleFeatures.isNotEmpty) ...[
             SizedBox(height: AppSpace.s12),
             Row(children: [
-              Text('Funcionalidades incluidas',
+              Text('profile.funcionalidadesIncluidas'.tr,
                   style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
               const Spacer(),
-              Text('$enabled de ${roleFeatures.length}',
+              Text('profile.de'.trParams({'a': '$enabled', 'b': '${roleFeatures.length}'}),
                   style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.bold)),
             ]),
             SizedBox(height: AppSpace.s6),
@@ -663,11 +663,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
           ),
           if (isActive)
-            _Pill(label: 'Activo', color: AppColors.primary)
+            _Pill(label: 'profile.activo'.tr, color: AppColors.primary)
           else if (_switchingRole)
             SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
           else if (enabled)
-            Text('Cambiar',
+            Text('comun.cambiar'.tr,
                 style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600, fontSize: AppType.bodySm)),
         ],
       ),
@@ -679,10 +679,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final label = _roleLabel(rolId);
     final confirmed = await AppDialog.confirm(
       context,
-      title: 'Cambiar a $label',
-      message: 'Verás la app como ${label.toLowerCase()}. Puedes volver a '
-          'cambiar cuando quieras desde tu perfil.',
-      confirmLabel: 'Cambiar',
+      title: 'profile.cambiar'.trParams({'a': '$label'}),
+      message: 'profile.verasAppComoPuedes'.trParams({'a': '${label.toLowerCase()}'}),
+      confirmLabel: 'comun.cambiar'.tr,
       icon: Icons.swap_horiz_rounded,
     );
     if (!confirmed || !mounted) return;
@@ -701,7 +700,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (!mounted) return;
     setState(() => _switchingRole = false);
     if (!changed) {
-      AppMessenger.show('No se pudo cambiar de rol. Inténtalo de nuevo.', isError: true);
+      AppMessenger.show('profile.noPudoCambiarRol'.tr, isError: true);
       return;
     }
     teams.clear();
@@ -710,7 +709,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     trainingSessions.clear();
     wellness.clear();
 
-    AppMessenger.showAfterFrame('Ahora usas la app como ${label.toLowerCase()}');
+    AppMessenger.showAfterFrame('profile.ahoraUsasAppComo'.trParams({'a': '${label.toLowerCase()}'}));
     NavigationHelper.restartAtDashboard(context);
   }
 
@@ -727,7 +726,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           GestureDetector(
             onTap: _uploadingPhoto ? null : _onQuickPhotoTap,
             child: Tooltip(
-              message: 'Cambiar foto de perfil',
+              message: 'profile.cambiarFotoPerfil'.tr,
               child: Container(
                 width: 84,
                 height: 84,
@@ -766,7 +765,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           padding: EdgeInsets.all(AppSpace.s6),
                           child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.headerGradientTop),
                         )
-                      : Icon(Icons.photo_camera_rounded, size: 16, color: AppColors.primaryStrong, semanticLabel: 'Cambiar foto de perfil'),
+                      : Icon(Icons.photo_camera_rounded, size: 16, color: AppColors.primaryStrong, semanticLabel: 'profile.cambiarFotoPerfil'.tr),
                 ),
               ),
             ),
@@ -792,9 +791,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (choice.remove) {
       final confirmed = await AppDialog.destructive(
         context,
-        title: 'Quitar foto de perfil',
-        message: 'Se mostrarán tus iniciales en lugar de la foto. ¿Deseas continuar?',
-        confirmLabel: 'Quitar',
+        title: 'profile.quitarFotoPerfil'.tr,
+        message: 'profile.mostraranTusInicialesLugar'.tr,
+        confirmLabel: 'eq.quitar'.tr,
         icon: Icons.no_photography_outlined,
       );
       if (!confirmed || !mounted) return;
@@ -805,7 +804,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       if (result.success) {
         await sessionProvider.patchSession(image: '');
       }
-      _snack(result.success ? 'Foto de perfil eliminada' : result.message,
+      _snack(result.success ? 'profile.fotoPerfilEliminada'.tr : result.message,
           success: result.success, error: !result.success);
       return;
     }
@@ -814,7 +813,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final size = await ProfileImagePicker.sizeInBytes(file);
     if (!mounted) return;
     if (size > ProfilePhotoService.maxBytes) {
-      _snack('La imagen es demasiado grande (máx. 2 MB).', error: true);
+      _snack('profile.imagenEsDemasiadoGrande'.tr, error: true);
       return;
     }
 
@@ -825,7 +824,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     } catch (_) {
       if (!mounted) return;
       setState(() => _uploadingPhoto = false);
-      _snack('No se pudo procesar la imagen seleccionada.', error: true);
+      _snack('profile.noPudoProcesarImagen'.tr, error: true);
       return;
     }
 
@@ -836,9 +835,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (result.success) {
       await sessionProvider.patchSession(image: result.image);
       if (!mounted) return;
-      _snack('Foto de perfil actualizada', success: true);
+      _snack('profile.fotoPerfilActualizada'.tr, success: true);
     } else {
-      _snack(result.message ?? 'No se pudo actualizar la foto de perfil.', error: true);
+      _snack(result.message ?? 'profile.noPudoActualizarFoto'.tr, error: true);
     }
   }
 
