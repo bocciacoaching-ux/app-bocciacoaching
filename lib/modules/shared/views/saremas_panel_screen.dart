@@ -397,7 +397,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
     // 2) Crear la nueva evaluación.
     try {
       await provider.startNewEvaluation(
-        nombreEvaluacion('SAREMAS+', DateTime.now()),
+        nombreEvaluacion('saremas', DateTime.now()),
         teamId,
         coachId,
       );

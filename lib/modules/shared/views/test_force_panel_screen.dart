@@ -168,7 +168,7 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
     // ── 2) No hay pendiente → crear la nueva evaluación ──────────────
     try {
       await provider.startNewEvaluation(
-        nombreEvaluacion('ev.tituloFuerza'.tr, DateTime.now()),
+        nombreEvaluacion('fuerza', DateTime.now()),
         teamId,
         coachId,
       );
