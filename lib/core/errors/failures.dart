@@ -16,13 +16,13 @@ class ServerFailure extends Failure {
 }
 
 class NetworkFailure extends Failure {
-  NetworkFailure([super.message = 'failures.sinConexionInternet'.tr]);
+  NetworkFailure([String? message]) : super(message ?? 'failures.sinConexionInternet'.tr);
 }
 
 class CacheFailure extends Failure {
-  CacheFailure([super.message = 'failures.errorAlmacenamientoLocal'.tr]);
+  CacheFailure([String? message]) : super(message ?? 'failures.errorAlmacenamientoLocal'.tr);
 }
 
 class AuthFailure extends Failure {
-  AuthFailure([super.message = 'failures.errorAutenticacion'.tr]);
+  AuthFailure([String? message]) : super(message ?? 'failures.errorAutenticacion'.tr);
 }
