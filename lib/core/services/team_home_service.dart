@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'dart:convert';
 
 import '../../data/models/team_home.dart';
@@ -32,12 +33,12 @@ class TeamHomeService {
         return TeamHomeResult(data: TeamHome.fromJson(body['data'] as Map<String, dynamic>));
       }
       if (res.statusCode == 404 && (body is! Map || body['message'] == null) || res.statusCode == 405) {
-        return const TeamHomeResult(unsupported: true, error: 'El servidor aún no tiene el resumen del equipo.');
+        return TeamHomeResult(unsupported: true, error: 'teamHome.servidorAunNoTiene'.tr);
       }
       final message = body is Map ? body['message']?.toString() : null;
-      return TeamHomeResult(error: message ?? 'No se pudo cargar el resumen del equipo.');
+      return TeamHomeResult(error: message ?? 'teamHome.noPudoCargarResumen'.tr);
     } catch (_) {
-      return const TeamHomeResult(error: 'No se pudo conectar con el servidor. Revisa tu conexión.');
+      return TeamHomeResult(error: 'teamHome.noPudoConectarCon'.tr);
     }
   }
 }

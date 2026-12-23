@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
@@ -19,7 +20,7 @@ class VerifiedSeal extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-        label: 'Perfil verificado',
+        label: 'verifiedBadge.perfilVerificado'.tr,
         child: Icon(Icons.verified, size: size, color: kVerifiedBlue),
       );
 }
@@ -61,12 +62,13 @@ class VerifiedName extends StatelessWidget {
 
 /// Píldora "Perfil verificado"; al tocarla explica qué se comprobó.
 class VerifiedBadge extends StatelessWidget {
-  final String label;
+  final String? _label;
+  String get label => _label ?? 'verifiedBadge.perfilVerificado'.tr;
   final String? name;
   final String? summary;
   final DateTime? verifiedAt;
 
-  const VerifiedBadge({super.key, this.label = 'Perfil verificado', this.name, this.summary, this.verifiedAt});
+  const VerifiedBadge({super.key, String? label, this.name, this.summary, this.verifiedAt}) : _label = label;
 
   @override
   Widget build(BuildContext context) => Material(
@@ -106,31 +108,31 @@ Future<void> showVerifiedInfo(BuildContext context, {String? name, String? summa
           const SizedBox(width: AppSpace.s8),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(name == null ? 'Perfil verificado' : '$name · verificado',
+              Text(name == null ? 'verifiedBadge.perfilVerificado'.tr : 'verifiedBadge.verificado'.trParams({'a': '$name'}),
                   style: const TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.w800)),
               Text(
-                verifiedAt == null ? 'Verificado por Boccia Coaching' : 'Verificado el ${_date(verifiedAt)} por Boccia Coaching',
+                verifiedAt == null ? 'verifiedBadge.verificadoPorBocciaCoaching'.tr : 'verifiedBadge.verificadoPorBocciaCoaching2'.trParams({'a': '${_date(verifiedAt)}'}),
                 style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
               ),
             ]),
           ),
         ]),
         const SizedBox(height: AppSpace.s12),
-        const _Check('Su identidad coincide con un documento oficial y una selfie.'),
-        if (role != null) _Check('Su rol está acreditado: $role${rest.isEmpty ? '' : ' (${rest.join(' · ')})'}.'),
+        _Check('verifiedBadge.suIdentidadCoincideCon'.tr),
+        if (role != null) _Check('vb.rolAcreditado'.trParams({'a': role, 'b': rest.isEmpty ? '' : ' (${rest.join(' · ')})'})),
         const SizedBox(height: AppSpace.s8),
         Container(
           padding: const EdgeInsets.all(AppSpace.s8),
           decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(AppRadius.md)),
           child: Text(
-            'La verificación confirma quién es, no su nivel deportivo. Si algo no cuadra, repórtalo desde Ayuda.',
+            'verifiedBadge.verificacionConfirmaQuienEs'.tr,
             style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary, height: 1.35),
           ),
         ),
         const SizedBox(height: AppSpace.s12),
         Align(
           alignment: Alignment.centerRight,
-          child: AppButton.primary(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Entendido')),
+          child: AppButton.primary(onPressed: () => Navigator.of(ctx).pop(), child: Text('register.entendido'.tr)),
         ),
       ]),
     ),

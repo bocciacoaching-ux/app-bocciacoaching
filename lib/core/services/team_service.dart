@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
@@ -233,12 +234,12 @@ class TeamService {
         final details = data.values.expand((v) => v is List ? v : [v]).whereType<String>().toList();
         if (details.isNotEmpty) message = details.join(' ');
       }
-      if (response.statusCode == 403) message ??= 'No tienes permiso para modificar este equipo.';
-      if (response.statusCode == 413) message = 'La foto es demasiado pesada.';
+      if (response.statusCode == 403) message ??= 'team.noTienesPermisoPara'.tr;
+      if (response.statusCode == 413) message = 'team.fotoEsDemasiadoPesada'.tr;
       return TeamSaveResult(ok: false, message: message);
     } catch (e) {
       debugPrint('[TeamService] saveTeam error: $e');
-      return const TeamSaveResult(ok: false, message: 'Sin conexión con el servidor. Revisa tu internet.');
+      return TeamSaveResult(ok: false, message: 'profileVerification.sinConexionConServidor'.tr);
     }
   }
 

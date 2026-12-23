@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import '../../data/models/assess_strength.dart';
 import '../../core/theme/app_colors.dart';
@@ -28,17 +29,17 @@ class PendingEvaluationsCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Evaluación Activa Encontrada',
+            Text(
+              'pendingEvaluations.evaluacionActivaEncontrada'.tr,
               style: TextStyle(fontSize: AppType.titleSm, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: AppSpace.s8),
-            Text('Atletas: ${evaluation.athletes.map((a) => a.name).join(", ")}'),
+            Text('pe.atletas'.trParams({'a': evaluation.athletes.map((a) => a.name).join(', ')})),
             const SizedBox(height: AppSpace.s12),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('Progreso: ${evaluation.completedThrows} / ${evaluation.totalShots}'),
+                Text('pendingEvaluations.progreso'.trParams({'a': '${evaluation.completedThrows}', 'b': '${evaluation.totalShots}'})),
                 Text('${(progress * 100).toStringAsFixed(0)}%'),
               ],
             ),
@@ -54,7 +55,7 @@ class PendingEvaluationsCard extends StatelessWidget {
               children: [
                 TextButton(
                   onPressed: onNew,
-                  child: Text('NUEVA EVALUACIÓN', style: TextStyle(color: AppColors.error)),
+                  child: Text('pendingEvaluations.nuevaEvaluacion'.tr, style: TextStyle(color: AppColors.error)),
                 ),
                 const SizedBox(width: AppSpace.s8),
                 AppButton.primary(onPressed: onContinue, expand: true, child: const Text('CONTINUAR')),

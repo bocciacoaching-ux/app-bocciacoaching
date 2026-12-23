@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -28,7 +29,7 @@ class AppNotification {
   });
 
   factory AppNotification.fromMessage(NotificationMessage m) => AppNotification(
-        title: m.message ?? '(Sin contenido)',
+        title: m.message ?? 'notificationUi.sinContenido'.tr,
         subtitle: m.timeAgo,
         icon: NotificationStyle.icon(m.kind),
         iconColor: NotificationStyle.color(m.kind),
@@ -79,7 +80,7 @@ void _showNotificationsPopover(BuildContext context, RenderBox anchor) {
   showGeneralDialog(
     context: context,
     barrierDismissible: true,
-    barrierLabel: 'Cerrar notificaciones',
+    barrierLabel: 'notificationsBottom.cerrarNotificaciones'.tr,
     barrierColor: Colors.black.withValues(alpha: 0.08),
     transitionDuration: const Duration(milliseconds: 160),
     pageBuilder: (ctx, _, __) {
@@ -207,12 +208,12 @@ class _NotificationsBottomSheetState extends State<_NotificationsBottomSheet> {
                 child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('Notificaciones',
+                      Text('perfil.notificaciones'.tr,
                           style: TextStyle(
                               color: AppColors.white,
                               fontSize: AppType.titleSm,
                               fontWeight: FontWeight.w700)),
-                      Text(unread > 0 ? '$unread sin leer' : 'Estás al día',
+                      Text(unread > 0 ? 'notificationsBottom.sinLeer'.trParams({'a': '$unread'}) : 'notificationsBottom.estasDia'.tr,
                           style: TextStyle(
                               color: AppColors.onColorMuted,
                               fontSize: AppType.label)),
@@ -220,13 +221,13 @@ class _NotificationsBottomSheetState extends State<_NotificationsBottomSheet> {
               ),
               if (unread > 0)
                 IconButton(
-                  tooltip: 'Marcar todas como leídas',
+                  tooltip: 'notificationsBottom.marcarTodasComoLeidas'.tr,
                   onPressed: provider.markAllAsRead,
                   icon: const Icon(Icons.done_all_rounded,
                       color: AppColors.white),
                 ),
               IconButton(
-                tooltip: 'Cerrar',
+                tooltip: 'comun.cerrar'.tr,
                 onPressed: () => Navigator.of(context).pop(),
                 icon: const Icon(Icons.close_rounded, color: AppColors.white),
               ),
@@ -240,12 +241,12 @@ class _NotificationsBottomSheetState extends State<_NotificationsBottomSheet> {
               AppSpace.s16, AppSpace.s12, AppSpace.s16, AppSpace.s4),
           child: Row(children: [
             AppFilterChip(
-                label: 'Todas',
+                label: 'ae.todas'.tr,
                 selected: !_unreadOnly,
                 onSelected: () => setState(() => _unreadOnly = false)),
             const SizedBox(width: AppSpace.s8),
             AppFilterChip(
-              label: unread > 0 ? 'No leídas ($unread)' : 'No leídas',
+              label: unread > 0 ? 'notificationUi.noLeidas'.trParams({'a': '$unread'}) : 'notificationUi.noLeidas2'.tr,
               icon: Icons.mark_email_unread_outlined,
               selected: _unreadOnly,
               onSelected: () => setState(() => _unreadOnly = true),
@@ -268,7 +269,7 @@ class _NotificationsBottomSheetState extends State<_NotificationsBottomSheet> {
               child: AppButton.primary(
                   onPressed: _openAll,
                   icon: const Icon(Icons.open_in_full_rounded, size: 18),
-                  child: const Text('Ver todas las notificaciones')),
+                  child: Text('notificationsBottom.verTodasNotificaciones'.tr)),
             ),
           ),
         ),
@@ -293,7 +294,7 @@ class _NotificationsBottomSheetState extends State<_NotificationsBottomSheet> {
           const SizedBox(height: AppSpace.s8),
           Text(
               provider.errorMessage ??
-                  'No se pudieron cargar las notificaciones.',
+                  'notif.errorCargar'.tr,
               textAlign: TextAlign.center,
               style: TextStyle(
                   fontSize: AppType.bodySm, color: AppColors.textSecondary)),

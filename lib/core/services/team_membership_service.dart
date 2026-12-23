@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -76,9 +77,9 @@ class HistoryEvaluation {
 
   String get kindLabel => switch (kind) {
         'strength' => 'Fuerza',
-        'direction' => 'Dirección',
+        'direction' => 'tablero.direccion'.tr,
         'saremas' => 'SAREMAS+',
-        _ => 'Evaluación',
+        _ => 'tablero.evaluacion'.tr,
       };
 }
 
@@ -136,21 +137,21 @@ class TeamMembershipService {
   Future<MembershipResult<List<MyTeam>>> myTeams() => _call(
         () => HttpLogger.get(Uri.parse('$_base/me/teams'), showErrorNotices: false),
         (d) => _list(d).map(MyTeam.fromJson).toList(),
-        'No se pudieron cargar tus equipos.',
+        'teamMembership.noPudieronCargarTus'.tr,
       );
 
   /// El deportista sale ([athleteId] = el suyo) o un entrenador lo quita del equipo.
   Future<MembershipResult<bool>> removeAthlete(String teamId, String athleteId) => _call(
         () => HttpLogger.delete(Uri.parse('$_base/teams/$teamId/athletes/$athleteId'), showErrorNotices: false),
         (_) => true,
-        'No se pudo sacar del equipo.',
+        'teamMembership.noPudoSacarEquipo'.tr,
       );
 
   /// Todas las evaluaciones del deportista (también de equipos anteriores).
   Future<MembershipResult<List<HistoryEvaluation>>> history(String athleteId) => _call(
         () => HttpLogger.get(Uri.parse('$_base/athletes/$athleteId/evaluation-history'), showErrorNotices: false),
         (d) => _list((d as Map?)?['evaluations']).map(HistoryEvaluation.fromJson).toList(),
-        'No se pudo cargar el historial.',
+        'teamMembership.noPudoCargarHistorial'.tr,
       );
 
   /// Lanzamientos del deportista en una evaluación del historial.
@@ -158,6 +159,6 @@ class TeamMembershipService {
         () => HttpLogger.get(Uri.parse('$_base/athletes/$athleteId/evaluation-history/${e.kind}/${e.id}'),
             showErrorNotices: false),
         (d) => _list((d as Map?)?['throws']).map(ShareThrow.fromJson).toList(),
-        'No se pudo cargar la evaluación.',
+        'teamMembership.noPudoCargarEvaluacion'.tr,
       );
 }

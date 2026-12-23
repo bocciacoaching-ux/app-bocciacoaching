@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -45,17 +46,16 @@ class _MyTeamsScreenState extends State<MyTeamsScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        title: Text('¿Salir de ${t.name}?'),
+        title: Text('myTeams.salir'.trParams({'a': '${t.name}'})),
         content: Text(
-          '${t.coachName} y el equipo dejarán de ver tu información, entrenamientos y evaluaciones.\n\n'
-          'Tus evaluaciones no se borran: siguen siendo tuyas y las verá tu entrenador actual.',
+          'myTeams.equipoDejaranVerTu'.trParams({'a': '${t.coachName}'}),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.of(c).pop(false), child: const Text('Volver')),
+          TextButton(onPressed: () => Navigator.of(c).pop(false), child: Text('bn.volver'.tr)),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: AppColors.error),
             onPressed: () => Navigator.of(c).pop(true),
-            child: const Text('Salir del equipo'),
+            child: Text('teamCoaches.salirEquipo2'.tr),
           ),
         ],
       ),
@@ -67,7 +67,7 @@ class _MyTeamsScreenState extends State<MyTeamsScreen> {
     final r = await _service.removeAthlete(t.teamId, me);
     if (!mounted) return;
     setState(() => _busy.remove(t.teamId));
-    showMacroSnack(context, r.ok ? (r.message ?? 'Saliste del equipo.') : r.error!, success: r.ok, error: !r.ok);
+    showMacroSnack(context, r.ok ? (r.message ?? 'myTeams.salisteEquipo'.tr) : r.error!, success: r.ok, error: !r.ok);
     if (!r.ok) return;
     // El resto de la app (inicio, calendario) deja de mostrar ese equipo.
     final teams = context.read<TeamProvider>();
@@ -84,7 +84,7 @@ class _MyTeamsScreenState extends State<MyTeamsScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.white,
         elevation: 0,
-        title: Text('Mis equipos',
+        title: Text('perfil.misEquipos'.tr,
             style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: AppType.titleSm)),
       ),
       body: RefreshIndicator(
@@ -108,7 +108,7 @@ class _MyTeamsScreenState extends State<MyTeamsScreen> {
                   borderRadius: BorderRadius.circular(AppRadius.lg),
                   border: Border.all(color: AppColors.border),
                 ),
-                child: Text('No haces parte de ningún equipo. Cuando un entrenador te invite, la invitación llega a tus notificaciones.',
+                child: Text('myTeams.noHacesParteNingun'.tr,
                     style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary)),
               )
             else
@@ -134,8 +134,7 @@ class _MyTeamsScreenState extends State<MyTeamsScreen> {
                 const SizedBox(width: AppSpace.s8),
                 Expanded(
                   child: Text(
-                    'Tus evaluaciones son tuyas. Si sales de un equipo no se borran: las verá tu entrenador actual. '
-                    'El equipo que dejas ya no verá tu información.',
+                    'myTeams.tusEvaluacionesSonTuyas'.tr,
                     style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textPrimary, height: 1.35),
                   ),
                 ),
@@ -164,7 +163,7 @@ class _MyTeamsScreenState extends State<MyTeamsScreen> {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(t.name, style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.body, color: AppColors.textPrimary)),
-            Text('Entrenador: ${t.coachName}$since',
+            Text('myTeams.entrenador'.trParams({'a': '${t.coachName}', 'b': '$since'}),
                 style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
           ]),
         ),
@@ -172,7 +171,7 @@ class _MyTeamsScreenState extends State<MyTeamsScreen> {
           const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
         else
           PopupMenuButton<String>(
-            tooltip: 'Opciones',
+            tooltip: 'mi.opciones'.tr,
             icon: Icon(Icons.more_vert_rounded, color: AppColors.iconMuted),
             onSelected: (_) => _leave(t),
             itemBuilder: (_) => [
@@ -181,7 +180,7 @@ class _MyTeamsScreenState extends State<MyTeamsScreen> {
                 child: Row(children: [
                   Icon(Icons.logout_rounded, size: 18, color: AppColors.error),
                   const SizedBox(width: AppSpace.s8),
-                  const Text('Salir del equipo'),
+                  Text('teamCoaches.salirEquipo2'.tr),
                 ]),
               ),
             ],

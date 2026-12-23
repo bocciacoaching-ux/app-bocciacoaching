@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -119,8 +120,8 @@ class TeamInviteInfo {
   factory TeamInviteInfo.fromJson(Map<String, dynamic> j) => TeamInviteInfo(
         email: j['email']?.toString() ?? '',
         name: j['name']?.toString(),
-        teamName: j['teamName']?.toString() ?? 'un equipo',
-        coachName: j['coachName']?.toString() ?? 'Tu entrenador',
+        teamName: j['teamName']?.toString() ?? 'teamInvitation.equipo'.tr,
+        coachName: j['coachName']?.toString() ?? 'teamInvitation.tuEntrenador'.tr,
         status: j['status']?.toString() ?? 'pending',
         role: j['role']?.toString() ?? 'athlete',
       );
@@ -141,7 +142,7 @@ class TeamCoach {
 
   factory TeamCoach.fromJson(Map<String, dynamic> j) => TeamCoach(
         userId: j['userId']?.toString() ?? '',
-        name: j['name']?.toString() ?? 'Entrenador',
+        name: j['name']?.toString() ?? 'nav.entrenador'.tr,
         email: j['email']?.toString(),
         image: j['image']?.toString(),
         isOwner: j['isOwner'] == true,
@@ -218,7 +219,7 @@ class TeamInvitationService {
     final r = await instance.claim(token);
     launchToken = null;
     if (r.ok && (r.data ?? 0) > 0) {
-      AppMessenger.show(r.message ?? 'Tienes una invitación a un equipo en tus notificaciones.');
+      AppMessenger.show(r.message ?? 'teamInvitation.tienesInvitacionEquipoTus'.tr);
     }
   }
 
@@ -242,25 +243,25 @@ class TeamInvitationService {
               'role': asCoach ? 'coach' : 'athlete',
             })),
         (d) => TeamInvitationResult.fromJson(d as Map<String, dynamic>),
-        'No se pudo enviar la invitación.',
+        'athleteAddDialogs.noPudoEnviarInvitacion'.tr,
       );
 
   Future<InviteCall<List<PendingTeamInvitation>>> pending(String teamId) => _call(
         () => HttpLogger.get(Uri.parse(_team(teamId)), showErrorNotices: false),
         (d) => (d as List).whereType<Map<String, dynamic>>().map(PendingTeamInvitation.fromJson).toList(),
-        'No se pudieron cargar las invitaciones pendientes.',
+        'teamInvitation.noPudieronCargarInvitaciones'.tr,
       );
 
   Future<InviteCall<TeamInvitationResult>> resend(String teamId, String invitationId) => _call(
         () => HttpLogger.post(Uri.parse('${_team(teamId)}/$invitationId/resend'), headers: _json, showErrorNotices: false),
         (d) => TeamInvitationResult.fromJson(d as Map<String, dynamic>),
-        'No se pudo reenviar la invitación.',
+        'teamInvitation.noPudoReenviarInvitacion'.tr,
       );
 
   Future<InviteCall<bool>> cancel(String teamId, String invitationId) => _call(
         () => HttpLogger.delete(Uri.parse('${_team(teamId)}/$invitationId'), showErrorNotices: false),
         (_) => true,
-        'No se pudo cancelar la invitación.',
+        'teamInvitation.noPudoCancelarInvitacion'.tr,
       );
 
   // ── Deportista ───────────────────────────────────────────────────────
@@ -268,14 +269,14 @@ class TeamInvitationService {
   Future<InviteCall<TeamInviteInfo>> info(String token) => _call(
         () => HttpLogger.get(Uri.parse('$_links/${Uri.encodeComponent(token)}'), showErrorNotices: false),
         (d) => TeamInviteInfo.fromJson(d as Map<String, dynamic>),
-        'La invitación no existe.',
+        'teamInvitation.invitacionNoExiste'.tr,
       );
 
   Future<InviteCall<int>> claim(String token) => _call(
         () => HttpLogger.post(Uri.parse('$_links/${Uri.encodeComponent(token)}/claim'),
             headers: _json, showErrorNotices: false),
         (d) => (d as num?)?.toInt() ?? 0,
-        'No se pudo recuperar la invitación.',
+        'teamInvitation.noPudoRecuperarInvitacion'.tr,
       );
 
   // ── Entrenadores del equipo ─────────────────────────────────────────
@@ -284,7 +285,7 @@ class TeamInvitationService {
   Future<InviteCall<TeamCoaches>> coaches(String teamId) => _call(
         () => HttpLogger.get(Uri.parse('${AppConfig.baseUrl}/v1/teams/$teamId/coaches'), showErrorNotices: false),
         (d) => TeamCoaches.fromJson(d as Map<String, dynamic>),
-        'No se pudieron cargar los entrenadores.',
+        'teamInvitation.noPudieronCargarEntrenadores'.tr,
       );
 
   /// El responsable quita a un entrenador; con el propio id, el entrenador sale del equipo.
@@ -292,7 +293,7 @@ class TeamInvitationService {
         () => HttpLogger.delete(Uri.parse('${AppConfig.baseUrl}/v1/teams/$teamId/coaches/$coachId'),
             showErrorNotices: false),
         (_) => true,
-        'No se pudo quitar al entrenador.',
+        'teamInvitation.noPudoQuitarEntrenador'.tr,
       );
 
   Future<InviteCall<T>> _call<T>(
@@ -308,7 +309,7 @@ class TeamInvitationService {
         return InviteCall(data: parse(body is Map ? body['data'] : null), message: message);
       }
       if ((res.statusCode == 404 && message == null) || res.statusCode == 405) {
-        return const InviteCall(error: 'El servidor aún no tiene las invitaciones por correo. Despliega la API.');
+        return InviteCall(error: 'teamInvitation.servidorAunNoTiene'.tr);
       }
       // Errores de validación del modelo (400): { errors: { Email: ["..."] } }
       if (res.statusCode == 400 && body is Map && body['errors'] is Map) {
@@ -317,7 +318,7 @@ class TeamInvitationService {
       }
       return InviteCall(error: message ?? fallback);
     } catch (_) {
-      return const InviteCall(error: 'Sin conexión con el servidor. Revisa tu internet.');
+      return InviteCall(error: 'profileVerification.sinConexionConServidor'.tr);
     }
   }
 }

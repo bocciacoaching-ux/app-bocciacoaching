@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -92,7 +93,7 @@ class FeatureLocked extends StatelessWidget {
                 children: [
                   Icon(Icons.lock_rounded, size: 16, color: AppColors.chart5),
                   SizedBox(width: AppSpace.s6),
-                  Text('Bloqueado',
+                  Text('featureLock.bloqueado'.tr,
                       style: TextStyle(
                           fontSize: AppType.label,
                           fontWeight: FontWeight.w600,
@@ -116,7 +117,7 @@ class _UpgradeSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final provider = context.watch<FeatureProvider>();
     final AppFeature? feature = provider.feature(featureKey);
-    final name = feature?.name ?? 'Esta funcionalidad';
+    final name = feature?.name ?? 'featureLock.estaFuncionalidad'.tr;
     final bottom = MediaQuery.of(context).padding.bottom;
 
     return Container(
@@ -145,15 +146,14 @@ class _UpgradeSheet extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: AppSpace.s16),
-              const Text(
-                'Funcionalidad bloqueada',
+              Text(
+                'featureLock.funcionalidadBloqueada'.tr,
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: AppType.title, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: AppSpace.s8),
               Text(
-                '"$name" no está incluida en tu plan'
-                '${provider.plan != null ? ' ${provider.plan!.name}' : ''}.',
+                'fl.noIncluida'.trParams({'a': name, 'b': provider.plan != null ? ' ${provider.plan!.name}' : ''}),
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: AppType.body, color: AppColors.textSecondary, height: 1.4),
               ),
@@ -168,7 +168,7 @@ class _UpgradeSheet extends StatelessWidget {
               const SizedBox(height: AppSpace.s24),
               SizedBox(
                 height: 48,
-                child: AppButton.primary(onPressed: () => Navigator.of(context).pop(), expand: true, child: const Text('Entendido')),
+                child: AppButton.primary(onPressed: () => Navigator.of(context).pop(), expand: true, child: Text('register.entendido'.tr)),
               ),
             ],
           ),
@@ -218,7 +218,7 @@ class _PlanFeaturesSheet extends StatelessWidget {
         children: [
           const SizedBox(height: AppSpace.s16),
           Text(
-            provider.plan != null ? 'Plan ${provider.plan!.name}' : 'Tu plan',
+            provider.plan != null ? 'featureLock.plan'.trParams({'a': '${provider.plan!.name}'}) : 'featureLock.tuPlan'.tr,
             style: const TextStyle(fontSize: AppType.title, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: AppSpace.s4),
@@ -255,7 +255,7 @@ class _PlanFeaturesSheet extends StatelessWidget {
                         style: const TextStyle(fontSize: AppType.label)),
                     trailing: f.enabled
                         ? null
-                        : Text('Bloqueado',
+                        : Text('featureLock.bloqueado'.tr,
                             style: TextStyle(
                                 color: AppColors.textSecondary,
                                 fontWeight: FontWeight.w600)),

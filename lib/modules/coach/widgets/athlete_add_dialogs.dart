@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -164,7 +165,7 @@ class BrandDialog extends StatelessWidget {
                     ),
                   ),
                   IconButton(
-                    tooltip: 'Cerrar',
+                    tooltip: 'comun.cerrar'.tr,
                     // Sin valor: el marco lo usan diálogos que devuelven tipos distintos
                     // (bool al registrar/invitar, el archivo en la hoja de vida).
                     onPressed: busy ? null : () => Navigator.of(context).pop(),
@@ -218,10 +219,10 @@ class _TeamBanner extends StatelessWidget {
           child: Text.rich(
             has
                 ? TextSpan(children: [
-                    const TextSpan(text: 'Equipo: '),
+                    TextSpan(text: 'athleteAddDialogs.equipo'.tr),
                     TextSpan(text: teamName!.trim(), style: const TextStyle(fontWeight: FontWeight.w800)),
                   ])
-                : const TextSpan(text: 'No hay un equipo seleccionado. Elige uno antes de continuar.'),
+                : TextSpan(text: 'athleteAddDialogs.noHayEquipoSeleccionado'.tr),
             style: TextStyle(fontSize: AppType.bodySm, color: has ? AppColors.primaryStrong : AppColors.warning),
           ),
         ),
@@ -343,7 +344,7 @@ class _AddAthleteDialogState extends State<_AddAthleteDialog> {
       initialDate: _seniority ?? DateTime(now.year - 1, now.month),
       firstDate: DateTime(1970),
       lastDate: now,
-      helpText: 'Inicio en la boccia',
+      helpText: 'editProfile.inicioBoccia'.tr,
       builder: (ctx, child) => Theme(
         data: Theme.of(ctx).copyWith(colorScheme: Theme.of(ctx).colorScheme.copyWith(primary: AppColors.primary)),
         child: child!,
@@ -355,7 +356,7 @@ class _AddAthleteDialogState extends State<_AddAthleteDialog> {
   Future<void> _submit() async {
     if (_saving) return;
     if (widget.teamId == null || (widget.coachId ?? '').isEmpty) {
-      setState(() => _error = 'Selecciona un equipo antes de registrar al deportista.');
+      setState(() => _error = 'athleteAddDialogs.seleccionaEquipoAntesRegistrar'.tr);
       return;
     }
     if (!(_formKey.currentState?.validate() ?? false)) return;
@@ -386,16 +387,16 @@ class _AddAthleteDialogState extends State<_AddAthleteDialog> {
       if (result != null) {
         _done = true;
       } else {
-        _error = 'No se pudo registrar al deportista. Revisa que el correo no esté en uso e intenta de nuevo.';
+        _error = 'athleteAddDialogs.noPudoRegistrarDeportista'.tr;
       }
     });
   }
 
   Future<void> _copyAccess() async {
     await Clipboard.setData(ClipboardData(
-      text: 'Boccia Coaching\nUsuario: ${_email.text.trim()}\nContraseña: ${_password.text}',
+      text: 'athleteAddDialogs.bocciaCoachingNusuarioNcontrasen'.trParams({'a': '${_email.text.trim()}', 'b': '${_password.text}'}),
     ));
-    if (mounted) showMacroSnack(context, 'Datos de acceso copiados', success: true);
+    if (mounted) showMacroSnack(context, 'athleteAddDialogs.datosAccesoCopiados'.tr, success: true);
   }
 
   @override
@@ -405,8 +406,8 @@ class _AddAthleteDialogState extends State<_AddAthleteDialog> {
       canPop: !_saving,
       child: BrandDialog(
         icon: Icons.person_add_alt_1_rounded,
-        title: 'Registrar deportista',
-        subtitle: 'Crea su cuenta y súmalo a tu equipo en un solo paso.',
+        title: 'athleteAddDialogs.registrarDeportista'.tr,
+        subtitle: 'athleteAddDialogs.creaSuCuentaSumalo'.tr,
         busy: _saving,
         body: Form(
           key: _formKey,
@@ -428,14 +429,14 @@ class _AddAthleteDialogState extends State<_AddAthleteDialog> {
                       textCapitalization: TextCapitalization.words,
                       textInputAction: TextInputAction.next,
                       decoration: _dec('Nombres *', Icons.person_outline),
-                      validator: (v) => (v ?? '').trim().isEmpty ? 'Escribe el nombre' : null,
+                      validator: (v) => (v ?? '').trim().isEmpty ? 'athleteAddDialogs.escribeNombre'.tr : null,
                     ),
                     TextFormField(
                       controller: _lastName,
                       textCapitalization: TextCapitalization.words,
                       textInputAction: TextInputAction.next,
                       decoration: _dec('Apellidos *', Icons.person_outline),
-                      validator: (v) => (v ?? '').trim().isEmpty ? 'Escribe el apellido' : null,
+                      validator: (v) => (v ?? '').trim().isEmpty ? 'athleteAddDialogs.escribeApellido'.tr : null,
                     ),
                   ),
                   const SizedBox(height: AppSpace.s12),
@@ -449,26 +450,26 @@ class _AddAthleteDialogState extends State<_AddAthleteDialog> {
                     TextFormField(
                       controller: _address,
                       textInputAction: TextInputAction.next,
-                      decoration: _dec('Dirección', Icons.home_outlined),
+                      decoration: _dec('tablero.direccion'.tr, Icons.home_outlined),
                     ),
                   ),
                 ]),
               ),
               _section(
-                'Acceso a la app',
+                'athleteAddDialogs.accesoApp'.tr,
                 Icons.lock_person_outlined,
-                'Con estos datos el deportista inicia sesión.',
+                'athleteAddDialogs.conEstosDatosDeportista'.tr,
                 Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   TextFormField(
                     controller: _email,
                     keyboardType: TextInputType.emailAddress,
                     autofillHints: const [AutofillHints.email],
                     textInputAction: TextInputAction.next,
-                    decoration: _dec('Correo electrónico *', Icons.alternate_email_rounded),
+                    decoration: _dec('athleteAddDialogs.correoElectronico'.tr, Icons.alternate_email_rounded),
                     validator: (v) {
                       final s = (v ?? '').trim();
-                      if (s.isEmpty) return 'Escribe el correo';
-                      if (!_emailRe.hasMatch(s)) return 'Correo no válido';
+                      if (s.isEmpty) return 'athleteAddDialogs.escribeCorreo'.tr;
+                      if (!_emailRe.hasMatch(s)) return 'editProfile.correoNoValido'.tr;
                       return null;
                     },
                   ),
@@ -477,17 +478,17 @@ class _AddAthleteDialogState extends State<_AddAthleteDialog> {
                     controller: _password,
                     obscureText: !_showPassword,
                     decoration: _dec(
-                      'Contraseña *',
+                      'athleteAddDialogs.contrasena'.tr,
                       Icons.key_outlined,
-                      helper: 'Mínimo 6 caracteres. Podrá cambiarla desde su perfil.',
+                      helper: 'athleteAddDialogs.minimo6CaracteresPodra'.tr,
                       suffix: Row(mainAxisSize: MainAxisSize.min, children: [
                         IconButton(
-                          tooltip: 'Generar contraseña',
+                          tooltip: 'athleteAddDialogs.generarContrasena'.tr,
                           icon: Icon(Icons.auto_awesome_outlined, size: 20, color: AppColors.primary),
                           onPressed: _generatePassword,
                         ),
                         IconButton(
-                          tooltip: _showPassword ? 'Ocultar' : 'Mostrar',
+                          tooltip: _showPassword ? 'athleteAddDialogs.ocultar'.tr : 'athleteAddDialogs.mostrar'.tr,
                           icon: Icon(_showPassword ? Icons.visibility_off_outlined : Icons.visibility_outlined,
                               size: 20, color: AppColors.iconMuted),
                           onPressed: () => setState(() => _showPassword = !_showPassword),
@@ -495,8 +496,8 @@ class _AddAthleteDialogState extends State<_AddAthleteDialog> {
                       ]),
                     ),
                     validator: (v) {
-                      if ((v ?? '').isEmpty) return 'Escribe o genera una contraseña';
-                      if (v!.length < 6) return 'Mínimo 6 caracteres';
+                      if ((v ?? '').isEmpty) return 'athleteAddDialogs.escribeGeneraContrasena'.tr;
+                      if (v!.length < 6) return 'athleteAddDialogs.minimo6Caracteres'.tr;
                       return null;
                     },
                   ),
@@ -509,13 +510,13 @@ class _AddAthleteDialogState extends State<_AddAthleteDialog> {
                 Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   _OptionTile(
                     icon: Icons.event_outlined,
-                    title: 'Inicio en la boccia',
-                    subtitle: _seniority == null ? 'Sin fecha' : _fmtDate(_seniority!),
+                    title: 'editProfile.inicioBoccia'.tr,
+                    subtitle: _seniority == null ? 'pf.sinFecha'.tr : _fmtDate(_seniority!),
                     onTap: _pickSeniority,
                     trailing: _seniority == null
                         ? Icon(Icons.chevron_right_rounded, color: AppColors.iconMuted)
                         : IconButton(
-                            tooltip: 'Quitar fecha',
+                            tooltip: 'pf.quitarFecha'.tr,
                             icon: Icon(Icons.close_rounded, size: 18, color: AppColors.iconMuted),
                             onPressed: () => setState(() => _seniority = null),
                           ),
@@ -524,8 +525,8 @@ class _AddAthleteDialogState extends State<_AddAthleteDialog> {
                   _OptionTile(
                     icon: _active ? Icons.check_circle_outline_rounded : Icons.pause_circle_outline_rounded,
                     iconColor: _active ? AppColors.success : AppColors.iconMuted,
-                    title: 'Deportista activo',
-                    subtitle: _active ? 'Aparece en entrenamientos y evaluaciones' : 'Queda registrado pero inactivo',
+                    title: 'athleteAddDialogs.deportistaActivo'.tr,
+                    subtitle: _active ? 'athleteAddDialogs.apareceEntrenamientosEvaluacione'.tr : 'athleteAddDialogs.quedaRegistradoPeroInactivo'.tr,
                     onTap: () => setState(() => _active = !_active),
                     trailing: Switch(
                       value: _active,
@@ -542,13 +543,13 @@ class _AddAthleteDialogState extends State<_AddAthleteDialog> {
           TextButton(
             style: _secondaryStyle,
             onPressed: _saving ? null : () => Navigator.of(context).pop(false),
-            child: const Text('Cancelar'),
+            child: Text('comun.cancelar'.tr),
           ),
           const SizedBox(width: AppSpace.s8),
           AppButton.primary(
             onPressed: _saving ? null : _submit,
             icon: _saving ? _spinner() : const Icon(Icons.check_rounded, size: 20),
-            child: Text(_saving ? 'Registrando…' : 'Registrar'),
+            child: Text(_saving ? 'athleteAddDialogs.registrando'.tr : 'athleteAddDialogs.registrar'.tr),
           ),
         ],
       ),
@@ -559,10 +560,10 @@ class _AddAthleteDialogState extends State<_AddAthleteDialog> {
     final name = '${_firstName.text.trim()} ${_lastName.text.trim()}'.trim();
     return BrandDialog(
       icon: Icons.verified_rounded,
-      title: 'Deportista registrado',
+      title: 'athleteAddDialogs.deportistaRegistrado'.tr,
       subtitle: (widget.teamName ?? '').trim().isEmpty
-          ? 'Ya forma parte de tu equipo.'
-          : 'Ya forma parte de ${widget.teamName!.trim()}.',
+          ? 'athleteAddDialogs.yaFormaParteTu'.tr
+          : 'athleteAddDialogs.yaFormaParte'.trParams({'a': '${widget.teamName!.trim()}'}),
       body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Center(
           child: Container(
@@ -579,15 +580,15 @@ class _AddAthleteDialogState extends State<_AddAthleteDialog> {
         const SizedBox(height: AppSpace.s16),
         MacroCard(
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text('Datos de acceso',
+            Text('athleteAddDialogs.datosAcceso'.tr,
                 style: TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w800, color: AppColors.primaryStrong)),
             const SizedBox(height: AppSpace.s8),
-            _AccessRow(icon: Icons.alternate_email_rounded, label: 'Usuario', value: _email.text.trim()),
+            _AccessRow(icon: Icons.alternate_email_rounded, label: 'nav.usuario'.tr, value: _email.text.trim()),
             const SizedBox(height: AppSpace.s8),
-            _AccessRow(icon: Icons.key_outlined, label: 'Contraseña', value: _password.text),
+            _AccessRow(icon: Icons.key_outlined, label: 'register.contrasena'.tr, value: _password.text),
             const SizedBox(height: AppSpace.s12),
             Text(
-              'Compártelos con el deportista para que inicie sesión. Podrá cambiar la contraseña desde su perfil.',
+              'athleteAddDialogs.compartelosConDeportistaPara'.tr,
               style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
             ),
           ]),
@@ -595,11 +596,11 @@ class _AddAthleteDialogState extends State<_AddAthleteDialog> {
         const SizedBox(height: AppSpace.s8),
       ]),
       actions: [
-        AppButton.secondary(onPressed: _copyAccess, icon: const Icon(Icons.copy_rounded, size: 18), child: const Text('Copiar acceso')),
+        AppButton.secondary(onPressed: _copyAccess, icon: const Icon(Icons.copy_rounded, size: 18), child: Text('athleteAddDialogs.copiarAcceso'.tr)),
         const SizedBox(width: AppSpace.s8),
         AppButton.primary(
           onPressed: () => Navigator.of(context).pop(true),
-          child: const Text('Listo'),
+          child: Text('athleteAddDialogs.listo'.tr),
         ),
       ],
     );
@@ -738,7 +739,7 @@ class _InviteAthleteDialogState extends State<_InviteAthleteDialog> {
   Future<void> _submit() async {
     if (_sending) return;
     if (widget.teamId == null) {
-      setState(() => _error = 'Selecciona un equipo antes de enviar la invitación.');
+      setState(() => _error = 'athleteAddDialogs.seleccionaEquipoAntesEnviar'.tr);
       return;
     }
     if (!(_formKey.currentState?.validate() ?? false)) return;
@@ -757,14 +758,14 @@ class _InviteAthleteDialogState extends State<_InviteAthleteDialog> {
     if (r.ok && r.data != null) {
       final d = r.data!;
       final fallback = d.hasAccount
-          ? 'Invitación enviada. ${d.athleteName ?? d.email} la verá en sus notificaciones.'
-          : 'Le enviamos un correo a ${d.email} para que cree su cuenta. Al hacerlo verá la invitación.';
+          ? 'athleteAddDialogs.invitacionEnviadaVeraSus'.trParams({'a': '${d.athleteName ?? d.email}'})
+          : 'athleteAddDialogs.leEnviamosCorreoPara'.trParams({'a': '${d.email}'});
       Navigator.of(context).pop(r.message ?? fallback);
       return;
     }
     setState(() {
       _sending = false;
-      _error = r.error ?? 'No se pudo enviar la invitación.';
+      _error = r.error ?? 'athleteAddDialogs.noPudoEnviarInvitacion'.tr;
     });
   }
 
@@ -773,7 +774,7 @@ class _InviteAthleteDialogState extends State<_InviteAthleteDialog> {
     final r = await TeamInvitationService.instance.resend(widget.teamId!, p.invitationId);
     if (!mounted) return;
     setState(() => _busyIds.remove(p.invitationId));
-    showMacroSnack(context, r.ok ? (r.message ?? 'Invitación reenviada.') : r.error!, success: r.ok, error: !r.ok);
+    showMacroSnack(context, r.ok ? (r.message ?? 'mi.invitacionReenviada'.tr) : r.error!, success: r.ok, error: !r.ok);
     if (r.ok) _loadPending();
   }
 
@@ -781,13 +782,13 @@ class _InviteAthleteDialogState extends State<_InviteAthleteDialog> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        title: const Text('Cancelar invitación'),
+        title: Text('mi.cancelarInvitacion'.tr),
         content: Text(p.hasAccount
-            ? '${p.displayName} ya no verá la invitación en sus notificaciones.'
-            : 'El enlace del correo enviado a ${p.email} dejará de funcionar.'),
+            ? 'athleteAddDialogs.yaNoVeraInvitacion'.trParams({'a': '${p.displayName}'})
+            : 'athleteAddDialogs.enlaceCorreoEnviadoDejara'.trParams({'a': '${p.email}'})),
         actions: [
-          TextButton(onPressed: () => Navigator.of(c).pop(false), child: const Text('Volver')),
-          AppButton.danger(onPressed: () => Navigator.of(c).pop(true), child: const Text('Cancelar invitación')),
+          TextButton(onPressed: () => Navigator.of(c).pop(false), child: Text('bn.volver'.tr)),
+          AppButton.danger(onPressed: () => Navigator.of(c).pop(true), child: Text('mi.cancelarInvitacion'.tr)),
         ],
       ),
     );
@@ -799,7 +800,7 @@ class _InviteAthleteDialogState extends State<_InviteAthleteDialog> {
       _busyIds.remove(p.invitationId);
       if (r.ok) _pending = _pending?.where((x) => x.invitationId != p.invitationId).toList();
     });
-    showMacroSnack(context, r.ok ? (r.message ?? 'Invitación cancelada.') : r.error!, success: r.ok, error: !r.ok);
+    showMacroSnack(context, r.ok ? (r.message ?? 'athleteAddDialogs.invitacionCancelada'.tr) : r.error!, success: r.ok, error: !r.ok);
   }
 
   @override
@@ -809,10 +810,10 @@ class _InviteAthleteDialogState extends State<_InviteAthleteDialog> {
       canPop: !_sending,
       child: BrandDialog(
         icon: widget.asCoach ? Icons.sports_outlined : Icons.mark_email_unread_outlined,
-        title: widget.asCoach ? 'Invitar entrenador' : 'Invitar deportista',
+        title: widget.asCoach ? 'athleteAddDialogs.invitarEntrenador'.tr : 'athleteAddDialogs.invitarDeportista'.tr,
         subtitle: widget.asCoach
-            ? 'Tenga o no cuenta, le llegará la invitación para ser entrenador de ${widget.teamName ?? 'tu equipo'}.'
-            : 'Tenga o no cuenta en Boccia Coaching, le llegará la invitación a tu equipo.',
+            ? 'aad.invitacionEntrenador'.trParams({'a': widget.teamName ?? 'aad.tuEquipo'.tr})
+            : 'athleteAddDialogs.tengaNoCuentaBoccia'.tr,
         busy: _sending,
         body: Form(
           key: _formKey,
@@ -823,7 +824,7 @@ class _InviteAthleteDialogState extends State<_InviteAthleteDialog> {
               const SizedBox(height: AppSpace.s16),
               if (_error != null) _ErrorBanner(_error!),
               _section(
-                'Invitación',
+                'athleteAddDialogs.invitacion'.tr,
                 Icons.send_outlined,
                 null,
                 Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -835,13 +836,13 @@ class _InviteAthleteDialogState extends State<_InviteAthleteDialog> {
                       keyboardType: TextInputType.emailAddress,
                       autofillHints: const [AutofillHints.email],
                       textInputAction: TextInputAction.next,
-                      decoration: _dec(widget.asCoach ? 'Correo del entrenador *' : 'Correo del deportista *',
+                      decoration: _dec(widget.asCoach ? 'athleteAddDialogs.correoEntrenador'.tr : 'athleteAddDialogs.correoDeportista'.tr,
                           Icons.alternate_email_rounded,
                           hint: 'nombre@correo.com'),
                       validator: (v) {
                         final s = (v ?? '').trim();
-                        if (s.isEmpty) return 'Escribe el correo';
-                        if (!_emailRe.hasMatch(s)) return 'Correo no válido';
+                        if (s.isEmpty) return 'athleteAddDialogs.escribeCorreo'.tr;
+                        if (!_emailRe.hasMatch(s)) return 'editProfile.correoNoValido'.tr;
                         return null;
                       },
                     ),
@@ -851,7 +852,7 @@ class _InviteAthleteDialogState extends State<_InviteAthleteDialog> {
                       textInputAction: TextInputAction.next,
                       maxLength: 100,
                       decoration: _dec('Nombre (opcional)', Icons.person_outline_rounded,
-                          helper: 'Para saludarlo en el correo si aún no tiene cuenta.'),
+                          helper: 'athleteAddDialogs.paraSaludarloCorreoSi'.tr),
                     ),
                   ),
                   const SizedBox(height: AppSpace.s12),
@@ -863,8 +864,8 @@ class _InviteAthleteDialogState extends State<_InviteAthleteDialog> {
                     textCapitalization: TextCapitalization.sentences,
                     decoration: _dec('Mensaje (opcional)', Icons.chat_bubble_outline_rounded,
                         hint: widget.asCoach
-                            ? '¡Hola! Te invito a entrenar conmigo el equipo.'
-                            : '¡Hola! Te invito a entrenar con nosotros.'),
+                            ? 'athleteAddDialogs.holaTeInvitoEntrenar'.tr
+                            : 'athleteAddDialogs.holaTeInvitoEntrenar2'.tr),
                   ),
                 ]),
               ),
@@ -875,7 +876,7 @@ class _InviteAthleteDialogState extends State<_InviteAthleteDialog> {
                 _section(
                   'Invitaciones pendientes',
                   Icons.schedule_send_outlined,
-                  pending.isEmpty ? null : '${pending.length} sin responder',
+                  pending.isEmpty ? null : 'athleteAddDialogs.sinResponder'.trParams({'a': '${pending.length}'}),
                   _pendingError != null && pending.isEmpty
                       ? Text(_pendingError!, style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary))
                       : Column(children: [
@@ -899,13 +900,13 @@ class _InviteAthleteDialogState extends State<_InviteAthleteDialog> {
           TextButton(
             style: _secondaryStyle,
             onPressed: _sending ? null : () => Navigator.of(context).pop(),
-            child: const Text('Cerrar'),
+            child: Text('comun.cerrar'.tr),
           ),
           const SizedBox(width: AppSpace.s8),
           AppButton.primary(
             onPressed: _sending ? null : _submit,
             icon: _sending ? _spinner() : const Icon(Icons.send_rounded, size: 18),
-            child: Text(_sending ? 'Enviando…' : 'Enviar invitación'),
+            child: Text(_sending ? 'createTicket.enviando'.tr : 'mi.enviarInvitacion'.tr),
           ),
         ],
       ),
@@ -925,10 +926,10 @@ class _PendingRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = item;
     final (IconData icon, Color color, String status) = p.hasAccount
-        ? (Icons.notifications_active_outlined, AppColors.primary, 'Tiene cuenta · en sus notificaciones')
+        ? (Icons.notifications_active_outlined, AppColors.primary, 'athleteAddDialogs.tieneCuentaSusNotificaciones'.tr)
         : p.expired
-            ? (Icons.timer_off_outlined, AppColors.error, 'Sin cuenta · la invitación venció')
-            : (Icons.mark_email_unread_outlined, AppColors.warning, 'Sin cuenta · esperando que la cree');
+            ? (Icons.timer_off_outlined, AppColors.error, 'athleteAddDialogs.sinCuentaInvitacionVencio'.tr)
+            : (Icons.mark_email_unread_outlined, AppColors.warning, 'athleteAddDialogs.sinCuentaEsperandoCree'.tr);
     return Row(children: [
       Container(
         width: 36,
@@ -961,12 +962,12 @@ class _PendingRow extends StatelessWidget {
         )
       else ...[
         IconButton(
-          tooltip: p.hasAccount ? 'Recordar invitación' : 'Reenviar correo',
+          tooltip: p.hasAccount ? 'athleteAddDialogs.recordarInvitacion'.tr : 'athleteAddDialogs.reenviarCorreo'.tr,
           onPressed: onResend,
           icon: Icon(Icons.refresh_rounded, size: 20, color: AppColors.primary),
         ),
         IconButton(
-          tooltip: 'Cancelar invitación',
+          tooltip: 'mi.cancelarInvitacion'.tr,
           onPressed: onCancel,
           icon: Icon(Icons.close_rounded, size: 20, color: AppColors.iconMuted),
         ),
@@ -983,17 +984,17 @@ class _HowItWorks extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final steps = [
-      (Icons.notifications_active_outlined, 'Si ya tiene cuenta, recibe la invitación en la app'),
+      (Icons.notifications_active_outlined, 'athleteAddDialogs.siYaTieneCuenta'.tr),
       (
         Icons.person_add_alt_1_outlined,
         asCoach
-            ? 'Si no tiene, le llega un correo para crearla como Entrenador con ese mismo correo'
-            : 'Si no tiene, le llega un correo para crearla con ese mismo correo'
+            ? 'athleteAddDialogs.siNoTieneLe'.tr
+            : 'athleteAddDialogs.siNoTieneLe2'.tr
       ),
-      (Icons.how_to_reg_outlined, 'La acepta desde sus notificaciones'),
+      (Icons.how_to_reg_outlined, 'athleteAddDialogs.aceptaDesdeSusNotificaciones'.tr),
       asCoach
-          ? (Icons.groups_2_outlined, 'Aparece en Entrenadores del equipo')
-          : (Icons.groups_2_outlined, 'Aparece en tus deportistas'),
+          ? (Icons.groups_2_outlined, 'athleteAddDialogs.apareceEntrenadoresEquipo'.tr)
+          : (Icons.groups_2_outlined, 'athleteAddDialogs.apareceTusDeportistas'.tr),
     ];
     return Container(
       padding: const EdgeInsets.all(AppSpace.s12),
@@ -1003,7 +1004,7 @@ class _HowItWorks extends StatelessWidget {
         border: Border.all(color: AppColors.secondary40),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text('¿Cómo funciona?',
+        Text('athleteAddDialogs.comoFunciona'.tr,
             style: TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w800, color: AppColors.primaryStrong)),
         const SizedBox(height: AppSpace.s8),
         for (var i = 0; i < steps.length; i++) ...[
@@ -1034,14 +1035,14 @@ class _CoachPermissions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const items = [
-      (true, 'Ver y gestionar los deportistas del equipo'),
-      (true, 'Planear entrenamientos y registrar evaluaciones'),
-      (true, 'Invitar y registrar deportistas'),
-      (false, 'Invitar o quitar otros entrenadores'),
+    final items = [
+      (true, 'aad.puedeGestionar'.tr),
+      (true, 'aad.puedePlanear'.tr),
+      (true, 'aad.puedeInvitar'.tr),
+      (false, 'aad.noPuedeEntrenadores'.tr),
     ];
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Text('Al aceptar podrá',
+      Text('athleteAddDialogs.aceptarPodra'.tr,
           style: TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
       const SizedBox(height: AppSpace.s8),
       for (final (ok, text) in items)
