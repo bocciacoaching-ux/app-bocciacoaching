@@ -2,6 +2,8 @@
 /// edita, sus entrenadores, solicitudes de cambio y el chat del macro.
 library;
 
+import 'package:get/get.dart';
+
 String _s(Object? v) => v?.toString() ?? '';
 String? _sn(Object? v) => _s(v).trim().isEmpty ? null : _s(v).trim();
 DateTime? _dt(Object? v) => _sn(v) == null ? null : DateTime.tryParse(_s(v))?.toLocal();
@@ -10,14 +12,11 @@ List<Map<String, dynamic>> _maps(Object? v) =>
     (v is List ? v : const []).whereType<Map<String, dynamic>>().toList();
 
 /// Niveles de equipo: clave de la API → nombre.
-const Map<String, String> teamLevels = {
-  'club': 'Club local',
-  'liga': 'Liga',
-  'regional': 'Regional',
-  'federacion': 'Federación nacional',
-};
+Map<String, String> get teamLevels => {
+      for (final k in ['club', 'liga', 'regional', 'federacion']) k: 'teamLevel.$k'.tr,
+    };
 
-String teamLevelLabel(String? level) => teamLevels[level ?? 'club'] ?? 'Club local';
+String teamLevelLabel(String? level) => teamLevels[level ?? 'club'] ?? 'teamLevel.club'.tr;
 
 class MacroCoach {
   final String userId;
@@ -132,7 +131,7 @@ class MacroComment {
 
   MacroComment.local({required this.id, required this.text, this.changeRequestId})
       : authorId = '',
-        authorName = 'Tú',
+        authorName = 'mco.tu'.tr,
         authorLevel = 'club',
         authorVerified = false,
         mine = true,

@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -7,9 +8,10 @@ import '../../../core/theme/app_colors.dart';
 import '../../../data/models/coach_agenda.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../shared/widgets/app_button.dart';
+import '../../../core/i18n/i18n_dates.dart';
 
-const _weekdays = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
-const _weekdaysLong = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+List<String> get _weekdays => [for (var d = 1; d <= 7; d++) diaTres(d)];
+List<String> get _weekdaysLong => [for (var d = 1; d <= 7; d++) nombreDia(d)];
 
 /// Color de cada bloque en la barra de reparto.
 Color trainingBlockColor(AgendaBlock b) {
@@ -31,10 +33,10 @@ Color _wellnessColor(String? level) => switch (level) {
     };
 
 String _wellnessName(String? level) => switch (level) {
-      'Green' => 'Bienestar óptimo hoy',
-      'Yellow' => 'Bienestar: precaución hoy',
-      'Red' => 'Bienestar: riesgo hoy',
-      _ => 'Sin bienestar hoy',
+      'Green' => 'trainingWeekBoard.bienestarOptimoHoy'.tr,
+      'Yellow' => 'trainingWeekBoard.bienestarPrecaucionHoy'.tr,
+      'Red' => 'twb.riesgo'.tr,
+      _ => 'trainingWeekBoard.sinBienestarHoy'.tr,
     };
 
 String _initials(String name) {
@@ -74,14 +76,14 @@ class TrainingSessionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = session;
     final (label, color, _) = s.statusInfo;
-    final statusLabel = missed ? 'No se hizo' : (s.isDone ? 'Terminada' : label);
+    final statusLabel = missed ? 'trainingWeekBoard.noHizo'.tr : (s.isDone ? 'ic.estTerminada'.tr : label);
     final statusColor = missed ? AppColors.error : color;
     final total = s.blocks.fold<int>(0, (a, b) => a + (b.isTheory ? 0 : b.throws));
     final info = [
       if (s.scheduledTime != null) s.scheduledTime!,
-      if (!s.cancelled && s.throws > 0) '${s.throws} lanz',
+      if (!s.cancelled && s.throws > 0) 'sty.lanz'.trParams({'a': '${s.throws}'}),
       if (s.duration > 0) '${s.duration} min',
-      if (s.hasTheory) 'Teoría',
+      if (s.hasTheory) 'trainingWeekBoard.teoria'.tr,
     ].join(' · ');
 
     return Semantics(
@@ -202,10 +204,10 @@ class TrainingWeekLoad extends StatelessWidget {
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
-          const Expanded(
-            child: Text('Carga de la semana', style: TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.bodySm)),
+          Expanded(
+            child: Text('trainingWeekBoard.cargaSemana'.tr, style: TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.bodySm)),
           ),
-          Text('$totalDone de $totalPlanned lanzamientos',
+          Text('trainingWeekBoard.lanzamientos'.trParams({'a': '$totalDone', 'b': '$totalPlanned'}),
               style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
         ]),
         const SizedBox(height: AppSpace.s8),
@@ -215,7 +217,7 @@ class TrainingWeekLoad extends StatelessWidget {
             for (final (i, l) in loads.indexed)
               Expanded(
                 child: Tooltip(
-                  message: '${_weekdaysLong[i]}: ${l.planned} planificados · ${l.done} hechos'
+                  message: '${_weekdaysLong[i]}: ${'trainingWeekBoard.planificadosHechos'.trParams({'a': '${l.planned}', 'b': '${l.done}'})}'
                       '${l.lost > 0 ? ' · ${l.lost} perdidos' : ''}',
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -246,9 +248,9 @@ class TrainingWeekLoad extends StatelessWidget {
         ]),
         const SizedBox(height: AppSpace.s6),
         Wrap(spacing: AppSpace.s12, children: [
-          _Legend(planned, 'Planificado'),
-          _Legend(AppColors.primary, 'Realizado'),
-          _Legend(AppColors.error, 'Perdido'),
+          _Legend(planned, 'twb.planificado'.tr),
+          _Legend(AppColors.primary, 'twb.realizado'.tr),
+          _Legend(AppColors.error, 'twb.perdido'.tr),
         ]),
       ]),
     );
@@ -379,7 +381,7 @@ class _TrainingWeekBoardState extends State<TrainingWeekBoard> {
                       )),
                 ),
                 if (active > 0)
-                  Text('$active ses.', style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
+                  Text('trainingWeekBoard.ses'.trParams({'a': '$active'}), style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
               ]),
             ),
             if (hovering)
@@ -392,7 +394,7 @@ class _TrainingWeekBoardState extends State<TrainingWeekBoard> {
                   border: Border.all(color: AppColors.success, width: 1.5),
                 ),
                 child: Text(
-                  'Soltar: ${HardwareKeyboard.instance.isAltPressed ? 'copiar' : 'mover'} al ${_weekdaysLong[i].toLowerCase()}',
+                  (HardwareKeyboard.instance.isAltPressed ? 'twb.soltarCopiar' : 'twb.soltarMover').trParams({'a': diaEnFrase(i + 1)}),
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: AppType.caption, color: AppColors.success, fontWeight: FontWeight.w600),
                 ),
@@ -402,7 +404,7 @@ class _TrainingWeekBoardState extends State<TrainingWeekBoard> {
             if (sessions.isEmpty && !hovering)
               Padding(
                 padding: EdgeInsets.symmetric(vertical: AppSpace.s16),
-                child: Text('Descanso', textAlign: TextAlign.center, style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
+                child: Text('ih.diaDescanso'.tr, textAlign: TextAlign.center, style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
               ),
             if (!past)
               TextButton.icon(
@@ -415,7 +417,7 @@ class _TrainingWeekBoardState extends State<TrainingWeekBoard> {
                   ),
                 ),
                 icon: const Icon(Icons.add_rounded, size: 16),
-                label: const Text('Sesión', style: TextStyle(fontSize: AppType.label)),
+                label: Text('qa.sesion'.tr, style: TextStyle(fontSize: AppType.label)),
               ),
           ]),
         );
@@ -506,15 +508,15 @@ class _TrainingWeekBoardState extends State<TrainingWeekBoard> {
       ]),
       const SizedBox(height: AppSpace.s12),
       Text(
-        '${_weekdaysLong[i < 0 ? 0 : i]} ${_selected.day}${isToday ? ' · hoy' : ''} · '
-        '${sessions.length} ${sessions.length == 1 ? 'sesión' : 'sesiones'}',
+        '${_weekdaysLong[i < 0 ? 0 : i]} ${_selected.day}${isToday ? ' · ${'twb.hoy'.tr}' : ''} · '
+        '${(sessions.length == 1 ? 'ovw.unaSesion' : 'mp.nSesiones').trParams({'a': '${sessions.length}'})}',
         style: const TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.body),
       ),
       const SizedBox(height: AppSpace.s8),
       if (sessions.isEmpty)
         Padding(
           padding: EdgeInsets.symmetric(vertical: AppSpace.s16),
-          child: Text('Descanso', textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
+          child: Text('ih.diaDescanso'.tr, textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
         ),
       for (final s in sessions)
         Padding(
@@ -529,7 +531,7 @@ class _TrainingWeekBoardState extends State<TrainingWeekBoard> {
           ),
         ),
       if (!past)
-        AppButton.secondary(onPressed: () => widget.onCreate(_selected), icon: const Icon(Icons.add_rounded), child: const Text('Nueva sesión este día')),
+        AppButton.secondary(onPressed: () => widget.onCreate(_selected), icon: const Icon(Icons.add_rounded), child: Text('trainingWeekBoard.nuevaSesionEsteDia'.tr)),
       if (load.planned > 0) ...[
         const SizedBox(height: AppSpace.s12),
         Container(
@@ -541,8 +543,8 @@ class _TrainingWeekBoardState extends State<TrainingWeekBoard> {
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Row(children: [
-              const Expanded(child: Text('Carga del día', style: TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.bodySm))),
-              Text('${load.planned} planificados · ${load.done} hechos',
+              Expanded(child: Text('trainingWeekBoard.cargaDia'.tr, style: TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.bodySm))),
+              Text('trainingWeekBoard.planificadosHechos'.trParams({'a': '${load.planned}', 'b': '${load.done}'}),
                   style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
             ]),
             const SizedBox(height: AppSpace.s8),
@@ -559,7 +561,7 @@ class _TrainingWeekBoardState extends State<TrainingWeekBoard> {
         ),
       ],
       const SizedBox(height: AppSpace.s8),
-      Text('Mantén presionada una sesión para moverla o copiarla a otro día.',
+      Text('trainingWeekBoard.mantenPresionadaSesionPara'.tr,
           style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
     ]);
   }

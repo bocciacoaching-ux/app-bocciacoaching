@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/services/micro_plan_service.dart';
@@ -8,6 +9,7 @@ import 'micro_planner_screen.dart';
 import '../../../shared/widgets/app_modal.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../shared/widgets/app_button.dart';
+import '../../../core/i18n/i18n_dates.dart';
 
 /// "Doble carga": la Selección (equipo de nivel federación) autoriza o rechaza
 /// que otros equipos del atleta (regional, liga, club) le programen sesión en
@@ -49,11 +51,9 @@ class _DoubleLoadScreenState extends State<DoubleLoadScreen> {
     });
   }
 
-  static const _months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
-  static const _days = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
 
   static String _date(DateTime? d) =>
-      d == null ? '' : '${_days[d.weekday - 1]} ${d.day} ${_months[d.month - 1]}';
+      d == null ? '' : '${diaEnFrase(d.weekday)} ${fechaCorta(d, year: false)}';
 
   static String _initials(String name) {
     final parts = name.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty).take(2);
@@ -68,24 +68,24 @@ class _DoubleLoadScreenState extends State<DoubleLoadScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
-        title: const Text('Autorizar doble carga'),
+        title: Text('doubleLoad.autorizarDobleCarga'.tr),
         content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('${r.requesterName} (${r.requesterTeamName}) podrá programar a ${r.athleteName} el ${_date(r.date)}.'),
+          Text('doubleLoad.podraProgramar'.trParams({'a': '${r.requesterName}', 'b': '${r.requesterTeamName}', 'c': '${r.athleteName}', 'd': '${_date(r.date)}'})),
           const SizedBox(height: AppSpace.s12),
           TextField(
             controller: note,
             maxLength: 500,
             maxLines: 2,
             decoration: InputDecoration(
-              labelText: 'Indicaciones (opcional)',
-              hintText: 'Ej.: solo técnica suave, máximo 150 lanzamientos',
+              labelText: 'doubleLoad.indicacionesOpcional'.tr,
+              hintText: 'doubleLoad.ejSoloTecnicaSuave'.tr,
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
             ),
           ),
         ]),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Volver')),
-          AppButton.primary(onPressed: () => Navigator.pop(ctx, true), child: const Text('Autorizar')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('bn.volver'.tr)),
+          AppButton.primary(onPressed: () => Navigator.pop(ctx, true), child: Text('doubleLoad.autorizar'.tr)),
         ],
       ),
     );
@@ -106,7 +106,7 @@ class _DoubleLoadScreenState extends State<DoubleLoadScreen> {
         builder: (ctx, setSheet) => Padding(
           padding: EdgeInsets.fromLTRB(AppSpace.s20, 0, AppSpace.s20, AppSpace.s20 + MediaQuery.of(ctx).viewInsets.bottom),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            const Text('Rechazar doble carga', style: TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.bodyLg)),
+            Text('doubleLoad.rechazarDobleCarga'.tr, style: TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.bodyLg)),
             const SizedBox(height: AppSpace.s4),
             Text('${r.requesterName} · ${r.requesterTeamName} · ${_date(r.date)}',
                 style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
@@ -119,17 +119,17 @@ class _DoubleLoadScreenState extends State<DoubleLoadScreen> {
               minLines: 2,
               onChanged: (_) => setSheet(() {}),
               decoration: InputDecoration(
-                labelText: 'Motivo (obligatorio, le llega a ${r.requesterName.split(' ').first})',
+                labelText: 'dls.motivo'.trParams({'a': r.requesterName.split(' ').first}),
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
               ),
             ),
             Row(children: [
               Expanded(
-                child: AppButton.secondary(onPressed: () => Navigator.pop(ctx, false), child: const Text('Volver')),
+                child: AppButton.secondary(onPressed: () => Navigator.pop(ctx, false), child: Text('bn.volver'.tr)),
               ),
               const SizedBox(width: AppSpace.s8),
               Expanded(
-                child: AppButton.danger(onPressed: note.text.trim().isEmpty ? null : () => Navigator.pop(ctx, true), child: const Text('Rechazar')),
+                child: AppButton.danger(onPressed: note.text.trim().isEmpty ? null : () => Navigator.pop(ctx, true), child: Text('myOrganizations.rechazar'.tr)),
               ),
             ]),
           ]),
@@ -151,7 +151,7 @@ class _DoubleLoadScreenState extends State<DoubleLoadScreen> {
       showMacroSnack(context, res.error!, error: true);
       return;
     }
-    showMacroSnack(context, approve ? 'Doble carga autorizada' : 'Solicitud rechazada', success: true);
+    showMacroSnack(context, (approve ? 'dls.autorizada' : 'mcs.rechazada').tr, success: true);
     await _load();
   }
 
@@ -164,7 +164,7 @@ class _DoubleLoadScreenState extends State<DoubleLoadScreen> {
       showMacroSnack(context, res.error!, error: true);
       return;
     }
-    showMacroSnack(context, 'Solicitud cancelada', success: true);
+    showMacroSnack(context, 'mp.solicitudCancelada'.tr, success: true);
     await _load();
   }
 
@@ -189,7 +189,7 @@ class _DoubleLoadScreenState extends State<DoubleLoadScreen> {
           elevation: AppElevation.none,
           centerTitle: true,
           title: Column(children: [
-            const Text('Doble carga', style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodyLg)),
+            Text('menu.dobleCarga'.tr, style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodyLg)),
             if (team != null) Text(team, style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
           ]),
           bottom: TabBar(
@@ -199,7 +199,7 @@ class _DoubleLoadScreenState extends State<DoubleLoadScreen> {
             tabs: [
               Tab(
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  const Text('Recibidas'),
+                  Text('doubleLoad.recibidas'.tr),
                   if (pending > 0) ...[
                     const SizedBox(width: AppSpace.s6),
                     Container(
@@ -211,7 +211,7 @@ class _DoubleLoadScreenState extends State<DoubleLoadScreen> {
                   ],
                 ]),
               ),
-              const Tab(text: 'Enviadas'),
+              Tab(text: 'doubleLoad.enviadas'.tr),
             ],
           ),
         ),
@@ -233,9 +233,9 @@ class _DoubleLoadScreenState extends State<DoubleLoadScreen> {
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Icon(Icons.cloud_off_rounded, color: AppColors.primary, size: 36),
             const SizedBox(height: AppSpace.s8),
-            Text(_error ?? 'No se pudieron cargar las autorizaciones.', textAlign: TextAlign.center),
+            Text(_error ?? 'microPlan.noPudieronCargarAutorizaciones'.tr, textAlign: TextAlign.center),
             const SizedBox(height: AppSpace.s12),
-            AppButton.primary(onPressed: _load, icon: const Icon(Icons.refresh_rounded, size: 18), child: const Text('Reintentar')),
+            AppButton.primary(onPressed: _load, icon: const Icon(Icons.refresh_rounded, size: 18), child: Text('ic.reintentar'.tr)),
           ]),
         ),
       );
@@ -258,23 +258,23 @@ class _DoubleLoadScreenState extends State<DoubleLoadScreen> {
           padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s12, AppSpace.s16, AppSpace.s24),
           children: [
             _infoNote(incoming
-                ? 'La Selección tiene prioridad. Otros equipos de tus atletas te piden permiso para programarles sesión en tus días.'
-                : 'Lo que pediste a la Selección para programar a tus atletas en sus días.'),
+                ? 'doubleLoad.seleccionTienePrioridadOtros'.tr
+                : 'doubleLoad.loPedisteSeleccionPara'.tr),
             if (items.isEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: AppSpace.s40),
                 child: Column(children: [
                   Icon(incoming ? Icons.inbox_outlined : Icons.outbox_outlined, size: 40, color: AppColors.iconMuted),
                   const SizedBox(height: AppSpace.s8),
-                  Text(incoming ? 'No tienes solicitudes.' : 'No has enviado solicitudes.',
+                  Text(incoming ? 'doubleLoad.noTienesSolicitudes'.tr : 'doubleLoad.noHasEnviadoSolicitudes'.tr,
                       style: TextStyle(color: AppColors.textSecondary)),
                 ]),
               ),
             if (open.isNotEmpty) grid(open),
             if (done.isNotEmpty) ...[
-              const Padding(
+              Padding(
                 padding: EdgeInsets.only(top: AppSpace.s16, bottom: AppSpace.s2),
-                child: Text('Respondidas', style: TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.body)),
+                child: Text('doubleLoad.respondidas'.tr, style: TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.body)),
               ),
               grid(done),
             ],
@@ -296,10 +296,10 @@ class _DoubleLoadScreenState extends State<DoubleLoadScreen> {
 
   Widget _statusTag(String status) {
     final (String label, Color color) = switch (status) {
-      DoubleLoadStatus.pending => ('Pendiente', AppColors.warning),
-      DoubleLoadStatus.approved => ('Autorizada', AppColors.success),
-      DoubleLoadStatus.rejected => ('Rechazada', AppColors.error),
-      _ => ('Cancelada', AppColors.iconMuted),
+      DoubleLoadStatus.pending => ('mi.pendiente'.tr, AppColors.warning),
+      DoubleLoadStatus.approved => ('dls.autorizadaCorta'.tr, AppColors.success),
+      DoubleLoadStatus.rejected => ('mcs.rechazadaCorta'.tr, AppColors.error),
+      _ => ('ic.estCancelada'.tr, AppColors.iconMuted),
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s2),
@@ -311,7 +311,7 @@ class _DoubleLoadScreenState extends State<DoubleLoadScreen> {
   Widget _card(DoubleLoadRequest r, {required bool incoming}) {
     final busy = _busy.contains(r.requestId);
     final who = incoming ? r.requesterName : r.nationalTeamName;
-    final sub = incoming ? r.requesterTeamName : 'Selección';
+    final sub = incoming ? r.requesterTeamName : 'doubleLoad.seleccion'.tr;
     return Card(
       margin: const EdgeInsets.only(top: AppSpace.s8),
       elevation: AppElevation.none,
@@ -364,7 +364,7 @@ class _DoubleLoadScreenState extends State<DoubleLoadScreen> {
                     Text('${r.athleteName} · ${_date(r.date)}',
                         style: const TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodySm)),
                     if ((r.nationalDetail ?? '').isNotEmpty)
-                      Text('Ese día la Selección tiene: ${r.nationalDetail!.toLowerCase()}',
+                      Text('doubleLoad.eseDiaSeleccionTiene'.trParams({'a': '${r.nationalDetail!.toLowerCase()}'}),
                           style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
                   ]),
                 ),
@@ -377,7 +377,7 @@ class _DoubleLoadScreenState extends State<DoubleLoadScreen> {
             if ((r.decisionNote ?? '').isNotEmpty) ...[
               const SizedBox(height: AppSpace.s6),
               Text(
-                '${incoming ? 'Tu nota' : 'Nota de ${r.decidedByName ?? 'la Selección'}'}: “${r.decisionNote}”',
+                '${incoming ? 'dls.tuNota'.tr : 'dls.notaDe'.trParams({'a': r.decidedByName ?? 'dls.laSeleccion'.tr})}: “${r.decisionNote}”',
                 style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
               ),
             ],
@@ -385,21 +385,21 @@ class _DoubleLoadScreenState extends State<DoubleLoadScreen> {
               const SizedBox(height: AppSpace.s8),
               Row(children: [
                 Expanded(
-                  child: AppButton.secondary(onPressed: busy ? null : () => _reject(r), color: AppColors.error, child: const Text('Rechazar')),
+                  child: AppButton.secondary(onPressed: busy ? null : () => _reject(r), color: AppColors.error, child: Text('myOrganizations.rechazar'.tr)),
                 ),
                 const SizedBox(width: AppSpace.s8),
                 Expanded(
                   child: AppButton.primary(onPressed: busy ? null : () => _approve(r), child: busy
                         ? const SizedBox(
                             width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.white))
-                        : const Text('Autorizar')),
+                        : Text('doubleLoad.autorizar'.tr)),
                 ),
               ]),
             ] else if (r.canCancel) ...[
               const SizedBox(height: AppSpace.s6),
               Align(
                 alignment: Alignment.centerRight,
-                child: TextButton(onPressed: busy ? null : () => _cancel(r), child: const Text('Cancelar solicitud')),
+                child: TextButton(onPressed: busy ? null : () => _cancel(r), child: Text('profileVerification.cancelarSolicitud2'.tr)),
               ),
             ],
           ]),

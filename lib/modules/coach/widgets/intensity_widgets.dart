@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/services/live_training_service.dart';
@@ -21,14 +22,14 @@ String? calibrationHint(IntensityCalibration? c, int? planned, {String? athleteN
   if (c == null || planned == null || !c.enough) return null;
   final e = c.expectedFor(planned);
   if (e == null) return null;
-  final who = (athleteName ?? '').trim().isEmpty ? 'el atleta' : athleteName!.trim().split(' ').first;
+  final who = (athleteName ?? '').trim().isEmpty ? 'tp.elAtleta'.tr : athleteName!.trim().split(' ').first;
   final diff = e - planned;
   final how = diff >= 1
-      ? 'la suele sentir más dura'
+      ? 'intensity.sueleSentirMasDura'.tr
       : diff <= -1
-          ? 'la suele sentir más suave'
-          : 'la suele sentir parecida';
-  return 'Cuando esperas $planned, $who $how: reporta ≈ ${e.toStringAsFixed(1)}.';
+          ? 'intensity.sueleSentirMasSuave'.tr
+          : 'intensity.sueleSentirParecida'.tr;
+  return 'iw.cuandoEsperas'.trParams({'a': '$planned', 'b': who, 'c': how, 'd': e.toStringAsFixed(1)});
 }
 
 // ═══════════════════════════════════════════════════════════════════════
@@ -58,8 +59,8 @@ class IntensityPicker extends StatelessWidget {
       Row(children: [
         Icon(Icons.speed_rounded, size: 18, color: AppColors.primary),
         const SizedBox(width: AppSpace.s6),
-        const Expanded(
-          child: Text('¿Qué intensidad esperas de esta sesión?',
+        Expanded(
+          child: Text('intensity.intensidadEsperasEstaSesion'.tr,
               style: TextStyle(fontFamily: AppType.fontFamily, fontWeight: FontWeight.w800, fontSize: AppType.bodySm)),
         ),
         if (value != null)
@@ -96,7 +97,7 @@ class IntensityPicker extends StatelessWidget {
       }),
       Padding(
         padding: EdgeInsets.only(top: AppSpace.s4),
-        child: Text('Baja 0-3 · Media 4-6 · Alta 7-10 (misma escala que el RPE del atleta)',
+        child: Text('intensity.baja03Media'.tr,
             style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.caption, color: AppColors.textSecondary)),
       ),
       if (hint != null) ...[
@@ -186,10 +187,9 @@ class _PlannedRpeSheetState extends State<_PlannedRpeSheet> {
       child: Padding(
         padding: EdgeInsets.fromLTRB(AppSpace.s20, AppSpace.s16, AppSpace.s20, AppSpace.s16 + MediaQuery.viewInsetsOf(context).bottom),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          const Text('Intensidad esperada', style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.titleSm, fontWeight: FontWeight.w900)),
+          Text('intensity.intensidadEsperada'.tr, style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.titleSm, fontWeight: FontWeight.w900)),
           Text(
-            'Antes de que el atleta entrene, indica qué tan dura crees que será la sesión. '
-            'Al terminar la compararemos con su RPE para calibrar tu percepción.',
+            'intensity.antesAtletaEntreneIndica'.tr,
             style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.label, color: AppColors.textSecondary),
           ),
           const SizedBox(height: AppSpace.s16),
@@ -207,11 +207,11 @@ class _PlannedRpeSheetState extends State<_PlannedRpeSheet> {
           const SizedBox(height: AppSpace.s16),
           Row(children: [
             const Spacer(),
-            TextButton(onPressed: _saving ? null : () => Navigator.of(context).pop(false), child: const Text('Cancelar')),
+            TextButton(onPressed: _saving ? null : () => Navigator.of(context).pop(false), child: Text('comun.cancelar'.tr)),
             const SizedBox(width: AppSpace.s8),
             AppButton.primary(onPressed: _saving ? null : _save, child: _saving
                   ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                  : const Text('Guardar')),
+                  : Text('comun.guardar'.tr)),
           ]),
         ]),
       ),
@@ -251,7 +251,7 @@ class IntensityVs extends StatelessWidget {
           ),
         );
     return Row(children: [
-      box('Esperabas', planned),
+      box('iw.esperabas'.tr, planned),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8),
         child: Column(children: [
@@ -263,7 +263,7 @@ class IntensityVs extends StatelessWidget {
                     color: gap.abs() <= 1 ? AppColors.success : AppColors.warning)),
         ]),
       ),
-      box('Percibió el atleta', athlete),
+      box('intensity.percibioAtleta'.tr, athlete),
     ]);
   }
 }
@@ -288,13 +288,13 @@ class CalibrationScatter extends StatelessWidget {
         child: CustomPaint(painter: _ScatterPainter(points, slope, intercept)),
       ),
       const SizedBox(height: AppSpace.s6),
-      Text('Horizontal: lo que esperabas · Vertical: lo que percibió el atleta',
+      Text('intensity.horizontalLoEsperabasVertical'.tr,
           style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.caption, color: AppColors.textSecondary)),
       const SizedBox(height: AppSpace.s4),
       Wrap(spacing: AppSpace.s12, runSpacing: AppSpace.s4, children: [
-        _legend(AppColors.iconMuted, 'Acuerdo perfecto', dashed: true),
-        if (slope != null) _legend(AppColors.primary, 'Tendencia real'),
-        _legend(AppColors.chart3, 'Sesión (más grande = varias iguales)', dot: true),
+        _legend(AppColors.iconMuted, 'iw.acuerdo'.tr, dashed: true),
+        if (slope != null) _legend(AppColors.primary, 'iw.tendencia'.tr),
+        _legend(AppColors.chart3, 'intensity.sesionMasGrandeVarias'.tr, dot: true),
       ]),
     ]);
   }
@@ -423,27 +423,27 @@ class ZoneComparison extends StatelessWidget {
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
-          Text('Sesiones que esperabas ${z.label.toLowerCase()}',
+          Text('intensity.sesionesEsperabas'.trParams({'a': '${z.label.toLowerCase()}'}),
               style: const TextStyle(fontFamily: AppType.fontFamily, fontWeight: FontWeight.w800, fontSize: AppType.bodySm)),
           const Spacer(),
           Text('${z.sessions}', style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.label, color: AppColors.textSecondary)),
         ]),
         const SizedBox(height: AppSpace.s8),
         if (z.sessions == 0)
-          Text('Sin sesiones en esta zona.', style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.label, color: AppColors.textSecondary))
+          Text('intensity.sinSesionesEstaZona'.tr, style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.label, color: AppColors.textSecondary))
         else ...[
-          bar('Esperabas', z.coachAvg, AppColors.primary),
+          bar('iw.esperabas'.tr, z.coachAvg, AppColors.primary),
           const SizedBox(height: AppSpace.s4),
-          bar('Atleta', z.athleteAvg, AppColors.chart3),
+          bar('bc.atleta'.tr, z.athleteAvg, AppColors.chart3),
           const SizedBox(height: AppSpace.s6),
           Text(
             gap == null
                 ? ''
                 : gap >= 1
-                    ? 'La sintió ${gap.toStringAsFixed(1)} puntos más dura (${z.harderPct?.round() ?? 0} % de las veces).'
+                    ? 'intensity.sintioPuntosMasDura'.trParams({'a': '${gap.toStringAsFixed(1)}', 'b': '${z.harderPct?.round() ?? 0}'})
                     : gap <= -1
-                        ? 'La sintió ${(-gap).toStringAsFixed(1)} puntos más suave (${z.easierPct?.round() ?? 0} % de las veces).'
-                        : 'Percepción parecida a la tuya.',
+                        ? 'intensity.sintioPuntosMasSuave'.trParams({'a': '${(-gap).toStringAsFixed(1)}', 'b': '${z.easierPct?.round() ?? 0}'})
+                        : 'intensity.percepcionParecidaTuya'.tr,
             style: TextStyle(fontFamily: AppType.fontFamily, 
                 fontSize: AppType.label, fontWeight: FontWeight.w600, color: gap != null && gap.abs() >= 1 ? AppColors.warning : AppColors.success),
           ),

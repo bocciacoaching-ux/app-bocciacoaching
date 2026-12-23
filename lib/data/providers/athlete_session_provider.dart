@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/foundation.dart';
 import '../models/training_session.dart';
 import '../../core/services/training_session_service.dart';
@@ -90,7 +91,7 @@ class AthleteSessionProvider extends ChangeNotifier {
       }
     } catch (e) {
       debugPrint('[AthleteSessionProvider] loadAthletesSessions error: $e');
-      _errorMessage = 'Error al cargar las sesiones: $e';
+      _errorMessage = 'athleteSession.errorCargarSesiones'.trParams({'a': '$e'});
     }
 
     _isLoading = false;

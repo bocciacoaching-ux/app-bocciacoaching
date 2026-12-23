@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/services/live_training_service.dart';
@@ -70,11 +71,11 @@ class _IntensityCalibrationScreenState extends State<IntensityCalibrationScreen>
       appBar: AppBar(
         backgroundColor: AppColors.surface,
         elevation: AppElevation.none,
-        leading: IconButton(tooltip: 'Volver',
+        leading: IconButton(tooltip: 'bn.volver'.tr,
           icon: Icon(Icons.arrow_back, color: AppColors.textSecondary),
           onPressed: () => Navigator.of(context).maybePop(),
         ),
-        title: Text('Calibración de la intensidad', style: AppTextStyles.titleLarge.copyWith(fontSize: AppType.titleSm)),
+        title: Text('athleteProfile.calibracionIntensidad'.tr, style: AppTextStyles.titleLarge.copyWith(fontSize: AppType.titleSm)),
         centerTitle: true,
       ),
       body: RefreshIndicator(
@@ -87,15 +88,14 @@ class _IntensityCalibrationScreenState extends State<IntensityCalibrationScreen>
             Text(_data?.name ?? widget.title ?? '', style: const TextStyle(fontSize: AppType.titleSm, fontWeight: FontWeight.w900)),
             const SizedBox(height: AppSpace.s2),
             Text(
-              'Antes de cada sesión indicas qué intensidad esperas (RPE 0-10); al terminar, el atleta reporta la que '
-              'sintió. Comparar las dos te ayuda a ajustar la carga a cómo la vive realmente.',
+              'intensityCalibration.antesCadaSesionIndicas'.tr,
               style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
             ),
             const SizedBox(height: AppSpace.s12),
             Wrap(spacing: AppSpace.s6, children: [
               for (final d in _ranges)
                 ChoiceChip(
-                  label: Text(d == 365 ? '1 año' : '$d días'),
+                  label: Text(d == 365 ? 'editProfile.n1Ano'.tr : 'intensityCalibration.dias'.trParams({'a': '$d'})),
                   selected: _days == d,
                   showCheckmark: false,
                   selectedColor: AppColors.primary10,
@@ -114,7 +114,7 @@ class _IntensityCalibrationScreenState extends State<IntensityCalibrationScreen>
                 child: Center(child: CircularProgressIndicator(color: AppColors.primary)),
               )
             else if (_error != null && _data == null)
-              _empty(Icons.cloud_off_rounded, 'No pudimos cargar', _error!)
+              _empty(Icons.cloud_off_rounded, 'liveTrainings.noPudimosCargar'.tr, _error!)
             else if (_data != null)
               ..._content(_data!),
           ],
@@ -154,18 +154,17 @@ class _IntensityCalibrationScreenState extends State<IntensityCalibrationScreen>
         Text(text, style: const TextStyle(fontSize: AppType.bodySm)),
         const SizedBox(height: AppSpace.s12),
         Wrap(spacing: AppSpace.s16, runSpacing: AppSpace.s8, children: [
-          _kpi('${d.pairs}', 'sesiones comparadas'),
-          _kpi(_f(d.meanPlanned), 'esperabas en promedio'),
-          _kpi(_f(d.meanAthlete), 'percibió en promedio'),
-          _kpi(d.bias == null ? '—' : '${d.bias! > 0 ? '+' : ''}${d.bias!.toStringAsFixed(1)}', 'diferencia media'),
-          _kpi(d.agreement == null ? '—' : '${d.agreement!.round()} %', 'difieren ≤ 1 punto'),
-          if (d.slope != null) _kpi(d.slope!.toStringAsFixed(2), 'pendiente (1 = ideal)'),
+          _kpi('${d.pairs}', 'ics.comparadas'.tr),
+          _kpi(_f(d.meanPlanned), 'intensityCalibration.esperabasPromedio'.tr),
+          _kpi(_f(d.meanAthlete), 'intensityCalibration.percibioPromedio'.tr),
+          _kpi(d.bias == null ? '—' : '${d.bias! > 0 ? '+' : ''}${d.bias!.toStringAsFixed(1)}', 'ics.difMedia'.tr),
+          _kpi(d.agreement == null ? '—' : '${d.agreement!.round()} %', 'ics.difieren'.tr),
+          if (d.slope != null) _kpi(d.slope!.toStringAsFixed(2), 'ics.pendiente'.tr),
         ]),
         if (d.missingPlanned > 0) ...[
           const SizedBox(height: AppSpace.s8),
           Text(
-            '${d.missingPlanned} ${d.missingPlanned == 1 ? 'sesión terminada no tenía' : 'sesiones terminadas no tenían'} '
-            'intensidad esperada. Indícala al planificar para que cuenten.',
+            (d.missingPlanned == 1 ? 'ics.falta1' : 'ics.faltaN').trParams({'a': '${d.missingPlanned}'}),
             style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary, fontStyle: FontStyle.italic),
           ),
         ],
@@ -176,15 +175,15 @@ class _IntensityCalibrationScreenState extends State<IntensityCalibrationScreen>
       return [
         summary,
         const SizedBox(height: AppSpace.s16),
-        _empty(Icons.speed_rounded, 'Aún no hay sesiones para comparar',
-            'Al planificar, indica la intensidad que esperas de cada sesión. Cuando el atleta la termine y reporte su RPE, aparecerá aquí.'),
+        _empty(Icons.speed_rounded, 'intensityCalibration.aunNoHaySesiones'.tr,
+            'intensityCalibration.planificarIndicaIntensidadEspera'.tr),
       ];
     }
 
     final expected = d.enough && d.expected.isNotEmpty ? _expectedCard(d) : null;
-    final scatter = _card('Esperada vs. percibida', Icons.scatter_plot_rounded,
+    final scatter = _card('ics.esperadaVs'.tr, Icons.scatter_plot_rounded,
         CalibrationScatter(points: d.points, slope: d.slope, intercept: d.intercept));
-    final zones = _card('Por zona de intensidad', Icons.stacked_bar_chart_rounded, ZoneComparison(zones: d.zones));
+    final zones = _card('intensityCalibration.porZonaIntensidad'.tr, Icons.stacked_bar_chart_rounded, ZoneComparison(zones: d.zones));
 
     return [
       summary,
@@ -206,20 +205,20 @@ class _IntensityCalibrationScreenState extends State<IntensityCalibrationScreen>
       }),
       if (_team && d.athletes.isNotEmpty) ...[
         const SizedBox(height: AppSpace.s16),
-        _card('Por atleta', Icons.groups_rounded, Column(children: [for (final a in d.athletes) _athleteRow(a)])),
+        _card('microcycleOverview.porAtleta'.tr, Icons.groups_rounded, Column(children: [for (final a in d.athletes) _athleteRow(a)])),
       ],
       const SizedBox(height: AppSpace.s16),
-      _card('Sesión por sesión', Icons.event_note_rounded, Column(children: [for (final p in d.points.take(40)) _pointRow(p)])),
+      _card('intensityCalibration.sesionPorSesion'.tr, Icons.event_note_rounded, Column(children: [for (final p in d.points.take(40)) _pointRow(p)])),
     ];
   }
 
   Widget _expectedCard(IntensityCalibration d) {
     return _card(
-      'Tabla de calibración',
+      'intensityCalibration.tablaCalibracion'.tr,
       Icons.tune_rounded,
       Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text(
-          _team ? 'Si esperas… el equipo suele reportar:' : 'Si esperas… el atleta suele reportar:',
+          _team ? 'intensityCalibration.siEsperasEquipoSuele'.tr : 'intensityCalibration.siEsperasAtletaSuele'.tr,
           style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
         ),
         const SizedBox(height: AppSpace.s8),
@@ -239,7 +238,7 @@ class _IntensityCalibrationScreenState extends State<IntensityCalibrationScreen>
               ),
         ]),
         const SizedBox(height: AppSpace.s8),
-        const Text('Úsala al planificar: si quieres que la sienta "alta", quizá debas programar más de lo que crees.',
+        Text('intensityCalibration.usalaPlanificarSiQuieres'.tr,
             style: TextStyle(fontSize: AppType.label, fontStyle: FontStyle.italic)),
       ]),
     );
@@ -266,8 +265,11 @@ class _IntensityCalibrationScreenState extends State<IntensityCalibrationScreen>
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(a.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700)),
               Text(
-                '${a.pairs} sesiones · diferencia ${a.bias == null ? '—' : '${a.bias! > 0 ? '+' : ''}${a.bias!.toStringAsFixed(1)}'}'
-                ' · acuerdo ${a.agreement == null ? '—' : '${a.agreement!.round()} %'}',
+                'ics.resumen'.trParams({
+                  'a': '${a.pairs}',
+                  'b': a.bias == null ? '—' : '${a.bias! > 0 ? '+' : ''}${a.bias!.toStringAsFixed(1)}',
+                  'c': a.agreement == null ? '—' : '${a.agreement!.round()} %',
+                }),
                 style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary),
               ),
             ]),
@@ -302,13 +304,13 @@ class _IntensityCalibrationScreenState extends State<IntensityCalibrationScreen>
           Expanded(
             flex: 4,
             child: Row(children: [
-              _pill('Esperabas ${p.planned}', zoneColor(p.planned)),
+              _pill('intensityCalibration.esperabas'.trParams({'a': '${p.planned}'}), zoneColor(p.planned)),
               const SizedBox(width: AppSpace.s6),
-              _pill('Atleta ${p.athlete}', zoneColor(p.athlete)),
+              _pill('intensityCalibration.atleta'.trParams({'a': '${p.athlete}'}), zoneColor(p.athlete)),
               if (p.blocksAvg != null) ...[
                 const SizedBox(width: AppSpace.s6),
                 Flexible(
-                  child: Text('bloques ${p.blocksAvg!.toStringAsFixed(1)}',
+                  child: Text('intensityCalibration.bloques'.trParams({'a': '${p.blocksAvg!.toStringAsFixed(1)}'}),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),

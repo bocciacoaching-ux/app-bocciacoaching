@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'dart:math';
 import 'dart:convert';
 
@@ -66,7 +67,7 @@ class MacrocycleProvider extends ChangeNotifier {
       _macrocycles = [];
       _isOffline = false;
       _isLoading = false;
-      _errorMessage = 'Selecciona un equipo para ver sus macrociclos.';
+      _errorMessage = 'macrocycle.seleccionaEquipoParaVer'.tr;
       notifyListeners();
       return;
     }
@@ -137,9 +138,9 @@ class MacrocycleProvider extends ChangeNotifier {
   /// Devuelve `null` si salió bien o el mensaje de error.
   Future<String?> changePlanningModel(Macrocycle macro, String model) async {
     final id = macro.macrocycleId;
-    if (id == null || id.isEmpty) return 'Este macrociclo no está guardado en el servidor.';
+    if (id == null || id.isEmpty) return 'macrocycle.esteMacrocicloNoEsta'.tr;
     final result = await _service.changePlanningModel(macrocycleId: id, planningModel: model);
-    final error = _errorOf(result, 'No se pudo cambiar el modelo de planificación.');
+    final error = _errorOf(result, 'macrocycle.noPudoCambiarModelo'.tr);
     if (error != null) return error;
     final data = result!['data'];
     if (data is Map<String, dynamic>) {
@@ -175,11 +176,11 @@ class MacrocycleProvider extends ChangeNotifier {
               .map((e) => Macrocycle.fromJson(e as Map<String, dynamic>))
               .toList();
       _errorMessage = _macrocycles.isEmpty
-          ? 'No se pudieron cargar los macrociclos. Revisa tu conexión.'
+          ? 'macrocycle.noPudieronCargarMacrociclos'.tr
           : null;
     } catch (e) {
       _macrocycles = [];
-      _errorMessage = 'No se pudieron cargar los macrociclos. Revisa tu conexión.';
+      _errorMessage = 'macrocycle.noPudieronCargarMacrociclos'.tr;
     }
   }
 
@@ -212,8 +213,7 @@ class MacrocycleProvider extends ChangeNotifier {
 
   // ── Crear / editar / eliminar ──────────────────────────────────────
 
-  static const _offlineMessage =
-      'No se pudo conectar con el servidor. Revisa tu conexión e intenta de nuevo.';
+  static String get _offlineMessage => 'mpv.offline'.tr;
 
   /// Mensaje de error de una respuesta de la API, o `null` si salió bien.
   static String? _errorOf(Map<String, dynamic>? response, String fallback) {
@@ -240,7 +240,7 @@ class MacrocycleProvider extends ChangeNotifier {
       microcycles: macrocycle.microcycles.map((m) => m.toCreateJson()).toList(),
       planningModel: macrocycle.planningModel ?? (macrocycle.isBlockModel ? Macrocycle.blockModel : Macrocycle.classicModel),
     );
-    final error = _errorOf(result, 'No se pudo crear el macrociclo.');
+    final error = _errorOf(result, 'macrocycle.noPudoCrearMacrociclo'.tr);
     if (error != null) return error;
 
     final data = result!['data'];
@@ -273,7 +273,7 @@ class MacrocycleProvider extends ChangeNotifier {
   Future<String?> saveChanges(Macrocycle original, Macrocycle edited) async {
     final macroId = original.macrocycleId;
     if (macroId == null || macroId.isEmpty) {
-      return 'Este macrociclo no está guardado en el servidor. Vuelve a crearlo.';
+      return 'macrocycle.esteMacrocicloNoEsta2'.tr;
     }
     final errors = <String>[];
     void check(Map<String, dynamic>? r, String fallback) {
@@ -297,7 +297,7 @@ class MacrocycleProvider extends ChangeNotifier {
             macrocyclePeriodId: p.macrocyclePeriodId!,
             name: p.name,
             type: p.type.name,
-          ).then((r) => check(r, 'No se pudo actualizar la etapa ${p.name}.')),
+          ).then((r) => check(r, 'macrocycle.noPudoActualizarEtapa'.trParams({'a': '${p.name}'}))),
         );
       }
     }
@@ -317,7 +317,7 @@ class MacrocycleProvider extends ChangeNotifier {
             name: m.name,
             type: m.type.name,
             objective: m.objective ?? '',
-          ).then((r) => check(r, 'No se pudo actualizar ${m.name}.')),
+          ).then((r) => check(r, 'macrocycle.noPudoActualizar'.trParams({'a': '${m.name}'}))),
         );
       }
     }
@@ -341,7 +341,7 @@ class MacrocycleProvider extends ChangeNotifier {
             hasPeakPerformance: peakChanged ? micro.hasPeakPerformance : null,
             trainingDistribution:
                 distChanged || typeChanged ? micro.trainingDistribution.toJson() : null,
-          ).then((r) => check(r, 'No se pudo actualizar la semana ${micro.number}.')),
+          ).then((r) => check(r, 'macrocycle.noPudoActualizarSemana'.trParams({'a': '${micro.number}'}))),
         );
       }
     }
@@ -368,7 +368,7 @@ class MacrocycleProvider extends ChangeNotifier {
             notes: e.notes,
             level: e.level?.name,
           ),
-          'No se pudo agregar el evento ${e.name}.',
+          'macrocycle.noPudoAgregarEvento'.trParams({'a': '${e.name}'}),
         );
         continue;
       }
@@ -388,13 +388,13 @@ class MacrocycleProvider extends ChangeNotifier {
             notes: e.notes,
             level: e.level?.name,
           ),
-          'No se pudo actualizar el evento ${e.name}.',
+          'macrocycle.noPudoActualizarEvento'.trParams({'a': '${e.name}'}),
         );
       }
     }
     for (final id in originalById.keys.where((id) => !keptIds.contains(id))) {
       check(await _service.deleteEvent(id),
-          'No se pudo eliminar el evento ${originalById[id]!.name}.');
+          'macrocycle.noPudoEliminarEvento'.trParams({'a': '${originalById[id]!.name}'}));
     }
 
     // 5. Datos generales.
@@ -414,7 +414,7 @@ class MacrocycleProvider extends ChangeNotifier {
           endDate: edited.endDate,
           notes: edited.notes,
         ),
-        'No se pudieron guardar los datos del macrociclo.',
+        'macrocycle.noPudieronGuardarDatos'.tr,
       );
     }
 
@@ -427,7 +427,7 @@ class MacrocycleProvider extends ChangeNotifier {
     final macroId = macrocycle.macrocycleId;
     if (macroId != null && macroId.isNotEmpty) {
       final error = _errorOf(
-          await _service.delete(macroId), 'No se pudo eliminar el macrociclo.');
+          await _service.delete(macroId), 'macrocycle.noPudoEliminarMacrociclo'.tr);
       if (error != null) return error;
     }
     _macrocycles.removeWhere((m) => m.id == macrocycle.id);
@@ -607,7 +607,7 @@ class MacrocycleProvider extends ChangeNotifier {
           final type = _predominant([for (final w in idx) plan.weeks[w].block]);
           return Mesocycle(
             number: n + 1,
-            name: 'Meso ${n + 1} – ${type.label}',
+            name: 'macrocycle.meso'.trParams({'a': '${n + 1}', 'b': '${type.label}'}),
             type: type,
             startDate: weeks[idx.first].$1,
             endDate: weeks[idx.last].$2,
@@ -777,7 +777,7 @@ class MacrocycleProvider extends ChangeNotifier {
           final typeName = type.name[0].toUpperCase() + type.name.substring(1);
           return Mesocycle(
             number: n + 1,
-            name: 'Meso ${n + 1} – $typeName',
+            name: 'macrocycle.meso'.trParams({'a': '${n + 1}', 'b': '$typeName'}),
             type: type,
             startDate: ordered[idx.first].startDate,
             endDate: ordered[idx.last].endDate,
@@ -806,23 +806,23 @@ class MacrocycleProvider extends ChangeNotifier {
   static String _defaultObjective(MesocycleType type) {
     switch (type) {
       case MesocycleType.introductorio:
-        return 'Adaptación y acondicionamiento base';
+        return 'macrocycle.adaptacionAcondicionamientoBase'.tr;
       case MesocycleType.desarrollador:
-        return 'Desarrollo de capacidades físicas y técnicas';
+        return 'macrocycle.desarrolloCapacidadesFisicasTecn'.tr;
       case MesocycleType.estabilizador:
-        return 'Estabilización y consolidación de logros';
+        return 'macrocycle.estabilizacionConsolidacionLogro'.tr;
       case MesocycleType.competitivo:
-        return 'Rendimiento máximo en competencia';
+        return 'macrocycle.rendimientoMaximoCompetencia'.tr;
       case MesocycleType.recuperacion:
-        return 'Recuperación y regeneración';
+        return 'macrocycle.recuperacionRegeneracion'.tr;
       case MesocycleType.precompetitivo:
-        return 'Preparación específica para competencia';
+        return 'macrocycle.preparacionEspecificaParaCompete'.tr;
       case MesocycleType.acumulacion:
-        return 'Volumen alto: capacidades básicas, condición general y técnica de base (efecto residual largo)';
+        return 'macrocycle.volumenAltoCapacidadesBasicas'.tr;
       case MesocycleType.transformacion:
-        return 'Más intensidad y menos volumen: precisión, táctica y lanzamientos a ritmo de competencia';
+        return 'macrocycle.masIntensidadMenosVolumen'.tr;
       case MesocycleType.realizacion:
-        return 'Descarga y modelación competitiva: afinar estrategia, confianza y pico de rendimiento';
+        return 'macrocycle.descargaModelacionCompetitivaAfi'.tr;
     }
   }
 
@@ -967,7 +967,7 @@ abstract final class _BlockPlanner {
         final target = compAt(compFrom)?.name ?? 'Competencia';
 
         if (c > 0 && compFrom - cursor >= 5) {
-          addStage(cursor, cursor, 'Recuperación', recovery: true);
+          addStage(cursor, cursor, 'mm.recuperacion'.tr, recovery: true);
           fill(cursor, 1, MesocycleType.recuperacion, (_, __) => MicrocycleType.recuperacion);
           cursor++;
         }
@@ -991,7 +991,7 @@ abstract final class _BlockPlanner {
       }
 
       if (cursor < n) {
-        addStage(cursor, n - 1, 'Transición', recovery: true);
+        addStage(cursor, n - 1, 'period.transicion'.tr, recovery: true);
         fill(cursor, n - cursor, MesocycleType.recuperacion, (_, __) => MicrocycleType.recuperacion);
       }
     }

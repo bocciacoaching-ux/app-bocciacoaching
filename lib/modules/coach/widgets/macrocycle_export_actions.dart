@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -56,7 +57,7 @@ Future<void> exportMacrocycleToExcel(
   } catch (e) {
     navigator.pop();
     if (context.mounted) {
-      showMacroSnack(context, 'No se pudo generar el Excel: $e', error: true);
+      showMacroSnack(context, 'macrocycleExportActions.noPudoGenerarExcel'.trParams({'a': '$e'}), error: true);
     }
     return;
   }
@@ -64,7 +65,7 @@ Future<void> exportMacrocycleToExcel(
   if (!context.mounted) return;
 
   if (result.downloadedInBrowser) {
-    showMacroSnack(context, 'Descargando ${result.fileName}', success: true);
+    showMacroSnack(context, 'mea.descargando'.trParams({'a': result.fileName}), success: true);
     return;
   }
 
@@ -72,9 +73,8 @@ Future<void> exportMacrocycleToExcel(
   Future<void> doShare() => shareReportFile(
         path,
         mimeType: MacrocycleExcelExport.xlsxMimeType,
-        subject: 'Macrociclo: ${macrocycle.name}',
-        text: 'Macrociclo de ${macrocycle.athleteName} · '
-            '${MacroStyle.range(macrocycle.startDate, macrocycle.endDate)}',
+        subject: 'mea.asunto'.trParams({'a': macrocycle.name}),
+        text: 'macrocycleExportActions.macrociclo'.trParams({'a': '${macrocycle.athleteName}', 'b': '${MacroStyle.range(macrocycle.startDate, macrocycle.endDate)}'}),
       );
 
   if (share) {
@@ -112,7 +112,7 @@ Future<void> exportMacrocycleToExcel(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('Excel listo',
+                      Text('teamMacrocycle.excelListo'.tr,
                           style: TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.bold)),
                       const SizedBox(height: AppSpace.s2),
                       Text(result.fileName,
@@ -133,16 +133,16 @@ Future<void> exportMacrocycleToExcel(
                       final opened = await openReportFile(path);
                       if (!opened && context.mounted) {
                         showMacroSnack(context,
-                            'No hay una aplicación para abrir archivos de Excel. Compártelo para verlo.');
+                            'macrocycleExportActions.noHayAplicacionPara'.tr);
                       }
-                    }, icon: const Icon(Icons.open_in_new_rounded, size: 18), child: const Text('Abrir')),
+                    }, icon: const Icon(Icons.open_in_new_rounded, size: 18), child: Text('hx.abrir'.tr)),
                 ),
                 const SizedBox(width: AppSpace.s12),
                 Expanded(
                   child: AppButton.primary(onPressed: () async {
                       Navigator.of(ctx).pop();
                       await doShare();
-                    }, icon: const Icon(Icons.share_outlined, size: 18), child: const Text('Compartir')),
+                    }, icon: const Icon(Icons.share_outlined, size: 18), child: Text('hx.compartir'.tr)),
                 ),
               ],
             ),
@@ -170,7 +170,7 @@ class _ExportingDialog extends StatelessWidget {
               child: CircularProgressIndicator(strokeWidth: 2.5, color: AppColors.primary),
             ),
             SizedBox(width: AppSpace.s16),
-            Flexible(child: Text('Generando Excel con el membrete…')),
+            Flexible(child: Text('macrocycleExportActions.generandoExcelConMembrete'.tr)),
           ],
         ),
       ),

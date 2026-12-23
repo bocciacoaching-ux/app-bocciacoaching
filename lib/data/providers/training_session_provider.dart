@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -91,7 +92,7 @@ class TrainingSessionProvider extends ChangeNotifier {
       }
     } catch (e) {
       debugPrint('[TrainingSessionProvider] loadFullSession error: $e');
-      _errorMessage = 'Error al cargar la sesión: $e';
+      _errorMessage = 'trainingSession.errorCargarSesion'.trParams({'a': '$e'});
     }
 
     _isLoading = false;
@@ -122,12 +123,12 @@ class TrainingSessionProvider extends ChangeNotifier {
         return null; // éxito
       }
       _isLoading = false;
-      _errorMessage = 'No se pudo crear la sesión';
+      _errorMessage = 'trainingSession.noPudoCrearSesion'.tr;
       notifyListeners();
       return _errorMessage;
     } catch (e) {
       _isLoading = false;
-      _errorMessage = 'Error al crear la sesión: $e';
+      _errorMessage = 'trainingSession.errorCrearSesion'.trParams({'a': '$e'});
       notifyListeners();
       return _errorMessage;
     }
@@ -169,7 +170,7 @@ class TrainingSessionProvider extends ChangeNotifier {
   /// Actualiza una sesión de entrenamiento existente.
   Future<String?> updateSession(TrainingSession session) async {
     if (session.trainingSessionId == null) {
-      return 'La sesión no tiene ID';
+      return 'trainingSession.sesionNoTieneId'.tr;
     }
 
     _isLoading = true;
@@ -189,12 +190,12 @@ class TrainingSessionProvider extends ChangeNotifier {
         return null;
       }
       _isLoading = false;
-      _errorMessage = 'No se pudo actualizar la sesión';
+      _errorMessage = 'trainingSession.noPudoActualizarSesion'.tr;
       notifyListeners();
       return _errorMessage;
     } catch (e) {
       _isLoading = false;
-      _errorMessage = 'Error al actualizar: $e';
+      _errorMessage = 'trainingSession.errorActualizar'.trParams({'a': '$e'});
       notifyListeners();
       return _errorMessage;
     }
@@ -222,7 +223,7 @@ class TrainingSessionProvider extends ChangeNotifier {
       }
       _isLoading = false;
       notifyListeners();
-      return 'No se pudo actualizar el estado';
+      return 'trainingSession.noPudoActualizarEstado'.tr;
     } catch (e) {
       _isLoading = false;
       notifyListeners();

@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -188,7 +189,7 @@ class _MacroCollabScreenState extends State<MacroCollabScreen> with SingleTicker
       final ok = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('Rechazar solicitud'),
+          title: Text('macroCollab.rechazarSolicitud'.tr),
           content: SizedBox(
             width: 400,
             child: TextField(
@@ -197,16 +198,16 @@ class _MacroCollabScreenState extends State<MacroCollabScreen> with SingleTicker
               maxLines: 3,
               textCapitalization: TextCapitalization.sentences,
               decoration: InputDecoration(
-                labelText: 'Cuéntale a ${req.requester.name.split(' ').first} por qué',
-                hintText: 'Ej.: esa semana ya tiene choque por el campus.',
+                labelText: 'mcs.cuentale'.trParams({'a': req.requester.name.split(' ').first}),
+                hintText: 'macroCollab.ejEsaSemanaYa'.tr,
               ),
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('comun.cancelar'.tr)),
             AppButton.danger(onPressed: () {
                 if (ctrl.text.trim().length >= 3) Navigator.pop(ctx, true);
-              }, child: const Text('Rechazar')),
+              }, child: Text('myOrganizations.rechazar'.tr)),
           ],
         ),
       );
@@ -220,8 +221,8 @@ class _MacroCollabScreenState extends State<MacroCollabScreen> with SingleTicker
     if (!r.ok) return _snack(r.error!, error: true);
     if (accept) _changed = true;
     _snack(accept
-        ? (req.autoApplies ? 'Solicitud aceptada: el cambio ya quedó en el macro.' : 'Solicitud aceptada. Aplica el cambio en el macro.')
-        : 'Solicitud rechazada.');
+        ? (req.autoApplies ? 'macroCollab.solicitudAceptadaCambioYa'.tr : 'macroCollab.solicitudAceptadaAplicaCambio'.tr)
+        : 'mcs.rechazada'.tr);
     await _reloadRequests();
   }
 
@@ -237,15 +238,15 @@ class _MacroCollabScreenState extends State<MacroCollabScreen> with SingleTicker
   Future<void> _offerEdit() async {
     final c = _collab!;
     final others = c.coaches.where((x) => !x.isEditor).toList();
-    if (others.isEmpty) return _snack('${c.athleteName} no tiene otros entrenadores a quien pasarle la edición.');
+    if (others.isEmpty) return _snack('macroCollab.noTieneOtrosEntrenadores'.trParams({'a': '${c.athleteName}'}));
     final to = await showDialog<MacroCoach>(
       context: context,
       builder: (ctx) => SimpleDialog(
-        title: const Text('Pasar la edición a…'),
+        title: Text('macroCollab.pasarEdicion'.tr),
         children: [
           Padding(
             padding: EdgeInsets.fromLTRB(AppSpace.s24, 0, AppSpace.s24, AppSpace.s8),
-            child: Text('Cuando acepte, solo esa persona podrá editar el macro. Tú podrás verlo, comentar y enviar solicitudes.',
+            child: Text('macroCollab.cuandoAcepteSoloEsa'.tr,
                 style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
           ),
           for (final o in others)
@@ -261,7 +262,7 @@ class _MacroCollabScreenState extends State<MacroCollabScreen> with SingleTicker
     if (!mounted) return;
     if (!r.ok) return _snack(r.error!, error: true);
     setState(() => _collab = r.data);
-    _snack('Le ofreciste la edición a ${to.name}. Le llegó una notificación.');
+    _snack('macroCollab.leOfrecisteEdicionLe'.trParams({'a': '${to.name}'}));
   }
 
   Future<void> _respondEdit(bool accept) async {
@@ -270,7 +271,7 @@ class _MacroCollabScreenState extends State<MacroCollabScreen> with SingleTicker
     if (!r.ok) return _snack(r.error!, error: true);
     _changed = true;
     setState(() => _collab = r.data);
-    _snack(accept ? 'Ahora tú editas este macro.' : 'Rechazaste editar el macro.');
+    _snack(accept ? 'macroCollab.ahoraTuEditasEste'.tr : 'macroCollab.rechazasteEditarMacro'.tr);
   }
 
   Future<void> _toggleArchive() async {
@@ -279,13 +280,13 @@ class _MacroCollabScreenState extends State<MacroCollabScreen> with SingleTicker
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(archive ? 'Archivar macro' : 'Activar macro'),
+        title: Text(archive ? 'macroCollab.archivarMacro'.tr : 'macroCollab.activarMacro'.tr),
         content: Text(archive
-            ? 'El macro pasa al historial de ${c.athleteName} (por temporada) y queda libre para crear el macro de la nueva temporada.'
-            : 'Vuelve a ser el macro activo de ${c.athleteName}. Solo se puede si no tiene otro macro activo.'),
+            ? 'macroCollab.macroPasaHistorialPor'.trParams({'a': '${c.athleteName}'})
+            : 'macroCollab.vuelveSerMacroActivo'.trParams({'a': '${c.athleteName}'})),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
-          AppButton.primary(onPressed: () => Navigator.pop(ctx, true), child: Text(archive ? 'Archivar' : 'Activar')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('comun.cancelar'.tr)),
+          AppButton.primary(onPressed: () => Navigator.pop(ctx, true), child: Text(archive ? 'macroCollab.archivar'.tr : 'macroCollab.activar'.tr)),
         ],
       ),
     );
@@ -315,7 +316,7 @@ class _MacroCollabScreenState extends State<MacroCollabScreen> with SingleTicker
           elevation: AppElevation.none,
           leading: BackButton(onPressed: () => Navigator.of(context).pop(_changed)),
           title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(c?.name ?? 'Macro compartido', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodyLg)),
+            Text(c?.name ?? 'macroCollab.macroCompartido'.tr, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodyLg)),
             if (c != null)
               Text('${c.athleteName} · ${c.coaches.length} ${c.coaches.length == 1 ? 'entrenador' : 'entrenadores'}',
                   style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
@@ -324,15 +325,15 @@ class _MacroCollabScreenState extends State<MacroCollabScreen> with SingleTicker
             if (!_online)
               Padding(
                 padding: EdgeInsets.only(right: AppSpace.s8),
-                child: Tooltip(message: 'Reconectando el chat…', child: Icon(Icons.cloud_off_rounded, color: AppColors.warning)),
+                child: Tooltip(message: 'macroCollab.reconectandoChat'.tr, child: Icon(Icons.cloud_off_rounded, color: AppColors.warning)),
               ),
             if (c != null && c.canEdit)
               PopupMenuButton<String>(
                 onSelected: (v) => v == 'transfer' ? _offerEdit() : _toggleArchive(),
                 itemBuilder: (_) => [
                   if (!c.archived)
-                    const PopupMenuItem(value: 'transfer', child: Text('Pasar la edición a otro entrenador')),
-                  PopupMenuItem(value: 'archive', child: Text(c.archived ? 'Activar macro' : 'Archivar (fin de temporada)')),
+                    PopupMenuItem(value: 'transfer', child: Text('macroCollab.pasarEdicionOtroEntrenador'.tr)),
+                  PopupMenuItem(value: 'archive', child: Text(c.archived ? 'macroCollab.activarMacro'.tr : 'macroCollab.archivarFinTemporada'.tr)),
                 ],
               ),
           ],
@@ -343,8 +344,8 @@ class _MacroCollabScreenState extends State<MacroCollabScreen> with SingleTicker
                   labelColor: AppColors.primary,
                   indicatorColor: AppColors.primary,
                   tabs: [
-                    const Tab(text: 'Chat'),
-                    Tab(text: pending > 0 ? 'Solicitudes ($pending)' : 'Solicitudes'),
+                    Tab(text: 'macroCollab.chat'.tr),
+                    Tab(text: pending > 0 ? 'macroCollab.solicitudes'.trParams({'a': '$pending'}) : 'macroCollab.solicitudes2'.tr),
                   ],
                 ),
         ),
@@ -355,7 +356,7 @@ class _MacroCollabScreenState extends State<MacroCollabScreen> with SingleTicker
                   child: Column(mainAxisSize: MainAxisSize.min, children: [
                     Text(_error!, textAlign: TextAlign.center),
                     const SizedBox(height: AppSpace.s12),
-                    AppButton.secondary(onPressed: _loadAll, child: const Text('Reintentar')),
+                    AppButton.secondary(onPressed: _loadAll, child: Text('ic.reintentar'.tr)),
                   ]),
                 ),
               )
@@ -384,13 +385,13 @@ class _MacroCollabScreenState extends State<MacroCollabScreen> with SingleTicker
         padding: const EdgeInsets.all(AppSpace.s12),
         decoration: BoxDecoration(color: AppColors.warningBg, borderRadius: BorderRadius.circular(AppRadius.md)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text('${c.editor?.name ?? 'Quien edita'} te ofrece editar este macro.',
+          Text('mcs.teOfrece'.trParams({'a': c.editor?.name ?? 'mcs.quienEdita'.tr}),
               style: const TextStyle(fontWeight: FontWeight.w800)),
           const SizedBox(height: AppSpace.s8),
           Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-            TextButton(onPressed: () => _respondEdit(false), child: const Text('No, gracias')),
+            TextButton(onPressed: () => _respondEdit(false), child: Text('macroCollab.noGracias'.tr)),
             const SizedBox(width: AppSpace.s6),
-            AppButton.primary(onPressed: () => _respondEdit(true), child: const Text('Aceptar edición')),
+            AppButton.primary(onPressed: () => _respondEdit(true), child: Text('macroCollab.aceptarEdicion'.tr)),
           ]),
         ]),
       );
@@ -400,7 +401,7 @@ class _MacroCollabScreenState extends State<MacroCollabScreen> with SingleTicker
         margin: const EdgeInsets.fromLTRB(AppSpace.s12, AppSpace.s12, AppSpace.s12, 0),
         padding: const EdgeInsets.all(AppSpace.s8),
         decoration: BoxDecoration(color: AppColors.infoBg, borderRadius: BorderRadius.circular(AppRadius.md)),
-        child: Text('Esperando que ${c.pendingEditor!.name} acepte editar el macro.',
+        child: Text('macroCollab.esperandoAcepteEditarMacro'.trParams({'a': '${c.pendingEditor!.name}'}),
             style: const TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w700)),
       );
     }
@@ -416,7 +417,7 @@ class _MacroCollabScreenState extends State<MacroCollabScreen> with SingleTicker
               ? Center(
                   child: Padding(
                     padding: EdgeInsets.all(AppSpace.s24),
-                    child: Text('Aún no hay mensajes. Escribe para coordinar el macro con los demás entrenadores.',
+                    child: Text('macroCollab.aunNoHayMensajes'.tr,
                         textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
                   ),
                 )
@@ -488,7 +489,7 @@ class _MacroCollabScreenState extends State<MacroCollabScreen> with SingleTicker
                     if (request != null)
                       Padding(
                         padding: const EdgeInsets.only(bottom: AppSpace.s4),
-                        child: Text('Sobre: ${request.targetLabel}',
+                        child: Text('macroCollab.sobre'.trParams({'a': '${request.targetLabel}'}),
                             style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w700, color: fg.withValues(alpha: 0.75))),
                       ),
                     SelectableText(m.text, style: TextStyle(fontSize: AppType.body, color: fg, height: 1.35)),
@@ -496,7 +497,7 @@ class _MacroCollabScreenState extends State<MacroCollabScreen> with SingleTicker
                 ),
                 Padding(
                   padding: const EdgeInsets.only(top: AppSpace.s2, left: AppSpace.s4, right: AppSpace.s4),
-                  child: Text(m.sending ? 'Enviando…' : _when(m.createdAt),
+                  child: Text(m.sending ? 'createTicket.enviando'.tr : _when(m.createdAt),
                       style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
                 ),
               ],
@@ -527,7 +528,7 @@ class _MacroCollabScreenState extends State<MacroCollabScreen> with SingleTicker
                 onSubmitted: (_) => _send(),
                 decoration: InputDecoration(
                   counterText: '',
-                  hintText: 'Escribe a los entrenadores de ${c.athleteName.split(' ').first}…',
+                  hintText: 'mcs.escribe'.trParams({'a': c.athleteName.split(' ').first}),
                   isDense: true,
                   filled: true,
                   fillColor: AppColors.background,
@@ -541,7 +542,7 @@ class _MacroCollabScreenState extends State<MacroCollabScreen> with SingleTicker
               onPressed: _send,
               style: IconButton.styleFrom(backgroundColor: AppColors.primaryFill),
               icon: const Icon(Icons.send_rounded, size: 20),
-              tooltip: 'Enviar',
+              tooltip: 'ticketDetail.enviar'.tr,
             ),
           ]),
         ),
@@ -560,19 +561,18 @@ class _MacroCollabScreenState extends State<MacroCollabScreen> with SingleTicker
           Padding(
             padding: const EdgeInsets.only(bottom: AppSpace.s8),
             child: Text(
-              'Para proponer un cambio, toca una semana en el mapa del macro o usa "Proponer cambio". '
-              '${c.editor?.name.split(' ').first ?? 'Quien edita'} decide.',
+              'mcs.paraProponer'.trParams({'a': c.editor?.name.split(' ').first ?? 'mcs.quienEdita'.tr}),
               style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
             ),
           ),
         if (_requests.isEmpty)
           Padding(
             padding: EdgeInsets.symmetric(vertical: AppSpace.s40),
-            child: Text('No hay solicitudes de cambio.', textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
+            child: Text('macroCollab.noHaySolicitudesCambio'.tr, textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
           ),
-        if (pending.isNotEmpty) _sectionTitle('Pendientes'),
+        if (pending.isNotEmpty) _sectionTitle('tablero.pendientes'.tr),
         for (final r in pending) _requestCard(c, r),
-        if (done.isNotEmpty) _sectionTitle('Historial'),
+        if (done.isNotEmpty) _sectionTitle('ae.historial'.tr),
         for (final r in done) _requestCard(c, r),
       ]),
     );
@@ -587,10 +587,10 @@ class _MacroCollabScreenState extends State<MacroCollabScreen> with SingleTicker
   Widget _requestCard(MacroCollab c, ChangeRequest r) {
     final busy = _busy.contains(r.id);
     final (statusText, statusBg, statusFg) = switch (r.status) {
-      'accepted' => ('Aceptada', AppColors.successBg, AppColors.success),
-      'rejected' => ('Rechazada', AppColors.errorBg, AppColors.error),
-      'cancelled' => ('Retirada', AppColors.background, AppColors.textSecondary),
-      _ => ('Pendiente', AppColors.warningBg, AppColors.warning),
+      'accepted' => ('mcs.aceptada'.tr, AppColors.successBg, AppColors.success),
+      'rejected' => ('mcs.rechazadaCorta'.tr, AppColors.errorBg, AppColors.error),
+      'cancelled' => ('mcs.retirada'.tr, AppColors.background, AppColors.textSecondary),
+      _ => ('mi.pendiente'.tr, AppColors.warningBg, AppColors.warning),
     };
     final me = context.read<SessionProvider>().session?.userId;
     final mineRequest = r.pending && me != null && r.requester.userId == me;
@@ -634,22 +634,22 @@ class _MacroCollabScreenState extends State<MacroCollabScreen> with SingleTicker
         Text(
           [
             if (r.createdAt != null) _when(r.createdAt!),
-            if (r.pending && r.autoApplies) 'Se aplica sola al aceptarla',
-            if (r.decidedByName != null) '${r.status == 'accepted' ? 'Aceptó' : r.status == 'rejected' ? 'Rechazó' : 'Cerró'}: ${r.decidedByName}',
+            if (r.pending && r.autoApplies) 'macroCollab.aplicaSolaAceptarla'.tr,
+            if (r.decidedByName != null) '${(r.status == 'accepted' ? 'mcs.acepto' : r.status == 'rejected' ? 'mcs.rechazo' : 'mcs.cerro').tr}: ${r.decidedByName}',
           ].join(' · '),
           style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary),
         ),
         if (r.decisionNote != null && r.decisionNote!.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: AppSpace.s6),
-            child: Text('Nota: ${r.decisionNote}', style: const TextStyle(fontSize: AppType.label)),
+            child: Text('macroCollab.nota'.trParams({'a': '${r.decisionNote}'}), style: const TextStyle(fontSize: AppType.label)),
           ),
         const SizedBox(height: AppSpace.s8),
         Wrap(alignment: WrapAlignment.end, spacing: AppSpace.s8, runSpacing: AppSpace.s6, children: [
           TextButton.icon(
             onPressed: () => _commentOn(r),
             icon: const Icon(Icons.chat_bubble_outline_rounded, size: 16),
-            label: Text(r.comments > 0 ? 'Comentar (${r.comments})' : 'Comentar'),
+            label: Text(r.comments > 0 ? 'macroCollab.comentar'.trParams({'a': '${r.comments}'}) : 'macroCollab.comentar2'.tr),
           ),
           if (busy)
             const Padding(
@@ -657,10 +657,10 @@ class _MacroCollabScreenState extends State<MacroCollabScreen> with SingleTicker
               child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
             )
           else if (c.canEdit && r.pending) ...[
-            AppButton.secondary(onPressed: () => _decide(r, false), color: AppColors.error, child: const Text('Rechazar')),
-            AppButton.primary(onPressed: () => _decide(r, true), color: AppColors.successFill, child: const Text('Aceptar')),
+            AppButton.secondary(onPressed: () => _decide(r, false), color: AppColors.error, child: Text('myOrganizations.rechazar'.tr)),
+            AppButton.primary(onPressed: () => _decide(r, true), color: AppColors.successFill, child: Text('myOrganizations.aceptar'.tr)),
           ] else if (mineRequest)
-            TextButton(onPressed: () => _cancel(r), child: const Text('Retirar')),
+            TextButton(onPressed: () => _cancel(r), child: Text('mi.retirar'.tr)),
         ]),
       ]),
     );
@@ -671,7 +671,7 @@ class _MacroCollabScreenState extends State<MacroCollabScreen> with SingleTicker
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('Comentar: ${r.targetLabel}'),
+        title: Text('macroCollab.comentar3'.trParams({'a': '${r.targetLabel}'})),
         content: SizedBox(
           width: 400,
           child: TextField(
@@ -680,14 +680,14 @@ class _MacroCollabScreenState extends State<MacroCollabScreen> with SingleTicker
             maxLines: 4,
             maxLength: 2000,
             textCapitalization: TextCapitalization.sentences,
-            decoration: const InputDecoration(hintText: 'Tu comentario aparece en el chat del macro.'),
+            decoration: InputDecoration(hintText: 'macroCollab.tuComentarioApareceChat'.tr),
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('comun.cancelar'.tr)),
           AppButton.primary(onPressed: () {
               if (ctrl.text.trim().isNotEmpty) Navigator.pop(ctx, true);
-            }, child: const Text('Enviar')),
+            }, child: Text('ticketDetail.enviar'.tr)),
         ],
       ),
     );
@@ -705,20 +705,20 @@ class _MacroCollabScreenState extends State<MacroCollabScreen> with SingleTicker
   // ── Entrenadores ───────────────────────────────────────────────────
 
   Widget _coachesPanel(MacroCollab c) => ListView(padding: const EdgeInsets.all(AppSpace.s16), children: [
-        _sectionTitle('Entrenadores de ${c.athleteName.split(' ').first}'),
+        _sectionTitle('mcs.entrenadoresDe'.trParams({'a': c.athleteName.split(' ').first})),
         for (final coach in c.coaches)
           Padding(
             padding: const EdgeInsets.only(bottom: AppSpace.s12),
             child: MacroCoachTile(
               coach,
               trailing: coach.isEditor
-                  ? Tooltip(message: 'Edita el macro', child: Icon(Icons.edit_rounded, size: 16, color: AppColors.primary))
+                  ? Tooltip(message: 'macroCollab.editaMacro'.tr, child: Icon(Icons.edit_rounded, size: 16, color: AppColors.primary))
                   : null,
             ),
           ),
         const SizedBox(height: AppSpace.s8),
         Text(
-          'Todos ven el mismo macro del atleta, aunque sean de equipos distintos. Solo quien edita puede cambiarlo.',
+          'macroCollab.todosVenMismoMacro'.tr,
           style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary, height: 1.4),
         ),
       ]);

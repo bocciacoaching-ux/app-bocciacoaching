@@ -3,6 +3,8 @@
 /// desde otro equipo (`/api/v1/double-load`).
 library;
 
+import 'package:get/get.dart';
+
 String _s(dynamic v) => v?.toString() ?? '';
 DateTime? _d(dynamic v) => v == null ? null : DateTime.tryParse(v.toString());
 
@@ -105,10 +107,10 @@ class DoubleLoadRequest {
   bool get pending => status == DoubleLoadStatus.pending;
 
   String get levelLabel => switch (requesterTeamLevel) {
-        'regional' => 'Regional',
-        'liga' => 'Liga',
-        'federacion' => 'Federación',
-        _ => 'Club',
+        'regional' => 'teamLevel.regional'.tr,
+        'liga' => 'teamLevel.liga'.tr,
+        'federacion' => 'ent.kind.federacion'.tr,
+        _ => 'ent.kind.club'.tr,
       };
 
   factory DoubleLoadRequest.fromJson(Map<String, dynamic> j) => DoubleLoadRequest(

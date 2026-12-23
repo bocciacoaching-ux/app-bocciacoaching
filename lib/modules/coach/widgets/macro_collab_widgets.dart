@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/services/macro_collab_service.dart';
@@ -106,7 +107,7 @@ class MacroCollabCard extends StatelessWidget {
             margin: const EdgeInsets.only(bottom: AppSpace.s8),
             padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s6),
             decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(AppRadius.sm)),
-            child: Text('Macro archivado: forma parte del historial del atleta.',
+            child: Text('macroCollab.macroArchivadoFormaParte'.tr,
                 style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
           ),
         if (editor != null)
@@ -115,7 +116,7 @@ class MacroCollabCard extends StatelessWidget {
             trailing: Container(
               padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s2),
               decoration: BoxDecoration(color: AppColors.primaryFill, borderRadius: BorderRadius.circular(AppRadius.sm)),
-              child: Text(collab.canEdit ? 'Tú editas' : 'Lo edita',
+              child: Text(collab.canEdit ? 'macroCollab.tuEditas'.tr : 'macroCollab.loEdita'.tr,
                   style: const TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w800, color: Colors.white)),
             ),
           ),
@@ -123,29 +124,27 @@ class MacroCollabCard extends StatelessWidget {
         Text(
           collab.canEdit
               ? (others == 0
-                  ? 'Eres el único entrenador de ${collab.athleteName} por ahora.'
-                  : 'Lo ven $others ${others == 1 ? 'entrenador más' : 'entrenadores más'} de ${collab.athleteName}. '
-                      'Ellos no pueden editarlo: te envían solicitudes de cambio y comentan en el chat.')
-              : 'Puedes verlo porque entrenas a ${collab.athleteName}. No puedes editarlo: propón cambios o comenta '
-                  'y ${editor?.name.split(' ').first ?? 'quien lo edita'} decide. Toca una semana del mapa para proponer cómo debería quedar.',
+                  ? 'macroCollab.eresUnicoEntrenadorPor'.trParams({'a': '${collab.athleteName}'})
+                  : (others == 1 ? 'mcw.loVe1' : 'mcw.loVenN').trParams({'a': '$others', 'b': collab.athleteName}))
+              : 'mcw.puedesVerlo'.trParams({'a': collab.athleteName, 'b': editor?.name.split(' ').first ?? 'mcw.quienLoEdita'.tr}),
           style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary, height: 1.4),
         ),
         const SizedBox(height: AppSpace.s12),
         Wrap(spacing: AppSpace.s8, runSpacing: AppSpace.s8, children: [
           if (!collab.canEdit && !collab.archived && onPropose != null)
-            AppButton.primary(onPressed: onPropose, icon: const Icon(Icons.edit_note_rounded, size: 18), child: const Text('Proponer cambio')),
-          AppButton.secondary(onPressed: onOpenChat, icon: const Icon(Icons.forum_outlined, size: 18), child: Text('Chat${collab.comments > 0 ? ' (${collab.comments})' : ''}')),
+            AppButton.primary(onPressed: onPropose, icon: const Icon(Icons.edit_note_rounded, size: 18), child: Text('macroCollab.proponerCambio'.tr)),
+          AppButton.secondary(onPressed: onOpenChat, icon: const Icon(Icons.forum_outlined, size: 18), child: Text('${'macroCollab.chat'.tr}${collab.comments > 0 ? ' (${collab.comments})' : ''}')),
           AppButton.secondary(
             onPressed: onOpenRequests,
             color: collab.canEdit && collab.pendingRequests > 0 ? AppColors.teamBlue : null,
             icon: const Icon(Icons.rule_rounded, size: 18),
-            child: Text('Solicitudes${collab.pendingRequests > 0 ? ' (${collab.pendingRequests})' : ''}'),
+            child: Text('${'macroCollab.solicitudes2'.tr}${collab.pendingRequests > 0 ? ' (${collab.pendingRequests})' : ''}'),
           ),
         ]),
         if (collab.transferOfferedToMe)
           Padding(
             padding: const EdgeInsets.only(top: AppSpace.s8),
-            child: Text('Te ofrecieron editar este macro: respóndelo en Solicitudes.',
+            child: Text('macroCollab.teOfrecieronEditarEste'.tr,
                 style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w700, color: AppColors.warning)),
           ),
       ]),
@@ -154,13 +153,13 @@ class MacroCollabCard extends StatelessWidget {
 }
 
 String _weekLabel(Microcycle m) =>
-    'Semana ${m.weekNumber} · ${MacroStyle.date(m.startDate)} – ${MacroStyle.date(m.endDate)}';
+    '${'microPlanner.semana'.trParams({'a': '${m.weekNumber}'})} · ${MacroStyle.date(m.startDate)} – ${MacroStyle.date(m.endDate)}';
 
 String _weekValue(Microcycle m) {
   final d = m.trainingDistribution;
   String p(double v) => '${(v * 100).round()}';
-  return '${m.type.label}${m.hasPeakPerformance ? ' · pico' : ''} · FG ${p(d.fisicaGeneral)} FE ${p(d.fisicaEspecial)} '
-      'Téc ${p(d.tecnica)} Tác ${p(d.tactica)} Teo ${p(d.teorica)} Psi ${p(d.psicologica)} %';
+  return '${m.type.label}${m.hasPeakPerformance ? ' · ${'mcw.pico'.tr}' : ''} · ${'det.fg'.tr} ${p(d.fisicaGeneral)} ${'det.fe'.tr} ${p(d.fisicaEspecial)} '
+      '${'det.tec'.tr} ${p(d.tecnica)} ${'det.tac'.tr} ${p(d.tactica)} ${'det.teo'.tr} ${p(d.teorica)} ${'det.psi'.tr} ${p(d.psicologica)} %';
 }
 
 /// Pide el motivo y envía la solicitud. Devuelve true si se envió.
@@ -186,8 +185,8 @@ Future<bool> _askReasonAndSend(
         padding: EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s12, AppSpace.s16, AppSpace.s16 + MediaQuery.viewInsetsOf(ctx).bottom),
         child: SingleChildScrollView(
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            const Text('Proponer cambio', style: TextStyle(fontSize: AppType.titleSm, fontWeight: FontWeight.w800)),
-            Text('Se envía a ${editorName ?? 'quien edita el macro'}',
+            Text('macroCollab.proponerCambio'.tr, style: TextStyle(fontSize: AppType.titleSm, fontWeight: FontWeight.w800)),
+            Text('mcw.seEnvia'.trParams({'a': editorName ?? 'det.quienEdita'.tr}),
                 style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
             const SizedBox(height: AppSpace.s12),
             Text(title, style: const TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w800)),
@@ -215,18 +214,18 @@ Future<bool> _askReasonAndSend(
               maxLength: 1000,
               textCapitalization: TextCapitalization.sentences,
               decoration: InputDecoration(
-                labelText: 'Motivo',
-                hintText: 'Ej.: compite esa semana con el club y necesita llegar descansado.',
+                labelText: 'macroCollab.motivo'.tr,
+                hintText: 'macroCollab.ejCompiteEsaSemana'.tr,
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
               ),
             ),
             Text(
-              'Los entrenadores del atleta verán la solicitud y podrán comentarla. Si la aceptan, el cambio se aplica solo.',
+              'macroCollab.entrenadoresAtletaVeranSolicitud'.tr,
               style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary),
             ),
             const SizedBox(height: AppSpace.s12),
             Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-              TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
+              TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('comun.cancelar'.tr)),
               const SizedBox(width: AppSpace.s8),
               AppButton.primary(onPressed: sending
                     ? null
@@ -245,7 +244,7 @@ Future<bool> _askReasonAndSend(
                         Navigator.pop(ctx, true);
                       }, child: sending
                     ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                    : const Text('Enviar solicitud')),
+                    : Text('microPlanner.enviarSolicitud'.tr)),
             ]),
           ]),
         ),
@@ -292,23 +291,23 @@ Future<bool> proposeGeneralChange(BuildContext context, Macrocycle macro, {Strin
     context: context,
     useSafeArea: true,
     builder: (ctx) => Column(mainAxisSize: MainAxisSize.min, children: [
-      const ListTile(title: Text('¿Qué quieres proponer?', style: TextStyle(fontWeight: FontWeight.w800))),
+      ListTile(title: Text('macroCollab.quieresProponer'.tr, style: TextStyle(fontWeight: FontWeight.w800))),
       ListTile(
         leading: const Icon(Icons.grid_view_rounded),
-        title: const Text('Cambiar una semana'),
-        subtitle: const Text('Toca la semana en el mapa de la temporada'),
+        title: Text('macroCollab.cambiarSemana'.tr),
+        subtitle: Text('macroCollab.tocaSemanaMapaTemporada'.tr),
         onTap: () => Navigator.pop(ctx, 'week'),
       ),
       ListTile(
         leading: const Icon(Icons.event_outlined),
-        title: const Text('Agregar un evento'),
-        subtitle: const Text('Competencia, concentración, evaluación…'),
+        title: Text('macroCollab.agregarEvento'.tr),
+        subtitle: Text('macroCollab.competenciaConcentracionEvaluaci'.tr),
         onTap: () => Navigator.pop(ctx, 'event'),
       ),
       ListTile(
         leading: const Icon(Icons.edit_note_rounded),
-        title: const Text('Otro cambio'),
-        subtitle: const Text('Descríbelo con tus palabras'),
+        title: Text('macroCollab.otroCambio'.tr),
+        subtitle: Text('macroCollab.describeloConTusPalabras'.tr),
         onTap: () => Navigator.pop(ctx, 'other'),
       ),
       const SizedBox(height: AppSpace.s8),
@@ -324,7 +323,7 @@ Future<bool> proposeGeneralChange(BuildContext context, Macrocycle macro, {Strin
     final pick = await showDialog<Microcycle>(
       context: context,
       builder: (ctx) => SimpleDialog(
-        title: const Text('Elige la semana'),
+        title: Text('macroCollab.eligeSemana'.tr),
         children: [
           SizedBox(
             width: 360,
@@ -355,7 +354,7 @@ Future<bool> proposeGeneralChange(BuildContext context, Macrocycle macro, {Strin
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, set) => AlertDialog(
-          title: const Text('Evento propuesto'),
+          title: Text('macroCollab.eventoPropuesto'.tr),
           content: SizedBox(
             width: 400,
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -363,12 +362,12 @@ Future<bool> proposeGeneralChange(BuildContext context, Macrocycle macro, {Strin
                 controller: name,
                 autofocus: true,
                 textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(labelText: 'Nombre', hintText: 'Ej.: Copa Medellín'),
+                decoration: InputDecoration(labelText: 'comp.nombre'.tr, hintText: 'macroCollab.ejCopaMedellin'.tr),
               ),
               const SizedBox(height: AppSpace.s8),
               DropdownButtonFormField<EventType>(
                 initialValue: type,
-                decoration: const InputDecoration(labelText: 'Tipo'),
+                decoration: InputDecoration(labelText: 'tmx.tipo'.tr),
                 items: [for (final t in EventType.values) DropdownMenuItem(value: t, child: Text(t.label))],
                 onChanged: (v) => set(() => type = v ?? type),
               ),
@@ -378,20 +377,20 @@ Future<bool> proposeGeneralChange(BuildContext context, Macrocycle macro, {Strin
                     context: ctx,
                     firstDate: macro.startDate,
                     lastDate: macro.endDate,
-                    helpText: 'Fechas del evento',
+                    helpText: 'teamMacrocycle.fechasEvento'.tr,
                   );
                   if (r != null) set(() => range = r);
                 }, icon: const Icon(Icons.date_range_outlined, size: 18), child: Text(range == null
-                    ? 'Elegir fechas'
+                    ? 'macroCollab.elegirFechas'.tr
                     : '${MacroStyle.date(range!.start)} – ${MacroStyle.date(range!.end)}')),
             ]),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('comun.cancelar'.tr)),
             AppButton.primary(onPressed: () {
                 if (name.text.trim().isEmpty || range == null) return;
                 Navigator.pop(ctx, true);
-              }, child: const Text('Continuar')),
+              }, child: Text('rc.continuar'.tr)),
           ],
         ),
       ),
@@ -401,7 +400,7 @@ Future<bool> proposeGeneralChange(BuildContext context, Macrocycle macro, {Strin
     return _askReasonAndSend(
       context,
       macroId: macroId,
-      title: 'Agregar evento',
+      title: 'macrocycleDetail.agregarEvento'.tr,
       current: null,
       proposed: label,
       editorName: editorName,
@@ -426,7 +425,7 @@ Future<bool> proposeGeneralChange(BuildContext context, Macrocycle macro, {Strin
   final ok = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
-      title: const Text('Otro cambio'),
+      title: Text('macroCollab.otroCambio'.tr),
       content: SizedBox(
         width: 400,
         child: TextField(
@@ -435,17 +434,17 @@ Future<bool> proposeGeneralChange(BuildContext context, Macrocycle macro, {Strin
           maxLines: 3,
           maxLength: 200,
           textCapitalization: TextCapitalization.sentences,
-          decoration: const InputDecoration(
-            labelText: '¿Qué cambiarías?',
-            hintText: 'Ej.: más técnica en el mesociclo 3',
+          decoration: InputDecoration(
+            labelText: 'macroCollab.cambiarias'.tr,
+            hintText: 'macroCollab.ejMasTecnicaMesociclo'.tr,
           ),
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
+        TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('comun.cancelar'.tr)),
         AppButton.primary(onPressed: () {
             if (what.text.trim().isNotEmpty) Navigator.pop(ctx, true);
-          }, child: const Text('Continuar')),
+          }, child: Text('rc.continuar'.tr)),
       ],
     ),
   );
@@ -453,7 +452,7 @@ Future<bool> proposeGeneralChange(BuildContext context, Macrocycle macro, {Strin
   return _askReasonAndSend(
     context,
     macroId: macroId,
-    title: 'Cambio general',
+    title: 'macroCollab.cambioGeneral'.tr,
     current: null,
     proposed: what.text.trim(),
     editorName: editorName,
