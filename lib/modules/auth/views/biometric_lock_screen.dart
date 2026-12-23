@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import '../../../shared/widgets/app_button.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -24,7 +25,7 @@ class BiometricLockScreen extends StatefulWidget {
 class _BiometricLockScreenState extends State<BiometricLockScreen> {
   final BiometricService _biometricService = BiometricService();
   final AuthService _authService = AuthService();
-  String _biometricLabel = 'Biometría';
+  String _biometricLabel = 'register.biometria'.tr;
   bool _isAuthenticating = false;
   String? _errorMessage;
 
@@ -51,7 +52,7 @@ class _BiometricLockScreenState extends State<BiometricLockScreen> {
     });
 
     final success = await _biometricService.authenticate(
-      reason: 'Autentícate para acceder a Boccia Coaching',
+      reason: 'biometricLock.autenticateParaAccederBoccia'.tr,
     );
 
     if (!mounted) return;
@@ -117,7 +118,7 @@ class _BiometricLockScreenState extends State<BiometricLockScreen> {
           ),
           const SizedBox(height: AppSpace.s24),
           Text(
-            'Desbloquear con $_biometricLabel',
+            'biometricLock.desbloquearCon'.trParams({'a': '$_biometricLabel'}),
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: AppType.headline,
@@ -127,7 +128,7 @@ class _BiometricLockScreenState extends State<BiometricLockScreen> {
           ),
           const SizedBox(height: AppSpace.s6),
           Text(
-            'Usa $_biometricLabel para acceder a la aplicación',
+            'biometricLock.usaParaAccederAplicacion'.trParams({'a': '$_biometricLabel'}),
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: AppType.body, color: AppColors.textSecondary),
           ),
@@ -168,14 +169,14 @@ class _BiometricLockScreenState extends State<BiometricLockScreen> {
             loading: _isAuthenticating,
             expand: true,
             icon: const Icon(Icons.fingerprint),
-            child: Text('Usar $_biometricLabel'),
+            child: Text('biometricLock.usar'.trParams({'a': '$_biometricLabel'})),
           ),
           const SizedBox(height: AppSpace.s12),
           // Siempre se puede entrar con correo y contraseña.
           AppButton.tertiary(
             onPressed: _isAuthenticating ? null : () => Navigator.of(context).pushReplacementNamed('/'),
             expand: true,
-            child: const Text('Iniciar sesión con correo y contraseña'),
+            child: Text('biometricLock.iniciarSesionConCorreo'.tr),
           ),
         ],
       ),

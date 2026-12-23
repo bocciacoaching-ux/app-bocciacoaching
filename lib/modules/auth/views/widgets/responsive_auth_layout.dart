@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -81,12 +82,12 @@ class ResponsiveAuthLayout extends StatelessWidget {
                     fit: BoxFit.contain,
                   ),
                 ),
-                const Positioned(
+                Positioned(
                   left: AppSpace.s48,
                   right: AppSpace.s48,
                   bottom: AppSpace.s48,
                   child: Text(
-                    'Planea, entrena y evalúa a tu equipo de boccia.',
+                    'responsiveAuthLayout.planeaEntrenaEvaluaTu'.tr,
                     style: TextStyle(
                       color: BrandArtColors.cream,
                       fontSize: 22,

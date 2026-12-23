@@ -26,7 +26,7 @@ class AuthController extends GetxController {
   /// Inicia sesión.
   Future<void> login() async {
     if (email.value.isEmpty || password.value.isEmpty) {
-      errorMessage.value = 'Por favor, completa todos los campos.';
+      errorMessage.value = 'authController.porFavorCompletaTodos'.tr;
       return;
     }
 
@@ -38,7 +38,7 @@ class AuthController extends GetxController {
       await Future.delayed(const Duration(seconds: 1));
       Get.offAllNamed(AppRoutes.home);
     } catch (e) {
-      errorMessage.value = 'Error al iniciar sesión. Inténtalo de nuevo.';
+      errorMessage.value = 'authController.errorIniciarSesionIntentalo'.tr;
     } finally {
       isLoading.value = false;
     }
@@ -54,7 +54,7 @@ class AuthController extends GetxController {
       await Future.delayed(const Duration(seconds: 1));
       Get.offAllNamed(AppRoutes.login);
     } catch (e) {
-      errorMessage.value = 'Error al registrarse. Inténtalo de nuevo.';
+      errorMessage.value = 'authController.errorRegistrarseIntentaloNuevo'.tr;
     } finally {
       isLoading.value = false;
     }

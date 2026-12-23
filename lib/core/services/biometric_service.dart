@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -89,11 +90,11 @@ class BiometricService {
     if (biometrics.contains(BiometricType.face)) {
       return 'Face ID';
     } else if (biometrics.contains(BiometricType.fingerprint)) {
-      return 'Huella digital';
+      return 'register.huellaDigital'.tr;
     } else if (biometrics.contains(BiometricType.iris)) {
-      return 'Reconocimiento de iris';
+      return 'register.reconocimientoIris'.tr;
     }
-    return 'Biometría';
+    return 'register.biometria'.tr;
   }
 
   /// Devuelve `true` si la funcionalidad debería mostrarse al usuario

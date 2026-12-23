@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
@@ -43,64 +44,64 @@ class _OnboardingIntroScreenState extends State<OnboardingIntroScreen> {
   static const _stepsImage = 'assets/images/onboarding/pasos.jpg';
 
   // ── Contenido para coaches ─────────────────────────────────────────────
-  static const _coachSlides = <_IntroSlide>[
+  // Getter (no const): los textos se traducen al idioma actual.
+  static List<_IntroSlide> get _coachSlides => [
     _IntroSlide(
       visual: _VisualKind.welcome,
       image: _welcomeImage,
       imageFocus: Alignment(0, -0.1),
-      title: 'Te damos la bienvenida a Boccia Coaching',
+      title: 'onboardingIntro.teDamosBienvenidaBoccia'.tr,
       body:
-          'El primer sistema global de evaluación y seguimiento del rendimiento en Boccia.',
-      primaryCta: 'Comenzar',
-      secondaryCta: 'Saltar',
+          'onboardingIntro.primerSistemaGlobalEvaluacion'.tr,
+      primaryCta: 'onboardingIntro.comenzar'.tr,
+      secondaryCta: 'onboardingIntro.saltar'.tr,
       isWelcome: true,
     ),
     _IntroSlide(
       visual: _VisualKind.uncertainty,
       image: _problemImage,
       imageFocus: Alignment(0.1, -0.35),
-      eyebrow: 'El problema',
-      title: 'Entrenar sin datos genera incertidumbre',
+      eyebrow: 'onboardingIntro.problema'.tr,
+      title: 'onboardingIntro.entrenarSinDatosGenera'.tr,
       body:
-          'Muchos entrenadores y atletas toman decisiones basadas en observaciones subjetivas. '
-          'Boccia Coaching introduce evaluaciones estandarizadas para medir el rendimiento real.',
+          'onboardingIntro.muchosEntrenadoresAtletasToman'.tr,
     ),
     _IntroSlide(
       visual: _VisualKind.evaluate,
       image: _solutionImage,
       imageFocus: Alignment(0, -0.45),
-      eyebrow: 'La solución',
-      title: 'Evalúa. Compara. Mejora.',
+      eyebrow: 'onboardingIntro.solucion'.tr,
+      title: 'onboardingIntro.evaluaComparaMejora'.tr,
       body:
-          'Utiliza escalas profesionales para medir habilidades técnicas, físicas y tácticas en Boccia.',
+          'onboardingIntro.utilizaEscalasProfesionalesPara'.tr,
       bullets: [
         _IntroBullet(Icons.fact_check_outlined, 'Evaluaciones estandarizadas'),
-        _IntroBullet(Icons.show_chart_rounded, 'Seguimiento del progreso'),
-        _IntroBullet(Icons.public_rounded, 'Comparación internacional'),
+        _IntroBullet(Icons.show_chart_rounded, 'onboardingIntro.seguimientoProgreso'.tr),
+        _IntroBullet(Icons.public_rounded, 'onboardingIntro.comparacionInternacional'.tr),
       ],
     ),
     _IntroSlide(
       visual: _VisualKind.steps,
       image: _stepsImage,
       imageFocus: Alignment(0, -0.6),
-      eyebrow: 'Cómo funciona',
-      title: 'Un sistema simple en 3 pasos',
+      eyebrow: 'onboardingIntro.comoFunciona'.tr,
+      title: 'onboardingIntro.sistemaSimple3Pasos'.tr,
       body: '',
       steps: [
         _IntroStep(
           icon: Icons.assignment_turned_in_outlined,
-          title: 'Evaluar',
-          description: 'Usa escalas COA para medir habilidades.',
+          title: 'onboardingIntro.evaluar'.tr,
+          description: 'onboardingIntro.usaEscalasCoaPara'.tr,
         ),
         _IntroStep(
           icon: Icons.compare_arrows_rounded,
-          title: 'Comparar',
-          description: 'Compara contra estándares y tu propia evolución.',
+          title: 'onboardingIntro.comparar'.tr,
+          description: 'onboardingIntro.comparaContraEstandaresTu'.tr,
         ),
         _IntroStep(
           icon: Icons.trending_up_rounded,
-          title: 'Mejorar',
-          description: 'Define objetivos y mide el avance real.',
+          title: 'onboardingIntro.mejorar'.tr,
+          description: 'onboardingIntro.defineObjetivosMideAvance'.tr,
         ),
       ],
     ),
@@ -108,73 +109,73 @@ class _OnboardingIntroScreenState extends State<OnboardingIntroScreen> {
       visual: _VisualKind.welcome,
       image: _welcomeImage,
       imageFocus: Alignment(0, 0.35),
-      eyebrow: 'Para empezar',
-      title: 'Tus primeros pasos',
-      body: 'También los verás en tu inicio.',
+      eyebrow: 'onboardingIntro.paraEmpezar'.tr,
+      title: 'onboardingIntro.tusPrimerosPasos'.tr,
+      body: 'onboardingIntro.tambienVerasTuInicio'.tr,
       isChecklist: true,
     ),
   ];
 
   // ── Contenido para atletas ─────────────────────────────────────────────
-  static const _athleteSlides = <_IntroSlide>[
+  // Getter (no const): los textos se traducen al idioma actual.
+  static List<_IntroSlide> get _athleteSlides => [
     _IntroSlide(
       visual: _VisualKind.welcome,
       image: _welcomeImage,
       imageFocus: Alignment(0, -0.1),
-      title: 'Te damos la bienvenida a Boccia Coaching',
+      title: 'onboardingIntro.teDamosBienvenidaBoccia'.tr,
       body:
-          'Sigue tu rendimiento en Boccia con evaluaciones estandarizadas y el acompañamiento de tu entrenador.',
-      primaryCta: 'Comenzar',
-      secondaryCta: 'Saltar',
+          'onboardingIntro.sigueTuRendimientoBoccia'.tr,
+      primaryCta: 'onboardingIntro.comenzar'.tr,
+      secondaryCta: 'onboardingIntro.saltar'.tr,
       isWelcome: true,
     ),
     _IntroSlide(
       visual: _VisualKind.uncertainty,
       image: _problemImage,
       imageFocus: Alignment(0.1, -0.35),
-      eyebrow: 'Por qué',
-      title: 'Saber exactamente en qué mejorar',
+      eyebrow: 'onboardingIntro.por'.tr,
+      title: 'onboardingIntro.saberExactamenteMejorar'.tr,
       body:
-          'Las sensaciones no siempre cuentan toda la historia. Con evaluaciones '
-          'estandarizadas ves con datos cómo vas en cada habilidad.',
+          'onboardingIntro.sensacionesNoSiempreCuentan'.tr,
     ),
     _IntroSlide(
       visual: _VisualKind.evaluate,
       image: _solutionImage,
       imageFocus: Alignment(0, -0.45),
-      eyebrow: 'Qué vas a ver',
-      title: 'Tu progreso, siempre a mano',
+      eyebrow: 'onboardingIntro.vasVer'.tr,
+      title: 'onboardingIntro.tuProgresoSiempreMano'.tr,
       body:
-          'Consulta tus resultados, tus próximas sesiones y tu evolución en el tiempo.',
+          'onboardingIntro.consultaTusResultadosTus'.tr,
       bullets: [
         _IntroBullet(
-            Icons.fact_check_outlined, 'Resultados de tus evaluaciones'),
-        _IntroBullet(Icons.event_outlined, 'Calendario de sesiones'),
-        _IntroBullet(Icons.show_chart_rounded, 'Tu evolución en el tiempo'),
+            Icons.fact_check_outlined, 'onboardingIntro.resultadosTusEvaluaciones'.tr),
+        _IntroBullet(Icons.event_outlined, 'onboardingIntro.calendarioSesiones'.tr),
+        _IntroBullet(Icons.show_chart_rounded, 'onboardingIntro.tuEvolucionTiempo'.tr),
       ],
     ),
     _IntroSlide(
       visual: _VisualKind.steps,
       image: _stepsImage,
       imageFocus: Alignment(0, -0.6),
-      eyebrow: 'Cómo funciona',
-      title: 'Así funciona con tu entrenador',
+      eyebrow: 'onboardingIntro.comoFunciona'.tr,
+      title: 'onboardingIntro.asiFuncionaConTu'.tr,
       body: '',
       steps: [
         _IntroStep(
           icon: Icons.group_add_outlined,
-          title: 'Únete',
-          description: 'Acepta la invitación de tu entrenador a su equipo.',
+          title: 'onboardingIntro.unete'.tr,
+          description: 'onboardingIntro.aceptaInvitacionTuEntrenador'.tr,
         ),
         _IntroStep(
           icon: Icons.assignment_turned_in_outlined,
-          title: 'Entrena y evalúa',
-          description: 'Tu entrenador registra tus evaluaciones y sesiones.',
+          title: 'onboardingIntro.entrenaEvalua'.tr,
+          description: 'onboardingIntro.tuEntrenadorRegistraTus'.tr,
         ),
         _IntroStep(
           icon: Icons.trending_up_rounded,
-          title: 'Mejora',
-          description: 'Revisa tus resultados y sigue tu evolución.',
+          title: 'onboardingIntro.mejora'.tr,
+          description: 'onboardingIntro.revisaTusResultadosSigue'.tr,
         ),
       ],
     ),
@@ -182,9 +183,9 @@ class _OnboardingIntroScreenState extends State<OnboardingIntroScreen> {
       visual: _VisualKind.welcome,
       image: _welcomeImage,
       imageFocus: Alignment(0, 0.35),
-      eyebrow: 'Para empezar',
-      title: 'Tus primeros pasos',
-      body: 'También los verás en tu inicio.',
+      eyebrow: 'onboardingIntro.paraEmpezar'.tr,
+      title: 'onboardingIntro.tusPrimerosPasos'.tr,
+      body: 'onboardingIntro.tambienVerasTuInicio'.tr,
       isChecklist: true,
     ),
   ];
@@ -213,18 +214,18 @@ class _OnboardingIntroScreenState extends State<OnboardingIntroScreen> {
     // Atletas: al cerrar la bienvenida sigue el cuestionario de bienestar
     // obligatorio, así que el botón solo continúa; los pasos pendientes
     // quedan en la tarjeta del inicio.
-    if (_isAthlete) return ('Continuar', null);
+    if (_isAthlete) return ('rc.continuar'.tr, null);
     final pending = steps.where((s) => !s.completed).toList();
-    if (pending.isEmpty) return ('Ir al inicio', null);
+    if (pending.isEmpty) return ('bn.irInicio'.tr, null);
     switch (pending.first.id) {
       case 'team':
         return _isAthlete
-            ? ('Ver mi invitación', AppRoutes.notifications)
-            : ('Crear mi equipo', AppRoutes.teamForm);
+            ? ('onboardingIntro.verMiInvitacion'.tr, AppRoutes.notifications)
+            : ('onboardingIntro.crearMiEquipo'.tr, AppRoutes.teamForm);
       case 'profile':
-        return ('Completar mi perfil', AppRoutes.profile);
+        return ('onboardingIntro.completarMiPerfil'.tr, AppRoutes.profile);
       default:
-        return ('Ir al inicio', null);
+        return ('bn.irInicio'.tr, null);
     }
   }
 
@@ -477,7 +478,7 @@ class _OnboardingIntroScreenState extends State<OnboardingIntroScreen> {
                       style: TextButton.styleFrom(
                         foregroundColor: AppColors.textSecondary,
                       ),
-                      child: const Text('Saltar introducción'),
+                      child: Text('onboardingIntro.saltarIntroduccion'.tr),
                     ),
                   ),
                 // Con texto grande el panel puede no entrar: se desplaza.
@@ -530,11 +531,11 @@ class _OnboardingIntroScreenState extends State<OnboardingIntroScreen> {
     final slide = _slides[_index];
     final isLast = _index == _slides.length - 1;
     final secondaryLabel =
-        slide.isWelcome ? (slide.secondaryCta ?? 'Saltar') : 'Atrás';
+        slide.isWelcome ? (slide.secondaryCta ?? 'onboardingIntro.saltar'.tr) : 'register.atras'.tr;
     final (actionLabel, actionRoute) = _firstAction(_steps);
     final primaryLabel = slide.isWelcome
-        ? (slide.primaryCta ?? 'Comenzar')
-        : (isLast ? actionLabel : 'Siguiente');
+        ? (slide.primaryCta ?? 'onboardingIntro.comenzar'.tr)
+        : (isLast ? actionLabel : 'dx.siguiente'.tr);
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -671,9 +672,9 @@ class _Header extends StatelessWidget {
                   textStyle: const TextStyle(fontFamily: AppType.fontFamily, 
                       fontSize: AppType.body, fontWeight: FontWeight.w600),
                 ),
-                child: const Text(
-                  'Saltar',
-                  semanticsLabel: 'Saltar introducción',
+                child: Text(
+                  'onboardingIntro.saltar'.tr,
+                  semanticsLabel: 'onboardingIntro.saltarIntroduccion'.tr,
                 ),
               ),
             ),
@@ -704,8 +705,8 @@ class _SlideText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final eyebrow = slide.isWelcome
-        ? 'Bienvenida'
-        : '${slide.eyebrow ?? ''} · Paso $index de ${total - 1}';
+        ? 'onboardingIntro.bienvenida'.tr
+        : '${slide.eyebrow ?? ''} · ${'onboardingIntro.paso'.trParams({'a': '$index', 'b': '${total - 1}'})}';
     // liveRegion: los lectores de pantalla anuncian el nuevo paso.
     return Semantics(
       container: true,
@@ -1006,7 +1007,7 @@ class _DotsIndicator extends StatelessWidget {
   Widget build(BuildContext context) {
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
     return Semantics(
-      label: 'Paso ${index + 1} de $count',
+      label: 'onboardingIntro.paso'.trParams({'a': '${index + 1}', 'b': '$count'}),
       excludeSemantics: true,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: AppSpace.s6),
@@ -1144,7 +1145,7 @@ class _SlideVisual extends StatelessWidget {
           _ball(s, 0.43, 0.43, 0.11, _red),
           _ball(s, 0.57, 0.27, 0.11, _blue),
           _metric(s, 0.06, 0.55, 'Fuerza', 0.76),
-          _metric(s, 0.52, 0.55, 'Dirección', 0.70),
+          _metric(s, 0.52, 0.55, 'tablero.direccion'.tr, 0.70),
           _metric(s, 0.29, 0.73, 'SAREMAS+', 0.72),
         ];
       case _VisualKind.steps:

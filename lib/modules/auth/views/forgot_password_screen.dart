@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -124,11 +125,11 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
       _goToStep(1);
       ScaffoldMessenger.of(context).showSnackBar(
         AppNotice.snackBar(result['message'] as String? ??
-              'Si el correo está registrado, recibirás un código'),
+              'forgotPassword.siCorreoEstaRegistrado'.tr),
       );
     } else {
       setState(() => _errorMessage =
-          result['message'] as String? ?? 'No se pudo enviar el código.');
+          result['message'] as String? ?? 'forgotPassword.noPudoEnviarCodigo'.tr);
     }
   }
 
@@ -154,7 +155,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
       _clearCode();
       _codeNodes.first.requestFocus();
       setState(() => _errorMessage =
-          result['message'] as String? ?? 'Código inválido o expirado.');
+          result['message'] as String? ?? 'forgotPassword.codigoInvalidoExpirado'.tr);
     }
   }
 
@@ -162,14 +163,14 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
   // 401 = el token expiró o ya se usó → volver al paso 1.
   Future<void> _resetPassword() async {
     if (!_pwMatch) {
-      setState(() => _errorMessage = 'Las contraseñas no coinciden.');
+      setState(() => _errorMessage = 'forgotPassword.contrasenasNoCoinciden'.tr);
       return;
     }
     final resetToken = _resetToken;
     if (resetToken == null) {
       _goToStep(0);
       setState(() => _errorMessage =
-          'El código expiró o ya se usó. Solicita uno nuevo.');
+          'forgotPassword.codigoExpiroYaUso'.tr);
       return;
     }
     setState(() {
@@ -188,8 +189,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
 
     if (result['success'] == true) {
       ScaffoldMessenger.of(context).showSnackBar(
-        AppNotice.snackBar('Contraseña restablecida. Inicia sesión con tu '
-              'nueva contraseña.'),
+        AppNotice.snackBar('forgotPassword.contrasenaRestablecidaIniciaSesi'.tr),
       );
       // Todas las sesiones del usuario se cerraron: al login.
       Navigator.of(context)
@@ -216,7 +216,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
       ),
       mobileHeaderExtra: Padding(
         padding: EdgeInsets.only(top: topPadding + AppSpace.s12, left: AppSpace.s16),
-        child: IconButton(tooltip: 'Volver',
+        child: IconButton(tooltip: 'bn.volver'.tr,
           icon: const Icon(Icons.arrow_back, color: AppColors.white),
           onPressed: () => Navigator.pop(context),
         ),
@@ -235,10 +235,10 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
         children: [
           Text(
             _step == 0
-                ? 'Recuperar contraseña'
+                ? 'register.recuperarContrasena'.tr
                 : _step == 1
-                    ? 'Verifica tu correo'
-                    : 'Nueva contraseña',
+                    ? 'register.verificaTuCorreo'.tr
+                    : 'forgotPassword.nuevaContrasena'.tr,
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: AppType.headline,
@@ -249,11 +249,10 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
           const SizedBox(height: AppSpace.s8),
           Text(
             _step == 0
-                ? 'Introduce tu correo para recibir un código de verificación.'
+                ? 'forgotPassword.introduceTuCorreoPara'.tr
                 : _step == 1
-                    ? 'Si ${_emailCtrl.text} está registrado, recibirás un '
-                        'código de 6 dígitos. Introdúcelo aquí.'
-                    : 'Crea una nueva contraseña de al menos 8 caracteres.',
+                    ? 'forgotPassword.siEstaRegistradoRecibiras'.trParams({'a': '${_emailCtrl.text}'})
+                    : 'forgotPassword.creaNuevaContrasenaMenos'.tr,
             textAlign: TextAlign.center,
             style: TextStyle(color: AppColors.textSecondary, fontSize: AppType.body),
           ),
@@ -274,7 +273,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _label('Tu correo electrónico'),
+        _label('login.correo'.tr),
         TextFormField(
           controller: _emailCtrl,
           keyboardType: TextInputType.emailAddress,
@@ -286,7 +285,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
         ),
         const SizedBox(height: AppSpace.s24),
         _btn(
-          label: 'Enviar código',
+          label: 'register.enviarCodigo'.tr,
           onPressed: _emailValid ? _sendCode : null,
           loading: _loading,
         ),
@@ -343,7 +342,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
         ),
         const SizedBox(height: AppSpace.s24),
         _btn(
-          label: 'Verificar código',
+          label: 'forgotPassword.verificarCodigo'.tr,
           onPressed: _codeCtrls.every((c) => c.text.length == 1) ? _verifyCode : null,
           loading: _loading,
         ),
@@ -354,14 +353,14 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
             TextButton(
               onPressed: _loading ? null : () => _goToStep(0),
               child: Text(
-                'Cambiar correo',
+                'forgotPassword.cambiarCorreo'.tr,
                 style: TextStyle(color: AppColors.textSecondary, fontSize: AppType.body),
               ),
             ),
             Text(' | ', style: TextStyle(color: AppColors.textSecondary)),
             TextButton(
               onPressed: _loading ? null : _sendCode,
-              child: const Text('Reenviar código', style: TextStyle(fontSize: AppType.body)),
+              child: Text('register.reenviarCodigo'.tr, style: TextStyle(fontSize: AppType.body)),
             ),
           ],
         ),
@@ -374,7 +373,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _label('Nueva contraseña'),
+        _label('forgotPassword.nuevaContrasena'.tr),
         TextFormField(
           controller: _passwordCtrl,
           obscureText: !_showPassword,
@@ -382,14 +381,14 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
           decoration: _inputDecoration(
             hint: '••••••••',
             prefixIcon: Icons.lock_outline,
-            suffixIcon: IconButton(tooltip: 'Mostrar u ocultar contraseña',
+            suffixIcon: IconButton(tooltip: 'forgotPassword.mostrarUOcultarContrasena'.tr,
               icon: Icon(_showPassword ? Icons.visibility : Icons.visibility_off),
               onPressed: () => setState(() => _showPassword = !_showPassword),
             ),
           ),
         ),
         const SizedBox(height: AppSpace.s16),
-        _label('Confirmar contraseña'),
+        _label('forgotPassword.confirmarContrasena'.tr),
         TextFormField(
           controller: _confirmPasswordCtrl,
           obscureText: !_showPassword,
@@ -401,7 +400,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
         ),
         const SizedBox(height: AppSpace.s24),
         _btn(
-          label: 'Restablecer contraseña',
+          label: 'forgotPassword.restablecerContrasena'.tr,
           onPressed: _pwValid && _pwMatch ? _resetPassword : null,
           loading: _loading,
         ),
@@ -410,7 +409,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
           child: TextButton(
             onPressed: () => _goToStep(1),
             child: Text(
-              'Atrás',
+              'register.atras'.tr,
               style: TextStyle(color: AppColors.textSecondary, fontSize: AppType.body),
             ),
           ),
@@ -425,7 +424,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
       child: TextButton(
         onPressed: () => Navigator.of(context).pushReplacementNamed(AppRoutes.login),
         child: Text(
-          'Volver al inicio de sesión',
+          'forgotPassword.volverInicioSesion'.tr,
           style: TextStyle(
             color: AppColors.primary,
             fontWeight: FontWeight.w600,

@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -158,9 +159,9 @@ class _RegisterScreenState extends State<RegisterScreen>
     if (!info.isPending) {
       TeamInvitationService.launchToken = null;
       setState(() => _inviteNotice = switch (info.status) {
-            'claimed' => 'Esta invitación ya se usó. Si ya tienes cuenta, inicia sesión para verla.',
-            'expired' => 'La invitación de ${info.coachName} venció. Pídele que te la reenvíe.',
-            _ => 'La invitación de ${info.coachName} fue cancelada.',
+            'claimed' => 'register.estaInvitacionYaUso'.tr,
+            'expired' => 'register.invitacionVencioPideleTe'.trParams({'a': '${info.coachName}'}),
+            _ => 'register.invitacionFueCancelada'.trParams({'a': '${info.coachName}'}),
           });
       return;
     }
@@ -178,10 +179,8 @@ class _RegisterScreenState extends State<RegisterScreen>
     final invite = _invite;
     final text = invite != null
         ? invite.asCoach
-            ? '${invite.coachName} te invitó a ser entrenador de ${invite.teamName}. Crea tu cuenta como Entrenador '
-                'y verás la invitación en tus notificaciones para aceptarla.'
-            : '${invite.coachName} te invitó a unirte a ${invite.teamName}. Crea tu cuenta como Deportista '
-                'y verás la invitación en tus notificaciones para aceptarla.'
+            ? 'register.teInvitoSerEntrenador'.trParams({'a': '${invite.coachName}', 'b': '${invite.teamName}'})
+            : 'register.teInvitoUnirteCrea'.trParams({'a': '${invite.coachName}', 'b': '${invite.teamName}'})
         : _inviteNotice!;
     final color = invite != null ? AppColors.primary : AppColors.warning;
     return Container(
@@ -198,7 +197,7 @@ class _RegisterScreenState extends State<RegisterScreen>
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             if (invite != null)
-              Text('Invitación a un equipo',
+              Text('register.invitacionEquipo'.tr,
                   style: TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
             if (invite != null) const SizedBox(height: AppSpace.s2),
             Text(text, style: TextStyle(fontSize: AppType.bodySm, height: 1.4, color: AppColors.textPrimary)),
@@ -331,12 +330,12 @@ class _RegisterScreenState extends State<RegisterScreen>
       _codeFocus.requestFocus();
       ScaffoldMessenger.of(context).showSnackBar(
         AppNotice.snackBar(
-            resend ? 'Te enviamos un código nuevo' : 'Código enviado a $email',
+            resend ? 'register.teEnviamosCodigoNuevo'.tr : 'register.codigoEnviado'.trParams({'a': '$email'}),
             type: NoticeType.success),
       );
     } else {
       setState(() => _errorMessage =
-          apiMessage ?? 'No se pudo enviar el código. Inténtalo de nuevo.');
+          apiMessage ?? 'register.noPudoEnviarCodigo'.tr);
     }
   }
 
@@ -383,7 +382,7 @@ class _RegisterScreenState extends State<RegisterScreen>
       _goToStep(2);
     } else {
       setState(() => _errorMessage = apiMessage ??
-          'El código no es correcto o ya venció. Revísalo o pide uno nuevo.');
+          'register.codigoNoEsCorrecto'.tr);
       _codeCtrl.clear();
       _lastVerifiedCode = '';
       _codeFocus.requestFocus();
@@ -416,14 +415,14 @@ class _RegisterScreenState extends State<RegisterScreen>
       if (!mounted) return;
       TextInput.finishAutofillContext();
       ScaffoldMessenger.of(context).showSnackBar(
-        AppNotice.snackBar('¡Bienvenido a Boccia Coaching!',
+        AppNotice.snackBar('nu.bienvenido'.tr,
             type: NoticeType.success),
       );
       NavigationHelper.goToDashboard(context);
       return;
     }
     ScaffoldMessenger.of(context).showSnackBar(
-      AppNotice.snackBar('¡Cuenta creada! Inicia sesión para continuar.',
+      AppNotice.snackBar('register.cuentaCreadaIniciaSesion'.tr,
           type: NoticeType.success),
     );
     Navigator.of(context)
@@ -465,7 +464,7 @@ class _RegisterScreenState extends State<RegisterScreen>
         setState(() => _loading = false);
         final message = (result != null && result['message'] != null)
             ? result['message'] as String
-            : 'No se pudo crear la cuenta. Inténtalo de nuevo.';
+            : 'register.noPudoCrearCuenta'.tr;
         setState(() => _errorMessage = message);
       }
     } catch (e) {
@@ -473,7 +472,7 @@ class _RegisterScreenState extends State<RegisterScreen>
       setState(() {
         _loading = false;
         _errorMessage =
-            'Error de conexión. Verifica tu internet e inténtalo de nuevo.';
+            'register.errorConexionVerificaTu'.tr;
       });
     }
   }
@@ -521,8 +520,8 @@ class _RegisterScreenState extends State<RegisterScreen>
       final emailVerified = result['emailVerified'];
       setState(() => _errorMessage = (result['message'] as String?) ??
           (emailVerified == false
-              ? 'Tu correo de Google no está verificado. Usa una cuenta verificada.'
-              : 'No se pudo registrar con Google. Inténtalo de nuevo.'));
+              ? 'register.tuCorreoGoogleNo'.tr
+              : 'register.noPudoRegistrarCon'.tr));
     }
   }
 
@@ -532,7 +531,7 @@ class _RegisterScreenState extends State<RegisterScreen>
     final idToken = _googleIdToken;
     if (idToken == null) {
       setState(() =>
-          _errorMessage = 'La sesión de Google expiró. Vuelve a intentarlo.');
+          _errorMessage = 'register.sesionGoogleExpiroVuelve'.tr);
       return;
     }
 
@@ -561,7 +560,7 @@ class _RegisterScreenState extends State<RegisterScreen>
     } else {
       setState(() => _loading = false);
       setState(() => _errorMessage = (result['message'] as String?) ??
-          'No se pudo crear la cuenta. Inténtalo de nuevo.');
+          'register.noPudoCrearCuenta'.tr);
     }
   }
 
@@ -668,7 +667,7 @@ class _RegisterScreenState extends State<RegisterScreen>
   Widget _buildNavButtons({
     required VoidCallback? onNext,
     VoidCallback? onBack,
-    String nextLabel = 'Siguiente',
+    String? nextLabel,
     bool loading = false,
   }) {
     return Row(
@@ -677,7 +676,7 @@ class _RegisterScreenState extends State<RegisterScreen>
           Expanded(
             child: SizedBox(
               height: 50,
-              child: AppButton.secondary(onPressed: loading ? null : onBack, child: const Text('Atrás',
+              child: AppButton.secondary(onPressed: loading ? null : onBack, child: Text('register.atras'.tr,
                     style: TextStyle(fontWeight: FontWeight.w600))),
             ),
           ),
@@ -695,7 +694,7 @@ class _RegisterScreenState extends State<RegisterScreen>
                         color: AppColors.white,
                       ),
                     )
-                  : Text(nextLabel)),
+                  : Text(nextLabel ?? 'dx.siguiente'.tr)),
           ),
         ),
       ],
@@ -789,7 +788,7 @@ class _RegisterScreenState extends State<RegisterScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _label('Tu correo electrónico'),
+        _label('login.correo'.tr),
         const SizedBox(height: AppSpace.s2),
         AutofillGroup(
           child: TextFormField(
@@ -813,13 +812,13 @@ class _RegisterScreenState extends State<RegisterScreen>
         ),
         const SizedBox(height: AppSpace.s6),
         Text(
-          'Te enviaremos un código para confirmar que es tuyo.',
+          'register.teEnviaremosCodigoPara'.tr,
           style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary),
         ),
         if (_emailExists) ...[
           const SizedBox(height: AppSpace.s12),
           _messageBox(
-            'Ya existe una cuenta con este correo.',
+            'register.yaExisteCuentaCon'.tr,
             error: false,
             icon: Icons.info_outline_rounded,
             action: Wrap(
@@ -828,7 +827,7 @@ class _RegisterScreenState extends State<RegisterScreen>
                 InkWell(
                   onTap: () => Navigator.of(context).pushReplacementNamed('/',
                       arguments: {'email': _emailCtrl.text.trim()}),
-                  child: Text('Iniciar sesión',
+                  child: Text('ih.iniciarSesion'.tr,
                       style: TextStyle(
                           color: AppColors.primary,
                           fontWeight: FontWeight.w700)),
@@ -836,7 +835,7 @@ class _RegisterScreenState extends State<RegisterScreen>
                 InkWell(
                   onTap: () =>
                       Navigator.of(context).pushNamed('/forgot-password'),
-                  child: Text('Recuperar contraseña',
+                  child: Text('register.recuperarContrasena'.tr,
                       style: TextStyle(
                           color: AppColors.primary,
                           fontWeight: FontWeight.w700)),
@@ -852,7 +851,7 @@ class _RegisterScreenState extends State<RegisterScreen>
         const SizedBox(height: AppSpace.s24),
         _buildNavButtons(
           onNext: _emailValid && !_emailExists ? _sendCode : null,
-          nextLabel: 'Enviar código',
+          nextLabel: 'register.enviarCodigo'.tr,
           loading: _loading,
         ),
         const SizedBox(height: AppSpace.s24),
@@ -863,7 +862,7 @@ class _RegisterScreenState extends State<RegisterScreen>
             Expanded(child: Divider(color: AppColors.border)),
             Padding(
               padding: EdgeInsets.symmetric(horizontal: AppSpace.s12),
-              child: Text('O regístrate con',
+              child: Text('register.registrateCon'.tr,
                   style:
                       TextStyle(fontSize: AppType.body, color: AppColors.textSecondary)),
             ),
@@ -894,7 +893,7 @@ class _RegisterScreenState extends State<RegisterScreen>
                         height: 20,
                       ),
                       const SizedBox(width: AppSpace.s8),
-                      const Text('Continuar con Google'),
+                      Text('login.google'.tr),
                     ],
                   )),
         ),
@@ -940,16 +939,16 @@ class _RegisterScreenState extends State<RegisterScreen>
 
   Widget _buildStep1Code() {
     final email =
-        _emailCtrl.text.trim().isEmpty ? 'tu correo' : _emailCtrl.text.trim();
+        _emailCtrl.text.trim().isEmpty ? 'register.tuCorreo'.tr : _emailCtrl.text.trim();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _stepHeader(Icons.mark_email_read_outlined, 'Verifica tu correo',
-            'Escribe o pega el código de 6 dígitos\nque enviamos a $email.'),
+        _stepHeader(Icons.mark_email_read_outlined, 'register.verificaTuCorreo'.tr,
+            'register.escribePegaCodigo6'.trParams({'a': '$email'})),
         // Un campo transparente encima de las casillas recibe el teclado,
         // el pegado y el autocompletado; borrar retrocede de casilla.
         Semantics(
-          label: 'Código de verificación de 6 dígitos',
+          label: 'register.codigoVerificacion6Digitos'.tr,
           child: Stack(
             children: [
               _buildCodeBoxes(),
@@ -1012,13 +1011,13 @@ class _RegisterScreenState extends State<RegisterScreen>
                 _codeCtrl.text = digits.substring(0, _codeLength);
               } else if (mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  AppNotice.snackBar('No hay un código de 6 dígitos copiado',
+                  AppNotice.snackBar('register.noHayCodigo6'.tr,
                       type: NoticeType.warning),
                 );
               }
             },
             icon: const Icon(Icons.content_paste_rounded, size: 18),
-            label: const Text('Pegar código'),
+            label: Text('register.pegarCodigo'.tr),
           ),
         ),
         if (_errorMessage != null) ...[
@@ -1029,14 +1028,14 @@ class _RegisterScreenState extends State<RegisterScreen>
         Center(
           child: _resendSeconds > 0
               ? Text(
-                  'Puedes pedir otro código en ${_resendSeconds}s',
+                  'register.puedesPedirOtroCodigo'.trParams({'a': '${_resendSeconds}'}),
                   style: TextStyle(
                       fontSize: AppType.bodySm, color: AppColors.textSecondary),
                 )
               : TextButton(
                   onPressed: _loading ? null : _resendCode,
                   child: Text(
-                    'Reenviar código',
+                    'register.reenviarCodigo'.tr,
                     style: TextStyle(
                       color: AppColors.primary,
                       fontWeight: FontWeight.w600,
@@ -1045,7 +1044,7 @@ class _RegisterScreenState extends State<RegisterScreen>
                 ),
         ),
         Text(
-          '¿No te llega? Revisa la carpeta de spam o correo no deseado.',
+          'register.noTeLlegaRevisa'.tr,
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
         ),
@@ -1060,7 +1059,7 @@ class _RegisterScreenState extends State<RegisterScreen>
             });
             _goToStep(0);
           },
-          nextLabel: 'Verificar',
+          nextLabel: 'register.verificar'.tr,
           loading: _loading,
           onNext: _codeCtrl.text.length == _codeLength ? _verifyCode : null,
         ),
@@ -1070,7 +1069,7 @@ class _RegisterScreenState extends State<RegisterScreen>
 
   Widget _buildStrengthMeter() {
     final strength = Validators.passwordStrength(_passwordCtrl.text);
-    const labels = ['', 'Débil', 'Aceptable', 'Buena', 'Fuerte'];
+    final labels = ['', 'register.fuerzaDebil'.tr, 'register.fuerzaAceptable'.tr, 'register.fuerzaBuena'.tr, 'register.fuerzaFuerte'.tr];
     final colors = [
       AppColors.border,
       AppColors.error,
@@ -1115,14 +1114,14 @@ class _RegisterScreenState extends State<RegisterScreen>
 
   Widget _buildStep2Password() {
     final confirmError = _confirmCtrl.text.isNotEmpty && !_pwMatches
-        ? 'Las contraseñas no coinciden'
+        ? 'register.contrasenasNoCoinciden'.tr
         : null;
     return AutofillGroup(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _stepHeader(Icons.lock_outline, 'Crea tu contraseña',
-              'La usarás para iniciar sesión.'),
+          _stepHeader(Icons.lock_outline, 'register.creaTuContrasena'.tr,
+              'register.usarasParaIniciarSesion'.tr),
           // Campo oculto con el correo para que el gestor de contraseñas
           // guarde la cuenta completa.
           Offstage(
@@ -1132,7 +1131,7 @@ class _RegisterScreenState extends State<RegisterScreen>
               autofillHints: const [AutofillHints.username],
             ),
           ),
-          _label('Contraseña'),
+          _label('register.contrasena'.tr),
           TextFormField(
             controller: _passwordCtrl,
             obscureText: !_showPassword,
@@ -1147,7 +1146,7 @@ class _RegisterScreenState extends State<RegisterScreen>
               prefixIcon: Icons.lock_outline,
               suffixIcon: IconButton(
                 tooltip:
-                    _showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña',
+                    _showPassword ? 'login.ocultar'.tr : 'login.mostrar'.tr,
                 icon: Icon(
                   _showPassword
                       ? Icons.visibility_off_outlined
@@ -1162,18 +1161,18 @@ class _RegisterScreenState extends State<RegisterScreen>
           const SizedBox(height: AppSpace.s8),
           _buildStrengthMeter(),
           const SizedBox(height: AppSpace.s12),
-          _buildRequirement('Entre 8 y 128 caracteres', _pwLength),
+          _buildRequirement('register.entre8128Caracteres'.tr, _pwLength),
           const SizedBox(height: AppSpace.s6),
-          _buildRequirement('Al menos una letra', _pwHasLetter),
+          _buildRequirement('register.menosLetra'.tr, _pwHasLetter),
           const SizedBox(height: AppSpace.s6),
-          _buildRequirement('Al menos un número', _pwHasNumber),
+          _buildRequirement('register.menosNumero'.tr, _pwHasNumber),
           const SizedBox(height: AppSpace.s6),
           Text(
             'Puedes usar símbolos como ! @ # \$ para hacerla más segura.',
             style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
           ),
           const SizedBox(height: AppSpace.s16),
-          _label('Confirma tu contraseña'),
+          _label('register.confirmaTuContrasena'.tr),
           TextFormField(
             controller: _confirmCtrl,
             focusNode: _confirmFocus,
@@ -1194,8 +1193,8 @@ class _RegisterScreenState extends State<RegisterScreen>
                       color: AppColors.success, size: 20)
                   : IconButton(
                       tooltip: _showConfirm
-                          ? 'Ocultar contraseña'
-                          : 'Mostrar contraseña',
+                          ? 'login.ocultar'.tr
+                          : 'login.mostrar'.tr,
                       icon: Icon(
                         _showConfirm
                             ? Icons.visibility_off_outlined
@@ -1299,7 +1298,7 @@ class _RegisterScreenState extends State<RegisterScreen>
                     ],
                   ),
                   const SizedBox(height: AppSpace.s8),
-                  Text(role,
+                  Text(role == 'Entrenador' ? 'nav.entrenador'.tr : 'nav.deportista'.tr,
                       style: TextStyle(
                           fontSize: AppType.body,
                           fontWeight: FontWeight.w700,
@@ -1342,7 +1341,7 @@ class _RegisterScreenState extends State<RegisterScreen>
                 const SizedBox(height: AppSpace.s16),
                 TextButton(
                   onPressed: () => Navigator.of(c).pop(),
-                  child: const Text('Entendido'),
+                  child: Text('register.entendido'.tr),
                 ),
               ],
             ),
@@ -1352,19 +1351,9 @@ class _RegisterScreenState extends State<RegisterScreen>
     );
   }
 
-  static const _termsSummary =
-      'Boccia Coaching es una herramienta para entrenadores y deportistas de boccia. '
-      'Al crear tu cuenta te comprometes a usarla de forma respetuosa, a publicar en la '
-      'comunidad contenido relacionado con el deporte y a no compartir tu contraseña. '
-      'Las publicaciones que incumplan estas normas pueden ser ocultadas por los moderadores.';
+  static String get _termsSummary => 'register.terminosResumen'.tr;
 
-  static const _privacySummary =
-      'Tratamos tus datos personales (nombre, correo, país, categoría y los datos de '
-      'entrenamiento y bienestar que registres) para prestarte el servicio, conectar a '
-      'entrenadores con sus deportistas y generar estadísticas. No vendemos tus datos. '
-      'Puedes conocer, actualizar, rectificar o suprimir tu información, y revocar esta '
-      'autorización, desde Privacidad y seguridad en tu perfil, conforme a la Ley 1581 '
-      'de 2012.';
+  static String get _privacySummary => 'register.privacidadResumen'.tr;
 
   Widget _buildConsent() {
     final linkStyle = TextStyle(
@@ -1395,27 +1384,27 @@ class _RegisterScreenState extends State<RegisterScreen>
               children: [
                 GestureDetector(
                   onTap: () => setState(() => _acceptTerms = !_acceptTerms),
-                  child: const Text('Acepto los ',
+                  child: Text('register.acepto'.tr,
                       style: TextStyle(fontSize: AppType.bodySm, height: 1.4)),
                 ),
                 GestureDetector(
                   onTap: () =>
-                      _showLegalSheet('Términos y condiciones', _termsSummary),
-                  child: Text('términos y condiciones',
+                      _showLegalSheet('register.terminosCondiciones'.tr, _termsSummary),
+                  child: Text('register.terminosCondiciones2'.tr,
                       style: linkStyle),
                 ),
                 GestureDetector(
                   onTap: () => setState(() => _acceptTerms = !_acceptTerms),
-                  child: const Text(' y autorizo el ',
+                  child: Text('register.autorizo'.tr,
                       style: TextStyle(fontSize: AppType.bodySm, height: 1.4)),
                 ),
                 GestureDetector(
                   onTap: () => _showLegalSheet(
-                      'Tratamiento de datos personales', _privacySummary),
-                  child: Text('tratamiento de mis datos personales',
+                      'register.tratamientoDatosPersonales'.tr, _privacySummary),
+                  child: Text('register.tratamientoMisDatosPersonales'.tr,
                       style: linkStyle),
                 ),
-                const Text(' (Ley 1581 de 2012).',
+                Text('register.ley15812012'.tr,
                     style: TextStyle(fontSize: AppType.bodySm, height: 1.4)),
               ],
             ),
@@ -1430,9 +1419,9 @@ class _RegisterScreenState extends State<RegisterScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _stepHeader(Icons.person_outline, '¡Último paso!',
-            'Completa tu perfil para personalizar\ntu experiencia.'),
-        _label('Nombre completo'),
+        _stepHeader(Icons.person_outline, 'register.ultimoPaso'.tr,
+            'register.completaTuPerfilPara'.tr),
+        _label('pf.nombreCompleto'.tr),
         TextFormField(
           controller: _nameCtrl,
           keyboardType: TextInputType.name,
@@ -1441,25 +1430,25 @@ class _RegisterScreenState extends State<RegisterScreen>
           textInputAction: TextInputAction.done,
           onChanged: (_) => setState(() => _nameTouched = true),
           decoration: _inputDecoration(
-            hint: 'Ej.: Ana González',
+            hint: 'register.ejAnaGonzalez'.tr,
             prefixIcon: Icons.person_outline,
           ).copyWith(errorText: nameError),
         ),
         const SizedBox(height: AppSpace.s16),
 
-        _label('¿Cómo usarás Boccia Coaching?'),
+        _label('register.comoUsarasBocciaCoaching'.tr),
         Row(
           children: [
             _roleCard('Deportista', Icons.sports_handball_outlined,
-                'Entreno y compito'),
+                'register.entrenoCompito'.tr),
             const SizedBox(width: AppSpace.s12),
             _roleCard('Entrenador', Icons.sports_outlined,
-                'Dirijo deportistas'),
+                'register.dirijoDeportistas'.tr),
           ],
         ),
         if (_isAthlete) ...[
           const SizedBox(height: AppSpace.s16),
-          _label('Categoría en la que compites'),
+          _label('register.categoriaCompites'.tr),
           Wrap(
             spacing: AppSpace.s8,
             runSpacing: AppSpace.s8,
@@ -1483,19 +1472,19 @@ class _RegisterScreenState extends State<RegisterScreen>
           ),
           const SizedBox(height: AppSpace.s4),
           Text(
-            'Si aún no tienes clasificación, elige la más probable; podrás cambiarla en tu perfil.',
+            'register.siAunNoTienes'.tr,
             style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
           ),
         ],
         const SizedBox(height: AppSpace.s16),
 
-        _label('País', required: false),
+        _label('register.pais'.tr, required: false),
         LocationPicker(
           initial: _country,
           showSubdivision: false,
           showCity: false,
           decoration: (label, icon, {hint}) =>
-              _inputDecoration(hint: 'Selecciona tu país', prefixIcon: icon),
+              _inputDecoration(hint: 'register.seleccionaTuPais'.tr, prefixIcon: icon),
           onChanged: (v) => setState(() => _country = v),
         ),
         const SizedBox(height: AppSpace.s16),
@@ -1517,7 +1506,7 @@ class _RegisterScreenState extends State<RegisterScreen>
                   _goToStep(0);
                 }
               : () => _goToStep(2),
-          nextLabel: 'Crear cuenta',
+          nextLabel: 'register.crearCuenta'.tr,
           onNext: (_profileValid && !_loading)
               ? (_isGoogleFlow ? _registerWithGoogleFinish : _register)
               : null,
@@ -1555,8 +1544,8 @@ class _RegisterScreenState extends State<RegisterScreen>
                       color: Colors.white.withOpacity(0.2),
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(Icons.arrow_back,
-                        color: AppColors.white, size: 18, semanticLabel: 'Volver'),
+                    child: Icon(Icons.arrow_back,
+                        color: AppColors.white, size: 18, semanticLabel: 'bn.volver'.tr),
                   ),
                 ),
               ],
@@ -1584,7 +1573,7 @@ class _RegisterScreenState extends State<RegisterScreen>
         children: [
           if (showHeader) ...[
             Text(
-              'Crea tu cuenta',
+              'ob.creaCuenta'.tr,
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: AppType.headline,
@@ -1597,14 +1586,14 @@ class _RegisterScreenState extends State<RegisterScreen>
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
-                  '¿Ya tienes usuario? ',
+                  'register.yaTienesUsuario'.tr,
                   style:
                       TextStyle(fontSize: AppType.body, color: AppColors.textSecondary),
                 ),
                 GestureDetector(
                   onTap: () => Navigator.of(context).pushReplacementNamed('/'),
                   child: Text(
-                    'Inicia sesión',
+                    'register.iniciaSesion'.tr,
                     style: TextStyle(
                       fontSize: AppType.body,
                       color: AppColors.primary,
