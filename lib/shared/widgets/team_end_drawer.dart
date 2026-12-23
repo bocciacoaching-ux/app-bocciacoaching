@@ -59,6 +59,7 @@ class TeamEndDrawer extends StatelessWidget {
     final teamProvider = context.watch<TeamProvider>();
     final teams = teamProvider.teams;
     final selectedTeam = teamProvider.selectedTeam;
+    final isAthlete = context.watch<SessionProvider>().session?.isAthlete ?? false;
 
     return Drawer(
       backgroundColor: AppColors.background,
@@ -220,7 +221,9 @@ class TeamEndDrawer extends StatelessWidget {
                               ),
                             ],
                             // ── Opciones de atleta (abandonar equipo) ──
-                            if (!showAdminSection && selectedTeam != null) ...[
+                            // Solo el deportista: un entrenador sale desde
+                            // los entrenadores del equipo.
+                            if (!showAdminSection && selectedTeam != null && isAthlete) ...[
                               const SizedBox(height: AppSpace.s24),
                               Padding(
                                 padding: const EdgeInsets.fromLTRB(
