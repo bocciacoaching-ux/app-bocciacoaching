@@ -627,43 +627,6 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
               ),
             ),
           ),
-          const SizedBox(width: AppSpace.s8),
-          // Puntuación label + circle
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                'dx.puntuacion'.tr,
-                style: TextStyle(
-                  fontSize: AppType.bodySm,
-                  color: AppColors.textSecondary,
-                ),
-              ),
-              const SizedBox(width: AppSpace.s8),
-              Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: provider.currentScore != null
-                      ? _zoneColor(provider.currentScore!)
-                      : AppColors.iconMuted,
-                  shape: BoxShape.circle,
-                ),
-                child: Center(
-                  child: Text(
-                    provider.currentScore != null
-                        ? '${provider.currentScore}'
-                        : '-',
-                    style: const TextStyle(
-                      fontSize: AppType.bodyLg,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.white,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
         ],
       ),
     );
@@ -815,7 +778,6 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
   // ── Helper methods ─────────────────────────────────────────────────
 
   /// Mismos colores de puntaje (0 rojo → 5 verde) que en el resto de la app.
-  Color _zoneColor(int score) => scoreColor(score);
 }
 
 /// Muestra hacia que lado se desvio la bola (detectado automaticamente segun

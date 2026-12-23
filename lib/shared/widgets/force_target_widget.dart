@@ -307,8 +307,6 @@ class ForceTargetPainter extends CustomPainter {
       canvas.restore();
     }
 
-    const labelColor = Color(0xFF424242);
-    final labelSize = w * 0.048;
     final fueraSize = w * 0.032;
     const fueraColor = Color(0xFFFFFFFF);
 
@@ -321,25 +319,6 @@ class ForceTargetPainter extends CustomPainter {
     drawRotatedText('FUERA DE ZONA', Offset(w * 0.03, center.dy), fueraSize, fueraColor, -3.14159 / 2);
     // Right (rotated)
     drawRotatedText('FUERA DE ZONA', Offset(w - w * 0.03, center.dy), fueraSize, fueraColor, 3.14159 / 2);
-
-    // Zone number labels (positioned like the reference image)
-    // "0" – top-right corner in amber zone
-    drawText('0', Offset(w * 0.94, h * 0.04), labelSize, fueraColor);
-
-    // "1" – top-right area in cream zone (between amber border and square line)
-    drawText('1', Offset(w * 0.87, h * 0.11), labelSize, labelColor);
-
-    // "2" – sobre la línea del cuadro, esquina superior-derecha
-    drawText('2', Offset(w * 0.84, h * 0.16), labelSize, labelColor);
-
-    // "3" – inside the green square, upper-right
-    drawText('3', Offset(w * 0.70, h * 0.27), labelSize, labelColor);
-
-    // "4" – inside the lighter green circle area
-    drawText('4', Offset(w * 0.61, h * 0.36), labelSize, labelColor);
-
-    // "5" – inside the dark green center circle
-    drawText('5', Offset(center.dx - w * 0.02, center.dy + w * 0.02), labelSize, const Color(0xFFFFFFFF));
   }
 
   void _drawBocciaBall(Canvas canvas, Size size, Offset position) {
