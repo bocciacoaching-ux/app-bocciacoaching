@@ -10,23 +10,24 @@ DateTime? _dt(Object? v) => _sn(v) == null ? null : DateTime.tryParse(_s(v))?.to
 int _i(Object? v) => v is num ? v.toInt() : int.tryParse(_s(v)) ?? 0;
 
 /// Soportes del rol deportivo: clave de la API → (título, descripción).
-const Map<String, (String, String)> athleteProofs = {
+// Getters (no const): los textos se traducen al idioma actual.
+Map<String, (String, String)> get athleteProofs => {
   'clasificacion': ('profileVerification.tarjetaClasificacionFuncional'.tr, 'profileVerification.clasificacionBc1Bc4Vigente'.tr),
   'certificado_club': ('profileVerification.certificadoClubLiga'.tr, 'profileVerification.cartaFirmadaTeAcredite'.tr),
   'aval_entrenador': ('profileVerification.avalTuEntrenadorVerificado'.tr, 'profileVerification.tuEntrenadorLoConfirma'.tr),
 };
 
-const Map<String, (String, String)> coachProofs = {
+Map<String, (String, String)> get coachProofs => {
   'certificado_liga': ('profileVerification.certificadoLigaFederacion'.tr, 'profileVerification.teAcrediteComoEntrenador'.tr),
   'titulo': ('profileVerification.tituloCursoEntrenador'.tr, 'profileVerification.licenciaturaDeporteCursoBisfed'.tr),
   'carta_club': ('profileVerification.cartaClub'.tr, 'profileVerification.firmadaPorPresidenteRepresentant'.tr),
 };
 
-const Map<String, String> documentTypes = {
+Map<String, String> get documentTypes => {
   'CC': 'editProfile.docCC'.tr,
   'TI': 'editProfile.docTI'.tr,
   'CE': 'editProfile.docCE'.tr,
-  'PA': 'Pasaporte',
+  'PA': 'editProfile.docPA'.tr,
   'PPT': 'editProfile.docPPT'.tr,
 };
 
