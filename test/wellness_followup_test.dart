@@ -283,7 +283,7 @@ void main() {
       );
       expect(
           followUpAlerts(f).single.text,
-          'Dolor en Recto abdominal, Cuadriceps (lado derecho) y Gemelo '
+          'Dolor en Recto abdominal, Cuádriceps (lado derecho) y Gemelo '
           '(ambos lados) · 3/10');
     });
   });

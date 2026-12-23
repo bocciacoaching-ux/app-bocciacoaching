@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -38,15 +39,15 @@ class _WellnessTodayCardState extends State<WellnessTodayCard> {
     final (icon, text, action) = switch (provider.gateStatus) {
       WellnessGateStatus.mustComplete => (
           Icons.assignment_outlined,
-          'Aún no respondes tu cuestionario de hoy.',
-          'Responder',
+          'wellnessToday.aunNoRespondesTu'.tr,
+          'wt.responder'.tr,
         ),
       WellnessGateStatus.error => (
           Icons.cloud_off_rounded,
-          provider.errorMessage ?? 'No pudimos cargar tu estado de hoy.',
-          'Reintentar',
+          provider.errorMessage ?? 'wellnessToday.noPudimosCargarTu'.tr,
+          'ic.reintentar'.tr,
         ),
-      _ => (Icons.favorite_outline_rounded, 'Cargando tu disponibilidad…', null),
+      _ => (Icons.favorite_outline_rounded, 'wellnessToday.cargandoTuDisponibilidad'.tr, null),
     };
 
     return _CardFrame(
@@ -90,8 +91,7 @@ class _Completed extends StatelessWidget {
         children: [
           Semantics(
             button: true,
-            label: 'Tu disponibilidad hoy: ${st.headline}. '
-                'Toca para ver el detalle.',
+            label: 'wellnessToday.tuDisponibilidadHoyToca'.trParams({'a': '${st.headline}'}),
             excludeSemantics: true,
             child: InkWell(
               borderRadius: BorderRadius.circular(AppRadius.md),
@@ -115,7 +115,7 @@ class _Completed extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Tu disponibilidad hoy',
+                          Text('wellnessToday.tuDisponibilidadHoy'.tr,
                               style: TextStyle(
                                   fontSize: AppType.label,
                                   color: AppColors.textSecondary)),
@@ -145,7 +145,7 @@ class _Completed extends StatelessWidget {
               onPressed: () =>
                   WellnessNavigation.openHistory(context, athleteId: athleteId),
               icon: const Icon(Icons.show_chart_rounded, size: 18),
-              label: const Text('Ver historial'),
+              label: Text('mi.verHistorial'.tr),
             ),
           ),
         ],

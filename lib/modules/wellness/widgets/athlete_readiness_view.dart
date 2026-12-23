@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
@@ -7,6 +8,7 @@ import 'follow_up_widgets.dart';
 import 'readiness_style.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../shared/widgets/app_button.dart';
+import '../../../core/i18n/i18n_dates.dart';
 
 /// Resultado del cuestionario pensado para el propio atleta: visual y
 /// breve, para leerlo sin recorrer la pantalla.
@@ -66,7 +68,7 @@ class AthleteReadinessView extends StatelessWidget {
             child: TextButton.icon(
               onPressed: onEdit,
               icon: const Icon(Icons.edit_outlined, size: 20),
-              label: const Text('Corregir respuestas'),
+              label: Text('bn.corregir'.tr),
               style: TextButton.styleFrom(
                   foregroundColor: AppColors.primaryStrong),
             ),
@@ -101,9 +103,8 @@ class AthleteDayStatus {
         evaluatePainFlag(a.followUp) == FollowUpFlag.red;
     if (painRedFlag) {
       return AthleteDayStatus._(
-        'Hoy no entrenes',
-        'Tu dolor necesita una evaluación. No entrenes hasta que te revise '
-            'el fisioterapeuta o tu entrenador.',
+        'athleteReadiness.hoyNoEntrenes'.tr,
+        'athleteReadiness.tuDolorNecesitaEvaluacion'.tr,
         Icons.do_not_disturb_on_rounded,
         ReadinessStyle.red,
         ReadinessStyle.red,
@@ -113,22 +114,21 @@ class AthleteDayStatus {
     }
     return switch (a.readinessLevel) {
       ReadinessLevel.red => AthleteDayStatus._(
-          'Hoy no entrenes',
-          'Tu cuerpo necesita recuperarse. Cambia la sesión por descanso '
-              'activo y avísale a tu entrenador.',
+          'athleteReadiness.hoyNoEntrenes'.tr,
+          'athleteReadiness.tuCuerpoNecesitaRecuperarse'.tr,
           Icons.do_not_disturb_on_rounded,
           ReadinessStyle.red,
           ReadinessStyle.red,
           Colors.white,
           true,
         ),
-      ReadinessLevel.yellow => AthleteDayStatus._('Entrena con ajustes',
+      ReadinessLevel.yellow => AthleteDayStatus._('athleteReadiness.entrenaConAjustes'.tr,
           diagnosis, Icons.tune_rounded, style.color, style.background,
           style.onColor, false),
-      ReadinessLevel.green => AthleteDayStatus._('Listo para entrenar',
+      ReadinessLevel.green => AthleteDayStatus._('athleteReadiness.listoParaEntrenar'.tr,
           diagnosis, Icons.sentiment_very_satisfied_rounded, style.color,
           style.background, style.onColor, false),
-      ReadinessLevel.unknown => AthleteDayStatus._('Registro guardado',
+      ReadinessLevel.unknown => AthleteDayStatus._('ar.registroGuardado'.tr,
           diagnosis, Icons.check_circle_outline_rounded, style.color,
           style.background, style.onColor, false),
     };
@@ -224,10 +224,9 @@ class _Hero extends StatelessWidget {
   static String _dayLabel(DateTime d) {
     final now = DateTime.now();
     if (d.year == now.year && d.month == now.month && d.day == now.day) {
-      return 'Hoy';
+      return 'tablero.hoy'.tr;
     }
-    return '${d.day.toString().padLeft(2, '0')}/'
-        '${d.month.toString().padLeft(2, '0')}/${d.year}';
+    return fechaCorta(d);
   }
 }
 
@@ -250,17 +249,17 @@ class _AnswersRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final a = assessment;
     final items = <(String, String, int)>[
-      ('fatigue', 'Fatiga', a.fatigue),
-      ('sleep', 'Sueño', a.sleep),
-      ('musclePain', 'Dolor', a.musclePain),
-      ('stress', 'Estrés', a.stress),
-      ('mood', 'Ánimo', a.mood),
+      ('fatigue', 'bn.dim.fatigue'.tr, a.fatigue),
+      ('sleep', 'bn.dim.sleep'.tr, a.sleep),
+      ('musclePain', 'ar.dolor'.tr, a.musclePain),
+      ('stress', 'bn.dim.stress'.tr, a.stress),
+      ('mood', 'bn.dim.mood'.tr, a.mood),
     ];
     final min = questionnaire?.minScore ?? 1;
     final max = questionnaire?.maxScore ?? 5;
 
     return _Card(
-      title: 'Tus respuestas',
+      title: 'bn.tusRespuestas'.tr,
       child: Row(
         children: [
           for (final (field, short, value) in items)
@@ -309,10 +308,10 @@ class _AnswerTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = option == null ? '$value de $max' : '$option, $value de $max';
+    final text = option == null ? 'athleteReadiness.de'.trParams({'a': '$value', 'b': '$max'}) : 'athleteReadiness.de2'.trParams({'a': '$option', 'b': '$value', 'c': '$max'});
     // La cara cambia de forma según el valor: el color no es la única señal.
     return Tooltip(
-      message: option ?? '$value de $max',
+      message: option ?? 'athleteReadiness.de'.trParams({'a': '$value', 'b': '$max'}),
       triggerMode: TooltipTriggerMode.tap,
       child: Semantics(
         label: '$dimension: $text',
@@ -388,7 +387,7 @@ class _RecommendationsState extends State<_Recommendations> {
 
     final blocked = AthleteDayStatus.of(widget.assessment).blocked;
     return _Card(
-      title: blocked ? 'Qué hacer hoy en lugar de entrenar' : 'Hoy te recomendamos',
+      title: blocked ? 'athleteReadiness.hacerHoyLugarEntrenar'.tr : 'athleteReadiness.hoyTeRecomendamos'.tr,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -434,7 +433,7 @@ class _RecommendationsState extends State<_Recommendations> {
                   foregroundColor: AppColors.primaryStrong,
                   minimumSize: const Size(48, 48),
                 ),
-                child: Text(_expanded ? 'Ver menos' : 'Ver más ($hidden)'),
+                child: Text(_expanded ? 'athleteReadiness.verMenos'.tr : 'athleteReadiness.verMas'.trParams({'a': '$hidden'})),
               ),
             ),
         ],
@@ -471,7 +470,7 @@ class _Details extends StatelessWidget {
           tilePadding: const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s2),
           childrenPadding: const EdgeInsets.fromLTRB(AppSpace.s12, 0, AppSpace.s12, AppSpace.s12),
           title: Text(
-            'Ver detalle',
+            'profile.verDetalle'.tr,
             style: TextStyle(
                 fontSize: AppType.body,
                 fontWeight: FontWeight.w700,
@@ -500,12 +499,12 @@ class _Details extends StatelessWidget {
           children: [
             if (a.followUp != null)
               FollowUpSummaryCard(
-                  followUp: a.followUp!, title: 'Detalle de tu reporte'),
+                  followUp: a.followUp!, title: 'bn.detalleTu'.tr),
             if (notes.isNotEmpty) ...[
               const SizedBox(height: AppSpace.s8),
               Align(
                 alignment: Alignment.centerLeft,
-                child: Text('Tus observaciones: $notes',
+                child: Text('athleteReadiness.tusObservaciones'.trParams({'a': '$notes'}),
                     style: TextStyle(
                         fontSize: AppType.body, color: AppColors.textPrimary)),
               ),

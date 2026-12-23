@@ -228,7 +228,7 @@ class _WellnessQuestionnaireScreenState
       initialDate: _assessmentDate,
       firstDate: today.subtract(const Duration(days: 365)),
       lastDate: today, // Un dia futuro devuelve 400.
-      helpText: 'Fecha del registro',
+      helpText: 'wellnessQuestionnaire.fechaRegistro'.tr,
     );
     if (picked != null) setState(() => _assessmentDate = picked);
   }
@@ -360,7 +360,7 @@ class _WellnessQuestionnaireScreenState
                         strokeWidth: 2.5, color: Colors.white),
                   )
                 : Text(
-                    _isEdit ? 'Guardar cambios' : 'Continuar',
+                    _isEdit ? 'pf.guardarCambios'.tr : 'rc.continuar'.tr,
                     style: const TextStyle(
                         fontSize: AppType.body, fontWeight: FontWeight.w600),
                   ),
@@ -398,7 +398,7 @@ class _WellnessQuestionnaireScreenState
               style: const TextStyle(
                   fontSize: AppType.bodyLg, fontWeight: FontWeight.w700)),
           const SizedBox(height: AppSpace.s8),
-          AppButton.secondary(onPressed: _submitting ? null : _pickDate, icon: const Icon(Icons.event_rounded), child: Text('Fecha: $dateText')),
+          AppButton.secondary(onPressed: _submitting ? null : _pickDate, icon: const Icon(Icons.event_rounded), child: Text('wellnessQuestionnaire.fecha'.trParams({'a': '$dateText'}))),
         ],
       ),
     );
@@ -421,7 +421,7 @@ class _WellnessQuestionnaireScreenState
         minLines: 2,
         maxLines: 5,
         decoration: InputDecoration(
-          labelText: 'Observaciones (opcional)',
+          labelText: 'wellnessQuestionnaire.observacionesOpcional'.tr,
           border: const OutlineInputBorder(),
           errorText: hasError
               ? _validation!.errorsFor('observations').join('\n')
@@ -440,12 +440,12 @@ class _ProgressHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: '$answered de $total preguntas respondidas',
+      label: 'wellnessQuestionnaire.preguntasRespondidas'.trParams({'a': '$answered', 'b': '$total'}),
       excludeSemantics: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('$answered de $total respondidas',
+          Text('wellnessQuestionnaire.respondidas'.trParams({'a': '$answered', 'b': '$total'}),
               style: TextStyle(
                   fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
           const SizedBox(height: AppSpace.s6),
@@ -515,7 +515,7 @@ class _LoadError extends StatelessWidget {
             const SizedBox(height: AppSpace.s12),
             Text(message, textAlign: TextAlign.center),
             const SizedBox(height: AppSpace.s16),
-            AppButton.primary(onPressed: onRetry, icon: const Icon(Icons.refresh_rounded), child: const Text('Reintentar')),
+            AppButton.primary(onPressed: onRetry, icon: const Icon(Icons.refresh_rounded), child: Text('ic.reintentar'.tr)),
           ],
         ),
       ),

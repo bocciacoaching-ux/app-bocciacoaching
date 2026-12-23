@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 /// Vista del cuerpo que se esta mostrando.
 enum BodyView { front, back }
@@ -12,13 +13,13 @@ const double kBodyAspectRatio = 326 / 473;
 
 /// Grupo corporal al que pertenece una zona (para listar y agrupar).
 enum BodyGroup {
-  headNeck('Cabeza y cuello'),
-  shouldersArms('Hombros y brazos'),
-  trunk('Tronco'),
-  hipsLegs('Cadera y piernas');
+  headNeck,
+  shouldersArms,
+  trunk,
+  hipsLegs;
 
-  final String label;
-  const BodyGroup(this.label);
+  /// Nombre del grupo en el idioma de la app.
+  String get label => 'bodyGroup.$name'.tr;
 }
 
 /// Forma geometrica de una zona muscular, definida en coordenadas
@@ -152,7 +153,18 @@ class MuscleRegion {
 /// Definicion estatica de una zona (sin resolver a pixeles).
 class MuscleDef {
   final String id;
+
+  /// Nombre en español: es el dato que se guarda con el reporte (la zona se
+  /// deriva de él). Para mostrar: [displayLabel].
   final String label;
+
+  /// Nombre en el idioma de la app.
+  String get displayLabel {
+    final k = 'musculo.$id';
+    final t = k.tr;
+    return t == k ? label : t;
+  }
+
   final BodyGroup group;
   final List<BodyShape> shapes;
   const MuscleDef(this.id, this.label, this.group, this.shapes);

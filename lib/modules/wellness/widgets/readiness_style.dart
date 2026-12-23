@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
@@ -34,15 +35,15 @@ class ReadinessStyle {
   static ReadinessStyle of(ReadinessLevel level) => switch (level) {
         ReadinessLevel.green => ReadinessStyle._(green,
             AppColors.readinessGreen.withAlpha(0x1A), Colors.white, Icons.check_circle_rounded,
-            'Verde'),
+            'rs.verde'.tr),
         ReadinessLevel.yellow => ReadinessStyle._(amber,
             AppColors.readinessAmber.withAlpha(0x1F), Colors.black87, Icons.warning_amber_rounded,
-            'Amarillo'),
+            'rs.amarillo'.tr),
         ReadinessLevel.red => ReadinessStyle._(red, AppColors.readinessRed.withAlpha(0x1A),
-            Colors.white, Icons.error_rounded, 'Rojo'),
+            Colors.white, Icons.error_rounded, 'rs.rojo'.tr),
         ReadinessLevel.unknown => ReadinessStyle._(AppColors.iconMuted,
             AppColors.background, Colors.white, Icons.history_rounded,
-            'Sin semáforo'),
+            'ic.sinSemaforo'.tr),
       };
 
   /// Color de una opcion del cuestionario: de rojo (1) a verde (max).
@@ -81,16 +82,15 @@ class ReadinessChip extends StatelessWidget {
         ? (assessment.feedback?.status.isNotEmpty == true
             ? assessment.feedback!.status
             : style.semanticLabel)
-        : 'Escala anterior';
+        : 'rs.escalaAnterior'.tr;
     final text = showScore && hasLevel
         ? '$label · ${assessment.totalScore}'
         : label;
 
     return Semantics(
       label: hasLevel
-          ? 'Semáforo ${style.semanticLabel}, $label, '
-              'puntaje ${assessment.totalScore}'
-          : 'Registro anterior, escala distinta',
+          ? 'readinessStyle.semaforoPuntaje'.trParams({'a': '${style.semanticLabel}', 'b': '$label', 'c': '${assessment.totalScore}'})
+          : 'readinessStyle.registroAnteriorEscalaDistinta'.tr,
       excludeSemantics: true,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s4),

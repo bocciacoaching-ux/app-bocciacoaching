@@ -194,7 +194,7 @@ class _WellnessResultScreenState extends State<WellnessResultScreen> {
               if (_canEdit) ...[
                 SizedBox(
                   height: 52,
-                  child: AppButton.secondary(onPressed: _edit, icon: const Icon(Icons.edit_outlined), child: const Text('Corregir respuestas')),
+                  child: AppButton.secondary(onPressed: _edit, icon: const Icon(Icons.edit_outlined), child: Text('bn.corregir'.tr)),
                 ),
                 const SizedBox(height: AppSpace.s8),
               ],
@@ -239,9 +239,14 @@ class _Header extends StatelessWidget {
     return Semantics(
       container: true,
       label: legacy
-          ? 'Registro anterior, escala distinta, del ${_formatDay(a.assessmentDate)}'
-          : 'Semáforo ${style.semanticLabel}. ${feedback?.status ?? ''}. '
-              '${feedback?.title ?? ''}. Puntaje ${a.totalScore} de $maxTotal',
+          ? 'wellnessResult.registroAnteriorEscalaDistinta'.trParams({'a': '${_formatDay(a.assessmentDate)}'})
+          : 'wr.semaforoSem'.trParams({
+              'a': style.semanticLabel,
+              'b': feedback?.status ?? '',
+              'c': feedback?.title ?? '',
+              'd': '${a.totalScore}',
+              'e': '$maxTotal',
+            }),
       child: Container(
         padding: const EdgeInsets.all(AppSpace.s20),
         decoration: BoxDecoration(
@@ -259,7 +264,7 @@ class _Header extends StatelessWidget {
                   Expanded(
                     child: Text(
                       legacy
-                          ? 'Registro anterior (escala distinta)'
+                          ? 'wellnessResult.registroAnteriorEscalaDistinta2'.tr
                           : (feedback?.status.isNotEmpty == true
                               ? feedback!.status
                               : style.semanticLabel),
@@ -316,8 +321,7 @@ class _Header extends StatelessWidget {
                         SizedBox(width: AppSpace.s8),
                         Expanded(
                           child: Text(
-                            'Tu puntaje total era bueno, pero un indicador '
-                            'crítico ajustó tu estado',
+                            'wellnessResult.tuPuntajeTotalEra'.tr,
                             style: TextStyle(
                                 color: AppColors.textPrimary, fontSize: AppType.body),
                           ),
@@ -345,7 +349,7 @@ class _AlertCard extends StatelessWidget {
     final name = dimension ?? alert.item;
     return Semantics(
       container: true,
-      label: 'Alerta: $name. ${alert.message}',
+      label: 'wellnessResult.alerta'.trParams({'a': '$name', 'b': '${alert.message}'}),
       child: ExcludeSemantics(
         child: Container(
           padding: const EdgeInsets.all(AppSpace.s12),

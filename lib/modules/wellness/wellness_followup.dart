@@ -2,6 +2,7 @@
 // seguimiento) y textos en español. Todo es puro (sin Flutter) para poder
 // probarlo con `flutter test` sin widgets.
 
+import 'package:get/get.dart';
 import '../../data/models/wellness.dart';
 
 /// Ramas de seguimiento que se activan según las 5 respuestas.
@@ -132,11 +133,11 @@ FollowUpFlag evaluatePainFlag(WellnessFollowUp? f) {
 
 /// Mensaje que acompaña a cada bandera (vacío para [FollowUpFlag.none]).
 String painFlagMessage(FollowUpFlag flag) => switch (flag) {
-      FollowUpFlag.red => 'Bandera roja: evaluación clínica recomendada',
+      FollowUpFlag.red => 'wellnessFollowup.banderaRojaEvaluacionClinica'.tr,
       FollowUpFlag.caution =>
-        'Precaución: vigilar la zona y ajustar la carga de hoy',
+        'wellnessFollowup.precaucionVigilarZonaAjustar'.tr,
       FollowUpFlag.green =>
-        'Probable fatiga muscular (DOMS): recuperación activa y movilidad',
+        'wellnessFollowup.probableFatigaMuscularDoms'.tr,
       FollowUpFlag.none => '',
     };
 
@@ -145,7 +146,7 @@ String joinNatural(List<String> items) => switch (items.length) {
       0 => '',
       1 => items.first,
       _ =>
-        '${items.sublist(0, items.length - 1).join(', ')} y ${items.last}',
+        '${items.sublist(0, items.length - 1).join(', ')} ${'tw.y'.tr} ${items.last}',
     };
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -157,9 +158,9 @@ extension PainAreaSideText on PainAreaSide {
   /// Se usa «lado …» para que concuerde con cualquier zona (rodilla,
   /// gemelo, aductores).
   String? get label => switch (this) {
-        PainAreaSide.right => 'lado derecho',
-        PainAreaSide.left => 'lado izquierdo',
-        PainAreaSide.both => 'ambos lados',
+        PainAreaSide.right => 'wf.ladoDerecho'.tr,
+        PainAreaSide.left => 'wf.ladoIzquierdo'.tr,
+        PainAreaSide.both => 'wf.ambosLados'.tr,
         PainAreaSide.central => null,
       };
 }
@@ -168,11 +169,21 @@ extension WellnessPainAreaText on WellnessPainArea {
   /// Para chips y filas: «Deltoides anterior · lado derecho», «Recto
   /// abdominal».
   String get chipLabel =>
-      side.label == null ? name : '$name · ${side.label}';
+      side.label == null ? displayName : '$displayName · ${side.label}';
 
   /// Para frases: «Deltoides anterior (lado derecho)», «Recto abdominal».
   String get inlineLabel =>
-      side.label == null ? name : '$name (${side.label})';
+      side.label == null ? displayName : '$displayName (${side.label})';
+
+  /// Nombre de la zona en el idioma de la app. El dato [name] queda en
+  /// español; si la zona es central, su nombre es el del músculo.
+  String get displayName {
+    for (final k in ['zona.$id', 'musculo.$id']) {
+      final t = k.tr;
+      if (t != k) return t;
+    }
+    return name;
+  }
 }
 
 /// Zonas con su lado unidas de forma natural: «Deltoides anterior (lado
@@ -182,74 +193,74 @@ String painAreasText(List<WellnessPainArea> areas) =>
 
 extension PainNatureText on PainNature {
   String get label => switch (this) {
-        PainNature.heaviness => 'Pesantez / Cansancio profundo',
-        PainNature.stiffness => 'Rigidez / Tensión al estirar',
-        PainNature.sharp => 'Punzante / Pinchazo agudo',
-        PainNature.burning => 'Quemazón / Hormigueo / Corriente',
+        PainNature.heaviness => 'wf.pesantezLargo'.tr,
+        PainNature.stiffness => 'wellnessFollowup.rigidezTensionEstirar'.tr,
+        PainNature.sharp => 'wf.punzanteLargo'.tr,
+        PainNature.burning => 'wellnessFollowup.quemazonHormigueoCorriente'.tr,
       };
 
   String get short => switch (this) {
-        PainNature.heaviness => 'Pesantez',
-        PainNature.stiffness => 'Rigidez',
-        PainNature.sharp => 'Punzante',
-        PainNature.burning => 'Quemazón / hormigueo',
+        PainNature.heaviness => 'wf.pesantez'.tr,
+        PainNature.stiffness => 'wf.rigidez'.tr,
+        PainNature.sharp => 'wf.punzante'.tr,
+        PainNature.burning => 'wellnessFollowup.quemazonHormigueo'.tr,
       };
 }
 
 extension PainBehaviorText on PainBehavior {
   String get label => switch (this) {
-        PainBehavior.onPressure => 'Solo al presionar la zona',
-        PainBehavior.coldImproves => 'Duele en frío, pero mejora al calentar',
+        PainBehavior.onPressure => 'wellnessFollowup.soloPresionarZona'.tr,
+        PainBehavior.coldImproves => 'wellnessFollowup.dueleFrioPeroMejora'.tr,
         PainBehavior.duringMovement =>
-          'Duele durante el movimiento e interrumpe el lanzamiento',
-        PainBehavior.atRest => 'Duele en reposo / No me deja dormir',
+          'wellnessFollowup.dueleDuranteMovimientoE'.tr,
+        PainBehavior.atRest => 'wellnessFollowup.dueleReposoNoMe'.tr,
       };
 
   String get short => switch (this) {
-        PainBehavior.onPressure => 'Solo al presionar',
-        PainBehavior.coldImproves => 'Mejora al calentar',
-        PainBehavior.duringMovement => 'Interrumpe el lanzamiento',
-        PainBehavior.atRest => 'Duele en reposo',
+        PainBehavior.onPressure => 'wellnessFollowup.soloPresionar'.tr,
+        PainBehavior.coldImproves => 'wellnessFollowup.mejoraCalentar'.tr,
+        PainBehavior.duringMovement => 'wellnessFollowup.interrumpeLanzamiento'.tr,
+        PainBehavior.atRest => 'wellnessFollowup.dueleReposo'.tr,
       };
 }
 
 extension FatigueTypeText on FatigueType {
   String get label => switch (this) {
-        FatigueType.heaviness => 'Pesadez en todo el cuerpo',
-        FatigueType.mentalFog => 'Niebla mental / Dificultad para concentrarme',
-        FatigueType.lowEnergy => 'Falta de energía / Desmotivación',
+        FatigueType.heaviness => 'wellnessFollowup.pesadezTodoCuerpo'.tr,
+        FatigueType.mentalFog => 'wellnessFollowup.nieblaMentalDificultadPara'.tr,
+        FatigueType.lowEnergy => 'wellnessFollowup.faltaEnergiaDesmotivacion'.tr,
       };
 
   String get short => switch (this) {
-        FatigueType.heaviness => 'Pesadez en todo el cuerpo',
-        FatigueType.mentalFog => 'Niebla mental',
-        FatigueType.lowEnergy => 'Falta de energía',
+        FatigueType.heaviness => 'wellnessFollowup.pesadezTodoCuerpo'.tr,
+        FatigueType.mentalFog => 'wf.nieblaMental'.tr,
+        FatigueType.lowEnergy => 'wellnessFollowup.faltaEnergia'.tr,
       };
 }
 
 extension StressSourceText on StressSource {
   String get label => switch (this) {
-        StressSource.sport => 'Presión deportiva / Rendimiento',
-        StressSource.personal => 'Temas personales / Familiares',
-        StressSource.workStudy => 'Carga laboral / Académica',
-        StressSource.health => 'Problemas de salud generales',
+        StressSource.sport => 'wellnessFollowup.presionDeportivaRendimiento'.tr,
+        StressSource.personal => 'wf.personalesLargo'.tr,
+        StressSource.workStudy => 'wellnessFollowup.cargaLaboralAcademica'.tr,
+        StressSource.health => 'wellnessFollowup.problemasSaludGenerales'.tr,
       };
 
   String get short => switch (this) {
-        StressSource.sport => 'Presión deportiva',
-        StressSource.personal => 'Temas personales',
-        StressSource.workStudy => 'Carga laboral / académica',
-        StressSource.health => 'Salud general',
+        StressSource.sport => 'wellnessFollowup.presionDeportiva'.tr,
+        StressSource.personal => 'wf.personales'.tr,
+        StressSource.workStudy => 'wellnessFollowup.cargaLaboralAcademica2'.tr,
+        StressSource.health => 'wf.saludGeneral'.tr,
       };
 }
 
 /// Descriptor de la intensidad EVA 0..10.
 String painIntensityLabel(int v) => switch (v) {
-      0 => 'Sin dolor',
-      <= 3 => 'Leve',
-      <= 6 => 'Moderado',
-      <= 9 => 'Intenso',
-      _ => 'Máximo dolor',
+      0 => 'wellnessFollowup.sinDolor'.tr,
+      <= 3 => 'tp.fatLeve'.tr,
+      <= 6 => 'tp.rpeModerado'.tr,
+      <= 9 => 'wf.intenso'.tr,
+      _ => 'wellnessFollowup.maximoDolor'.tr,
     };
 
 /// Una línea de alerta para el entrenador. [note] es la nota libre del
@@ -281,17 +292,17 @@ List<FollowUpAlert> followUpAlerts(WellnessFollowUp? f) {
   if (f.hasPain) {
     final flag = evaluatePainFlag(f);
     final where =
-        f.painAreas.isEmpty ? '' : ' en ${painAreasText(f.painAreas)}';
+        f.painAreas.isEmpty ? '' : 'wellnessFollowup.en'.trParams({'a': '${painAreasText(f.painAreas)}'});
     final parts = [
-      'Dolor$where',
+      'wf.dolorDonde'.trParams({'a': where}),
       if (f.painIntensity != null) '${f.painIntensity}/10',
       ...f.painNature.map((n) => n.short),
       if (f.painBehavior != null) f.painBehavior!.short,
     ];
     final suffix = switch (flag) {
-      FollowUpFlag.red => ' — evaluación clínica recomendada',
-      FollowUpFlag.caution => ' — en precaución',
-      FollowUpFlag.green => ' — probable fatiga muscular (DOMS)',
+      FollowUpFlag.red => 'wellnessFollowup.evaluacionClinicaRecomendada'.tr,
+      FollowUpFlag.caution => 'wellnessFollowup.precaucion'.tr,
+      FollowUpFlag.green => 'wf.domsSufijo'.tr,
       FollowUpFlag.none => '',
     };
     alerts.add(FollowUpAlert(flag, '${parts.join(' · ')}$suffix',
@@ -299,11 +310,11 @@ List<FollowUpAlert> followUpAlerts(WellnessFollowUp? f) {
   }
   if (f.fatigueType != null) {
     alerts.add(
-        FollowUpAlert(FollowUpFlag.none, 'Fatiga: ${f.fatigueType!.short}'));
+        FollowUpAlert(FollowUpFlag.none, 'wf.fatigaDos'.trParams({'a': f.fatigueType!.short})));
   }
   if (f.stressSources.isNotEmpty) {
     alerts.add(FollowUpAlert(FollowUpFlag.none,
-        'Fuente de tensión: ${f.stressSources.map((s) => s.short).join(', ')}'));
+        'wf.fuenteDos'.trParams({'a': f.stressSources.map((s) => s.short).join(', ')})));
   }
   alerts.sort((a, b) => a.flag.index.compareTo(b.flag.index));
   return alerts;

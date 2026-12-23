@@ -11,7 +11,7 @@ import '../../../shared/widgets/body_map_widget.dart';
 import '../../../shared/widgets/app_modal.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../shared/widgets/body_muscle_shapes.dart'
-    show kBackMuscles, kBodyBackAsset, kBodyFrontAsset, kFrontMuscles, viewOfMuscle;
+    show findMuscleDef, kBackMuscles, kBodyBackAsset, kBodyFrontAsset, kFrontMuscles, viewOfMuscle;
 
 /// Pantalla interactiva del cuerpo humano.
 ///
@@ -125,7 +125,7 @@ class _BodyMapScreenState extends State<BodyMapScreen> {
         _selected.remove(id);
       }
       _focused = id;
-      _feedback = _TapFeedback(label, added);
+      _feedback = _TapFeedback(findMuscleDef(id)?.displayLabel ?? label, added);
     });
 
     // Oculta el aviso despues de un momento (si no hubo otro toque).
@@ -450,8 +450,8 @@ class _ViewToggle extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpace.s4),
       child: Row(
         children: [
-          _segment('Frente', frontCount, isFront, () => onChanged(true)),
-          _segment('Espalda', backCount, !isFront, () => onChanged(false)),
+          _segment('bodyMap.frente'.tr, frontCount, isFront, () => onChanged(true)),
+          _segment('bodyMap.espalda'.tr, backCount, !isFront, () => onChanged(false)),
         ],
       ),
     );
@@ -692,7 +692,7 @@ class _SelectedPanel extends StatelessWidget {
                     child: Row(
                       children: [
                         for (final e in selected.entries) ...[
-                          _zoneChip(e.key, e.value),
+                          _zoneChip(e.key, findMuscleDef(e.key)?.displayLabel ?? e.value),
                           const SizedBox(width: AppSpace.s8),
                         ],
                       ],
@@ -739,7 +739,7 @@ class _MuscleListSheetState extends State<_MuscleListSheet> {
     final defs = _view == BodyView.front ? kFrontMuscles : kBackMuscles;
     final q = _normalize(_query.trim());
     final filtered =
-        defs.where((d) => q.isEmpty || _normalize(d.label).contains(q));
+        defs.where((d) => q.isEmpty || _normalize(d.displayLabel).contains(q) || _normalize(d.label).contains(q));
 
     final byGroup = <BodyGroup, List<MuscleDef>>{};
     for (final d in filtered) {
@@ -834,7 +834,7 @@ class _MuscleListSheetState extends State<_MuscleListSheet> {
                                 activeColor: kMuscleSelectedColor,
                                 controlAffinity:
                                     ListTileControlAffinity.leading,
-                                title: Text(d.label),
+                                title: Text(d.displayLabel),
                                 onChanged: (_) => widget.onToggle(d),
                               ),
                           ],

@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -194,7 +195,7 @@ class _WellnessFollowUpSheetState extends State<WellnessFollowUpSheet> {
                     Semantics(
                       header: true,
                       child: Text(
-                        'Cuéntanos un poco más',
+                        'wellnessFollowUp.cuentanosPocoMas'.tr,
                         style: TextStyle(
                           fontSize: AppType.title,
                           height: 24 / 20,
@@ -205,7 +206,7 @@ class _WellnessFollowUpSheetState extends State<WellnessFollowUpSheet> {
                     ),
                     const SizedBox(height: AppSpace.s2),
                     Text(
-                      'Según tus respuestas, unas preguntas rápidas más.',
+                      'wellnessFollowUp.segunTusRespuestasUnas'.tr,
                       style: TextStyle(
                           fontSize: AppType.body,
                           height: 20 / 14,
@@ -215,7 +216,7 @@ class _WellnessFollowUpSheetState extends State<WellnessFollowUpSheet> {
                 ),
               ),
               IconButton(
-                tooltip: 'Volver al cuestionario',
+                tooltip: 'wellnessFollowUp.volverCuestionario'.tr,
                 onPressed: () => Navigator.of(context).pop(),
                 icon: const Icon(Icons.close_rounded),
               ),
@@ -231,17 +232,17 @@ class _WellnessFollowUpSheetState extends State<WellnessFollowUpSheet> {
   /// Nota opcional bajo la intensidad: dónde se siente más o si es general.
   Widget _buildNoteField(List<WellnessPainArea> zones) {
     final quick = <(String, String)>[
-      ('Es general', 'Es un dolor general'),
+      ('wellnessFollowUp.esGeneral'.tr, 'wellnessFollowUp.esDolorGeneral'.tr),
       if (zones.length > 1)
         for (final z in zones.take(3))
-          ('Más en ${z.name}', 'Más fuerte en ${z.inlineLabel}'),
+          ('wellnessFollowUp.mas'.trParams({'a': '${z.name}'}), 'wellnessFollowUp.masFuerte'.trParams({'a': '${z.inlineLabel}'})),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const _Question('¿Dónde se siente más?', hint: 'Opcional'),
+        _Question('wellnessFollowUp.dondeSienteMas'.tr, hint: 'trainingPlayer.opcional'.tr),
         Semantics(
-          label: '¿Dónde se siente más? Opcional',
+          label: 'wellnessFollowUp.dondeSienteMasOpcional'.tr,
           child: TextField(
             controller: _note,
             minLines: 1,
@@ -252,7 +253,7 @@ class _WellnessFollowUpSheetState extends State<WellnessFollowUpSheet> {
             style: TextStyle(fontSize: AppType.body, color: AppColors.textPrimary),
             decoration: InputDecoration(
               hintText:
-                  'Ej.: más fuerte en el hombro derecho, o es un dolor general',
+                  'wellnessFollowUp.ejMasFuerteHombro'.tr,
               hintMaxLines: 2,
               hintStyle:
                   TextStyle(fontSize: AppType.body, color: AppColors.textSecondary),
@@ -284,7 +285,7 @@ class _WellnessFollowUpSheetState extends State<WellnessFollowUpSheet> {
             for (final (label, phrase) in quick)
               Semantics(
                 button: true,
-                label: 'Añadir a la nota: $phrase',
+                label: 'wellnessFollowUp.anadirNota'.trParams({'a': '$phrase'}),
                 excludeSemantics: true,
                 onTap: () => _fillNote(phrase),
                 child: ActionChip(
@@ -308,14 +309,14 @@ class _WellnessFollowUpSheetState extends State<WellnessFollowUpSheet> {
   Widget _buildPainSection() {
     final zones = _zones;
     return _SectionCard(
-      title: 'Dolor muscular',
-      badge: 'Obligatorio',
+      title: 'bn.dim.musclePain'.tr,
+      badge: 'wfs.obligatorio'.tr,
       children: [
-        const _Question('¿Dónde te duele?'),
+        _Question('wellnessFollowUp.dondeTeDuele'.tr),
         if (_muscles.isEmpty)
           SizedBox(
             height: 48,
-            child: AppButton.secondary(onPressed: _pickAreas, icon: const Icon(Icons.accessibility_new_rounded), child: const Text('Marcar en el mapa corporal')),
+            child: AppButton.secondary(onPressed: _pickAreas, icon: const Icon(Icons.accessibility_new_rounded), child: Text('wellnessFollowUp.marcarMapaCorporal'.tr)),
           )
         else ...[
           Wrap(
@@ -337,7 +338,7 @@ class _WellnessFollowUpSheetState extends State<WellnessFollowUpSheet> {
                   backgroundColor: AppColors.primary10,
                   side: BorderSide(color: AppColors.primary30),
                   deleteIcon: const Icon(Icons.close_rounded, size: 18),
-                  deleteButtonTooltipMessage: 'Quitar ${zone.chipLabel}',
+                  deleteButtonTooltipMessage: 'wellnessFollowUp.quitar'.trParams({'a': '${zone.chipLabel}'}),
                   onDeleted: () => _removeZone(zone),
                   materialTapTargetSize: MaterialTapTargetSize.padded,
                 ),
@@ -346,7 +347,7 @@ class _WellnessFollowUpSheetState extends State<WellnessFollowUpSheet> {
           Padding(
             padding: EdgeInsets.only(top: AppSpace.s2),
             child: Text(
-              'El lado sale de lo que marcaste en el mapa.',
+              'wellnessFollowUp.ladoSaleLoMarcaste'.tr,
               style: TextStyle(
                   fontSize: AppType.label, height: 16 / 12, color: AppColors.textSecondary),
             ),
@@ -356,13 +357,13 @@ class _WellnessFollowUpSheetState extends State<WellnessFollowUpSheet> {
             child: TextButton.icon(
               onPressed: _pickAreas,
               icon: const Icon(Icons.edit_outlined, size: 18),
-              label: const Text('Editar zonas en el mapa'),
+              label: Text('wellnessFollowUp.editarZonasMapa'.tr),
               style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
             ),
           ),
         ],
         const SizedBox(height: AppSpace.s4),
-        const _Question('Intensidad del dolor (EVA 0–10)'),
+        _Question('wellnessFollowUp.intensidadDolorEva0'.tr),
         _EvaSlider(
           value: _intensity,
           onChanged: (v) => setState(() => _intensity = v),
@@ -370,8 +371,8 @@ class _WellnessFollowUpSheetState extends State<WellnessFollowUpSheet> {
         const SizedBox(height: AppSpace.s12),
         _buildNoteField(zones),
         const SizedBox(height: AppSpace.s12),
-        const _Question('¿Cómo describirías la sensación en esta zona?',
-            hint: 'Puedes marcar varias'),
+        _Question('wellnessFollowUp.comoDescribiriasSensacionEsta'.tr,
+            hint: 'wellnessFollowUp.puedesMarcarVarias'.tr),
         for (final n in PainNature.values)
           _ChoiceTile(
             label: n.label,
@@ -381,7 +382,7 @@ class _WellnessFollowUpSheetState extends State<WellnessFollowUpSheet> {
                 () => _nature.contains(n) ? _nature.remove(n) : _nature.add(n)),
           ),
         const SizedBox(height: AppSpace.s8),
-        const _Question('¿Cuándo sientes más molestia?'),
+        _Question('wellnessFollowUp.cuandoSientesMasMolestia'.tr),
         for (final b in PainBehavior.values)
           _ChoiceTile(
             label: b.label,
@@ -397,10 +398,10 @@ class _WellnessFollowUpSheetState extends State<WellnessFollowUpSheet> {
 
   Widget _buildFatigueSection() {
     return _SectionCard(
-      title: 'Fatiga',
-      badge: 'Opcional',
+      title: 'bn.dim.fatigue'.tr,
+      badge: 'trainingPlayer.opcional'.tr,
       children: [
-        const _Question('¿Cómo describirías esta fatiga?'),
+        _Question('wellnessFollowUp.comoDescribiriasEstaFatiga'.tr),
         for (final t in FatigueType.values)
           _ChoiceTile(
             label: t.label,
@@ -416,11 +417,11 @@ class _WellnessFollowUpSheetState extends State<WellnessFollowUpSheet> {
 
   Widget _buildStressSection() {
     return _SectionCard(
-      title: 'Estrés y ánimo',
-      badge: 'Opcional',
+      title: 'wellnessFollowUp.estresAnimo'.tr,
+      badge: 'trainingPlayer.opcional'.tr,
       children: [
-        const _Question('¿Cuál es la fuente principal de esta tensión hoy?',
-            hint: 'Puedes marcar varias'),
+        _Question('wellnessFollowUp.cualEsFuentePrincipal'.tr,
+            hint: 'wellnessFollowUp.puedesMarcarVarias'.tr),
         Wrap(
           spacing: AppSpace.s8,
           runSpacing: AppSpace.s4,
@@ -474,8 +475,7 @@ class _WellnessFollowUpSheetState extends State<WellnessFollowUpSheet> {
                 child: Padding(
                   padding: EdgeInsets.only(bottom: AppSpace.s8),
                   child: Text(
-                    'Marca al menos una zona y la intensidad del dolor '
-                    'para enviar.',
+                    'wellnessFollowUp.marcaMenosZonaIntensidad'.tr,
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary),
                   ),
@@ -489,7 +489,7 @@ class _WellnessFollowUpSheetState extends State<WellnessFollowUpSheet> {
                     child: SizedBox(
                       height: 48,
                       child: AppButton.secondary(onPressed: () => Navigator.of(context)
-                            .pop<WellnessFollowUp>(WellnessFollowUp.empty), color: AppColors.textPrimary, child: const Text('Omitir',
+                            .pop<WellnessFollowUp>(WellnessFollowUp.empty), color: AppColors.textPrimary, child: Text('wellnessFollowUp.omitir'.tr,
                             style: TextStyle(
                                 fontSize: AppType.body, fontWeight: FontWeight.w600))),
                     ),
@@ -503,7 +503,7 @@ class _WellnessFollowUpSheetState extends State<WellnessFollowUpSheet> {
                     child: AppButton.primary(onPressed: _painComplete
                           ? () => Navigator.of(context)
                               .pop<WellnessFollowUp>(_collect())
-                          : null, child: const Text('Enviar',
+                          : null, child: Text('ticketDetail.enviar'.tr,
                           style: TextStyle(
                               fontSize: AppType.body, fontWeight: FontWeight.w600))),
                   ),
@@ -730,8 +730,8 @@ class _EvaSlider extends StatelessWidget {
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
     final current = value;
     final valueText = current == null
-        ? 'Sin marcar'
-        : '$current de $_max, ${painIntensityLabel(current)}';
+        ? 'wellnessFollowUp.sinMarcar'.tr
+        : 'wellnessFollowUp.de'.trParams({'a': '$current', 'b': '$_max', 'c': '${painIntensityLabel(current)}'});
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -755,13 +755,13 @@ class _EvaSlider extends StatelessWidget {
           },
           child: Semantics(
             slider: true,
-            label: 'Intensidad del dolor',
+            label: 'wellnessFollowUp.intensidadDolor'.tr,
             value: valueText,
             increasedValue: current == null
-                ? '0 de $_max'
-                : (current < _max ? '${current + 1} de $_max' : null),
+                ? 'wellnessFollowUp.n0'.trParams({'a': '$_max'})
+                : (current < _max ? 'athleteReadiness.de'.trParams({'a': '${current + 1}', 'b': '$_max'}) : null),
             decreasedValue: current != null && current > 0
-                ? '${current - 1} de $_max'
+                ? 'athleteReadiness.de'.trParams({'a': '${current - 1}', 'b': '$_max'})
                 : null,
             onIncrease: current == null || current < _max
                 ? () => _set(current == null ? 0 : current + 1)
@@ -866,7 +866,7 @@ class _EvaSlider extends StatelessWidget {
         ExcludeSemantics(
           child: Text.rich(
             current == null
-                ? const TextSpan(text: 'Toca o desliza la barra para marcar')
+                ? TextSpan(text: 'wellnessFollowUp.tocaDeslizaBarraPara'.tr)
                 : TextSpan(children: [
                     TextSpan(
                       text: '$current/10',

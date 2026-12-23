@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -88,8 +89,8 @@ class WellnessQuestionCard extends StatelessWidget {
             enabled: enabled,
             reduceMotion: reduceMotion,
             valueLabel: value == null
-                ? 'Sin responder'
-                : '${_labelFor(value!)}, $value de $maxScore',
+                ? 'ic.sinResponder'.tr
+                : 'athleteReadiness.de2'.trParams({'a': '${_labelFor(value!)}', 'b': '$value', 'c': '$maxScore'}),
             onChanged: onChanged,
           ),
           Row(
@@ -125,7 +126,7 @@ class WellnessQuestionCard extends StatelessWidget {
               child: ExcludeSemantics(
                 child: value == null
                     ? Text(
-                        'Toca o desliza la barra para responder',
+                        'wellnessQuestion.tocaDeslizaBarraPara'.tr,
                         textAlign: TextAlign.center,
                         style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary),
                       )
@@ -152,7 +153,7 @@ class WellnessQuestionCard extends StatelessWidget {
                                     color: AppColors.textPrimary,
                                   ),
                                 ),
-                                TextSpan(text: ' · $value de $maxScore'),
+                                TextSpan(text: 'wellnessQuestion.de'.trParams({'a': '$value', 'b': '$maxScore'})),
                               ]),
                               style: TextStyle(
                                   fontSize: AppType.bodySm, color: AppColors.textSecondary),
@@ -253,10 +254,10 @@ class _HeatSlider extends StatelessWidget {
       // Las acciones subir/bajar solo existen cuando hay un valor al que ir
       // (Flutter exige increasedValue/decreasedValue junto a cada acción).
       increasedValue: current == null
-          ? '$min de $max'
-          : (current < max ? '${current + 1} de $max' : null),
+          ? 'athleteReadiness.de'.trParams({'a': '$min', 'b': '$max'})
+          : (current < max ? 'athleteReadiness.de'.trParams({'a': '${current + 1}', 'b': '$max'}) : null),
       decreasedValue:
-          current != null && current > min ? '${current - 1} de $max' : null,
+          current != null && current > min ? 'athleteReadiness.de'.trParams({'a': '${current - 1}', 'b': '$max'}) : null,
       onIncrease: enabled && (current == null || current < max)
           ? () => _set(current == null ? min : current + 1)
           : null,
