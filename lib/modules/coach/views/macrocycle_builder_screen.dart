@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../core/theme/app_colors.dart';
@@ -21,6 +22,7 @@ import '../../../shared/widgets/location_picker.dart';
 import '../../../shared/widgets/date_range_pick.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../shared/widgets/app_button.dart';
+import '../../../core/i18n/i18n_dates.dart';
 /// Pantalla para construir un macrociclo nuevo.
 ///
 /// Flujo:
@@ -115,12 +117,12 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
         backgroundColor: AppColors.surface,
         elevation: AppElevation.none,
         scrolledUnderElevation: 1,
-        leading: IconButton(tooltip: 'Volver',
+        leading: IconButton(tooltip: 'bn.volver'.tr,
           icon: Icon(Icons.arrow_back_ios_new_rounded, size: 18, color: AppColors.textSecondary),
           onPressed: () => Navigator.of(context).pop(),
         ),
-        title: const Text(
-          'Nuevo macrociclo',
+        title: Text(
+          'macrocycleBuilder.nuevoMacrociclo'.tr,
           style: AppTextStyles.titleLarge,
         ),
         centerTitle: true,
@@ -140,8 +142,11 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
             Padding(
               padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s16, AppSpace.s16, 0),
               child: MacroHeader(
-                title: 'Nuevo macrociclo',
-                subtitle: 'Paso ${_currentStep + 1} de 4 · ${const ['Datos', 'Fechas', 'Eventos', 'Vista previa'][_currentStep]}',
+                title: 'macrocycleBuilder.nuevoMacrociclo'.tr,
+                subtitle: 'bld.paso'.trParams({
+                  'a': '${_currentStep + 1}',
+                  'b': ['bld.datos'.tr, 'macrocycleDetail.fechas'.tr, 'macrocycleDetail.eventos'.tr, 'bld.vistaPrevia'.tr][_currentStep],
+                }),
                 icon: Icons.edit_calendar_outlined,
                 bottom: ClipRRect(
                   borderRadius: BorderRadius.circular(AppRadius.xs),
@@ -172,16 +177,16 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
                 children: [
                   AppButton.primary(onPressed: details.onStepContinue, size: AppButtonSize.sm, child: Text(
                       _currentStep == 2
-                          ? 'Calcular'
+                          ? 'macrocycleBuilder.calcular'.tr
                           : _currentStep == 3
-                              ? 'Recalcular'
-                              : 'Siguiente',
+                              ? 'macrocycleBuilder.recalcular'.tr
+                              : 'ag.siguiente'.tr,
                     )),
                   const SizedBox(width: AppSpace.s12),
                   if (_currentStep > 0)
                     TextButton(
                       onPressed: details.onStepCancel,
-                      child: const Text('Anterior'),
+                      child: Text('ag.anterior'.tr),
                     ),
                 ],
               ),
@@ -190,7 +195,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
           steps: [
             // ── Paso 1: Datos básicos ──────────────────────────────
             Step(
-              title: const Text('Datos del macrociclo',
+              title: Text('macrocycleDetail.datosMacrociclo'.tr,
                   style: TextStyle(fontWeight: FontWeight.w600)),
               subtitle: _nameController.text.isNotEmpty
                   ? Text(_nameController.text)
@@ -204,7 +209,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
 
             // ── Paso 2: Fechas ─────────────────────────────────────
             Step(
-              title: const Text('Período del macrociclo',
+              title: Text('macrocycleBuilder.periodoMacrociclo'.tr,
                   style: TextStyle(fontWeight: FontWeight.w600)),
               subtitle: _startDate != null && _endDate != null
                   ? Text(
@@ -219,10 +224,10 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
 
             // ── Paso 3: Eventos ────────────────────────────────────
             Step(
-              title: const Text('Eventos del año',
+              title: Text('macrocycleBuilder.eventosAno'.tr,
                   style: TextStyle(fontWeight: FontWeight.w600)),
               subtitle: _events.isNotEmpty
-                  ? Text('${_events.length} eventos')
+                  ? Text('macrocycleDetail.eventos2'.trParams({'a': '${_events.length}'}))
                   : null,
               isActive: _currentStep >= 2,
               state: _currentStep > 2
@@ -233,7 +238,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
 
             // ── Paso 4: Vista previa y guardar ─────────────────────
             Step(
-              title: const Text('Vista previa y guardar',
+              title: Text('macrocycleBuilder.vistaPreviaGuardar'.tr,
                   style: TextStyle(fontWeight: FontWeight.w600)),
               isActive: _currentStep >= 3,
               state: _currentStep > 3
@@ -262,14 +267,14 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
         // Nombre del macrociclo
         TextFormField(
           controller: _nameController,
-          decoration: const InputDecoration(
-            labelText: 'Nombre del macrociclo',
-            hintText: 'Ej: Macrociclo 2026 – Temporada Principal',
+          decoration: InputDecoration(
+            labelText: 'macrocycleBuilder.nombreMacrociclo'.tr,
+            hintText: 'macrocycleBuilder.ejMacrociclo2026Temporada'.tr,
             prefixIcon: Icon(Icons.edit_note),
           ),
           validator: (value) {
             if (value == null || value.trim().isEmpty) {
-              return 'El nombre es requerido';
+              return 'macrocycleBuilder.nombreEsRequerido'.tr;
             }
             return null;
           },
@@ -283,9 +288,9 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
         // Notas
         TextFormField(
           controller: _notesController,
-          decoration: const InputDecoration(
-            labelText: 'Notas (opcional)',
-            hintText: 'Observaciones generales...',
+          decoration: InputDecoration(
+            labelText: 'comp.notas'.tr,
+            hintText: 'macrocycleBuilder.observacionesGenerales'.tr,
             prefixIcon: Icon(Icons.notes_outlined),
           ),
           maxLines: 3,
@@ -302,7 +307,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Atleta',
+          'bc.atleta'.tr,
           style: AppTextStyles.bodyMedium.copyWith(
             color: AppColors.textSecondary,
             fontWeight: FontWeight.w600,
@@ -329,7 +334,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
                 const SizedBox(width: AppSpace.s8),
                 Expanded(
                   child: Text(
-                    'Este equipo aún no tiene atletas. Agrégalos desde "Atletas" para poder crearles un macrociclo.',
+                    'macrocycleBuilder.esteEquipoAunNo'.tr,
                     style: AppTextStyles.bodySmall.copyWith(
                       color: AppColors.warning,
                     ),
@@ -348,8 +353,8 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
             initialValue: members.any((m) => m.userId == _selectedAthleteId)
                 ? _selectedAthleteId
                 : null,
-            decoration: const InputDecoration(
-              hintText: 'Seleccionar atleta',
+            decoration: InputDecoration(
+              hintText: 'sx.seleccionarAtleta'.tr,
               prefixIcon: Icon(Icons.person_outline),
             ),
             items: members
@@ -368,7 +373,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
               });
             },
             validator: (value) {
-              if (value == null) return 'Selecciona un atleta';
+              if (value == null) return 'macrocycleBuilder.seleccionaAtleta'.tr;
               return null;
             },
           ),
@@ -386,7 +391,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Selecciona las dos fechas del año que definen el macrociclo.',
+          'macrocycleBuilder.seleccionaDosFechasAno'.tr,
           style: AppTextStyles.bodyMedium.copyWith(
             color: AppColors.textSecondary,
           ),
@@ -395,7 +400,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
 
         // Fecha de inicio
         _buildDateSelector(
-          label: 'Fecha de inicio',
+          label: 'macrocycleBuilder.fechaInicio'.tr,
           icon: Icons.play_arrow_outlined,
           date: _startDate,
           onTap: () => _selectDate(isStart: true),
@@ -404,7 +409,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
 
         // Fecha de fin
         _buildDateSelector(
-          label: 'Fecha de fin',
+          label: 'macrocycleBuilder.fechaFin'.tr,
           icon: Icons.stop_outlined,
           date: _endDate,
           onTap: () => _selectDate(isStart: false),
@@ -425,21 +430,21 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Modelo de planificación', style: AppTextStyles.titleMedium),
+        Text('macrocycleBuilder.modeloPlanificacion'.tr, style: AppTextStyles.titleMedium),
         const SizedBox(height: AppSpace.s8),
         SizedBox(
           width: double.infinity,
           child: SegmentedButton<String>(
-            segments: const [
+            segments: [
               ButtonSegment(
                 value: Macrocycle.blockModel,
                 icon: Icon(Icons.view_week_rounded),
-                label: Text('Por bloques (ATR)'),
+                label: Text('macrocycleBuilder.porBloquesAtr'.tr),
               ),
               ButtonSegment(
                 value: Macrocycle.classicModel,
                 icon: Icon(Icons.timeline_rounded),
-                label: Text('Clásico'),
+                label: Text('macrocycleBuilder.clasico'.tr),
               ),
             ],
             selected: {_planningModel},
@@ -466,12 +471,8 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
               Expanded(
                 child: Text(
                   isBlock
-                      ? 'Sin etapas: la temporada se organiza en ciclos de 6 a 10 semanas con tres bloques concentrados: '
-                          'Acumulación (volumen y técnica de base), Transformación (intensidad, '
-                          'precisión y táctica) y Realización (descarga y pico para la competencia). '
-                          'Tras cada competencia se programa una semana de recuperación.'
-                      : 'Periodización tradicional: preparatorio general, preparatorio especial, '
-                          'competitivo y transición, con varias capacidades trabajadas a la vez.',
+                      ? 'macrocycleBuilder.sinEtapasTemporadaOrganiza'.tr
+                      : 'macrocycleBuilder.periodizacionTradicionalPreparat'.tr,
                   style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary),
                 ),
               ),
@@ -522,7 +523,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
                   Text(
                     date != null
                         ? _formatDateFull(date)
-                        : 'Seleccionar fecha',
+                        : 'macrocycleBuilder.seleccionarFecha'.tr,
                     style: TextStyle(
                       fontSize: AppType.body,
                       fontWeight: date != null
@@ -561,7 +562,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
           const SizedBox(width: AppSpace.s8),
           Expanded(
             child: Text(
-              'Duración: $days días ($weeks semanas aprox.)',
+              'macrocycleBuilder.duracionDiasSemanasAprox'.trParams({'a': '$days', 'b': '$weeks'}),
               style: AppTextStyles.bodyMedium.copyWith(
                 color: AppColors.primary,
                 fontWeight: FontWeight.w600,
@@ -582,7 +583,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
       end: _endDate,
       firstDate: DateTime(now.year - 1),
       lastDate: DateTime(now.year + 2, 12, 31),
-      helpText: 'Inicio y fin de la temporada',
+      helpText: 'macrocycleBuilder.inicioFinTemporada'.tr,
     );
     if (range == null) return;
     _invalidatePreview();
@@ -602,8 +603,8 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
       children: [
         Text(
           _planningModel == Macrocycle.blockModel
-              ? 'Agrega los eventos de la temporada. Cada competencia cierra un ciclo de bloques (Acumulación, Transformación y Realización) y después viene una semana de recuperación.'
-              : 'Agrega los eventos de la temporada. Las competencias definen las etapas: 2 semanas antes empieza el Preparatorio Especial y después de la última viene la Transición.',
+              ? 'macrocycleBuilder.agregaEventosTemporadaCada'.tr
+              : 'macrocycleBuilder.agregaEventosTemporadaCompetenci'.tr,
           style: AppTextStyles.bodyMedium.copyWith(
             color: AppColors.textSecondary,
           ),
@@ -611,7 +612,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
         const SizedBox(height: AppSpace.s16),
 
         // Botón agregar evento
-        AppButton.secondary(onPressed: _showAddEventDialog, icon: const Icon(Icons.add), size: AppButtonSize.sm, expand: true, child: const Text('Agregar evento')),
+        AppButton.secondary(onPressed: _showAddEventDialog, icon: const Icon(Icons.add), size: AppButtonSize.sm, expand: true, child: Text('macrocycleDetail.agregarEvento'.tr)),
         const SizedBox(height: AppSpace.s12),
 
         // Lista de eventos
@@ -629,7 +630,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
                       color: AppColors.iconMuted, size: 40),
                   const SizedBox(height: AppSpace.s8),
                   Text(
-                    'Sin eventos agregados',
+                    'macrocycleBuilder.sinEventosAgregados'.tr,
                     style: AppTextStyles.bodyMedium.copyWith(
                       color: AppColors.textSecondary,
                     ),
@@ -721,7 +722,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
                 ),
                 const SizedBox(height: AppSpace.s2),
                 Text(
-                  '${_formatDate(event.startDate)} – ${_formatDate(event.endDate)} (${event.durationDays} días)',
+                  'macrocycleBuilder.dias'.trParams({'a': '${_formatDate(event.startDate)}', 'b': '${_formatDate(event.endDate)}', 'c': '${event.durationDays}'}),
                   style: AppTextStyles.bodySmall.copyWith(
                     color: AppColors.textSecondary,
                   ),
@@ -736,7 +737,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
             },
             icon: Icon(Icons.close,
                 color: AppColors.iconMuted, size: 18),
-            tooltip: 'Eliminar',
+            tooltip: 'privacySecurity.eliminar'.tr,
           ),
         ],
       ),
@@ -778,7 +779,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
               end: eventEnd,
               firstDate: _startDate ?? DateTime(DateTime.now().year - 1),
               lastDate: _endDate ?? DateTime(DateTime.now().year + 2, 12, 31),
-              helpText: 'Fechas del evento',
+              helpText: 'teamMacrocycle.fechasEvento'.tr,
             );
             if (range == null) return;
             setDialogState(() {
@@ -791,7 +792,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppRadius.lg),
           ),
-          title: Text(editing == null ? 'Agregar evento' : 'Editar evento'),
+          title: Text(editing == null ? 'macrocycleDetail.agregarEvento'.tr : 'teamMacrocycle.editarEvento'.tr),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -800,8 +801,8 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
                 // Tipo de evento
                 DropdownButtonFormField<EventType>(
                   initialValue: selectedType,
-                  decoration: const InputDecoration(
-                    labelText: 'Tipo de evento',
+                  decoration: InputDecoration(
+                    labelText: 'macrocycleBuilder.tipoEvento'.tr,
                     prefixIcon: Icon(Icons.category_outlined),
                   ),
                   items: EventType.values
@@ -832,9 +833,9 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
                 // Nombre
                 TextField(
                   controller: nameCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'Nombre del evento',
-                    hintText: 'Ej: Panamericano 2026',
+                  decoration: InputDecoration(
+                    labelText: 'teamMacrocycle.nombreEvento'.tr,
+                    hintText: 'macrocycleBuilder.ejPanamericano2026'.tr,
                     prefixIcon: Icon(Icons.edit),
                   ),
                 ),
@@ -843,7 +844,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
                 // Ciudad (catálogo) + sede
                 PlaceSearchField(
                   initialCode: placeCode,
-                  label: 'Ciudad (opcional)',
+                  label: 'teamMacrocycle.ciudadOpcional'.tr,
                   decoration: (label, icon, {hint}) => InputDecoration(
                     labelText: label,
                     hintText: hint,
@@ -857,9 +858,9 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
                 const SizedBox(height: AppSpace.s12),
                 TextField(
                   controller: locationCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'Sede o escenario (opcional)',
-                    hintText: 'Ej: Coliseo Happy Lora',
+                  decoration: InputDecoration(
+                    labelText: 'teamMacrocycle.sedeEscenarioOpcional'.tr,
+                    hintText: 'macrocycleBuilder.ejColiseoHappyLora'.tr,
                     prefixIcon: Icon(Icons.stadium_outlined),
                   ),
                 ),
@@ -870,7 +871,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
                   children: [
                     Expanded(
                       child: _dialogDateButton(
-                        label: 'Inicio',
+                        label: 'tmx.inicio'.tr,
                         date: eventStart,
                         onTap: () => pickEventRange(),
                       ),
@@ -878,7 +879,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
                     const SizedBox(width: AppSpace.s8),
                     Expanded(
                       child: _dialogDateButton(
-                        label: 'Fin',
+                        label: 'tmx.fin'.tr,
                         date: eventEnd,
                         onTap: () => pickEventRange(),
                       ),
@@ -891,21 +892,21 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(),
-              child: const Text('Cancelar'),
+              child: Text('comun.cancelar'.tr),
             ),
             AppButton.primary(onPressed: () {
                 if (nameCtrl.text.trim().isEmpty ||
                     eventStart == null ||
                     eventEnd == null) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    AppNotice.snackBar('Completa nombre y fechas del evento', type: NoticeType.warning),
+                    AppNotice.snackBar('macrocycleBuilder.completaNombreFechasEvento'.tr, type: NoticeType.warning),
                   );
                   return;
                 }
 
                 if (eventEnd!.isBefore(eventStart!)) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    AppNotice.snackBar('El evento no puede terminar antes de empezar'),
+                    AppNotice.snackBar('macrocycleBuilder.eventoNoPuedeTerminar'.tr),
                   );
                   return;
                 }
@@ -932,7 +933,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
                   _events.sort((a, b) => a.startDate.compareTo(b.startDate));
                 });
                 Navigator.of(ctx).pop();
-              }, expand: true, child: Text(editing == null ? 'Agregar' : 'Guardar')),
+              }, expand: true, child: Text(editing == null ? 'eq.agregar'.tr : 'comun.guardar'.tr)),
           ],
         );
         },
@@ -966,7 +967,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
             ),
             const SizedBox(height: AppSpace.s2),
             Text(
-              date != null ? _formatDate(date) : 'Seleccionar',
+              date != null ? _formatDate(date) : 'macrocycleDetail.seleccionar'.tr,
               style: TextStyle(
                 fontSize: AppType.bodySm,
                 fontWeight:
@@ -995,7 +996,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
             children: [
               CircularProgressIndicator(color: AppColors.primary),
               SizedBox(height: AppSpace.s16),
-              Text('Calculando macrociclo...'),
+              Text('macrocycleBuilder.calculandoMacrociclo'.tr),
             ],
           ),
         ),
@@ -1012,8 +1013,8 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
         child: Center(
           child: Text(
             _planningModel == Macrocycle.blockModel
-                ? 'Presiona "Calcular" para ver los bloques (mesociclos) y semanas antes de guardar.'
-                : 'Presiona "Calcular" para ver etapas, mesociclos y semanas antes de guardar.',
+                ? 'macrocycleBuilder.presionaCalcularParaVer'.tr
+                : 'macrocycleBuilder.presionaCalcularParaVer2'.tr,
             style: AppTextStyles.bodyMedium.copyWith(
               color: AppColors.textSecondary,
             ),
@@ -1043,21 +1044,21 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
               Text(macro.name, style: AppTextStyles.titleMedium),
               const SizedBox(height: AppSpace.s4),
               Text(
-                'Atleta: ${macro.athleteName}',
+                'macrocycleBuilder.atleta'.trParams({'a': '${macro.athleteName}'}),
                 style: AppTextStyles.bodyMedium.copyWith(
                   color: AppColors.textSecondary,
                 ),
               ),
               const Divider(height: 20),
               _previewRow(
-                  'Duración', '${macro.totalWeeks} semanas (${macro.totalDays} días)'),
-              _previewRow('Modelo',
-                  macro.isBlockModel ? 'Por bloques (ATR)' : 'Clásico'),
+                  'macrocycleBuilder.duracion'.tr, 'macrocycleBuilder.semanasDias'.trParams({'a': '${macro.totalWeeks}', 'b': '${macro.totalDays}'})),
+              _previewRow('bld.modelo'.tr,
+                  macro.isBlockModel ? 'macrocycleBuilder.porBloquesAtr'.tr : 'macrocycleBuilder.clasico'.tr),
               // El modelo por bloques (ATR) no tiene etapas.
-              if (!macro.isBlockModel) _previewRow('Etapas', '${macro.periods.length}'),
-              _previewRow('Mesociclos', '${macro.mesocycles.length}'),
-              _previewRow('Microciclos', '${macro.microcycles.length}'),
-              _previewRow('Eventos', '${macro.events.length}'),
+              if (!macro.isBlockModel) _previewRow('macrocycleDetail.etapas'.tr, '${macro.periods.length}'),
+              _previewRow('macrocycleDetail.mesociclos'.tr, '${macro.mesocycles.length}'),
+              _previewRow('bld.microciclos'.tr, '${macro.microcycles.length}'),
+              _previewRow('macrocycleDetail.eventos'.tr, '${macro.events.length}'),
             ],
           ),
         ),
@@ -1075,7 +1076,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
               const SizedBox(width: AppSpace.s8),
               Expanded(
                 child: Text(
-                  'Las semanas usan tu distribución por mesociclo (${_mesoDistributions.length} de ${MesocycleType.values.length} tipos definidos).',
+                  'macrocycleBuilder.semanasUsanTuDistribucion'.trParams({'a': '${_mesoDistributions.length}', 'b': '${MesocycleType.values.length}'}),
                   style: AppTextStyles.bodySmall.copyWith(color: AppColors.info, fontWeight: FontWeight.w600),
                 ),
               ),
@@ -1085,9 +1086,9 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
         ],
 
         // ── Plan anual (como el Excel), interactivo ──────────────────
-        _previewSectionTitle('Plan anual'),
+        _previewSectionTitle('bld.planAnual'.tr),
         Text(
-          'Toca una semana para editar sus cargas: tipo de microciclo, pico de rendimiento y distribución del entrenamiento.',
+          'macrocycleBuilder.tocaSemanaParaEditar'.tr,
           style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary),
         ),
         const SizedBox(height: AppSpace.s8),
@@ -1105,13 +1106,13 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
               const SizedBox(width: AppSpace.s8),
               Expanded(
                 child: Text(
-                  'Usando tipos de microciclo por defecto.',
+                  'macrocycleBuilder.usandoTiposMicrocicloPor'.tr,
                   style: AppTextStyles.bodySmall.copyWith(color: AppColors.primary),
                 ),
               ),
               TextButton(
                 onPressed: () => typeProvider.loadAll(force: true),
-                child: const Text('Actualizar'),
+                child: Text('ticketDetail.actualizar'.tr),
               ),
             ]),
           ),
@@ -1125,7 +1126,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
           const SizedBox(height: AppSpace.s8),
           Text(
             '${_customLoads.length} ${_customLoads.length == 1 ? 'semana con cargas editadas' : 'semanas con cargas editadas'}. '
-            'Se guardan con el macrociclo.',
+            'bld.seGuardan'.tr,
             style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary),
           ),
         ],
@@ -1141,7 +1142,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
                     height: 18,
                     child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.white),
                   )
-                : const Icon(Icons.save_outlined), expand: true, child: Text(_saving ? 'Guardando…' : 'Guardar macrociclo')),
+                : const Icon(Icons.save_outlined), expand: true, child: Text(_saving ? 'availability.guardando'.tr : 'macrocycleBuilder.guardarMacrociclo'.tr)),
         ),
       ],
     );
@@ -1183,13 +1184,13 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
       case 0:
         if (_nameController.text.trim().isEmpty) {
           ScaffoldMessenger.of(context).showSnackBar(
-            AppNotice.snackBar('Ingresa un nombre para el macrociclo', type: NoticeType.warning),
+            AppNotice.snackBar('macrocycleBuilder.ingresaNombreParaMacrociclo'.tr, type: NoticeType.warning),
           );
           return;
         }
         if (_selectedAthleteId == null) {
           ScaffoldMessenger.of(context).showSnackBar(
-            AppNotice.snackBar('Selecciona el atleta del macrociclo', type: NoticeType.warning),
+            AppNotice.snackBar('macrocycleBuilder.seleccionaAtletaMacrociclo'.tr, type: NoticeType.warning),
           );
           return;
         }
@@ -1199,13 +1200,13 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
       case 1:
         if (_startDate == null || _endDate == null) {
           ScaffoldMessenger.of(context).showSnackBar(
-            AppNotice.snackBar('Selecciona ambas fechas', type: NoticeType.warning),
+            AppNotice.snackBar('macrocycleBuilder.seleccionaAmbasFechas'.tr, type: NoticeType.warning),
           );
           return;
         }
         if (!_endDate!.isAfter(_startDate!)) {
           ScaffoldMessenger.of(context).showSnackBar(
-            AppNotice.snackBar('La fecha de fin debe ser posterior a la de inicio', type: NoticeType.error),
+            AppNotice.snackBar('macrocycleBuilder.fechaFinDebeSer'.tr, type: NoticeType.error),
           );
           return;
         }
@@ -1340,7 +1341,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
     }
 
     ScaffoldMessenger.of(context).showSnackBar(
-      AppNotice.snackBar('Macrociclo "${macrocycleToSave.name}" guardado exitosamente', type: NoticeType.success),
+      AppNotice.snackBar('macrocycleBuilder.macrocicloGuardadoExitosamente'.trParams({'a': '${macrocycleToSave.name}'}), type: NoticeType.success),
     );
 
     Navigator.of(context).pop();
@@ -1350,19 +1351,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
   // HELPERS
   // ══════════════════════════════════════════════════════════════════════
 
-  String _formatDate(DateTime date) {
-    final months = [
-      'Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun',
-      'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'
-    ];
-    return '${date.day} ${months[date.month - 1]}';
-  }
+  String _formatDate(DateTime date) => fechaCorta(date, year: false);
 
-  String _formatDateFull(DateTime date) {
-    final months = [
-      'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
-      'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
-    ];
-    return '${date.day} de ${months[date.month - 1]} de ${date.year}';
-  }
+  String _formatDateFull(DateTime date) => fechaLargaConAnio(date);
 }

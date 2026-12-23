@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
@@ -58,12 +59,12 @@ class MacroNow {
 /// Días que faltan para [d] ("hoy", "mañana", "en 12 días", "en curso").
 String _countdown(DateTime start, DateTime end) {
   final today = _day(DateTime.now());
-  if (_contains(start, end, today)) return 'En curso';
+  if (_contains(start, end, today)) return 'ic.enCurso'.tr;
   final days = _day(start).difference(today).inDays;
-  if (days <= 0) return 'Hoy';
-  if (days == 1) return 'Mañana';
-  if (days < 14) return 'En $days días';
-  return 'En ${(days / 7).round()} semanas';
+  if (days <= 0) return 'tablero.hoy'.tr;
+  if (days == 1) return 'tablero.manana'.tr;
+  if (days < 14) return 'macrocycleOverview.dias'.trParams({'a': '$days'});
+  return 'macrocycleOverview.semanas'.trParams({'a': '${(days / 7).round()}'});
 }
 
 // ── Resumen ─────────────────────────────────────────────────────────
@@ -82,17 +83,17 @@ class MacroOverview extends StatelessWidget {
     final progress = MacroStyle.progress(m);
 
     final kpis = [
-      _Kpi(icon: Icons.date_range_outlined, value: '${m.weekCount}', label: 'Semanas', color: AppColors.primary),
+      _Kpi(icon: Icons.date_range_outlined, value: '${m.weekCount}', label: 'macrocycleOverview.semanas2'.tr, color: AppColors.primary),
       _Kpi(
           icon: Icons.view_week_outlined,
           value: '${m.mesocycles.length}',
-          label: 'Mesociclos de 4 sem.',
+          label: 'macrocycleOverview.mesociclos4Sem'.tr,
           color: AppColors.chart3),
-      _Kpi(icon: Icons.emoji_events_outlined, value: '$comps', label: 'Competencias', color: AppColors.planCompetition),
+      _Kpi(icon: Icons.emoji_events_outlined, value: '$comps', label: 'menu.competencias'.tr, color: AppColors.planCompetition),
       _Kpi(
           icon: Icons.donut_large_rounded,
           value: '${(progress * 100).round()}%',
-          label: 'Avance',
+          label: 'macrocycleOverview.avance'.tr,
           color: AppColors.primary),
     ];
 
@@ -176,11 +177,11 @@ class _NowCard extends StatelessWidget {
           Icon(Icons.my_location_rounded, size: 18, color: AppColors.primary),
           const SizedBox(width: AppSpace.s8),
           Expanded(
-            child: Text('Dónde estamos hoy',
+            child: Text('macrocycleOverview.dondeEstamosHoy'.tr,
                 style: TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w800, color: AppColors.primaryStrong)),
           ),
           if (week != null)
-            MacroTag(label: 'Semana ${week.number} de ${macrocycle.weekCount}', color: AppColors.primary),
+            MacroTag(label: 'macrocycleDetail.semana'.trParams({'a': '${week.number}', 'b': '${macrocycle.weekCount}'}), color: AppColors.primary),
         ]),
         const SizedBox(height: AppSpace.s12),
         LayoutBuilder(builder: (context, c) {
@@ -188,21 +189,21 @@ class _NowCard extends StatelessWidget {
             // En el modelo por bloques (ATR) no hay etapas: el mesociclo es el bloque.
             if (!macrocycle.isBlockModel)
             _NowItem(
-              title: 'Etapa',
+              title: 'mp.etapa'.tr,
               value: period?.name ?? '—',
               color: period == null ? AppColors.iconMuted : MacroStyle.period(period.type),
               icon: Icons.layers_outlined,
             ),
             _NowItem(
-              title: 'Mesociclo',
+              title: 'macrocycleDetail.mesociclo'.tr,
               value: meso == null ? '—' : meso.name,
-              detail: meso == null || now.weekInMeso == null ? null : 'Semana ${now.weekInMeso} de ${meso.weeks}',
+              detail: meso == null || now.weekInMeso == null ? null : 'macrocycleDetail.semana'.trParams({'a': '${now.weekInMeso}', 'b': '${meso.weeks}'}),
               color: meso == null ? AppColors.iconMuted : MacroStyle.meso(meso.type),
               icon: Icons.view_week_outlined,
               progress: meso == null || now.weekInMeso == null ? null : now.weekInMeso! / meso.weeks,
             ),
             _NowItem(
-              title: 'Esta semana',
+              title: 'tablero.kpiEstaSemana'.tr,
               value: week == null ? '—' : week.type.label,
               detail: week == null ? null : MacroStyle.range(week.startDate, week.endDate),
               color: weekColor,
@@ -225,17 +226,17 @@ class _NowCard extends StatelessWidget {
         }),
         if (week != null) ...[
           const SizedBox(height: AppSpace.s12),
-          Text('Distribución de esta semana',
+          Text('macrocycleOverview.distribucionEstaSemana'.tr,
               style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
           const SizedBox(height: AppSpace.s6),
           MacroDistributionStrip(values: MacroStyle.distributionValues(week.trainingDistribution)),
         ],
         if (now.nextEvent != null) ...[
           Divider(height: 26, color: AppColors.border),
-          _NextEvent(event: now.nextEvent!, label: 'Próximo evento'),
+          _NextEvent(event: now.nextEvent!, label: 'macrocycleOverview.proximoEvento'.tr),
           if (now.nextCompetition != null && now.nextCompetition != now.nextEvent) ...[
             const SizedBox(height: AppSpace.s8),
-            _NextEvent(event: now.nextCompetition!, label: 'Próxima competencia'),
+            _NextEvent(event: now.nextCompetition!, label: 'macrocycleOverview.proximaCompetencia'.tr),
           ],
         ],
       ]),
@@ -353,20 +354,20 @@ class _StatusCard extends StatelessWidget {
           Expanded(
             child: Text(
               upcoming
-                  ? 'Empieza el ${MacroStyle.dateLong(m.startDate)} (${_countdown(m.startDate, m.endDate).toLowerCase()})'
-                  : 'Terminó el ${MacroStyle.dateLong(m.endDate)}',
+                  ? 'macrocycleOverview.empieza'.trParams({'a': '${MacroStyle.dateLong(m.startDate)}', 'b': '${_countdown(m.startDate, m.endDate).toLowerCase()}'})
+                  : 'macrocycleOverview.termino'.trParams({'a': '${MacroStyle.dateLong(m.endDate)}'}),
               style: TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
             ),
           ),
         ]),
         if (upcoming && first != null) ...[
           const SizedBox(height: AppSpace.s8),
-          Text('Arranca con ${first.name}${(first.objective ?? '').isEmpty ? '' : ': ${first.objective}'}',
+          Text('mov.arranca'.trParams({'a': first.name}) + ((first.objective ?? '').isEmpty ? '' : ': ${first.objective}'),
               style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
         ],
         if (upcoming && now.nextCompetition != null) ...[
           Divider(height: 24, color: AppColors.border),
-          _NextEvent(event: now.nextCompetition!, label: 'Primera competencia'),
+          _NextEvent(event: now.nextCompetition!, label: 'macrocycleOverview.primeraCompetencia'.tr),
         ],
       ]),
     );
@@ -378,13 +379,13 @@ class MacroDistributionStrip extends StatelessWidget {
   final List<double> values;
   const MacroDistributionStrip({super.key, required this.values});
 
-  static const _short = ['F. general', 'F. específica', 'Técnica', 'Táctica', 'Teórica', 'Psicológica'];
+  static List<String> get _short => ['mov.fGeneral'.tr, 'mov.fEspecifica'.tr, 'macrocycleStyle.tecnica'.tr, 'macrocycleStyle.tactica'.tr, 'macrocycleStyle.teorica'.tr, 'macrocycleStyle.psicologica'.tr];
 
   @override
   Widget build(BuildContext context) {
     final total = values.fold<double>(0, (a, b) => a + b);
     if (total <= 0) {
-      return Text('Sin distribución definida', style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary));
+      return Text('macrocycleDetail.sinDistribucionDefinida'.tr, style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary));
     }
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       ClipRRect(
@@ -442,7 +443,7 @@ class MacroSeasonMap extends StatelessWidget {
     final weeks = [...m.microcycles]..sort((a, b) => a.startDate.compareTo(b.startDate));
     if (weeks.isEmpty) {
       return MacroCard(
-        child: Text('Sin semanas calculadas', style: TextStyle(color: AppColors.textSecondary)),
+        child: Text('macrocycleDetail.sinSemanasCalculadas'.tr, style: TextStyle(color: AppColors.textSecondary)),
       );
     }
     final today = _day(DateTime.now());
@@ -502,7 +503,7 @@ class MacroSeasonMap extends StatelessWidget {
     final periods = <(int, int, Widget)>[
       for (final p in [...m.periods]..sort((a, b) => a.startDate.compareTo(b.startDate)))
         if (span(p.startDate, p.endDate) case (final a, final b))
-          (a, b, _Block(label: p.name, color: MacroStyle.period(p.type), tooltip: '${p.name}\n${MacroStyle.range(p.startDate, p.endDate)} · ${p.weeks} semanas')),
+          (a, b, _Block(label: p.name, color: MacroStyle.period(p.type), tooltip: 'macrocycleOverview.nSemanas'.trParams({'a': '${p.name}', 'b': '${MacroStyle.range(p.startDate, p.endDate)}', 'c': '${p.weeks}'}))),
     ];
 
     final mesos = <(int, int, Widget)>[
@@ -514,7 +515,7 @@ class MacroSeasonMap extends StatelessWidget {
             _Block(
               label: 'M${x.number} · ${x.type.label}',
               color: MacroStyle.meso(x.type),
-              tooltip: '${x.name}\n${MacroStyle.range(x.startDate, x.endDate)} · ${x.weeks} semanas'
+              tooltip: '${x.name}\n${MacroStyle.range(x.startDate, x.endDate)} · ${'macrocycleBuilder.semanasCorto'.trParams({'a': '${x.weeks}'})}'
                   '${(x.objective ?? '').isEmpty ? '' : '\n${x.objective}'}',
               filled: true,
               onTap: onMesoTap == null ? null : () => onMesoTap!(x),
@@ -557,12 +558,12 @@ class MacroSeasonMap extends StatelessWidget {
               SizedBox(height: 18, child: label('', Icons.calendar_today_outlined)),
               const SizedBox(height: AppSpace.s6),
               if (showPeriods) ...[
-                SizedBox(height: 30, child: Align(alignment: Alignment.centerLeft, child: label('Etapas', Icons.layers_outlined))),
+                SizedBox(height: 30, child: Align(alignment: Alignment.centerLeft, child: label('macrocycleDetail.etapas'.tr, Icons.layers_outlined))),
                 const SizedBox(height: AppSpace.s6),
               ],
-              SizedBox(height: 34, child: Align(alignment: Alignment.centerLeft, child: label('Mesociclos', Icons.view_week_outlined))),
+              SizedBox(height: 34, child: Align(alignment: Alignment.centerLeft, child: label('macrocycleDetail.mesociclos'.tr, Icons.view_week_outlined))),
               const SizedBox(height: AppSpace.s6),
-              SizedBox(height: _cell + 14, child: Align(alignment: Alignment.centerLeft, child: label('Semanas', Icons.grid_view_rounded))),
+              SizedBox(height: _cell + 14, child: Align(alignment: Alignment.centerLeft, child: label('macrocycleOverview.semanas2'.tr, Icons.grid_view_rounded))),
             ]),
             Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               SizedBox(height: 18, child: spanRow(months)),
@@ -579,16 +580,16 @@ class MacroSeasonMap extends StatelessWidget {
         ),
         const SizedBox(height: AppSpace.s8),
         Wrap(spacing: AppSpace.s12, runSpacing: AppSpace.s6, children: [
-          _legendDot(AppColors.primary, 'Semana actual', ring: true),
+          _legendDot(AppColors.primary, 'mov.semanaActual'.tr, ring: true),
           Row(mainAxisSize: MainAxisSize.min, children: [
             Icon(Icons.emoji_events_rounded, size: 13, color: AppColors.planCompetition),
             SizedBox(width: AppSpace.s4),
-            Text('Competencia', style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
+            Text('ic.tipoCompetencia'.tr, style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
           ]),
           for (final t in {for (final w in weeks) w.type}) _legendDot(MacroStyle.micro(t), t.label),
         ]),
         const SizedBox(height: AppSpace.s4),
-        Text('Desliza para ver toda la temporada. Mantén presionado un bloque para ver sus fechas.',
+        Text('macrocycleOverview.deslizaParaVerToda'.tr,
             style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
       ]),
     );
@@ -660,7 +661,7 @@ class _WeekCell extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = MacroStyle.micro(week.type);
     return Tooltip(
-      message: 'Semana ${week.number} · ${week.type.label}\n${MacroStyle.range(week.startDate, week.endDate)}'
+      message: '${'microPlanner.semana'.trParams({'a': '${week.number}'})} · ${week.type.label}\n${MacroStyle.range(week.startDate, week.endDate)}'
           '${(week.mesocycleName ?? '').isEmpty ? '' : '\n${week.mesocycleName}'}',
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         Container(
@@ -710,7 +711,7 @@ class MesoWeekStrip extends StatelessWidget {
         if (i > 0) const SizedBox(width: AppSpace.s4),
         Expanded(
           child: Tooltip(
-            message: 'Semana ${weeks[i].number} · ${weeks[i].type.label}\n${MacroStyle.range(weeks[i].startDate, weeks[i].endDate)}',
+            message: 'macrocycleOverview.semanaN'.trParams({'a': '${weeks[i].number}', 'b': '${weeks[i].type.label}', 'c': '${MacroStyle.range(weeks[i].startDate, weeks[i].endDate)}'}),
             child: Container(
               height: 26,
               alignment: Alignment.center,

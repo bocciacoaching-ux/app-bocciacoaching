@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
@@ -57,14 +58,14 @@ class _MacroPlanChartState extends State<MacroPlanChart> {
   static const _hLoad = 96.0;
   static const _hDist = 24.0;
 
-  static const _eventRows = <(String, bool Function(EventType), String, Color)>[
-    ('Concentraciones', _isCamp, 'L', Color(0xFF6366F1)),
-    ('Competencias', _isComp, 'CN', Color(0xFFC0392B)),
-    ('Evaluaciones', _isEval, 'X', Color(0xFF0EA5E9)),
-    ('Controles técnicos', _isControl, 'X', Color(0xFF477D9E)),
-    ('Intercambios', _isExchange, 'X', Color(0xFF14B8A6)),
-    ('Descanso', _isRest, 'D', Color(0xFF1B9337)),
-  ];
+  static List<(String, bool Function(EventType), String, Color)> get _eventRows => [
+        ('ch.concentraciones'.tr, _isCamp, 'L', const Color(0xFF6366F1)),
+        ('menu.competencias'.tr, _isComp, 'CN', const Color(0xFFC0392B)),
+        ('menu.evaluaciones'.tr, _isEval, 'X', const Color(0xFF0EA5E9)),
+        ('ch.controles'.tr, _isControl, 'X', const Color(0xFF477D9E)),
+        ('ch.intercambios'.tr, _isExchange, 'X', const Color(0xFF14B8A6)),
+        ('ih.diaDescanso'.tr, _isRest, 'D', const Color(0xFF1B9337)),
+      ];
   static bool _isCamp(EventType t) => t == EventType.concentracion || t == EventType.campus;
   static bool _isComp(EventType t) => t == EventType.competencia;
   static bool _isEval(EventType t) => t == EventType.evaluacion;
@@ -85,7 +86,7 @@ class _MacroPlanChartState extends State<MacroPlanChart> {
     final m = widget.macrocycle;
     final weeks = [...m.microcycles]..sort((a, b) => a.startDate.compareTo(b.startDate));
     if (weeks.isEmpty) {
-      return const MacroCard(child: Text('Sin semanas para mostrar.'));
+      return MacroCard(child: Text('macroPlanChart.sinSemanasParaMostrar'.tr));
     }
     final showPeriods = !m.isBlockModel;
     // Solo las filas de eventos que tienen algo (el Excel las muestra todas).
@@ -161,14 +162,14 @@ class _MacroPlanChartState extends State<MacroPlanChart> {
         );
 
     return Column(children: [
-      label('Meses', _hMonth, bg: AppColors.headerGradientTop, fg: AppColors.white),
-      label('Semana', _hWeek),
-      label('Fechas', _hDates, bold: false),
+      label('ch.meses'.tr, _hMonth, bg: AppColors.headerGradientTop, fg: AppColors.white),
+      label('cal.semana'.tr, _hWeek),
+      label('macrocycleDetail.fechas'.tr, _hDates, bold: false),
       for (final r in eventRows) label(r.$1, _hEvent, bold: false, fg: r.$4),
-      if (showPeriods) label('Etapa', _hRow),
-      label('Mesociclo', _hRow),
-      label('Microciclo', _hMicro),
-      label('Pico de rendimiento', _hPeak, bold: false),
+      if (showPeriods) label('mp.etapa'.tr, _hRow),
+      label('macrocycleDetail.mesociclo'.tr, _hRow),
+      label('ch.microciclo'.tr, _hMicro),
+      label('microPlanner.picoRendimiento'.tr, _hPeak, bold: false),
       label('CARGA', _hSection, bg: AppColors.onColorMuted),
       Container(
         height: _hLoad,
@@ -188,7 +189,7 @@ class _MacroPlanChartState extends State<MacroPlanChart> {
           ],
         ),
       ),
-      label('DISTRIBUCIÓN (%)', _hSection, bg: AppColors.onColorMuted),
+      label('macroPlanChart.distribucion'.tr, _hSection, bg: AppColors.onColorMuted),
       for (final (name, color) in MacroStyle.distribution)
         label(name, _hDist,
             bold: false,
@@ -280,13 +281,13 @@ class _MacroPlanChartState extends State<MacroPlanChart> {
         );
 
     final tooltip = [
-      'Semana ${w.number} · ${MacroStyle.range(w.startDate, w.endDate)}',
-      'Microciclo: ${w.type.label}${peak ? ' · pico de rendimiento' : ''}',
-      if (meso != null) 'Mesociclo: ${meso.name}',
-      if (showPeriods && (w.periodName ?? '').isNotEmpty) 'Etapa: ${w.periodName}',
-      if (weekEvents.isNotEmpty) 'Eventos: ${weekEvents.join(', ')}',
+      '${'microPlanner.semana'.trParams({'a': '${w.number}'})} · ${MacroStyle.range(w.startDate, w.endDate)}',
+      'ch.microcicloDe'.trParams({'a': w.type.label}) + (peak ? ' · ${'ch.pico'.tr}' : ''),
+      if (meso != null) 'ch.mesocicloDe'.trParams({'a': meso.name}),
+      if (showPeriods && (w.periodName ?? '').isNotEmpty) 'ch.etapaDe'.trParams({'a': w.periodName!}),
+      if (weekEvents.isNotEmpty) 'ch.eventosDe'.trParams({'a': weekEvents.join(', ')}),
       for (var k = 0; k < 6; k++) '${MacroStyle.distribution[k].$1}: ${(values[k] * 100).round()}%',
-      if (widget.onWeekTap != null) 'Toca para editar las cargas',
+      if (widget.onWeekTap != null) 'macroPlanChart.tocaParaEditarCargas'.tr,
     ].join('\n');
 
     final column = Column(children: [
@@ -419,14 +420,14 @@ class _MacroPlanChartState extends State<MacroPlanChart> {
         ]);
     return Wrap(spacing: AppSpace.s12, runSpacing: AppSpace.s6, children: [
       for (final t in MicrocycleType.values) chip(_microLabel(t), t.label, MacroStyle.micro(t)),
-      bar('Carga normal', AppColors.primary),
-      bar('Choque / competitivo', AppColors.chart5),
-      bar('Semana de competencia', const Color(0xFFE74C3C)),
+      bar('ch.cargaNormal'.tr, AppColors.primary),
+      bar('ch.choqueComp'.tr, AppColors.chart5),
+      bar('macroPlanChart.semanaCompetencia'.tr, const Color(0xFFE74C3C)),
       if (widget.customWeeks.isNotEmpty)
         Row(mainAxisSize: MainAxisSize.min, children: [
           Container(width: 7, height: 7, decoration: BoxDecoration(color: AppColors.chart5, shape: BoxShape.circle)),
           const SizedBox(width: AppSpace.s4),
-          Text('Cargas editadas', style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
+          Text('macroPlanChart.cargasEditadas'.tr, style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
         ]),
     ]);
   }
@@ -604,7 +605,7 @@ class _WeekLoadsDialogState extends State<_WeekLoadsDialog> {
               style: TextStyle(fontWeight: FontWeight.w800, color: MacroStyle.micro(_type), fontSize: AppType.body)),
         ),
         const SizedBox(width: AppSpace.s8),
-        const Expanded(child: Text('Cargas de la semana')),
+        Expanded(child: Text('macroPlanChart.cargasSemana'.tr)),
       ]),
       content: SizedBox(
         width: wide ? 520 : double.maxFinite,
@@ -616,7 +617,7 @@ class _WeekLoadsDialogState extends State<_WeekLoadsDialog> {
               style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
             ),
             const SizedBox(height: AppSpace.s12),
-            const Text('Tipo de microciclo', style: TextStyle(fontWeight: FontWeight.w700)),
+            Text('macroPlanChart.tipoMicrociclo'.tr, style: TextStyle(fontWeight: FontWeight.w700)),
             const SizedBox(height: AppSpace.s8),
             Wrap(spacing: AppSpace.s6, runSpacing: AppSpace.s6, children: [
               for (final t in MicrocycleType.values)
@@ -636,18 +637,18 @@ class _WeekLoadsDialogState extends State<_WeekLoadsDialog> {
               contentPadding: EdgeInsets.zero,
               dense: true,
               value: _peak,
-              title: const Text('Pico de rendimiento'),
+              title: Text('microPlanner.picoRendimiento'.tr),
               onChanged: (v) => setState(() => _peak = v),
             ),
             Row(children: [
-              const Expanded(child: Text('Distribución del entrenamiento', style: TextStyle(fontWeight: FontWeight.w700))),
+              Expanded(child: Text('macrocycleDetail.distribucionEntrenamiento'.tr, style: TextStyle(fontWeight: FontWeight.w700))),
               if (_custom)
                 TextButton(
                   onPressed: () => setState(() {
                     _custom = false;
                     _values = _percent(TrainingDistribution.forMicrocycleType(_type));
                   }),
-                  child: const Text('Usar la del tipo'),
+                  child: Text('macroPlanChart.usarTipo'.tr),
                 ),
             ]),
             const SizedBox(height: AppSpace.s4),
@@ -696,12 +697,12 @@ class _WeekLoadsDialogState extends State<_WeekLoadsDialog> {
               ),
               child: Row(children: [
                 Expanded(
-                  child: Text(valid ? 'Total' : 'Los porcentajes deben sumar 100%',
+                  child: Text(valid ? 'st.total'.tr : 'macroPlanChart.porcentajesDebenSumar100'.tr,
                       style: TextStyle(
                           fontWeight: FontWeight.w600, fontSize: AppType.label, color: valid ? AppColors.success : AppColors.error)),
                 ),
                 if (!valid)
-                  TextButton(onPressed: _balance, child: const Text('Ajustar a 100%')),
+                  TextButton(onPressed: _balance, child: Text('macroPlanChart.ajustar100'.tr)),
                 Text('$_total%',
                     style: TextStyle(
                         fontWeight: FontWeight.bold, fontSize: AppType.body, color: valid ? AppColors.success : AppColors.error)),
@@ -711,7 +712,7 @@ class _WeekLoadsDialogState extends State<_WeekLoadsDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancelar')),
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text('comun.cancelar'.tr)),
         AppButton.primary(onPressed: valid
               ? () {
                   double v(int i) => _values[i] / 100;
@@ -728,7 +729,7 @@ class _WeekLoadsDialogState extends State<_WeekLoadsDialog> {
                     ),
                   ));
                 }
-              : null, child: const Text('Aplicar')),
+              : null, child: Text('sl.aplicar'.tr)),
       ],
     );
   }

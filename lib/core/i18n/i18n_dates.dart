@@ -199,3 +199,17 @@ String diaDelServidorCorto(String nombre) {
   if (i >= 0) return diaTres(i + 1);
   return nombre.length <= 3 ? nombre : nombre.substring(0, 3);
 }
+
+/// "3 de febrero de 2026" / "February 3, 2026" / "3 de fevereiro de 2026".
+String fechaLargaConAnio(DateTime d) => switch (_lang()) {
+      'en' => '${_largosEn[d.month - 1]} ${d.day}, ${d.year}',
+      'pt' => '${d.day} de ${_largosPt[d.month - 1]} de ${d.year}',
+      _ => '${d.day} de ${_largosEs[d.month - 1]} de ${d.year}',
+    };
+
+/// "3 de febrero" / "February 3" / "3 de fevereiro".
+String diaYMes(DateTime d) => switch (_lang()) {
+      'en' => '${_largosEn[d.month - 1]} ${d.day}',
+      'pt' => '${d.day} de ${_largosPt[d.month - 1]}',
+      _ => '${d.day} de ${_largosEs[d.month - 1]}',
+    };

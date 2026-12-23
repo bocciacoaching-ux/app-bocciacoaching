@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
@@ -7,6 +8,7 @@ import '../../../data/models/mesocycle.dart';
 import '../../../data/models/microcycle.dart';
 import '../../../shared/widgets/app_notice.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../core/i18n/i18n_dates.dart';
 
 /// Colores, íconos, formatos y piezas visuales compartidas por las
 /// pantallas de macrociclo (lista, creación y detalle) y el Excel, para
@@ -100,12 +102,12 @@ abstract final class MacroStyle {
 
   /// Colores de las categorías de entrenamiento (tabla de distribución).
   static List<(String, Color)> get distribution => <(String, Color)>[
-    ('Física general', AppColors.chart6),
-    ('Física específica', AppColors.chart3),
-    ('Técnica', AppColors.success),
-    ('Táctica', AppColors.chart5),
-    ('Teórica', AppColors.chart4),
-    ('Psicológica', AppColors.chart2),
+    ('macrocycleStyle.fisicaGeneral'.tr, AppColors.chart6),
+    ('macrocycleStyle.fisicaEspecifica'.tr, AppColors.chart3),
+    ('macrocycleStyle.tecnica'.tr, AppColors.success),
+    ('macrocycleStyle.tactica'.tr, AppColors.chart5),
+    ('macrocycleStyle.teorica'.tr, AppColors.chart4),
+    ('macrocycleStyle.psicologica'.tr, AppColors.chart2),
   ];
 
   /// Componentes que se planifican en minutos: física general, teórica y
@@ -122,7 +124,7 @@ abstract final class MacroStyle {
     final minutes = share * sessionMinutes;
     if (isMinuteComponent(i)) return '${minutes.round()} min';
     if (secondsPerBall == null || secondsPerBall <= 0) return '${minutes.round()} min';
-    return '${(minutes * 60 / secondsPerBall).round()} lanz.';
+    return 'sty.lanz'.trParams({'a': '${(minutes * 60 / secondsPerBall).round()}'});
   }
 
   static List<double> distributionValues(TrainingDistribution d) => [
@@ -136,24 +138,15 @@ abstract final class MacroStyle {
 
   // ── Fechas ─────────────────────────────────────────────────────────
 
-  static final _months = [
-    'ene', 'feb', 'mar', 'abr', 'may', 'jun',
-    'jul', 'ago', 'sep', 'oct', 'nov', 'dic',
-  ];
-  static final _monthsLong = [
-    'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio',
-    'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre',
-  ];
 
   /// "3 feb"
-  static String date(DateTime d) => '${d.day} ${_months[d.month - 1]}';
+  static String date(DateTime d) => fechaCorta(d, year: false);
 
   /// "3 feb 2026"
-  static String dateYear(DateTime d) => '${date(d)} ${d.year}';
+  static String dateYear(DateTime d) => fechaCorta(d);
 
   /// "3 de febrero de 2026"
-  static String dateLong(DateTime d) =>
-      '${d.day} de ${_monthsLong[d.month - 1]} de ${d.year}';
+  static String dateLong(DateTime d) => fechaLargaConAnio(d);
 
   static String range(DateTime a, DateTime b) =>
       a.year == b.year ? '${date(a)} – ${dateYear(b)}' : '${dateYear(a)} – ${dateYear(b)}';
@@ -194,13 +187,18 @@ abstract final class MacroStyle {
 }
 
 enum MacroStatus {
-  upcoming('Próximo', Icons.schedule_rounded),
-  active('En curso', Icons.play_circle_outline_rounded),
-  finished('Finalizado', Icons.check_circle_outline_rounded);
+  upcoming(Icons.schedule_rounded),
+  active(Icons.play_circle_outline_rounded),
+  finished(Icons.check_circle_outline_rounded);
 
-  final String label;
   final IconData icon;
-  const MacroStatus(this.label, this.icon);
+  const MacroStatus(this.icon);
+
+  String get label => switch (this) {
+        MacroStatus.upcoming => 'sty.proximo'.tr,
+        MacroStatus.active => 'ic.enCurso'.tr,
+        MacroStatus.finished => 'sty.finalizado'.tr,
+      };
 
   Color get color => switch (this) {
         MacroStatus.upcoming => AppColors.chart6,
@@ -534,7 +532,7 @@ class MacroPeriodBar extends StatelessWidget {
                               .clamp(1, 1000),
                       child: Tooltip(
                         message:
-                            '${periods[i].name}\n${MacroStyle.range(periods[i].startDate, periods[i].endDate)} · ${periods[i].weeks} sem.',
+                            'macrocycleStyle.nSem'.trParams({'a': '${periods[i].name}', 'b': '${MacroStyle.range(periods[i].startDate, periods[i].endDate)}', 'c': '${periods[i].weeks}'}),
                         child: Container(
                           margin: EdgeInsets.only(left: i == 0 ? 0 : AppSpace.s2),
                           color: periods[i].color,
@@ -650,7 +648,7 @@ class EventLevelPicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text('Alcance', style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
+      Text('tmx.alcance'.tr, style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
       const SizedBox(height: AppSpace.s6),
       Wrap(spacing: AppSpace.s6, runSpacing: AppSpace.s6, children: [
         for (final l in EventLevel.values)
