@@ -26,6 +26,8 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          # Guarda el SDK y las dependencias entre ejecuciones.
+          cache: true
       - run: flutter pub get
       - run: flutter analyze
       - run: flutter test
