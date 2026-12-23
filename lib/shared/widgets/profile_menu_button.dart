@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 import '../../data/providers/session_provider.dart';
 import '../../data/providers/feature_provider.dart';
@@ -31,9 +32,9 @@ class _ProfileMenuButtonState extends State<ProfileMenuButton> {
     } else if (value == 'logout') {
       final confirmed = await AppDialog.destructive(
         context,
-        title: 'Cerrar sesión',
-        message: '¿Estás seguro de que deseas cerrar sesión?',
-        confirmLabel: 'Cerrar sesión',
+        title: 'nav.cerrarSesion'.tr,
+        message: 'nav.cerrarSesionMsj'.tr,
+        confirmLabel: 'nav.cerrarSesion'.tr,
         icon: Icons.logout_rounded,
       );
       if (!confirmed || !mounted) return;
@@ -51,13 +52,13 @@ class _ProfileMenuButtonState extends State<ProfileMenuButton> {
   @override
   Widget build(BuildContext context) {
     final session = context.watch<SessionProvider>().session;
-    final fullName = session?.fullName ?? 'Usuario';
+    final fullName = session?.fullName ?? 'nav.usuario'.tr;
     final email = session?.email ?? '';
     // Plan real del usuario (GET /v1/features/me), no un texto fijo.
     final features = context.watch<FeatureProvider>();
 
     return PopupMenuButton<String>(
-      tooltip: 'Menú de perfil',
+      tooltip: 'nav.menuPerfil'.tr,
       // Se abre debajo del avatar (sin taparlo), alineado a su borde derecho.
       position: PopupMenuPosition.under,
       offset: const Offset(0, AppSpace.s8),
@@ -136,7 +137,7 @@ class _ProfileMenuButtonState extends State<ProfileMenuButton> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      features.plan != null ? 'Plan ${features.plan!.name}' : 'Plan',
+                      features.plan != null ? 'nav.planN'.trParams({'plan': features.plan!.name}) : 'nav.plan'.tr,
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: AppType.caption,
@@ -144,7 +145,7 @@ class _ProfileMenuButtonState extends State<ProfileMenuButton> {
                       ),
                     ),
                     Text(
-                      features.loaded ? features.planValidityLabel : 'Cargando…',
+                      features.loaded ? features.planValidityLabel : 'nav.cargando'.tr,
                       style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary),
                     ),
                   ],
@@ -171,7 +172,7 @@ class _ProfileMenuButtonState extends State<ProfileMenuButton> {
               ),
               const SizedBox(width: AppSpace.s12),
               Text(
-                'Mi Perfil',
+                'nav.miPerfil'.tr,
                 style: TextStyle(
                   fontWeight: FontWeight.w600,
                   fontSize: AppType.bodySm,
@@ -199,7 +200,7 @@ class _ProfileMenuButtonState extends State<ProfileMenuButton> {
               ),
               const SizedBox(width: AppSpace.s12),
               Text(
-                'Cerrar sesión',
+                'nav.cerrarSesion'.tr,
                 style: TextStyle(
                   fontWeight: FontWeight.w600,
                   fontSize: AppType.bodySm,

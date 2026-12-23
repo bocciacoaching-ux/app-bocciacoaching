@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
+import 'package:get/get.dart';
+import '../../core/i18n/i18n_dates.dart';
 
 import '../../core/network/http_logger.dart';
 import '../../core/services/auth_service.dart';
@@ -68,10 +70,11 @@ class FeatureProvider extends ChangeNotifier {
   /// "Prueba · vence el 31/01/2027", "Válido hasta 31/01/2027", "Sin vencimiento".
   String get planValidityLabel {
     final end = _planEndDate;
-    if (end == null) return _plan?.monthlyPrice == 0 ? 'Plan gratuito' : 'Sin vencimiento';
-    String two(int n) => n.toString().padLeft(2, '0');
-    final date = '${two(end.day)}/${two(end.month)}/${end.year}';
-    return _planIsTrial ? 'Prueba · vence el $date' : 'Válido hasta $date';
+    if (end == null) return _plan?.monthlyPrice == 0 ? 'nav.planGratuito'.tr : 'nav.sinVencimiento'.tr;
+    final date = fechaCorta(end);
+    return _planIsTrial
+        ? 'nav.pruebaVence'.trParams({'fecha': date})
+        : 'nav.validoHasta'.trParams({'fecha': date});
   }
 
   AppFeature? feature(String key) => _features[key];

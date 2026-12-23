@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import '../../core/theme/app_colors.dart';
 import 'user_avatar.dart';
 import '../../core/theme/app_dimens.dart';
@@ -52,11 +53,11 @@ class TeamSelectorChip extends StatelessWidget {
     const maxChipWidth = 320.0;
     final subtitle = teamSubtitle.isNotEmpty ? ', $teamSubtitle' : '';
     final empty = _noTeam && emptyAction != null;
-    final overline = empty ? 'Sin equipo' : 'Equipo activo';
+    final overline = empty ? 'tablero.sinEquipo'.tr : 'nav.equipoActivo'.tr;
     final title = empty ? emptyAction! : teamName;
     final semantics = empty
-        ? 'Sin equipo. $emptyAction'
-        : 'Equipo activo: $teamName$subtitle. Cambiar equipo';
+        ? '${'tablero.sinEquipo'.tr}. $emptyAction'
+        : 'nav.equipoActivoSem'.trParams({'equipo': '$teamName$subtitle'});
 
     // Botón accesible: se anuncia como «Equipo activo: X, país. Cambiar
     // equipo»,

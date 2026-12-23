@@ -117,7 +117,7 @@ class AppDrawer extends StatelessWidget {
                       onPressed: () => _close(context),
                       icon: Icon(Icons.close,
                           color: AppColors.iconMuted, size: 22),
-                      tooltip: 'Cerrar menú',
+                      tooltip: 'nav.cerrarMenu'.tr,
                     ),
                 ],
               ),
@@ -139,7 +139,7 @@ class AppDrawer extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         // — Sección principal
-                        _sectionLabel('PRINCIPAL'),
+                        _sectionLabel('nav.secPrincipal'.tr),
                         _item(
                           context,
                           icon: Icons.home_outlined,
@@ -269,14 +269,14 @@ class AppDrawer extends StatelessWidget {
 
                         SizedBox(height: AppSpace.s8),
                         // — Sección análisis
-                        _sectionLabel('ANÁLISIS'),
+                        _sectionLabel('nav.secAnalisis'.tr),
                         _item(
                           context,
                           icon: Icons.bar_chart_outlined,
                           activeIcon: Icons.bar_chart,
                           label: isAthlete
-                              ? 'Mis Estadísticas'
-                              : 'Estadísticas',
+                              ? 'nav.misEstadisticas'.tr
+                              : 'nav.estadisticas'.tr,
                           featureKey:
                               FeatureKeys.statistics(isAthlete: isAthlete),
                           active: activeRoute == AppDrawerRoute.estadisticas,
@@ -297,8 +297,8 @@ class AppDrawer extends StatelessWidget {
                           icon: Icons.favorite_outline_rounded,
                           activeIcon: Icons.favorite_rounded,
                           label: isAthlete
-                              ? 'Mi bienestar'
-                              : 'Bienestar del equipo',
+                              ? 'nav.miBienestar'.tr
+                              : 'nav.bienestarEquipo'.tr,
                           featureKey:
                               FeatureKeys.wellness(isAthlete: isAthlete),
                           active: activeRoute == AppDrawerRoute.bienestar,
@@ -523,13 +523,13 @@ class AppDrawer extends StatelessWidget {
                 }
                 final session = ctx.watch<SessionProvider>().session;
                 final planName = ctx.watch<FeatureProvider>().plan?.name;
-                final fullName = session?.fullName ?? 'Usuario';
+                final fullName = session?.fullName ?? 'nav.usuario'.tr;
                 final rolLabel = session != null
                     ? (session.isCoach
-                        ? 'Entrenador'
+                        ? 'nav.entrenador'.tr
                         : session.isAthlete
-                            ? 'Deportista'
-                            : 'Usuario')
+                            ? 'nav.deportista'.tr
+                            : 'nav.usuario'.tr)
                     : '';
 
                 return Container(
@@ -578,7 +578,7 @@ class AppDrawer extends StatelessWidget {
                                 Text(
                                   [
                                     if (rolLabel.isNotEmpty) rolLabel,
-                                    if (planName != null) 'Plan $planName',
+                                    if (planName != null) 'nav.planN'.trParams({'plan': planName}),
                                   ].join(' · '),
                                   style: TextStyle(
                                       fontSize: AppType.caption,
