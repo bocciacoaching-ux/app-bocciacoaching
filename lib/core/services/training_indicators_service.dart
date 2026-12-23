@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'dart:convert';
 
 import '../../data/models/training_indicators.dart';
@@ -39,11 +40,11 @@ class TrainingIndicatorsService {
       }
       final msg = body is Map ? body['message']?.toString() : null;
       if (res.statusCode == 404 && msg == null) {
-        return const TrainingIndicatorsResult(error: 'El servidor aún no tiene estos indicadores. Despliega la API.');
+        return TrainingIndicatorsResult(error: 'trainingIndicators.servidorAunNoTiene'.tr);
       }
-      return TrainingIndicatorsResult(error: msg ?? 'No se pudieron cargar los indicadores.');
+      return TrainingIndicatorsResult(error: msg ?? 'trainingIndicators.noPudieronCargarIndicadores'.tr);
     } catch (_) {
-      return const TrainingIndicatorsResult(error: 'Sin conexión con el servidor. Revisa tu internet.');
+      return TrainingIndicatorsResult(error: 'profileVerification.sinConexionConServidor'.tr);
     }
   }
 }

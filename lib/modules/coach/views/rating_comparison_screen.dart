@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/services/live_training_service.dart';
@@ -61,11 +62,11 @@ class _RatingComparisonScreenState extends State<RatingComparisonScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.surface,
         elevation: AppElevation.none,
-        leading: IconButton(tooltip: 'Volver',
+        leading: IconButton(tooltip: 'bn.volver'.tr,
           icon: Icon(Icons.arrow_back, color: AppColors.textSecondary),
           onPressed: () => Navigator.of(context).maybePop(),
         ),
-        title: Text('Atleta vs. entrenador', style: AppTextStyles.titleLarge.copyWith(fontSize: AppType.titleSm)),
+        title: Text('athleteProfile.atletaVsEntrenador'.tr, style: AppTextStyles.titleLarge.copyWith(fontSize: AppType.titleSm)),
         centerTitle: true,
       ),
       body: RefreshIndicator(
@@ -78,15 +79,14 @@ class _RatingComparisonScreenState extends State<RatingComparisonScreen> {
             if (name != null)
               Text(name, style: const TextStyle(fontSize: AppType.titleSm, fontWeight: FontWeight.w900)),
             Text(
-              'Compara el RPE y la calidad que el atleta reporta al cerrar cada bloque con tu calificación. '
-              'Una diferencia constante indica que conviene conversar sobre cómo percibe la carga.',
+              'ratingComparison.comparaRpeCalidadAtleta'.tr,
               style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
             ),
             const SizedBox(height: AppSpace.s12),
             Wrap(spacing: AppSpace.s6, children: [
               for (final d in _ranges)
                 ChoiceChip(
-                  label: Text(d == 365 ? '1 año' : '$d días'),
+                  label: Text(d == 365 ? 'editProfile.n1Ano'.tr : 'ratingComparison.dias'.trParams({'a': '$d'})),
                   selected: _days == d,
                   showCheckmark: false,
                   selectedColor: AppColors.primary10,
@@ -105,7 +105,7 @@ class _RatingComparisonScreenState extends State<RatingComparisonScreen> {
                 child: Center(child: CircularProgressIndicator(color: AppColors.primary)),
               )
             else if (_error != null && _data == null)
-              _empty(Icons.cloud_off_rounded, 'No pudimos cargar', _error!)
+              _empty(Icons.cloud_off_rounded, 'liveTrainings.noPudimosCargar'.tr, _error!)
             else if (_data != null)
               ..._content(_data!),
           ],
@@ -117,18 +117,17 @@ class _RatingComparisonScreenState extends State<RatingComparisonScreen> {
   List<Widget> _content(RatingComparison d) {
     if (d.pairs == 0) {
       return [
-        _empty(Icons.compare_arrows_rounded, 'Aún no hay datos para comparar',
-            'Califica los bloques desde "Entrenamientos en vivo" o desde el detalle de la sesión. '
-                'Cuando el atleta también reporte su RPE, aparecerá aquí la comparación.'),
+        _empty(Icons.compare_arrows_rounded, 'ratingComparison.aunNoHayDatos'.tr,
+            'ratingComparison.calificaBloquesDesdeEntrenamient'.tr),
       ];
     }
     final o = d.overall;
     return [
       LayoutBuilder(builder: (context, c) {
         final wide = c.maxWidth >= 640;
-        final a = _overallCard('Esfuerzo (RPE 0-10)', Icons.fitness_center_rounded, o.athleteRpe, o.coachRpe, o.rpeGap,
-            o.rpeAgreement, o.rpePairs, 10, 'difieren a lo sumo 1 punto', _rpeHint(o.rpeGap));
-        final b = _overallCard('Calidad de ejecución (1-5)', Icons.star_rounded, o.athleteScore, o.coachScore, o.scoreGap,
+        final a = _overallCard('rc.esfuerzo'.tr, Icons.fitness_center_rounded, o.athleteRpe, o.coachRpe, o.rpeGap,
+            o.rpeAgreement, o.rpePairs, 10, 'ratingComparison.difierenLoSumo1'.tr, _rpeHint(o.rpeGap));
+        final b = _overallCard('ratingComparison.calidadEjecucion15'.tr, Icons.star_rounded, o.athleteScore, o.coachScore, o.scoreGap,
             o.scoreAgreement, o.scorePairs, 5, 'coinciden', _scoreHint(o.scoreGap));
         return wide
             ? IntrinsicHeight(
@@ -141,16 +140,16 @@ class _RatingComparisonScreenState extends State<RatingComparisonScreen> {
             : Column(children: [a, const SizedBox(height: AppSpace.s12), b]);
       }),
       const SizedBox(height: AppSpace.s8),
-      Text('${d.pairs} bloques en ${d.sessions} sesiones', style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
+      Text('ratingComparison.bloquesSesiones'.trParams({'a': '${d.pairs}', 'b': '${d.sessions}'}), style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
       const SizedBox(height: AppSpace.s16),
-      const Text('Por componente', style: TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w900)),
+      Text('ratingComparison.porComponente'.tr, style: TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w900)),
       const SizedBox(height: AppSpace.s8),
       for (final (i, c) in d.components.indexed) ...[
         _componentCard(c, i),
         const SizedBox(height: AppSpace.s8),
       ],
       const SizedBox(height: AppSpace.s8),
-      const Text('Sesión por sesión', style: TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w900)),
+      Text('intensityCalibration.sesionPorSesion'.tr, style: TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w900)),
       const SizedBox(height: AppSpace.s8),
       for (final s in d.sessionsDetail) ...[
         _sessionCard(s),
@@ -161,16 +160,16 @@ class _RatingComparisonScreenState extends State<RatingComparisonScreen> {
 
   String? _rpeHint(double? gap) {
     if (gap == null) return null;
-    if (gap >= 1.5) return 'El atleta siente los bloques más duros de lo que tú observas.';
-    if (gap <= -1.5) return 'El atleta reporta menos esfuerzo del que tú observas.';
-    return 'Perciben el esfuerzo de forma parecida.';
+    if (gap >= 1.5) return 'ratingComparison.atletaSienteBloquesMas'.tr;
+    if (gap <= -1.5) return 'ratingComparison.atletaReportaMenosEsfuerzo'.tr;
+    return 'ratingComparison.percibenEsfuerzoFormaParecida'.tr;
   }
 
   String? _scoreHint(double? gap) {
     if (gap == null) return null;
-    if (gap >= 1) return 'El atleta se califica mejor de lo que tú lo ves.';
-    if (gap <= -1) return 'El atleta es más exigente consigo mismo que tú.';
-    return 'Coinciden en cómo salieron los bloques.';
+    if (gap >= 1) return 'ratingComparison.atletaCalificaMejorLo'.tr;
+    if (gap <= -1) return 'ratingComparison.atletaEsMasExigente'.tr;
+    return 'ratingComparison.coincidenComoSalieronBloques'.tr;
   }
 
   Widget _overallCard(String title, IconData icon, double? athlete, double? coach, double? gap, double? agreement,
@@ -211,14 +210,14 @@ class _RatingComparisonScreenState extends State<RatingComparisonScreen> {
         ]),
         const SizedBox(height: AppSpace.s12),
         if (pairs == 0)
-          Text('Sin calificaciones de los dos todavía.', style: TextStyle(color: AppColors.textSecondary, fontSize: AppType.label))
+          Text('ratingComparison.sinCalificacionesDosTodavia'.tr, style: TextStyle(color: AppColors.textSecondary, fontSize: AppType.label))
         else ...[
-          bar('Atleta', athlete, AppColors.chart3),
-          bar('Tú', coach, AppColors.primary),
+          bar('bc.atleta'.tr, athlete, AppColors.chart3),
+          bar('mco.tu'.tr, coach, AppColors.primary),
           const SizedBox(height: AppSpace.s6),
           Wrap(spacing: AppSpace.s16, runSpacing: AppSpace.s6, children: [
-            _kv('Diferencia', gap == null ? '—' : '${gap > 0 ? '+' : ''}${gap.toStringAsFixed(1)}'),
-            _kv('Acuerdo', agreement == null ? '—' : '${agreement.round()} % $agreementText'),
+            _kv('rc.diferencia'.tr, gap == null ? '—' : '${gap > 0 ? '+' : ''}${gap.toStringAsFixed(1)}'),
+            _kv('rc.acuerdo'.tr, agreement == null ? '—' : '${agreement.round()} % $agreementText'),
           ]),
           if (hint != null) ...[
             const SizedBox(height: AppSpace.s8),
@@ -249,15 +248,15 @@ class _RatingComparisonScreenState extends State<RatingComparisonScreen> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Expanded(child: Text(c.component, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.body))),
-          Text('${c.blocks} bloques', style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
+          Text('ratingComparison.bloques'.trParams({'a': '${c.blocks}'}), style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
         ]),
         const SizedBox(height: AppSpace.s8),
         Wrap(spacing: AppSpace.s16, runSpacing: AppSpace.s6, children: [
-          _kv('RPE atleta', f(a.athleteRpe)),
-          _kv('RPE tú', '${f(a.coachRpe)}${g(a.rpeGap)}'),
-          _kv('Calidad atleta', f(a.athleteScore)),
-          _kv('Calidad tú', '${f(a.coachScore)}${g(a.scoreGap)}'),
-          if (a.rpeAgreement != null) _kv('Acuerdo RPE', '${a.rpeAgreement!.round()} %'),
+          _kv('rc.rpeAtleta'.tr, f(a.athleteRpe)),
+          _kv('ratingComparison.rpeTu'.tr, '${f(a.coachRpe)}${g(a.rpeGap)}'),
+          _kv('rc.calidadAtleta'.tr, f(a.athleteScore)),
+          _kv('ratingComparison.calidadTu'.tr, '${f(a.coachScore)}${g(a.scoreGap)}'),
+          if (a.rpeAgreement != null) _kv('rc.acuerdoRpe'.tr, '${a.rpeAgreement!.round()} %'),
         ]),
       ]),
     );
@@ -266,7 +265,7 @@ class _RatingComparisonScreenState extends State<RatingComparisonScreen> {
   Widget _sessionCard(SessionComparison s) {
     final date = s.date;
     final label = date == null
-        ? 'Sesión'
+        ? 'qa.sesion'.tr
         : '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
     return Container(
       padding: const EdgeInsets.all(AppSpace.s12),
@@ -282,7 +281,7 @@ class _RatingComparisonScreenState extends State<RatingComparisonScreen> {
           Expanded(child: Text(label, style: const TextStyle(fontWeight: FontWeight.w800))),
           TextButton(
             onPressed: () => openSessionDetail(context, s.id),
-            child: const Text('Ver sesión'),
+            child: Text('ratingComparison.verSesion'.tr),
           ),
         ]),
         for (final p in s.parts) ...[
@@ -293,7 +292,7 @@ class _RatingComparisonScreenState extends State<RatingComparisonScreen> {
           if (p.coachNote != null)
             Padding(
               padding: const EdgeInsets.only(top: AppSpace.s4),
-              child: Text('Tu nota: ${p.coachNote}',
+              child: Text('ratingComparison.tuNota'.trParams({'a': '${p.coachNote}'}),
                   style: TextStyle(fontSize: AppType.caption, fontStyle: FontStyle.italic, color: AppColors.textSecondary)),
             ),
         ],

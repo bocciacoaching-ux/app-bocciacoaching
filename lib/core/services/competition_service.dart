@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
@@ -15,24 +16,24 @@ const competitionLevels = ['local', 'regional', 'nacional', 'internacional'];
 const competitionMedals = ['oro', 'plata', 'bronce', 'participacion'];
 
 String competitionLevelLabel(String level) => switch (level) {
-      'regional' => 'Regional',
-      'nacional' => 'Nacional',
-      'internacional' => 'Internacional',
-      _ => 'Local',
+      'regional' => 'evLevel.regional'.tr,
+      'nacional' => 'evLevel.nacional'.tr,
+      'internacional' => 'evLevel.internacional'.tr,
+      _ => 'evLevel.local'.tr,
     };
 
 String competitionMedalLabel(String? medal, int? position) => switch (medal) {
-      'oro' => 'Oro',
-      'plata' => 'Plata',
-      'bronce' => 'Bronce',
-      'participacion' => position != null ? 'Puesto $position' : 'Participación',
-      _ => 'Sin resultado',
+      'oro' => 'ih.oro'.tr,
+      'plata' => 'ih.plata'.tr,
+      'bronce' => 'ih.bronce'.tr,
+      'participacion' => position != null ? 'comp.puesto'.trParams({'n': '$position'}) : 'comp.participacion'.tr,
+      _ => 'comp.sinResultado'.tr,
     };
 
 String competitionStatusLabel(String status) => switch (status) {
-      'done' => 'Realizada',
-      'cancelled' => 'Cancelada',
-      _ => 'Programada',
+      'done' => 'comp.estado.done'.tr,
+      'cancelled' => 'ic.estCancelada'.tr,
+      _ => 'ic.estProgramada'.tr,
     };
 
 /// Atleta convocado a una competencia, con su resultado si ya se registró.
@@ -163,7 +164,7 @@ class CompetitionService {
         () => HttpLogger.get(
             Uri.parse(orgId == null ? _base : '$_base?orgId=$orgId'), showErrorNotices: false),
         (d) => [for (final e in (d as List?) ?? const []) Competition.fromJson(e as Map<String, dynamic>)],
-        'No se pudieron cargar las competencias.',
+        'competition.noPudieronCargarCompetencias'.tr,
       );
 
   Future<CompetitionResult<Competition>> save({
@@ -194,27 +195,27 @@ class CompetitionService {
           ? HttpLogger.post(Uri.parse(_base), headers: _json, showErrorNotices: false, body: body)
           : HttpLogger.put(Uri.parse('$_base/$id'), headers: _json, showErrorNotices: false, body: body),
       (d) => Competition.fromJson(d as Map<String, dynamic>),
-      'No se pudo guardar la competencia.',
+      'competition.noPudoGuardarCompetencia'.tr,
     );
   }
 
   Future<CompetitionResult<Competition>> cancel(String id) => _call(
         () => HttpLogger.post(Uri.parse('$_base/$id/cancel'), headers: _json, showErrorNotices: false),
         (d) => Competition.fromJson(d as Map<String, dynamic>),
-        'No se pudo cancelar la competencia.',
+        'competition.noPudoCancelarCompetencia'.tr,
       );
 
   Future<CompetitionResult<Competition>> convoke(String id, List<String> athleteIds) => _call(
         () => HttpLogger.post(Uri.parse('$_base/$id/athletes'),
             headers: _json, showErrorNotices: false, body: jsonEncode({'athleteIds': athleteIds})),
         (d) => Competition.fromJson(d as Map<String, dynamic>),
-        'No se pudo convocar.',
+        'competition.noPudoConvocar'.tr,
       );
 
   Future<CompetitionResult<Competition>> removeAthlete(String id, String athleteId) => _call(
         () => HttpLogger.delete(Uri.parse('$_base/$id/athletes/$athleteId'), showErrorNotices: false),
         (d) => Competition.fromJson(d as Map<String, dynamic>),
-        'No se pudo quitar al atleta.',
+        'competition.noPudoQuitarAtleta'.tr,
       );
 
   Future<CompetitionResult<Competition>> saveResults(
@@ -230,13 +231,13 @@ class CompetitionService {
               ],
             })),
         (d) => Competition.fromJson(d as Map<String, dynamic>),
-        'No se pudieron registrar los resultados.',
+        'competition.noPudieronRegistrarResultados'.tr,
       );
 
   Future<CompetitionResult<List<MyCompetition>>> mine() => _call(
         () => HttpLogger.get(Uri.parse('${AppConfig.baseUrl}/v1/me/competitions'), showErrorNotices: false),
         (d) => [for (final e in (d as List?) ?? const []) MyCompetition.fromJson(e as Map<String, dynamic>)],
-        'No se pudieron cargar tus competencias.',
+        'competition.noPudieronCargarTus'.tr,
       );
 
   Future<CompetitionResult<T>> _call<T>(
@@ -249,11 +250,11 @@ class CompetitionService {
         return CompetitionResult(data: parse(body['data']), message: message);
       }
       if ((res.statusCode == 404 && message == null) || res.statusCode == 405) {
-        return const CompetitionResult(error: 'El servidor aún no tiene las competencias. Despliega la API.');
+        return CompetitionResult(error: 'competition.servidorAunNoTiene'.tr);
       }
       return CompetitionResult(error: message ?? fallback);
     } catch (_) {
-      return const CompetitionResult(error: 'Sin conexión con el servidor. Revisa tu internet.');
+      return CompetitionResult(error: 'profileVerification.sinConexionConServidor'.tr);
     }
   }
 }

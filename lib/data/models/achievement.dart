@@ -1,18 +1,21 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
 
 /// Nivel del torneo.
 enum AchievementLevel {
-  local('local', 'Local', Icons.location_city_rounded),
-  regional('regional', 'Regional', Icons.map_outlined),
-  nacional('nacional', 'Nacional', Icons.flag_outlined),
-  internacional('internacional', 'Internacional', Icons.public_rounded);
+  local('local', Icons.location_city_rounded),
+  regional('regional', Icons.map_outlined),
+  nacional('nacional', Icons.flag_outlined),
+  internacional('internacional', Icons.public_rounded);
 
   final String key;
-  final String label;
   final IconData icon;
-  const AchievementLevel(this.key, this.label, this.icon);
+  const AchievementLevel(this.key, this.icon);
+
+  /// Nombre en el idioma de la app.
+  String get label => 'evLevel.$key'.tr;
 
   Color get color => switch (this) {
         AchievementLevel.local => AppColors.chart2,
@@ -27,14 +30,21 @@ enum AchievementLevel {
 
 /// Resultado del torneo.
 enum Medal {
-  oro('oro', 'Oro'),
-  plata('plata', 'Plata'),
-  bronce('bronce', 'Bronce'),
-  participacion('participacion', 'Participación');
+  oro('oro'),
+  plata('plata'),
+  bronce('bronce'),
+  participacion('participacion');
 
   final String key;
-  final String label;
-  const Medal(this.key, this.label);
+  const Medal(this.key);
+
+  /// Nombre en el idioma de la app.
+  String get label => switch (this) {
+        Medal.oro => 'ih.oro'.tr,
+        Medal.plata => 'ih.plata'.tr,
+        Medal.bronce => 'ih.bronce'.tr,
+        Medal.participacion => 'comp.participacion'.tr,
+      };
 
   Color get color => switch (this) {
         Medal.oro => AppColors.medalGold,
@@ -49,7 +59,8 @@ enum Medal {
       Medal.values.firstWhere((e) => e.key == (v ?? '').toLowerCase(), orElse: () => Medal.participacion);
 }
 
-const kAchievementModalities = {'individual': 'Individual', 'parejas': 'Parejas', 'equipos': 'Equipos'};
+Map<String, String> get kAchievementModalities =>
+    {'individual': 'comp.individual'.tr, 'parejas': 'sectionSetup.pares'.tr, 'equipos': 'menu.equipos'.tr};
 const kBocciaCategories = ['BC1', 'BC2', 'BC3', 'BC4'];
 
 /// Un logro del atleta.
@@ -109,8 +120,8 @@ class Achievement {
 
   String get resultLabel {
     final parts = <String>[
-      if (medal.isMedal) 'Medalla de ${medal.label.toLowerCase()}' else 'Participación',
-      if (position != null) '$position.º puesto',
+      if (medal.isMedal) 'achievement.medalla'.trParams({'a': '${medal.label.toLowerCase()}'}) else 'comp.participacion'.tr,
+      if (position != null) 'ac.puesto'.trParams({'a': '$position'}),
     ];
     return parts.join(' · ');
   }

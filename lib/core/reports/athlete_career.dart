@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import '../../data/models/achievement.dart';
 import '../../data/models/team_member.dart';
 
@@ -141,7 +142,7 @@ class AthleteCareerStats {
       y.tournaments++;
       y.byLevel[a.level] = (y.byLevel[a.level] ?? 0) + 1;
       byLevel[a.level] = (byLevel[a.level] ?? 0) + 1;
-      final mod = kAchievementModalities[a.modality ?? ''] ?? 'Sin modalidad';
+      final mod = kAchievementModalities[a.modality ?? ''] ?? 'sectionSetup.sinModalidad'.tr;
       byModality[mod] = (byModality[mod] ?? 0) + 1;
       switch (a.medal) {
         case Medal.oro:

@@ -1,3 +1,5 @@
+import 'package:get/get.dart';
+
 import 'dart:math' as math;
 
 /// Análisis de la prueba de control de fuerza a partir de cada lanzamiento.
@@ -42,13 +44,14 @@ class StrengthThrow {
 }
 
 enum StrengthRange {
-  corta('Corta', '1,5-4 m'),
-  media('Media', '4,5-7 m'),
-  larga('Larga', '7,5-10 m');
+  corta('1,5-4 m'),
+  media('4,5-7 m'),
+  larga('7,5-10 m');
 
-  final String label;
+  /// Nombre en el idioma de la app.
+  String get label => 'srange.$name'.tr;
   final String meters;
-  const StrengthRange(this.label, this.meters);
+  const StrengthRange(this.meters);
 
   static StrengthRange of(double d) => d <= 4.0 ? corta : d <= 7.0 ? media : larga;
 }
@@ -86,7 +89,7 @@ class StrengthEval {
       athleteId: '${j['athleteId']}',
       athleteName: (j['athleteName'] as String?)?.trim().isNotEmpty == true
           ? (j['athleteName'] as String).trim()
-          : 'Atleta',
+          : 'bc.atleta'.tr,
       date: DateTime(date.year, date.month, date.day),
       source: j['source'] as String?,
       throws: throws,
@@ -413,46 +416,46 @@ class StrengthAnalytics {
       final dEff = (last.effectiveness ?? 0) - (first.effectiveness ?? 0);
       final dAcc = (last.accuracy ?? 0) - (first.accuracy ?? 0);
       final many = evals.length > 1;
-      out.add(StrengthKpi('Efectividad (puntos)', pct(t.effectiveness),
-          note: many ? '${_arrow(dEff)} ${pts(dEff.abs())} desde la 1.ª' : null, tone: many ? _tone(dEff) : 0));
-      out.add(StrengthKpi('Precisión (aciertos)', pct(t.accuracy),
-          note: many ? '${_arrow(dAcc)} ${pts(dAcc.abs())} desde la 1.ª' : null, tone: many ? _tone(dAcc) : 0));
-      out.add(StrengthKpi('Evaluaciones', '${evals.length}',
+      out.add(StrengthKpi('sa.efectividadPuntos'.tr, pct(t.effectiveness),
+          note: many ? 'strengthAnalytics.desde1'.trParams({'a': '${_arrow(dEff)}', 'b': '${pts(dEff.abs())}'}) : null, tone: many ? _tone(dEff) : 0));
+      out.add(StrengthKpi('sa.precisionAciertos'.tr, pct(t.accuracy),
+          note: many ? 'strengthAnalytics.desde1'.trParams({'a': '${_arrow(dAcc)}', 'b': '${pts(dAcc.abs())}'}) : null, tone: many ? _tone(dAcc) : 0));
+      out.add(StrengthKpi('menu.evaluaciones'.tr, '${evals.length}',
           note: many ? '${date(evals.first.date)} a ${date(evals.last.date)}' : date(evals.first.date)));
       final b = bestEval!;
-      out.add(StrengthKpi('Mejor resultado', pct(b.tally.effectiveness), note: date(b.date)));
+      out.add(StrengthKpi('sa.mejorResultado'.tr, pct(b.tally.effectiveness), note: date(b.date)));
       final c = consistency;
-      out.add(StrengthKpi('Consistencia', c == null ? '–' : '± ${pts(c)}',
-          note: 'variación entre pruebas'));
+      out.add(StrengthKpi('sa.consistencia'.tr, c == null ? '–' : '± ${pts(c)}',
+          note: 'strengthAnalytics.variacionEntrePruebas'.tr));
       final r = reach;
-      out.add(StrengthKpi('Alcance efectivo', r == null ? '–' : '≤ ${meters(r.upTo)}',
+      out.add(StrengthKpi('sa.alcance'.tr, r == null ? '–' : '≤ ${meters(r.upTo)}',
           note: r?.dropFrom == null
-              ? (r == null ? 'menos de 50 % de aciertos' : 'acierta en todas las distancias')
-              : 'desde ${meters(r!.dropFrom!)} baja a ${pct(r.dropAccuracy, decimals: 0)}',
+              ? (r == null ? 'strengthAnalytics.menos50Aciertos'.tr : 'strengthAnalytics.aciertaTodasDistancias'.tr)
+              : 'strengthAnalytics.desdeBaja'.trParams({'a': '${meters(r!.dropFrom!)}', 'b': '${pct(r.dropAccuracy, decimals: 0)}'}),
           tone: r?.dropFrom == null ? 0 : -1));
     } else {
       final prev = StrengthTally.of(previous.expand((e) => e.throws));
       String? vs(double? now, double? before) {
         if (now == null || before == null) return null;
         final d = now - before;
-        return '${_arrow(d)} ${pts(d.abs())} vs ${filter.isRange ? 'rango' : 'período'} anterior';
+        return (filter.isRange ? 'sa.vsRango' : 'sa.vsPeriodo').trParams({'a': '${_arrow(d)} ${pts(d.abs())}'});
       }
 
-      out.add(StrengthKpi('Efectividad (puntos)', pct(t.effectiveness),
+      out.add(StrengthKpi('sa.efectividadPuntos'.tr, pct(t.effectiveness),
           note: vs(t.effectiveness, prev.effectiveness),
           tone: prev.count == 0 ? 0 : _tone((t.effectiveness ?? 0) - (prev.effectiveness ?? 0))));
-      out.add(StrengthKpi('Precisión (aciertos)', pct(t.accuracy),
+      out.add(StrengthKpi('sa.precisionAciertos'.tr, pct(t.accuracy),
           note: vs(t.accuracy, prev.accuracy),
           tone: prev.count == 0 ? 0 : _tone((t.accuracy ?? 0) - (prev.accuracy ?? 0))));
-      out.add(StrengthKpi('Evaluaciones', '${evals.length}',
-          note: '${athletes.length} atleta${athletes.length == 1 ? '' : 's'}'));
-      out.add(StrengthKpi('Lanzamientos', '${t.count}', note: '${t.hits} aciertos'));
+      out.add(StrengthKpi('menu.evaluaciones'.tr, '${evals.length}',
+          note: (athletes.length == 1 ? 'sa.atleta1' : 'sa.atletasN').trParams({'a': '${athletes.length}'})));
+      out.add(StrengthKpi('sx.lanzamientos'.tr, '${t.count}', note: 'strengthAnalytics.aciertos2'.trParams({'a': '${t.hits}'})));
       final b = bestDistance;
-      out.add(StrengthKpi('Mejor distancia', b == null ? '–' : meters(b.distance),
-          note: b == null ? null : '${pct(b.tally.accuracy, decimals: 0)} de aciertos'));
+      out.add(StrengthKpi('sa.mejorDistancia'.tr, b == null ? '–' : meters(b.distance),
+          note: b == null ? null : 'strengthAnalytics.aciertos3'.trParams({'a': '${pct(b.tally.accuracy, decimals: 0)}'})));
       final w = weakestBand;
-      out.add(StrengthKpi('A trabajar', w == null ? '–' : '${meters(w.from, unit: false)} a ${meters(w.to)}',
-          note: w == null ? null : '${pct(w.tally.accuracy, decimals: 0)} de aciertos', tone: w == null ? 0 : -1));
+      out.add(StrengthKpi('sa.aTrabajar'.tr, w == null ? '–' : 'sa.aA'.trParams({'a': meters(w.from, unit: false), 'b': meters(w.to)}),
+          note: w == null ? null : 'strengthAnalytics.aciertos3'.trParams({'a': '${pct(w.tally.accuracy, decimals: 0)}'}), tone: w == null ? 0 : -1));
     }
     return out;
   }
@@ -471,25 +474,27 @@ class StrengthAnalytics {
       if (evals.length > 1) {
         final d = (evals.last.tally.accuracy ?? 0) - (evals.first.tally.accuracy ?? 0);
         final b = bestEval!;
-        out.add('${d >= 0 ? 'Mejoró' : 'Bajó'} **${pts(d.abs())}** de precisión entre la primera '
-            '(${date(evals.first.date)}) y la última prueba; su mejor resultado fue el **${date(b.date)}**.');
+        out.add((d >= 0 ? 'sa.mejoro' : 'sa.bajo').trParams({'a': pts(d.abs()), 'b': date(evals.first.date), 'c': date(b.date)}));
       }
       final r = reach;
       if (r != null && r.dropFrom != null) {
         final upTo = StrengthTally.of(throws.where((t) => t.distance <= r.upTo + 0.01));
-        out.add('Hasta **${meters(r.upTo)}** acierta el ${pct(upTo.accuracy, decimals: 0)}; desde '
-            '**${meters(r.dropFrom!)}** baja al ${pct(r.dropAccuracy, decimals: 0)}.'
-            '${r.dropFrom! <= 7 ? ' Trabajar distancias medias y largas.' : ' Trabajar las distancias largas.'}');
+        out.add('sa.hasta'.trParams({
+              'a': meters(r.upTo),
+              'b': pct(upTo.accuracy, decimals: 0),
+              'c': meters(r.dropFrom!),
+              'd': pct(r.dropAccuracy, decimals: 0),
+            }) +
+            ' ${(r.dropFrom! <= 7 ? 'sa.trabajarMedLar' : 'sa.trabajarLar').tr}');
       } else if (r == null && throws.isNotEmpty) {
-        out.add('Acierta menos de la mitad incluso en las distancias cortas: reforzar el control desde 1,5 m.');
+        out.add('strengthAnalytics.aciertaMenosMitadIncluso'.tr);
       }
       final tired = evals.where((e) {
         final a = thirdTally(0, [e]).avgScore, c = thirdTally(2, [e]).avgScore;
         return a != null && c != null && c < a;
       }).length;
       if (evals.length >= 2 && tired * 2 > evals.length) {
-        out.add('En $tired de ${evals.length} pruebas rindió menos en la última parte '
-            '(último tercio de lanzamientos): posible fatiga.');
+        out.add('strengthAnalytics.pruebasRindioMenosUltima'.trParams({'a': '$tired', 'b': '${evals.length}'}));
       }
     } else {
       for (final a in athletes) {
@@ -499,19 +504,17 @@ class StrengthAnalytics {
         final best = e.map((x) => x.tally.effectiveness ?? 0).reduce(math.max);
         final drop = best - (e.last.tally.effectiveness ?? 0);
         if (d >= 5) {
-          out.add('**${a.name}** mejora en sus últimas 3 pruebas (+${pts(d)}).');
+          out.add('strengthAnalytics.mejoraSusUltimas3'.trParams({'a': '${a.name}', 'b': '${pts(d)}'}));
         } else if (drop >= 8) {
-          out.add('**${a.name}** baja ${pts(drop)} desde su mejor resultado: revisar carga y técnica.');
+          out.add('strengthAnalytics.bajaDesdeSuMejor'.trParams({'a': '${a.name}', 'b': '${pts(drop)}'}));
         }
       }
       if (near.count > 0 && far.count > 0 && (near.accuracy! - far.accuracy!) >= 20) {
-        out.add('El equipo pierde precisión desde **7,5 m** (${pct(far.accuracy, decimals: 0)} de aciertos '
-            'frente a ${pct(near.accuracy, decimals: 0)} hasta 3,5 m).');
+        out.add('strengthAnalytics.equipoPierdePrecisionDesde'.trParams({'a': '${pct(far.accuracy, decimals: 0)}', 'b': '${pct(near.accuracy, decimals: 0)}'}));
       }
       final a = thirdTally(0).avgScore, c = thirdTally(2).avgScore;
       if (a != null && c != null && a > 0 && (a - c) / a >= 0.08) {
-        out.add('En el último tercio de la prueba el equipo rinde **${pct((a - c) * 100 / a, decimals: 0)} menos** '
-            'que al inicio.');
+        out.add('strengthAnalytics.ultimoTercioPruebaEquipo'.trParams({'a': '${pct((a - c) * 100 / a, decimals: 0)}'}));
       }
     }
 
@@ -519,10 +522,10 @@ class StrengthAnalytics {
     final right = dev.entries.where((e) => e.key > 0).fold(0, (s, e) => s + e.value);
     final left = dev.entries.where((e) => e.key < 0).fold(0, (s, e) => s + e.value);
     if (right + left >= 5) {
-      final side = right >= left ? 'a la derecha' : 'a la izquierda';
+      final side = right >= left ? 'ep.aLaDerecha'.tr : 'ep.aLaIzquierda'.tr;
       final n = math.max(right, left);
       if (n * 10 >= (right + left) * 7) {
-        out.add('Cuando se desvía, la bola se va **$side** ($n de ${right + left} desviaciones registradas).');
+        out.add('sa.desvia'.trParams({'a': side, 'b': '$n', 'c': '${right + left}'}));
       }
     }
     return out;
