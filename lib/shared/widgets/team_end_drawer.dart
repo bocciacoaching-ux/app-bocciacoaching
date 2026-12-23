@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../data/models/team.dart';
 import '../../data/providers/team_provider.dart';
 import '../../data/providers/session_provider.dart';
+import '../../core/services/team_membership_service.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/routes/app_routes.dart';
 import 'user_avatar.dart';
@@ -239,11 +240,11 @@ class TeamEndDrawer extends StatelessWidget {
                                 label: 'nav.abandonarEquipo'.tr,
                                 isDanger: true,
                                 onTap: () {
-                                  Navigator.of(context).pop();
                                   if (onLeaveTeam != null) {
+                                    Navigator.of(context).pop();
                                     onLeaveTeam!();
                                   } else {
-                                    _showLeaveTeamDialog(context, selectedTeam);
+                                    _leaveTeam(context, selectedTeam);
                                   }
                                 },
                               ),
@@ -257,9 +258,19 @@ class TeamEndDrawer extends StatelessWidget {
     );
   }
 
-  void _showLeaveTeamDialog(BuildContext context, Team team) {
-    showDialog(
-      context: context,
+  /// El deportista sale del equipo activo (`DELETE /v1/teams/{id}/athletes/{suyo}`).
+  /// Sus evaluaciones se conservan; luego se recargan sus equipos.
+  Future<void> _leaveTeam(BuildContext context, Team team) async {
+    // Se toma todo antes de cerrar el panel: su contexto deja de existir.
+    final nav = Navigator.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final teams = context.read<TeamProvider>();
+    final me = context.read<SessionProvider>().session?.userId;
+    nav.pop();
+    if (me == null) return;
+
+    final ok = await showDialog<bool>(
+      context: nav.context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
         title: Text(
@@ -274,22 +285,24 @@ class TeamEndDrawer extends StatelessWidget {
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
+            onPressed: () => Navigator.of(ctx).pop(false),
             child: Text('comun.cancelar'.tr),
           ),
           AppButton.danger(
-              onPressed: () {
-                Navigator.of(ctx).pop();
-                // TODO: Llamar al endpoint de la API para abandonar el equipo.
-                ScaffoldMessenger.of(context).showSnackBar(
-                  AppNotice.snackBar(
-                      'nav.abandonado'.trParams({'equipo': team.nameTeam})),
-                );
-              },
+              onPressed: () => Navigator.of(ctx).pop(true),
               child: Text('nav.abandonar'.tr)),
         ],
       ),
     );
+    if (ok != true) return;
+
+    final r = await TeamMembershipService.instance.removeAthlete(team.teamId, me);
+    messenger.showSnackBar(AppNotice.snackBar(
+      r.ok ? 'nav.abandonado'.trParams({'equipo': team.nameTeam}) : (r.error ?? 'nav.abandonarError'.tr),
+      type: r.ok ? NoticeType.success : NoticeType.error,
+    ));
+    // Inicio, calendario y el selector dejan de mostrar ese equipo.
+    if (r.ok) await teams.fetchTeams(me);
   }
 
   Widget _buildEmptyTeams(BuildContext context) {
