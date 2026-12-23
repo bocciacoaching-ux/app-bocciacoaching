@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/services/profile_verification_service.dart';
@@ -48,11 +49,11 @@ class _VerificationEndorsementsScreenState extends State<VerificationEndorsement
       final ok = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: Text('¿No conoces a ${r.athleteName}?'),
-          content: const Text('Su solicitud seguirá en revisión, pero sin tu aval. Tendrá que demostrar su rol con otro soporte.'),
+          title: Text('verificationEndorsements.noConoces'.trParams({'a': '${r.athleteName}'})),
+          content: Text('verificationEndorsements.suSolicitudSeguiraRevision'.tr),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Volver')),
-            AppButton.danger(onPressed: () => Navigator.pop(ctx, true), child: const Text('No la conozco')),
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('bn.volver'.tr)),
+            AppButton.danger(onPressed: () => Navigator.pop(ctx, true), child: Text('verificationEndorsements.noConozco'.tr)),
           ],
         ),
       );
@@ -68,7 +69,7 @@ class _VerificationEndorsementsScreenState extends State<VerificationEndorsement
     }
     setState(() => _items = (_items ?? []).where((i) => i.verificationId != r.verificationId).toList());
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(accept ? 'Avalaste a ${r.athleteName}.' : 'Respuesta registrada.'),
+      content: Text(accept ? 'verificationEndorsements.avalaste'.trParams({'a': '${r.athleteName}'}) : 'verificationEndorsements.respuestaRegistrada'.tr),
     ));
   }
 
@@ -81,7 +82,7 @@ class _VerificationEndorsementsScreenState extends State<VerificationEndorsement
       appBar: AppBar(
         backgroundColor: AppColors.surface,
         elevation: AppElevation.none,
-        title: const Text('Avales de tus atletas', style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.titleSm)),
+        title: Text('perfil.avales'.tr, style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.titleSm)),
         centerTitle: true,
       ),
       body: RefreshIndicator(
@@ -97,14 +98,14 @@ class _VerificationEndorsementsScreenState extends State<VerificationEndorsement
                 child: Row(children: [
                   Icon(Icons.info_outline_rounded, color: AppColors.warning),
                   const SizedBox(width: AppSpace.s8),
-                  const Expanded(
-                    child: Text('Para avalar a tus atletas primero verifica tu perfil de entrenador.',
+                  Expanded(
+                    child: Text('verificationEndorsements.paraAvalarTusAtletas'.tr,
                         style: TextStyle(fontSize: AppType.label)),
                   ),
                   TextButton(
                     onPressed: () => Navigator.of(context).push(
                         MaterialPageRoute(builder: (_) => const ProfileVerificationScreen())).then((_) => _load()),
-                    child: const Text('Verificarme'),
+                    child: Text('verificationEndorsements.verificarme'.tr),
                   ),
                 ]),
               ),
@@ -127,7 +128,7 @@ class _VerificationEndorsementsScreenState extends State<VerificationEndorsement
                   VerifiedSeal(size: 22),
                   SizedBox(width: AppSpace.s8),
                   Expanded(
-                    child: Text('No tienes avales pendientes. Cuando un atleta de tus equipos te pida uno, aparecerá aquí.',
+                    child: Text('verificationEndorsements.noTienesAvalesPendientes'.tr,
                         style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary)),
                   ),
                 ]),
@@ -136,8 +137,7 @@ class _VerificationEndorsementsScreenState extends State<VerificationEndorsement
               for (final r in items) _card(r),
             const SizedBox(height: AppSpace.s12),
             Text(
-              'Tu aval queda registrado con tu nombre. Avala solo a atletas que entrenas: avalar a alguien que no conoces '
-              'puede hacerte perder la verificación. El equipo de Boccia Coaching revisa además su documento y su selfie.',
+              'verificationEndorsements.tuAvalQuedaRegistrado'.tr,
               style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary, height: 1.4),
             ),
           ],
@@ -157,20 +157,21 @@ class _VerificationEndorsementsScreenState extends State<VerificationEndorsement
         border: Border.all(color: AppColors.primary20, width: 1.4),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text('${r.athleteName} te pidió un aval', style: const TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w800)),
+        Text('verificationEndorsements.tePidioAval'.trParams({'a': '${r.athleteName}'}), style: const TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w800)),
         if (r.submittedAt != null)
-          Text('Desde el ${_date(r.submittedAt!)} · verificación de perfil',
+          Text('verificationEndorsements.desdeVerificacionPerfil'.trParams({'a': '${_date(r.submittedAt!)}'}),
               style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
         const SizedBox(height: AppSpace.s8),
         Text(
-          'Dice ser atleta${r.category == null ? '' : ' ${r.category}'}'
-          '${r.teamName == null ? '' : ' de tu equipo ${r.teamName}'}. Ya envió su documento y su selfie; '
-          'falta que confirmes que lo entrenas.',
+          (r.teamName == null ? 'pv.diceSerAtleta' : 'pv.diceSerAtletaEquipo').trParams({
+            'a': r.category == null ? '' : ' ${r.category}',
+            'b': r.teamName ?? '',
+          }),
           style: const TextStyle(fontSize: AppType.label, height: 1.4),
         ),
         const SizedBox(height: AppSpace.s8),
         Wrap(spacing: AppSpace.s12, runSpacing: AppSpace.s4, children: [
-          if (r.memberSince != null) _fact('En tu equipo', 'desde ${_date(r.memberSince!)}'),
+          if (r.memberSince != null) _fact('tablero.kpiEnTuEquipo'.tr, 'desde ${_date(r.memberSince!)}'),
           _fact('Sesiones', '${r.sessions} registradas'),
           if (r.club != null) _fact('Club', r.club!),
         ]),
@@ -179,11 +180,11 @@ class _VerificationEndorsementsScreenState extends State<VerificationEndorsement
           Expanded(
             child: AppButton.primary(onPressed: busy || _coachVerified == false ? null : () => _answer(r, true), color: AppColors.successFill, child: busy
                   ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                  : const Text('Sí, es mi atleta')),
+                  : Text('verificationEndorsements.siEsMiAtleta'.tr)),
           ),
           const SizedBox(width: AppSpace.s8),
           Expanded(
-            child: AppButton.secondary(onPressed: busy || _coachVerified == false ? null : () => _answer(r, false), color: AppColors.error, child: const Text('No lo conozco')),
+            child: AppButton.secondary(onPressed: busy || _coachVerified == false ? null : () => _answer(r, false), color: AppColors.error, child: Text('verificationEndorsements.noLoConozco'.tr)),
           ),
         ]),
       ]),

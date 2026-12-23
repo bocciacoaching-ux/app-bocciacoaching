@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/services/support_ticket_service.dart';
@@ -24,14 +25,14 @@ class MyTicketsScreen extends StatefulWidget {
 class _MyTicketsScreenState extends State<MyTicketsScreen> {
   final _service = SupportTicketService.instance;
 
-  static const _filters = <String?, String>{
-    null: 'Todos',
-    'Abierto': 'Abiertos',
-    'EnProgreso': 'En progreso',
-    'EsperandoUsuario': 'Esperan tu respuesta',
-    'Resuelto': 'Resueltos',
-    'Cerrado': 'Cerrados',
-  };
+  static Map<String?, String> get _filters => {
+        null: 'tk.filTodos'.tr,
+        'Abierto': 'tk.filAbiertos'.tr,
+        'EnProgreso': 'tk.estEnProgreso'.tr,
+        'EsperandoUsuario': 'tk.filEsperan'.tr,
+        'Resuelto': 'tk.filResueltos'.tr,
+        'Cerrado': 'tk.filCerrados'.tr,
+      };
 
   String? _status;
 
@@ -127,7 +128,7 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
         backgroundColor: AppColors.surface,
         elevation: AppElevation.none,
         scrolledUnderElevation: 1,
-        leading: IconButton(tooltip: 'Volver',
+        leading: IconButton(tooltip: 'bn.volver'.tr,
           icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18),
           color: AppColors.textSecondary,
           onPressed: () => Navigator.of(context).pop(),
@@ -136,11 +137,11 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
           if (split)
             Padding(
               padding: const EdgeInsets.only(right: AppSpace.s12),
-              child: AppButton.primary(onPressed: _create, icon: const Icon(Icons.add_rounded, size: 18), child: const Text('Nuevo ticket')),
+              child: AppButton.primary(onPressed: _create, icon: const Icon(Icons.add_rounded, size: 18), child: Text('ticketDetail.nuevoTicket'.tr)),
             ),
         ],
         title: Text(
-          'Mis tickets de soporte',
+          'myTickets.misTicketsSoporte'.tr,
           style: TextStyle(
             color: AppColors.textPrimary,
             fontWeight: FontWeight.bold,
@@ -155,7 +156,7 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
         backgroundColor: AppColors.primaryFill,
         foregroundColor: AppColors.white,
         icon: const Icon(Icons.add_rounded),
-        label: const Text('Nuevo ticket'),
+        label: Text('ticketDetail.nuevoTicket'.tr),
       ),
       body: split
           ? Row(
@@ -182,7 +183,7 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
             children: [
               Icon(Icons.forum_outlined, size: 56, color: AppColors.iconMuted),
               SizedBox(height: AppSpace.s12),
-              Text('Elige un ticket para ver la conversación',
+              Text('myTickets.eligeTicketParaVer'.tr,
                   textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
             ],
           ),
@@ -249,19 +250,18 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
     if (_error != null && _items.isEmpty) {
       return _empty(
         icon: Icons.cloud_off_rounded,
-        title: 'No se pudieron cargar tus tickets',
+        title: 'myTickets.noPudieronCargarTus'.tr,
         text: _error!,
-        action: AppButton.secondary(onPressed: _reload, child: const Text('Reintentar')),
+        action: AppButton.secondary(onPressed: _reload, child: Text('ic.reintentar'.tr)),
       );
     }
     if (_items.isEmpty) {
       return _empty(
         icon: Icons.support_agent_rounded,
-        title: _status == null ? 'Aún no tienes tickets' : 'No hay tickets con este estado',
-        text: '¿Algo no funciona como esperabas? Repórtalo con capturas de pantalla '
-            'y sigue la respuesta del equipo de soporte aquí.',
+        title: _status == null ? 'myTickets.aunNoTienesTickets'.tr : 'myTickets.noHayTicketsCon'.tr,
+        text: 'myTickets.algoNoFuncionaComo'.tr,
         action: _status == null
-            ? AppButton.primary(onPressed: _create, icon: const Icon(Icons.bug_report_outlined), child: const Text('Reportar una falla'))
+            ? AppButton.primary(onPressed: _create, icon: const Icon(Icons.bug_report_outlined), child: Text('helpSupport.reportarFalla'.tr))
             : null,
       );
     }
@@ -285,14 +285,14 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
                       )
                     : TextButton(
                         onPressed: _loadMore,
-                        child: Text('Cargar más (${_items.length} de $_total)'),
+                        child: Text('myTickets.cargarMas'.trParams({'a': '${_items.length}', 'b': '$_total'})),
                       ),
               );
             }
             return Padding(
               padding: const EdgeInsets.only(top: AppSpace.s4),
               child: Text(
-                '$_total ticket${_total == 1 ? '' : 's'}',
+                (_total == 1 ? 'tk.ticket1' : 'tk.ticketsN').trParams({'a': '$_total'}),
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
               ),

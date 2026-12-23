@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -279,8 +280,8 @@ class SupportTicketService {
       ));
     } catch (e) {
       debugPrint('[Tickets] Error listando: $e');
-      return const TicketResult.fail(
-          'No se pudieron cargar tus tickets. Revisa tu conexión.');
+      return TicketResult.fail(
+          'supportTicket.noPudieronCargarTus'.tr);
     }
   }
 
@@ -359,14 +360,14 @@ class SupportTicketService {
       }
       final data = body['data'];
       if (data is! Map<String, dynamic>) {
-        return const TicketResult.fail('Respuesta inesperada del servidor.');
+        return TicketResult.fail('supportTicket.respuestaInesperadaServidor'.tr);
       }
       return TicketResult.ok(SupportTicketDetail.fromJson(data),
           message: body['message']?.toString());
     } catch (e) {
       debugPrint('[Tickets] Error: $e');
-      return const TicketResult.fail(
-          'No se pudo completar la operación. Revisa tu conexión.');
+      return TicketResult.fail(
+          'supportTicket.noPudoCompletarOperacion'.tr);
     }
   }
 
@@ -388,6 +389,6 @@ class SupportTicketService {
       if (first is List && first.isNotEmpty) return first.first.toString();
     }
     final message = body['message'] ?? body['title'];
-    return message?.toString() ?? 'No se pudo completar la operación.';
+    return message?.toString() ?? 'supportTicket.noPudoCompletarOperacion2'.tr;
   }
 }

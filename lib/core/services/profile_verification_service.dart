@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
@@ -26,7 +27,7 @@ class ProfileVerificationService {
   Future<VerificationResult<MyVerification>> mine() => _call(
         () => HttpLogger.get(Uri.parse(_me), showErrorNotices: false),
         (d) => MyVerification.fromJson(d as Map<String, dynamic>),
-        'No se pudo cargar tu verificación.',
+        'profileVerification.noPudoCargarTu'.tr,
       );
 
   Future<VerificationResult<MyVerification>> submit({
@@ -59,26 +60,26 @@ class ProfileVerificationService {
               'files': files.map((f) => f.toJson()).toList(),
             })),
         (d) => MyVerification.fromJson(d as Map<String, dynamic>),
-        'No se pudo enviar la verificación.',
+        'profileVerification.noPudoEnviarVerificacion'.tr,
       );
 
   Future<VerificationResult<MyVerification>> cancel() => _call(
         () => HttpLogger.delete(Uri.parse(_me), showErrorNotices: false),
         (d) => MyVerification.fromJson(d as Map<String, dynamic>),
-        'No se pudo cancelar la solicitud.',
+        'profileVerification.noPudoCancelarSolicitud'.tr,
       );
 
   Future<VerificationResult<List<EndorsementRequest>>> endorsements() => _call(
         () => HttpLogger.get(Uri.parse(_coach), showErrorNotices: false),
         (d) => (d as List).whereType<Map<String, dynamic>>().map(EndorsementRequest.fromJson).toList(),
-        'No se pudieron cargar los avales.',
+        'profileVerification.noPudieronCargarAvales'.tr,
       );
 
   Future<VerificationResult<bool>> endorse(String verificationId, bool accept) => _call(
         () => HttpLogger.post(Uri.parse('$_coach/$verificationId'),
             headers: _json, showErrorNotices: false, body: jsonEncode({'accept': accept})),
         (_) => true,
-        'No se pudo registrar tu respuesta.',
+        'profileVerification.noPudoRegistrarTu'.tr,
       );
 
   Future<VerificationResult<T>> _call<T>(
@@ -94,14 +95,14 @@ class ProfileVerificationService {
         return VerificationResult(data: parse(body['data']), message: message);
       }
       if ((res.statusCode == 404 && message == null) || res.statusCode == 405) {
-        return const VerificationResult(error: 'El servidor aún no tiene la verificación de perfiles. Despliega la API.');
+        return VerificationResult(error: 'profileVerification.servidorAunNoTiene'.tr);
       }
       if (res.statusCode == 413) {
-        return const VerificationResult(error: 'Las fotos pesan demasiado. Tómalas de nuevo o usa otras más livianas.');
+        return VerificationResult(error: 'profileVerification.fotosPesanDemasiadoTomalas'.tr);
       }
       return VerificationResult(error: message ?? fallback);
     } catch (_) {
-      return const VerificationResult(error: 'Sin conexión con el servidor. Revisa tu internet.');
+      return VerificationResult(error: 'profileVerification.sinConexionConServidor'.tr);
     }
   }
 }

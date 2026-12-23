@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -14,13 +15,14 @@ import '../../../../core/theme/app_dimens.dart';
 // ═══════════════════════════════════════════════════════════════════
 
 abstract final class TicketLabels {
-  static const categories = <String, String>{
-    'ErrorTecnico': 'Falla técnica',
-    'Evaluaciones': 'Evaluaciones',
-    'Cuenta': 'Cuenta',
-    'Suscripcion': 'Suscripción',
-    'Otro': 'Otro',
-  };
+  // Getters: la clave es el dato que guarda la API; el texto se traduce.
+  static Map<String, String> get categories => {
+        'ErrorTecnico': 'tk.catFalla'.tr,
+        'Evaluaciones': 'menu.evaluaciones'.tr,
+        'Cuenta': 'tk.catCuenta'.tr,
+        'Suscripcion': 'tk.catSuscripcion'.tr,
+        'Otro': 'editProfile.docOtro'.tr,
+      };
 
   static const categoryIcons = <String, IconData>{
     'ErrorTecnico': Icons.bug_report_outlined,
@@ -31,19 +33,19 @@ abstract final class TicketLabels {
   };
 
   /// Prioridades que puede elegir el usuario ("Urgente" la asigna soporte).
-  static const priorities = <String, String>{
-    'Baja': 'Baja',
-    'Media': 'Media',
-    'Alta': 'Alta',
-  };
+  static Map<String, String> get priorities => {
+        'Baja': 'tk.prioBaja'.tr,
+        'Media': 'tk.prioMedia'.tr,
+        'Alta': 'tk.prioAlta'.tr,
+      };
 
-  static const statuses = <String, String>{
-    'Abierto': 'Abierto',
-    'EnProgreso': 'En progreso',
-    'EsperandoUsuario': 'Esperando tu respuesta',
-    'Resuelto': 'Resuelto',
-    'Cerrado': 'Cerrado',
-  };
+  static Map<String, String> get statuses => {
+        'Abierto': 'tk.estAbierto'.tr,
+        'EnProgreso': 'tk.estEnProgreso'.tr,
+        'EsperandoUsuario': 'tk.estEsperando'.tr,
+        'Resuelto': 'tk.estResuelto'.tr,
+        'Cerrado': 'tk.estCerrado'.tr,
+      };
 
   static String category(String v) => categories[v] ?? v;
   static String status(String v) => statuses[v] ?? v;
@@ -80,7 +82,7 @@ String relativeTicketDate(DateTime? d) {
   if (diff.inMinutes < 60) return 'hace ${diff.inMinutes} min';
   if (diff.inHours < 24) return 'hace ${diff.inHours} h';
   if (diff.inDays == 1) return 'ayer';
-  if (diff.inDays < 7) return 'hace ${diff.inDays} días';
+  if (diff.inDays < 7) return 'supportTicketUi.haceDias'.trParams({'a': '${diff.inDays}'});
   return formatTicketDate(d, withTime: false);
 }
 
@@ -126,7 +128,7 @@ abstract final class TicketImagePicker {
   }) async {
     if (remaining <= 0) {
       _snack(context,
-          'Puedes adjuntar hasta ${SupportTicketService.maxImagesPerSend} imágenes por envío.');
+          'supportTicketUi.puedesAdjuntarHastaImagenes'.trParams({'a': '${SupportTicketService.maxImagesPerSend}'}));
       return const [];
     }
 
@@ -143,22 +145,22 @@ abstract final class TicketImagePicker {
             mainAxisSize: MainAxisSize.min,
             children: [
               const SizedBox(height: AppSpace.s12),
-              const Text('Adjuntar imágenes',
+              Text('ticketDetail.adjuntarImagenes'.tr,
                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.bodyLg)),
               const SizedBox(height: AppSpace.s4),
               Text(
-                'Capturas de pantalla o fotos de la falla (máx. $remaining)',
+                'supportTicketUi.capturasPantallaFotosFalla'.trParams({'a': '$remaining'}),
                 style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
               ),
               const SizedBox(height: AppSpace.s12),
               ListTile(
                 leading: Icon(Icons.photo_library_outlined, color: AppColors.primary),
-                title: const Text('Elegir de la galería'),
+                title: Text('profileImagePicker.elegirGaleria'.tr),
                 onTap: () => Navigator.of(ctx).pop(ImageSource.gallery),
               ),
               ListTile(
                 leading: Icon(Icons.photo_camera_outlined, color: AppColors.primary),
-                title: const Text('Tomar foto'),
+                title: Text('profileImagePicker.tomarFoto'.tr),
                 onTap: () => Navigator.of(ctx).pop(ImageSource.camera),
               ),
             ],
@@ -186,13 +188,13 @@ abstract final class TicketImagePicker {
         files = one == null ? const [] : [one];
       }
     } catch (e) {
-      if (context.mounted) _snack(context, 'No se pudo acceder a las imágenes: $e');
+      if (context.mounted) _snack(context, 'supportTicketUi.noPudoAccederImagenes'.trParams({'a': '$e'}));
       return const [];
     }
 
     if (files.length > remaining) {
       if (context.mounted) {
-        _snack(context, 'Solo se agregaron $remaining imágenes (máximo ${SupportTicketService.maxImagesPerSend}).');
+        _snack(context, 'supportTicketUi.soloAgregaronImagenesMaximo'.trParams({'a': '$remaining', 'b': '${SupportTicketService.maxImagesPerSend}'}));
       }
       files = files.take(remaining).toList();
     }
@@ -220,7 +222,7 @@ abstract final class TicketImagePicker {
     }
     if (skipped > 0 && context.mounted) {
       _snack(context,
-          '$skipped imagen(es) no se agregaron: deben ser PNG, JPG o WebP de máximo 3 MB.');
+          'supportTicketUi.imagenEsNoAgregaron'.trParams({'a': '$skipped'}));
     }
     return result;
   }
@@ -277,7 +279,7 @@ class PendingImagesStrip extends StatelessWidget {
                 borderRadius: BorderRadius.circular(AppRadius.md),
                 child: Image.memory(images[i].bytes,
                     width: size, height: size, fit: BoxFit.cover,
-                    semanticLabel: 'Ver imagen ${images[i].fileName}'),
+                    semanticLabel: 'supportTicketUi.verImagen'.trParams({'a': '${images[i].fileName}'})),
               ),
             ),
             Positioned(
@@ -290,9 +292,9 @@ class PendingImagesStrip extends StatelessWidget {
                 child: InkWell(
                   customBorder: const CircleBorder(),
                   onTap: () => onRemove(i),
-                  child: const Padding(
+                  child: Padding(
                     padding: EdgeInsets.all(AppSpace.s2),
-                    child: Icon(Icons.close_rounded, size: 14, color: AppColors.white, semanticLabel: 'Quitar imagen'),
+                    child: Icon(Icons.close_rounded, size: 14, color: AppColors.white, semanticLabel: 'supportTicketUi.quitarImagen'.tr),
                   ),
                 ),
               ),
@@ -364,7 +366,7 @@ class _TicketAttachmentThumbState extends State<TicketAttachmentThumb> {
         } else {
           final bytes = snap.data!;
           child = Image.memory(bytes, width: size, height: size, fit: BoxFit.cover,
-              semanticLabel: 'Ver imagen ${widget.attachment.fileName}');
+              semanticLabel: 'supportTicketUi.verImagen'.trParams({'a': '${widget.attachment.fileName}'}));
           onTap = () => showTicketImageViewer(context, bytes, widget.attachment.fileName);
         }
         return Tooltip(
@@ -436,7 +438,7 @@ Future<void> showTicketImageViewer(BuildContext context, Uint8List bytes, String
           SafeArea(
             child: Row(
               children: [
-                IconButton(tooltip: 'Cerrar',
+                IconButton(tooltip: 'comun.cerrar'.tr,
                   icon: const Icon(Icons.close_rounded, color: Colors.white),
                   onPressed: () => Navigator.of(ctx).pop(),
                 ),

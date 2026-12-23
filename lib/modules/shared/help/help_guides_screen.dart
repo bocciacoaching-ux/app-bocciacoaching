@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -51,7 +52,7 @@ class _HelpGuidesScreenState extends State<HelpGuidesScreen> {
         elevation: AppElevation.none,
         scrolledUnderElevation: 1,
         shadowColor: AppColors.border,
-        title: Text('Guías de uso',
+        title: Text('helpSupport.guiasUso'.tr,
             style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: AppType.bodyLg)),
       ),
       body: FutureBuilder<HelpContent>(
@@ -60,7 +61,7 @@ class _HelpGuidesScreenState extends State<HelpGuidesScreen> {
           if (snap.hasError) {
             return _Message(
               icon: Icons.cloud_off_rounded,
-              text: 'No pudimos abrir las guías.',
+              text: 'helpGuides.noPudimosAbrirGuias'.tr,
               action: 'Reintentar',
               onAction: () => setState(() => _content = HelpGuidesRepository.instance.load()),
             );
@@ -77,20 +78,20 @@ class _HelpGuidesScreenState extends State<HelpGuidesScreen> {
             padding: EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s16, AppSpace.s16, AppSpace.s24 + MediaQuery.of(context).padding.bottom),
             children: [
               Text(
-                'Cada guía es una tarea de principio a fin, con sus pasos en orden.',
+                'helpGuides.cadaGuiaEsTarea'.tr,
                 style: TextStyle(color: AppColors.textSecondary, fontSize: AppType.bodySm),
               ),
               const SizedBox(height: AppSpace.s12),
               SegmentedButton<HelpRole>(
-                segments: const [
+                segments: [
                   ButtonSegment(
                       value: HelpRole.entrenador,
                       icon: Icon(Icons.sports_outlined, size: 18),
-                      label: Text('Entrenador')),
+                      label: Text('nav.entrenador'.tr)),
                   ButtonSegment(
                       value: HelpRole.deportista,
                       icon: Icon(Icons.sports_handball_outlined, size: 18),
-                      label: Text('Deportista')),
+                      label: Text('nav.deportista'.tr)),
                 ],
                 selected: {role},
                 showSelectedIcon: false,
@@ -106,12 +107,12 @@ class _HelpGuidesScreenState extends State<HelpGuidesScreen> {
                 onChanged: (v) => setState(() => _query = v),
                 textInputAction: TextInputAction.search,
                 decoration: InputDecoration(
-                  hintText: 'Buscar: equipo, sesión, evaluación…',
+                  hintText: 'helpGuides.buscarEquipoSesionEvaluacion'.tr,
                   prefixIcon: const Icon(Icons.search_rounded),
                   suffixIcon: _query.isEmpty
                       ? null
                       : IconButton(
-                          tooltip: 'Borrar búsqueda',
+                          tooltip: 'helpGuides.borrarBusqueda'.tr,
                           icon: const Icon(Icons.close_rounded),
                           onPressed: () => setState(() {
                             _search.clear();
@@ -129,16 +130,16 @@ class _HelpGuidesScreenState extends State<HelpGuidesScreen> {
               ),
               const SizedBox(height: AppSpace.s8),
               if (guides.isEmpty)
-                const _Message(
+                _Message(
                   icon: Icons.search_off_rounded,
-                  text: 'No hay guías con esa búsqueda. Prueba con otra palabra.',
+                  text: 'helpGuides.noHayGuiasCon'.tr,
                 ),
               if (own.isNotEmpty) ...[
-                _Header(role == HelpRole.deportista ? 'Para el deportista' : 'Para el entrenador'),
+                _Header(role == HelpRole.deportista ? 'helpGuides.paraDeportista'.tr : 'helpGuides.paraEntrenador'.tr),
                 _GuideGrid(guides: own),
               ],
               if (common.isNotEmpty) ...[
-                const _Header('Para todos'),
+                _Header('helpGuides.paraTodos'.tr),
                 _GuideGrid(guides: common),
               ],
             ],
@@ -228,7 +229,7 @@ class _GuideCard extends StatelessWidget {
                     Text(guide.summary,
                         style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary, height: 1.35)),
                     const SizedBox(height: AppSpace.s8),
-                    Text('${guide.steps.length} pasos · ${guide.minutes} min',
+                    Text('helpGuides.pasosMin'.trParams({'a': '${guide.steps.length}', 'b': '${guide.minutes}'}),
                         style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w600, color: color)),
                   ],
                 ),

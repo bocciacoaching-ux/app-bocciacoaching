@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -141,12 +142,12 @@ class _PlanPaymentScreenState extends State<PlanPaymentScreen> {
         builder: (ctx) => Column(mainAxisSize: MainAxisSize.min, children: [
           ListTile(
             leading: const Icon(Icons.photo_library_outlined),
-            title: const Text('Elegir captura o foto'),
+            title: Text('planPayment.elegirCapturaFoto'.tr),
             onTap: () => Navigator.pop(ctx, ImageSource.gallery),
           ),
           ListTile(
             leading: const Icon(Icons.photo_camera_outlined),
-            title: const Text('Tomar foto'),
+            title: Text('profileImagePicker.tomarFoto'.tr),
             onTap: () => Navigator.pop(ctx, ImageSource.camera),
           ),
         ]),
@@ -160,7 +161,7 @@ class _PlanPaymentScreenState extends State<PlanPaymentScreen> {
       final bytes = await x.readAsBytes();
       if (!mounted) return;
       if (bytes.length > _maxReceiptBytes) {
-        _snack('El comprobante pesa más de 5 MB. Usa una captura o una foto más liviana.', error: true);
+        _snack('planPayment.comprobantePesaMas5'.tr, error: true);
         return;
       }
       final name = x.name.toLowerCase();
@@ -174,7 +175,7 @@ class _PlanPaymentScreenState extends State<PlanPaymentScreen> {
                     : 'image/jpeg');
       });
     } catch (_) {
-      if (mounted) _snack('No se pudo abrir la cámara o la galería.', error: true);
+      if (mounted) _snack('profileVerification.noPudoAbrirCamara'.tr, error: true);
     }
   }
 
@@ -185,17 +186,17 @@ class _PlanPaymentScreenState extends State<PlanPaymentScreen> {
       initialDate: _paidAt,
       firstDate: now.subtract(const Duration(days: 90)),
       lastDate: now,
-      helpText: 'Fecha del pago',
+      helpText: 'planPayment.fechaPago'.tr,
     );
     if (picked != null) setState(() => _paidAt = picked);
   }
 
   String? _missing() {
-    if (_plan == null) return 'Elige un plan.';
-    if (_method == null) return 'Elige el medio de pago.';
+    if (_plan == null) return 'planPayment.eligePlan'.tr;
+    if (_method == null) return 'planPayment.eligeMedioPago'.tr;
     final amount = parseAmount(_amount.text, _currency);
-    if (amount == null || amount <= 0) return 'Escribe el valor que pagaste.';
-    if (_receipt == null) return 'Sube el comprobante del pago.';
+    if (amount == null || amount <= 0) return 'planPayment.escribeValorPagaste'.tr;
+    if (_receipt == null) return 'planPayment.subeComprobantePago'.tr;
     return null;
   }
 
@@ -228,9 +229,9 @@ class _PlanPaymentScreenState extends State<PlanPaymentScreen> {
       }
     });
     if (r.ok) {
-      _snack('Enviamos tu pago para validarlo. Te avisaremos por la app y por correo.');
+      _snack('planPayment.enviamosTuPagoPara'.tr);
     } else {
-      _snack(r.error ?? 'No se pudo enviar el pago.', error: true);
+      _snack(r.error ?? 'planPayment.noPudoEnviarPago'.tr, error: true);
     }
   }
 
@@ -238,11 +239,11 @@ class _PlanPaymentScreenState extends State<PlanPaymentScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('¿Cancelar el envío?'),
-        content: const Text('El equipo ya no revisará este pago. Si ya pagaste, podrás enviarlo de nuevo.'),
+        title: Text('planPayment.cancelarEnvio'.tr),
+        content: Text('planPayment.equipoYaNoRevisara'.tr),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('No')),
-          TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Sí, cancelar')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('comp.no'.tr)),
+          TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text('comp.siCancelar'.tr)),
         ],
       ),
     );
@@ -254,7 +255,7 @@ class _PlanPaymentScreenState extends State<PlanPaymentScreen> {
       _cancelling = false;
       if (r.data != null) _apply(r.data!);
     });
-    if (!r.ok) _snack(r.error ?? 'No se pudo cancelar.', error: true);
+    if (!r.ok) _snack(r.error ?? 'planPayment.noPudoCancelar'.tr, error: true);
   }
 
   // ── UI ────────────────────────────────────────────────────────────
@@ -267,7 +268,7 @@ class _PlanPaymentScreenState extends State<PlanPaymentScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.surface,
         elevation: AppElevation.none,
-        title: const Text('Mejorar plan', style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.titleSm)),
+        title: Text('planPayment.mejorarPlan'.tr, style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.titleSm)),
         centerTitle: true,
       ),
       body: d == null
@@ -279,7 +280,7 @@ class _PlanPaymentScreenState extends State<PlanPaymentScreen> {
                       child: Column(mainAxisSize: MainAxisSize.min, children: [
                         Text(_error!, textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
                         const SizedBox(height: AppSpace.s8),
-                        AppButton.secondary(onPressed: _load, child: const Text('Reintentar')),
+                        AppButton.secondary(onPressed: _load, child: Text('ic.reintentar'.tr)),
                       ]),
                     ),
             )
@@ -301,12 +302,12 @@ class _PlanPaymentScreenState extends State<PlanPaymentScreen> {
                     _periodSelector(),
                     const SizedBox(height: AppSpace.s12),
                     for (final p in d.plans) _planTile(p),
-                    _step('2 · Medio de pago'),
+                    _step('planPayment.n2MedioPago'.tr),
                     _methodChips(d),
                     const SizedBox(height: AppSpace.s12),
                     if (_method != null) _methodDetails(_method!),
                   ];
-                  right = [_step('3 · Datos del pago'), ..._paymentForm()];
+                  right = [_step('planPayment.n3DatosPago'.tr), ..._paymentForm()];
                 }
                 return ListView(
                   padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s12, AppSpace.s16, AppSpace.s32),
@@ -334,10 +335,11 @@ class _PlanPaymentScreenState extends State<PlanPaymentScreen> {
         padding: const EdgeInsets.only(bottom: AppSpace.s4),
         child: Text(
           d.currentPlanName == null
-              ? 'Paga por transferencia o billetera y activamos tu plan apenas validemos el pago.'
-              : 'Tu plan actual es ${d.currentPlanName}'
-                  '${d.currentPlanEndDate == null ? '' : ' (hasta el ${_date(d.currentPlanEndDate!)})'}. '
-                  'Si renuevas el mismo plan, el tiempo se suma desde su vencimiento.',
+              ? 'planPayment.pagaPorTransferenciaBilletera'.tr
+              : (d.currentPlanEndDate == null ? 'pp.planActual' : 'pp.planActualHasta').trParams({
+                  'a': '${d.currentPlanName}',
+                  'b': d.currentPlanEndDate == null ? '' : _date(d.currentPlanEndDate!),
+                }),
           style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary, height: 1.4),
         ),
       );
@@ -351,8 +353,8 @@ class _PlanPaymentScreenState extends State<PlanPaymentScreen> {
         ),
         child: Text(
           d.plans.isEmpty
-              ? 'Por ahora no hay planes para comprar desde la app.'
-              : 'Los pagos desde la app aún no están disponibles. Escríbenos desde Ayuda y soporte para mejorar tu plan.',
+              ? 'planPayment.porAhoraNoHay'.tr
+              : 'planPayment.pagosDesdeAppAun'.tr,
           style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary, height: 1.4),
         ),
       );
@@ -406,7 +408,7 @@ class _PlanPaymentScreenState extends State<PlanPaymentScreen> {
       decoration: BoxDecoration(color: AppColors.surfaceVariant, borderRadius: BorderRadius.circular(AppRadius.md)),
       child: Row(children: [
         seg('monthly', 'Mensual'),
-        seg('annual', free > 0 ? 'Anual · $free ${free == 1 ? 'mes gratis' : 'meses gratis'}' : 'Anual'),
+        seg('annual', free > 0 ? (free == 1 ? 'pp.anualMesGratis' : 'pp.anualMesesGratis').trParams({'a': '$free'}) : 'pp.anual'.tr),
       ]),
     );
   }
@@ -445,7 +447,7 @@ class _PlanPaymentScreenState extends State<PlanPaymentScreen> {
               const SizedBox(width: AppSpace.s8),
               Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
                 Text(price, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.body)),
-                Text(_period == 'annual' ? 'al año' : 'al mes',
+                Text(_period == 'annual' ? 'planPayment.ano'.tr : 'planPayment.mes'.tr,
                     style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
               ]),
             ]),
@@ -480,7 +482,7 @@ class _PlanPaymentScreenState extends State<PlanPaymentScreen> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
             Expanded(
-              child: Text('Paga a esta cuenta',
+              child: Text('planPayment.pagaEstaCuenta'.tr,
                   style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary, fontWeight: FontWeight.w600)),
             ),
             TextButton.icon(
@@ -489,7 +491,7 @@ class _PlanPaymentScreenState extends State<PlanPaymentScreen> {
                 _snack('Datos copiados.');
               },
               icon: const Icon(Icons.copy_rounded, size: 16),
-              label: const Text('Copiar'),
+              label: Text('planPayment.copiar'.tr),
             ),
           ]),
           SelectableText(m.details, style: const TextStyle(fontSize: AppType.body, height: 1.5, fontWeight: FontWeight.w600)),
@@ -498,14 +500,14 @@ class _PlanPaymentScreenState extends State<PlanPaymentScreen> {
             AppButton.secondary(
               onPressed: () => launchUrl(Uri.parse(m.link!), mode: LaunchMode.externalApplication),
               icon: const Icon(Icons.open_in_new_rounded),
-              child: Text('Pagar con ${m.name}'),
+              child: Text('planPayment.pagarCon'.trParams({'a': '${m.name}'})),
             ),
           ],
           if (_plan != null) ...[
             const SizedBox(height: AppSpace.s8),
             Text(
-              'Valor del plan: ${formatMoney(_plan!.priceFor(_period), _data?.priceCurrency ?? 'USD')}'
-              '${m.currency == 'COP' ? '. Si pagas en pesos, usa la tasa del día.' : '.'}',
+              (m.currency == 'COP' ? 'pp.valorPlanCop' : 'pp.valorPlan')
+                  .trParams({'a': formatMoney(_plan!.priceFor(_period), _data?.priceCurrency ?? 'USD')}),
               style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
             ),
           ],
@@ -528,7 +530,7 @@ class _PlanPaymentScreenState extends State<PlanPaymentScreen> {
               controller: _amount,
               onChanged: (_) => _amountPrefilled = false,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              decoration: _input('Valor pagado', hint: _currency == 'COP' ? 'Ej.: 40000' : 'Ej.: 9.99'),
+              decoration: _input('Valor pagado', hint: _currency == 'COP' ? 'planPayment.ej40000'.tr : 'planPayment.ej999'.tr),
             ),
           ),
           const SizedBox(width: AppSpace.s8),
@@ -554,7 +556,7 @@ class _PlanPaymentScreenState extends State<PlanPaymentScreen> {
           onTap: _pickDate,
           borderRadius: BorderRadius.circular(AppRadius.md),
           child: InputDecorator(
-            decoration: _input('Fecha del pago', suffix: const Icon(Icons.calendar_today_outlined, size: 18)),
+            decoration: _input('planPayment.fechaPago'.tr, suffix: const Icon(Icons.calendar_today_outlined, size: 18)),
             child: Text(_date(_paidAt)),
           ),
         ),
@@ -562,7 +564,7 @@ class _PlanPaymentScreenState extends State<PlanPaymentScreen> {
         TextField(
           controller: _reference,
           maxLength: 80,
-          decoration: _input('Referencia o número de comprobante', hint: 'Opcional, pero ayuda a validarlo más rápido'),
+          decoration: _input('planPayment.referenciaNumeroComprobante'.tr, hint: 'planPayment.opcionalPeroAyudaValidarlo'.tr),
         ),
         _receiptPicker(),
         const SizedBox(height: AppSpace.s12),
@@ -570,18 +572,18 @@ class _PlanPaymentScreenState extends State<PlanPaymentScreen> {
           controller: _note,
           maxLength: 500,
           maxLines: 2,
-          decoration: _input('Nota para el equipo (opcional)', hint: 'Ej.: pagué desde la cuenta de mi papá'),
+          decoration: _input('planPayment.notaParaEquipoOpcional'.tr, hint: 'planPayment.ejPagueDesdeCuenta'.tr),
         ),
         const SizedBox(height: AppSpace.s8),
         AppButton.primary(
           onPressed: _sending ? null : _submit,
           loading: _sending,
           expand: true,
-          child: const Text('Enviar para validar'),
+          child: Text('planPayment.enviarParaValidar'.tr),
         ),
         const SizedBox(height: AppSpace.s8),
         Text(
-          'Lo validamos en máximo un día hábil y te avisamos por la app y por correo.',
+          'planPayment.loValidamosMaximoDia'.tr,
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
         ),
@@ -604,9 +606,9 @@ class _PlanPaymentScreenState extends State<PlanPaymentScreen> {
             ? Column(children: [
                 Icon(Icons.receipt_long_outlined, color: AppColors.primary),
                 const SizedBox(height: AppSpace.s4),
-                Text('Subir comprobante',
+                Text('planPayment.subirComprobante'.tr,
                     style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700, fontSize: AppType.bodySm)),
-                Text('Captura de pantalla o foto, máx. 5 MB',
+                Text('planPayment.capturaPantallaFotoMax'.tr,
                     style: TextStyle(color: AppColors.textSecondary, fontSize: AppType.label)),
               ])
             : Row(children: [
@@ -616,10 +618,10 @@ class _PlanPaymentScreenState extends State<PlanPaymentScreen> {
                 ),
                 const SizedBox(width: AppSpace.s12),
                 Expanded(
-                  child: Text('Comprobante listo · ${(r.length / 1024).round()} KB',
+                  child: Text('planPayment.comprobanteListoKb'.trParams({'a': '${(r.length / 1024).round()}'}),
                       style: const TextStyle(fontWeight: FontWeight.w600, fontSize: AppType.bodySm)),
                 ),
-                Text('Cambiar', style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700, fontSize: AppType.label)),
+                Text('comun.cambiar'.tr, style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700, fontSize: AppType.label)),
               ]),
       ),
     );
@@ -640,13 +642,15 @@ class PlanPaymentStatus extends StatelessWidget {
       return _box(
         color: AppColors.warningContainer,
         icon: Icon(Icons.hourglass_top_rounded, color: AppColors.warning),
-        title: 'Pago en revisión',
-        text: '${p.planName} ${p.periodLabel} · ${p.amountLabel} por ${p.methodName}'
-            '${p.submittedAt == null ? '' : ' · enviado el ${_date(p.submittedAt!)}'}. '
-            'Lo validamos en máximo un día hábil y te avisamos.',
+        title: 'planPayment.pagoRevision'.tr,
+        text: (p.submittedAt == null ? 'pp.enRevision' : 'pp.enRevisionEnviado').trParams({
+          'a': '${p.planName} ${p.periodLabel} · ${p.amountLabel}',
+          'b': p.methodName,
+          'c': p.submittedAt == null ? '' : _date(p.submittedAt!),
+        }),
         action: onCancel == null
             ? null
-            : TextButton(onPressed: () => onCancel!(p), child: const Text('Cancelar envío')),
+            : TextButton(onPressed: () => onCancel!(p), child: Text('planPayment.cancelarEnvio2'.tr)),
       );
     }
     final last = data.last;
@@ -655,10 +659,11 @@ class PlanPaymentStatus extends StatelessWidget {
       return _box(
         color: AppColors.errorContainer,
         icon: Icon(Icons.error_outline_rounded, color: AppColors.error),
-        title: 'No pudimos validar tu pago',
-        text: '${last.planName} ${last.periodLabel} · ${last.amountLabel}.'
-            '${(last.rejectReason ?? '').isEmpty ? '' : ' Motivo: ${last.rejectReason}.'} '
-            'Revisa los datos y envíalo de nuevo.',
+        title: 'planPayment.noPudimosValidarTu'.tr,
+        text: ((last.rejectReason ?? '').isEmpty ? 'pp.rechazado' : 'pp.rechazadoMotivo').trParams({
+          'a': '${last.planName} ${last.periodLabel} · ${last.amountLabel}',
+          'b': last.rejectReason ?? '',
+        }),
       );
     }
     final reviewed = last.reviewedAt;
@@ -666,9 +671,11 @@ class PlanPaymentStatus extends StatelessWidget {
       return _box(
         color: AppColors.successContainer,
         icon: Icon(Icons.check_circle_outline_rounded, color: AppColors.success),
-        title: 'Pago validado',
-        text: 'Tu plan ${last.planName} está activo'
-            '${last.activatedUntil == null ? '' : ' hasta el ${_date(last.activatedUntil!)}'}.',
+        title: 'planPayment.pagoValidado'.tr,
+        text: (last.activatedUntil == null ? 'pp.activo' : 'pp.activoHasta').trParams({
+          'a': last.planName,
+          'b': last.activatedUntil == null ? '' : _date(last.activatedUntil!),
+        }),
       );
     }
     return const SizedBox.shrink();
@@ -747,7 +754,7 @@ class _PlanPaymentProfileCardState extends State<PlanPaymentProfileCard> {
             onPressed: _open,
             expand: true,
             icon: const Icon(Icons.workspace_premium_outlined),
-            child: Text(hasPlan ? 'Renovar o cambiar plan' : 'Mejorar plan'),
+            child: Text(hasPlan ? 'planPayment.renovarCambiarPlan'.tr : 'planPayment.mejorarPlan'.tr),
           ),
       ]),
     );

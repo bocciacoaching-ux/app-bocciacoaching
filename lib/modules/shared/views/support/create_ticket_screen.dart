@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/services/support_ticket_service.dart';
@@ -70,7 +71,7 @@ class _CreateTicketScreenState extends State<CreateTicketScreen> {
       return;
     }
     ScaffoldMessenger.of(context).showSnackBar(
-      AppNotice.snackBar(result.message ?? 'Ticket ${result.data!.ticketNumber} creado', type: NoticeType.success),
+      AppNotice.snackBar(result.message ?? 'createTicket.ticketCreado'.trParams({'a': '${result.data!.ticketNumber}'}), type: NoticeType.success),
     );
     Navigator.of(context).pop(result.data);
   }
@@ -85,13 +86,13 @@ class _CreateTicketScreenState extends State<CreateTicketScreen> {
         elevation: AppElevation.none,
         scrolledUnderElevation: 1,
         leading: IconButton(
-          tooltip: widget.modal ? 'Cerrar' : 'Volver',
+          tooltip: widget.modal ? 'comun.cerrar'.tr : 'bn.volver'.tr,
           icon: Icon(widget.modal ? Icons.close_rounded : Icons.arrow_back_ios_new_rounded, size: widget.modal ? 22 : 18),
           color: AppColors.textSecondary,
           onPressed: _sending ? null : () => Navigator.of(context).pop(),
         ),
         title: Text(
-          'Reportar una falla',
+          'helpSupport.reportarFalla'.tr,
           style: TextStyle(
             color: AppColors.textPrimary,
             fontWeight: FontWeight.bold,
@@ -118,8 +119,7 @@ class _CreateTicketScreenState extends State<CreateTicketScreen> {
                   SizedBox(width: AppSpace.s12),
                   Expanded(
                     child: Text(
-                      'Cuéntanos qué pasó y, si puedes, adjunta capturas de pantalla. '
-                      'Te avisaremos por correo y podrás seguir el caso desde "Mis tickets".',
+                      'createTicket.cuentanosPasoSiPuedes'.tr,
                       style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textPrimary, height: 1.4),
                     ),
                   ),
@@ -127,7 +127,7 @@ class _CreateTicketScreenState extends State<CreateTicketScreen> {
               ),
             ),
             const SizedBox(height: AppSpace.s20),
-            _label('Tipo de solicitud'),
+            _label('createTicket.tipoSolicitud'.tr),
             const SizedBox(height: AppSpace.s8),
             Wrap(
               spacing: AppSpace.s8,
@@ -155,23 +155,23 @@ class _CreateTicketScreenState extends State<CreateTicketScreen> {
               }).toList(),
             ),
             const SizedBox(height: AppSpace.s20),
-            _label('Asunto'),
+            _label('createTicket.asunto'.tr),
             const SizedBox(height: AppSpace.s8),
             TextFormField(
               controller: _subjectCtrl,
               enabled: !_sending,
               maxLength: 200,
               textInputAction: TextInputAction.next,
-              decoration: _decoration('Ej.: La prueba de fuerza no guarda los lanzamientos'),
+              decoration: _decoration('createTicket.ejPruebaFuerzaNo'.tr),
               validator: (v) {
                 final t = v?.trim() ?? '';
-                if (t.isEmpty) return 'Escribe un asunto';
-                if (t.length < 5) return 'El asunto debe tener al menos 5 caracteres';
+                if (t.isEmpty) return 'createTicket.escribeAsunto'.tr;
+                if (t.length < 5) return 'createTicket.asuntoDebeTenerMenos'.tr;
                 return null;
               },
             ),
             const SizedBox(height: AppSpace.s8),
-            _label('Descripción'),
+            _label('pf.descripcion'.tr),
             const SizedBox(height: AppSpace.s8),
             TextFormField(
               controller: _descriptionCtrl,
@@ -180,17 +180,16 @@ class _CreateTicketScreenState extends State<CreateTicketScreen> {
               maxLines: 10,
               maxLength: 4000,
               decoration: _decoration(
-                  '¿Qué estabas haciendo?, ¿qué esperabas que pasara y qué pasó? '
-                  'Incluye el atleta, la prueba o la pantalla si aplica.'),
+                  'createTicket.estabasHaciendoEsperabasPasara'.tr),
               validator: (v) {
                 final t = v?.trim() ?? '';
-                if (t.isEmpty) return 'Describe la falla o tu solicitud';
-                if (t.length < 10) return 'La descripción debe tener al menos 10 caracteres';
+                if (t.isEmpty) return 'createTicket.describeFallaTuSolicitud'.tr;
+                if (t.length < 10) return 'createTicket.descripcionDebeTenerMenos'.tr;
                 return null;
               },
             ),
             const SizedBox(height: AppSpace.s8),
-            _label('Prioridad'),
+            _label('createTicket.prioridad'.tr),
             const SizedBox(height: AppSpace.s8),
             SegmentedButton<String>(
               segments: TicketLabels.priorities.entries
@@ -204,7 +203,7 @@ class _CreateTicketScreenState extends State<CreateTicketScreen> {
             const SizedBox(height: AppSpace.s20),
             Row(
               children: [
-                Expanded(child: _label('Imágenes (opcional)')),
+                Expanded(child: _label('createTicket.imagenesOpcional'.tr)),
                 Text(
                   '${_images.length}/${SupportTicketService.maxImagesPerSend}',
                   style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
@@ -215,7 +214,7 @@ class _CreateTicketScreenState extends State<CreateTicketScreen> {
             AppButton.secondary(onPressed: _sending ||
                       _images.length >= SupportTicketService.maxImagesPerSend
                   ? null
-                  : _addImages, icon: const Icon(Icons.add_photo_alternate_outlined), child: const Text('Adjuntar capturas o fotos')),
+                  : _addImages, icon: const Icon(Icons.add_photo_alternate_outlined), child: Text('createTicket.adjuntarCapturasFotos'.tr)),
             PendingImagesStrip(
               images: _images,
               size: 84,
@@ -223,7 +222,7 @@ class _CreateTicketScreenState extends State<CreateTicketScreen> {
             ),
             const SizedBox(height: AppSpace.s4),
             Text(
-              'PNG, JPG o WebP · máx. 3 MB por imagen',
+              'createTicket.pngJpgWebpMax'.tr,
               style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary),
             ),
             if (_error != null) ...[
@@ -254,7 +253,7 @@ class _CreateTicketScreenState extends State<CreateTicketScreen> {
                       child: CircularProgressIndicator(
                           strokeWidth: 2, color: AppColors.white),
                     )
-                  : const Icon(Icons.send_rounded), child: Text(_sending ? 'Enviando…' : 'Enviar ticket')),
+                  : const Icon(Icons.send_rounded), child: Text(_sending ? 'createTicket.enviando'.tr : 'createTicket.enviarTicket'.tr)),
           ],
         ),
       ),
