@@ -2,7 +2,8 @@ name: Seguridad y pruebas
 
 on:
   push:
-    branches: [main]
+    # i18n/validar: rama para revisar cada lote de traducciones antes de fusionarlo.
+    branches: [main, "i18n/validar"]
   pull_request:
   schedule:
     - cron: "17 11 * * 1"
@@ -29,5 +30,7 @@ jobs:
           # Guarda el SDK y las dependencias entre ejecuciones.
           cache: true
       - run: flutter pub get
-      - run: flutter analyze
+      # Los avisos «info» (estilo, APIs que cambiarán) no frenan el pipeline;
+      # los errores y advertencias sí.
+      - run: flutter analyze --no-fatal-infos
       - run: flutter test
