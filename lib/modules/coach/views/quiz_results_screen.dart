@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/services/theory_service.dart';
@@ -58,7 +59,7 @@ class _QuizResultsScreenState extends State<QuizResultsScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.surface,
         elevation: AppElevation.none,
-        title: Text('Resultados', style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: AppType.titleSm)),
+        title: Text('quizEditor.resultados'.tr, style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: AppType.titleSm)),
       ),
       body: ResponsiveUtils.constrainedContainer(
         maxWidth: 900,
@@ -74,13 +75,13 @@ class _QuizResultsScreenState extends State<QuizResultsScreen> {
                       children: [
                         MacroHeader(
                           title: widget.title,
-                          subtitle: 'Respuestas de tus atletas',
+                          subtitle: 'quizResults.respuestasTusAtletas'.tr,
                           icon: Icons.bar_chart_rounded,
                           chips: [
-                            MacroHeaderChip(icon: Icons.how_to_reg_outlined, label: '${_attempts.length} respuestas'),
-                            if (avg != null) MacroHeaderChip(icon: Icons.percent_rounded, label: 'Promedio ${avg.round()} %'),
-                            if (done.isNotEmpty) MacroHeaderChip(icon: Icons.emoji_events_outlined, label: '$passed aprobaron'),
-                            if (pending > 0) MacroHeaderChip(icon: Icons.hourglass_top_rounded, label: '$pending por calificar'),
+                            MacroHeaderChip(icon: Icons.how_to_reg_outlined, label: 'quizzes.respuestas'.trParams({'a': '${_attempts.length}'})),
+                            if (avg != null) MacroHeaderChip(icon: Icons.percent_rounded, label: 'quizResults.promedio'.trParams({'a': '${avg.round()}'})),
+                            if (done.isNotEmpty) MacroHeaderChip(icon: Icons.emoji_events_outlined, label: 'quizResults.aprobaron'.trParams({'a': '$passed'})),
+                            if (pending > 0) MacroHeaderChip(icon: Icons.hourglass_top_rounded, label: 'quizzes.porCalificar'.trParams({'a': '$pending'})),
                           ],
                         ),
                         const SizedBox(height: AppSpace.s12),
@@ -90,7 +91,7 @@ class _QuizResultsScreenState extends State<QuizResultsScreen> {
                             child: Column(children: [
                               Icon(Icons.inbox_outlined, size: 52, color: AppColors.iconMuted),
                               SizedBox(height: AppSpace.s8),
-                              Text('Aún nadie ha respondido este cuestionario.',
+                              Text('quizResults.aunNadieHaRespondido'.tr,
                                   style: TextStyle(color: AppColors.textSecondary)),
                             ]),
                           ),
@@ -121,17 +122,17 @@ class _QuizResultsScreenState extends State<QuizResultsScreen> {
         const SizedBox(width: AppSpace.s12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(a.athleteName ?? 'Atleta', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.body)),
+            Text(a.athleteName ?? 'bc.atleta'.tr, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.body)),
             const SizedBox(height: AppSpace.s2),
             Text(
-              '${formatPoints(a.score)} de ${formatPoints(a.maxScore)} pts'
-              '${d == null ? '' : ' · ${d.day}/${d.month} ${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}'}',
+              'qr.puntos'.trParams({'a': formatPoints(a.score), 'b': formatPoints(a.maxScore)}) +
+                  (d == null ? '' : ' · ${d.day}/${d.month} ${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}'),
               style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
             ),
           ]),
         ),
         MacroTag(
-          label: a.pendingReview ? 'Por calificar' : (a.passed ? 'Aprobó' : 'No aprobó'),
+          label: a.pendingReview ? 'quizResults.porCalificar'.tr : (a.passed ? 'quizResults.aprobo'.tr : 'quizResults.noAprobo'.tr),
           color: color,
           icon: a.pendingReview ? Icons.edit_note_rounded : (a.passed ? Icons.check_rounded : Icons.close_rounded),
         ),
@@ -198,7 +199,7 @@ class _AttemptReviewScreenState extends State<AttemptReviewScreen> {
       return;
     }
     setState(() => _attempt = r.data);
-    showMacroSnack(context, 'Calificación guardada. El atleta recibió una notificación.', success: true);
+    showMacroSnack(context, 'quizResults.calificacionGuardadaAtletaRecibi'.tr, success: true);
   }
 
   @override
@@ -210,7 +211,7 @@ class _AttemptReviewScreenState extends State<AttemptReviewScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.surface,
         elevation: AppElevation.none,
-        title: Text(a?.athleteName ?? 'Respuestas',
+        title: Text(a?.athleteName ?? 'quizResults.respuestas'.tr,
             style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: AppType.titleSm)),
       ),
       bottomNavigationBar: !hasOpen
@@ -222,7 +223,7 @@ class _AttemptReviewScreenState extends State<AttemptReviewScreen> {
                   height: 50,
                   child: AppButton.primary(onPressed: _saving ? null : _save, icon: _saving
                         ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                        : const Icon(Icons.save_outlined), child: const Text('Guardar calificación', style: TextStyle(fontWeight: FontWeight.w800))),
+                        : const Icon(Icons.save_outlined), child: Text('quizResults.guardarCalificacion'.tr, style: TextStyle(fontWeight: FontWeight.w800))),
                 ),
               ),
             ),
@@ -241,12 +242,12 @@ class _AttemptReviewScreenState extends State<AttemptReviewScreen> {
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                           Text(a.quizTitle, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.body)),
                           const SizedBox(height: AppSpace.s4),
-                          Text('${formatPoints(a.score)} de ${formatPoints(a.maxScore)} puntos · aprueba con ${a.passPercent} %',
+                          Text('quizResults.puntosApruebaCon'.trParams({'a': '${formatPoints(a.score)}', 'b': '${formatPoints(a.maxScore)}', 'c': '${a.passPercent}'}),
                               style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
                           if (a.pendingReview)
                             Padding(
                               padding: EdgeInsets.only(top: AppSpace.s6),
-                              child: Text('Califica las preguntas abiertas para cerrar la nota.',
+                              child: Text('quizResults.calificaPreguntasAbiertasPara'.tr,
                                   style: TextStyle(fontSize: AppType.label, color: AppColors.warning, fontWeight: FontWeight.w700)),
                             ),
                         ]),
@@ -257,7 +258,7 @@ class _AttemptReviewScreenState extends State<AttemptReviewScreen> {
                   for (final x in a.answers)
                     AnswerReviewCard(
                       answer: x,
-                      selectedLabel: 'Respondió',
+                      selectedLabel: 'quizResults.respondio'.tr,
                       footer: x.type == QuestionType.open ? _gradeBox(x) : null,
                     ),
                 ],
@@ -275,7 +276,7 @@ class _AttemptReviewScreenState extends State<AttemptReviewScreen> {
         Row(children: [
           Icon(Icons.grading_rounded, size: 18, color: AppColors.chart4),
           const SizedBox(width: AppSpace.s6),
-          Text('Calificación: ${formatPoints(value)} de ${formatPoints(x.maxPoints)}',
+          Text('quizResults.calificacion'.trParams({'a': '${formatPoints(value)}', 'b': '${formatPoints(x.maxPoints)}'}),
               style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.chart4Text)),
         ]),
         Slider(
@@ -291,7 +292,7 @@ class _AttemptReviewScreenState extends State<AttemptReviewScreen> {
           controller: _feedback[x.itemId],
           minLines: 1,
           maxLines: 3,
-          decoration: const InputDecoration(hintText: 'Comentario para el atleta (opcional)', isDense: true),
+          decoration: InputDecoration(hintText: 'quizResults.comentarioParaAtletaOpcional'.tr, isDense: true),
         ),
       ]),
     );

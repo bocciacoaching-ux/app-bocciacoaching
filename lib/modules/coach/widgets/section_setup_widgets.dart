@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
@@ -137,12 +138,12 @@ class SectionSetupEditor extends StatelessWidget {
     final v = value;
     final validBoxes = SectionSetup.boxesFor(v.modality);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      const _Label('Modalidad', Icons.groups_outlined),
+      _Label('comp.modalidad'.tr, Icons.groups_outlined),
       SegmentedButton<String>(
-        segments: const [
-          ButtonSegment(value: 'individual', label: Text('Individual')),
-          ButtonSegment(value: 'pares', label: Text('Pares')),
-          ButtonSegment(value: 'equipos', label: Text('Equipos')),
+        segments: [
+          ButtonSegment(value: 'individual', label: Text('comp.individual'.tr)),
+          ButtonSegment(value: 'pares', label: Text('sectionSetup.pares'.tr)),
+          ButtonSegment(value: 'equipos', label: Text('menu.equipos'.tr)),
         ],
         emptySelectionAllowed: true,
         showSelectedIcon: false,
@@ -151,7 +152,7 @@ class SectionSetupEditor extends StatelessWidget {
             onChanged(s.isEmpty ? v.copyWith(clearModality: true, clearBox: true) : withModalityRule(v, s.first)),
       ),
       const SizedBox(height: AppSpace.s16),
-      const _Label('Color de las bolas', Icons.circle_outlined),
+      _Label('sectionSetup.colorBolas'.tr, Icons.circle_outlined),
       Wrap(spacing: AppSpace.s8, children: [
         for (final c in SectionSetup.colors)
           ChoiceChip(
@@ -162,8 +163,8 @@ class SectionSetupEditor extends StatelessWidget {
           ),
         ActionChip(
           avatar: Icon(Icons.casino_outlined, size: 18, color: AppColors.primary),
-          label: const Text('Sortear'),
-          tooltip: 'Color al azar y blanca en la distancia donde el atleta rinde menos',
+          label: Text('sectionSetup.sortear'.tr),
+          tooltip: 'sectionSetup.colorAzarBlancaDistancia'.tr,
           onPressed: () {
             final c = drawBallColor();
             final colored = withBallColor(v, c);
@@ -173,12 +174,12 @@ class SectionSetupEditor extends StatelessWidget {
             onChanged(jack.setup);
             final where = SectionSetup.metersLabel(jack.setup.diagonalMeters ?? jack.meters);
             final why = jack.fromEvaluations
-                ? 'rinde ${jack.point!.percent.round()} % a esa distancia en sus evaluaciones'
+                ? 'sectionSetup.rindeEsaDistanciaSus'.trParams({'a': '${jack.point!.percent.round()}'})
                 : profile == null
-                    ? 'distancia al azar'
-                    : 'sin evaluaciones de fuerza o dirección: distancia al azar';
+                    ? 'sectionSetup.distanciaAzar'.tr
+                    : 'sectionSetup.sinEvaluacionesFuerzaDireccion'.tr;
             ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(
-              content: Text('Sorteo: ${SectionSetup.colorLabel(c).toLowerCase()} · blanca a $where ($why)'),
+              content: Text('sectionSetup.sorteoBlanca'.trParams({'a': '${SectionSetup.colorLabel(c).toLowerCase()}', 'b': '$where', 'c': '$why'})),
               duration: const Duration(seconds: 3),
             ));
           },
@@ -187,19 +188,19 @@ class SectionSetupEditor extends StatelessWidget {
       if (profile != null && profile!.hasData) ...[
         const SizedBox(height: AppSpace.s6),
         Text(
-          'Distancias más débiles: ${profile!.weakest.map((m) => '${SectionSetup.metersLabel(m)} (${profile!.at(m)?.percent.round() ?? '—'} %)').join(' · ')}',
+          'sw.debiles'.trParams({'a': profile!.weakest.map((m) => '${SectionSetup.metersLabel(m)} (${profile!.at(m)?.percent.round() ?? '—'} %)').join(' · ')}),
           style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.caption, color: AppColors.textSecondary),
         ),
       ],
       const SizedBox(height: AppSpace.s16),
       _Label(
-        'Posición en la cancha (cajón)',
+        'sectionSetup.posicionCanchaCajon'.tr,
         Icons.grid_view_rounded,
         hint: switch (v.modality) {
-          'pares' => 'Pares: cajones 2 a 5',
-          'equipos' => 'Equipos: cajones 1 a 6',
-          'individual' => 'Individual: roja en el 3, azul en el 4',
-          _ => 'Elige la modalidad primero',
+          'pares' => 'sw.paresCajones'.tr,
+          'equipos' => 'sw.equiposCajones'.tr,
+          'individual' => 'sectionSetup.individualRoja3Azul'.tr,
+          _ => 'sectionSetup.eligeModalidadPrimero'.tr,
         },
       ),
       _BoxStrip(
@@ -209,10 +210,10 @@ class SectionSetupEditor extends StatelessWidget {
         onTap: (b) => onChanged(v.box == b ? withJackMeters(v.copyWith(clearBox: true)) : withBox(v, b)),
       ),
       const SizedBox(height: AppSpace.s16),
-      const _Label('Cajón y blanca', Icons.place_outlined, hint: 'Toca un cajón o la cancha · cuadros de 50 cm'),
+      _Label('sectionSetup.cajonBlanca'.tr, Icons.place_outlined, hint: 'sectionSetup.tocaCajonCanchaCuadros'.tr),
       CourtPicker(value: v, onChanged: onChanged),
       const SizedBox(height: AppSpace.s16),
-      const _Label('Distancia', Icons.straighten_rounded),
+      _Label('sa.distancia'.tr, Icons.straighten_rounded),
       Wrap(spacing: AppSpace.s8, children: [
         for (final d in SectionSetup.distances)
           ChoiceChip(
@@ -279,7 +280,7 @@ class CourtPicker extends StatelessWidget {
         ),
         const SizedBox(height: AppSpace.s8),
         Row(children: [
-          _CourtStat(label: 'salida', value: v.box == null ? '—' : 'Cajón ${v.box}', color: AppColors.textPrimary),
+          _CourtStat(label: 'salida', value: v.box == null ? '—' : 'sectionSetup.cajon'.trParams({'a': '${v.box}'}), color: AppColors.textPrimary),
           const SizedBox(width: AppSpace.s6),
           _CourtStat(
               label: 'lineal',
@@ -287,20 +288,20 @@ class CourtPicker extends StatelessWidget {
               color: AppColors.primary),
           const SizedBox(width: AppSpace.s6),
           _CourtStat(
-              label: 'diagonal (real)',
+              label: 'sectionSetup.diagonalReal'.tr,
               value: v.hasJack ? SectionSetup.metersLabel(v.diagonalMeters!) : '—',
               color: _diagonalColor),
         ]),
         const SizedBox(height: AppSpace.s4),
         Row(children: [
           Expanded(
-            child: Text('La diagonal es el recorrido real del cajón a la blanca: define la fuerza.',
+            child: Text('sectionSetup.diagonalEsRecorridoReal'.tr,
                 style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.caption, color: AppColors.textSecondary)),
           ),
           if (v.hasJack)
             TextButton(
               onPressed: () => onChanged(v.copyWith(clearJack: true, clearMeters: true)),
-              child: const Text('Quitar blanca'),
+              child: Text('sectionSetup.quitarBlanca'.tr),
             ),
         ]),
       ]);
@@ -425,17 +426,17 @@ class MetersField extends StatelessWidget {
     final r = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Distancia en metros'),
+        title: Text('sectionSetup.distanciaMetros'.tr),
         content: TextField(
           controller: ctrl,
           autofocus: true,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          decoration: const InputDecoration(suffixText: 'm', hintText: 'Ej.: 4,5', border: OutlineInputBorder()),
+          decoration: InputDecoration(suffixText: 'm', hintText: 'sectionSetup.ej45'.tr, border: OutlineInputBorder()),
           onSubmitted: (v) => Navigator.pop(ctx, v),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
-          AppButton.primary(onPressed: () => Navigator.pop(ctx, ctrl.text), child: const Text('Aceptar')),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text('comun.cancelar'.tr)),
+          AppButton.primary(onPressed: () => Navigator.pop(ctx, ctrl.text), child: Text('myOrganizations.aceptar'.tr)),
         ],
       ),
     );
@@ -459,12 +460,12 @@ class MetersField extends StatelessWidget {
             padding: EdgeInsets.zero,
             iconSize: 18,
             onPressed: onTap,
-            tooltip: i == Icons.add_rounded ? 'Sumar' : 'Restar',
+            tooltip: i == Icons.add_rounded ? 'teamTrainingSettings.sumar'.tr : 'teamTrainingSettings.restar'.tr,
             icon: Icon(i, color: onTap == null ? AppColors.border : AppColors.primary),
           ),
         );
     return Row(children: [
-      Text('Metros', style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.bodySm, color: AppColors.textSecondary)),
+      Text('sectionSetup.metros'.tr, style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.bodySm, color: AppColors.textSecondary)),
       const SizedBox(width: AppSpace.s8),
       btn(Icons.remove_rounded, v == null || v <= min ? null : () => onChanged(((v - 0.5).clamp(min, max) * 10).round() / 10)),
       InkWell(
@@ -478,7 +479,7 @@ class MetersField extends StatelessWidget {
             color: v == null ? AppColors.background : AppColors.primary10,
             borderRadius: BorderRadius.circular(AppRadius.sm),
           ),
-          child: Text(v == null ? 'Sin definir' : SectionSetup.metersLabel(v),
+          child: Text(v == null ? 'editProfile.sinDefinir'.tr : SectionSetup.metersLabel(v),
               style: TextStyle(fontFamily: AppType.fontFamily, 
                 fontWeight: FontWeight.w800,
                 fontSize: AppType.bodySm,
@@ -488,7 +489,7 @@ class MetersField extends StatelessWidget {
       ),
       btn(Icons.add_rounded, v != null && v >= max ? null : () => onChanged(v == null ? 3 : ((v + 0.5).clamp(min, max) * 10).round() / 10)),
       if (v != null)
-        TextButton(onPressed: () => onChanged(null), child: const Text('Quitar')),
+        TextButton(onPressed: () => onChanged(null), child: Text('eq.quitar'.tr)),
     ]);
   }
 }
@@ -503,9 +504,9 @@ class TargetModeSelector extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SegmentedButton<bool>(
         style: dense ? const ButtonStyle(visualDensity: VisualDensity.compact) : null,
-        segments: const [
-          ButtonSegment(value: false, icon: Icon(Icons.people_outline_rounded, size: 16), label: Text('Con oponente')),
-          ButtonSegment(value: true, icon: Icon(Icons.person_outline_rounded, size: 16), label: Text('Diagonal propia')),
+        segments: [
+          ButtonSegment(value: false, icon: Icon(Icons.people_outline_rounded, size: 16), label: Text('sectionSetup.conOponente'.tr)),
+          ButtonSegment(value: true, icon: Icon(Icons.person_outline_rounded, size: 16), label: Text('sectionSetup.diagonalPropia'.tr)),
         ],
         selected: {ownDiagonal},
         showSelectedIcon: false,
@@ -517,9 +518,9 @@ class TargetModeSelector extends StatelessWidget {
 /// Null si el ejercicio no tiene montaje de cancha ni distancia.
 String? targetLabel(SectionSetup setup) {
   final parts = [
-    if (setup.box != null) 'Cajón ${setup.box}',
+    if (setup.box != null) 'sectionSetup.cajon'.trParams({'a': '${setup.box}'}),
     if (setup.hasJack)
-      'blanca ${SectionSetup.metersLabel(setup.linearMeters!)} (diag. ${SectionSetup.metersLabel(setup.diagonalMeters!)})'
+      'sw.blancaDiag'.trParams({'a': SectionSetup.metersLabel(setup.linearMeters!), 'b': SectionSetup.metersLabel(setup.diagonalMeters!)})
     else if (setup.distanceText != null)
       setup.distanceText!,
   ];
@@ -621,8 +622,8 @@ class _HandSplitEditor extends StatelessWidget {
       Row(children: [
         Icon(Icons.back_hand_outlined, size: 16, color: AppColors.primary),
         const SizedBox(width: AppSpace.s6),
-        const Expanded(
-          child: Text('Volumen por mano', style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.bodySm, fontWeight: FontWeight.w700)),
+        Expanded(
+          child: Text('sectionSetup.volumenPorMano'.tr, style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.bodySm, fontWeight: FontWeight.w700)),
         ),
         Switch(
           value: r != null,
@@ -634,32 +635,32 @@ class _HandSplitEditor extends StatelessWidget {
           for (final p in const [50, 60, 70, 80, 100, 0])
             ChoiceChip(
               visualDensity: VisualDensity.compact,
-              label: Text(p == 100 ? 'Solo der.' : (p == 0 ? 'Solo izq.' : '$p-${100 - p}')),
+              label: Text(p == 100 ? 'sectionSetup.soloDer'.tr : (p == 0 ? 'sw.soloIzq'.tr : '$p-${100 - p}')),
               selected: r == p,
               onSelected: (_) => onChanged(value.copyWith(rightHandPercent: p)),
             ),
         ]),
         Row(children: [
-          Text('Izq', style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.label, color: AppColors.textSecondary)),
+          Text('sectionSetup.izq'.tr, style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.label, color: AppColors.textSecondary)),
           Expanded(
             child: Slider(
               value: r.toDouble(),
               min: 0,
               max: 100,
               divisions: 20,
-              label: 'Der $r % · Izq ${100 - r} %',
+              label: 'sectionSetup.derIzq'.trParams({'a': '$r', 'b': '${100 - r}'}),
               onChanged: (v) => onChanged(value.copyWith(rightHandPercent: v.round())),
             ),
           ),
-          Text('Der', style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.label, color: AppColors.textSecondary)),
+          Text('sectionSetup.der'.tr, style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.label, color: AppColors.textSecondary)),
         ]),
         Row(children: [
-          Expanded(child: _HandBox(label: 'Mano derecha', percent: r, throws: right, showThrows: throws > 0)),
+          Expanded(child: _HandBox(label: 'eh.manoDerecha'.tr, percent: r, throws: right, showThrows: throws > 0)),
           const SizedBox(width: AppSpace.s8),
-          Expanded(child: _HandBox(label: 'Mano izquierda', percent: 100 - r, throws: left, showThrows: throws > 0)),
+          Expanded(child: _HandBox(label: 'eh.manoIzquierda'.tr, percent: 100 - r, throws: left, showThrows: throws > 0)),
         ]),
       ] else
-        Text('Sin reparto: el atleta lanza con su mano habitual.',
+        Text('sectionSetup.sinRepartoAtletaLanza'.tr,
             style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.label, color: AppColors.textSecondary)),
     ]);
   }
@@ -678,7 +679,7 @@ class _HandBox extends StatelessWidget {
         decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(AppRadius.md)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(label, style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.caption, color: AppColors.textSecondary)),
-          Text(showThrows ? '$percent % · $throws lanz.' : '$percent %',
+          Text(showThrows ? 'sectionSetup.lanz'.trParams({'a': '$percent', 'b': '$throws'}) : '$percent %',
               style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.body, fontWeight: FontWeight.bold, color: AppColors.primary)),
         ]),
       );
@@ -709,7 +710,7 @@ Future<SectionSetup?> showSectionSetupSheet(
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Text(title, style: const TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.titleSm, fontWeight: FontWeight.bold)),
               if (throws > 0)
-                Text('$throws lanzamientos', style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.label, color: AppColors.textSecondary)),
+                Text('sectionSetup.lanzamientos'.trParams({'a': '$throws'}), style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.label, color: AppColors.textSecondary)),
               const SizedBox(height: AppSpace.s16),
               SectionSetupEditor(
                 value: current,
@@ -719,9 +720,9 @@ Future<SectionSetup?> showSectionSetupSheet(
               ),
               if (play != null && !play.isEmpty) ...[
                 const SizedBox(height: AppSpace.s16),
-                const _Label('Así ve el atleta la jugada con este montaje', Icons.play_circle_outline_rounded),
+                _Label('sectionSetup.asiVeAtletaJugada'.tr, Icons.play_circle_outline_rounded),
                 Text(
-                  'La jugada se acomoda al cajón, al color, a la blanca o la distancia y al lado de la cancha (propia o contraria).',
+                  'sectionSetup.jugadaAcomodaCajonColor'.tr,
                   style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.label, color: AppColors.textSecondary),
                 ),
                 const SizedBox(height: AppSpace.s8),
@@ -738,12 +739,12 @@ Future<SectionSetup?> showSectionSetupSheet(
               Row(children: [
                 TextButton(
                   onPressed: () => setSheet(() => current = SectionSetup.empty),
-                  child: const Text('Limpiar'),
+                  child: Text('bodyMap.limpiar'.tr),
                 ),
                 const Spacer(),
-                TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
+                TextButton(onPressed: () => Navigator.pop(ctx), child: Text('comun.cancelar'.tr)),
                 const SizedBox(width: AppSpace.s8),
-                AppButton.primary(onPressed: () => Navigator.pop(ctx, current), child: Text(applyLabel ?? 'Aplicar')),
+                AppButton.primary(onPressed: () => Navigator.pop(ctx, current), child: Text(applyLabel ?? 'sl.aplicar'.tr)),
               ]),
             ]),
           ),
@@ -791,19 +792,19 @@ class SectionSetupChips extends StatelessWidget {
     if (s.rightHandPercent != null) {
       final (r, l) = s.handSplit(throws);
       hands = throws > 0
-          ? 'Der ${s.rightHandPercent}% ($r) · Izq ${100 - s.rightHandPercent!}% ($l)'
-          : 'Der ${s.rightHandPercent}% · Izq ${100 - s.rightHandPercent!}%';
+          ? 'sw.manosN'.trParams({'a': '${s.rightHandPercent}', 'b': '$r', 'c': '${100 - s.rightHandPercent!}', 'd': '$l'})
+          : 'sw.manos'.trParams({'a': '${s.rightHandPercent}', 'b': '${100 - s.rightHandPercent!}'});
     }
 
     return Wrap(spacing: AppSpace.s4, runSpacing: AppSpace.s4, children: [
       if (s.modality != null) chip(icon(Icons.groups_outlined), SectionSetup.modalityLabel(s.modality)),
-      if (s.box != null) chip(icon(Icons.grid_view_rounded), 'Cajón ${s.box}'),
+      if (s.box != null) chip(icon(Icons.grid_view_rounded), 'sectionSetup.cajon'.trParams({'a': '${s.box}'})),
       if (s.ballColor != null)
         chip(CircleAvatar(radius: fs / 2, backgroundColor: ballColorOf(s.ballColor)), SectionSetup.colorLabel(s.ballColor)),
       if (s.distanceText != null) chip(icon(Icons.straighten_rounded), s.distanceText!),
       if (s.hasJack)
         chip(icon(Icons.place_outlined),
-            'Blanca ${SectionSetup.metersLabel(s.linearMeters!)} · diag. ${SectionSetup.metersLabel(s.diagonalMeters!)}'),
+            'sw.blancaCap'.trParams({'a': SectionSetup.metersLabel(s.linearMeters!), 'b': SectionSetup.metersLabel(s.diagonalMeters!)})),
       if (hands != null) chip(icon(Icons.back_hand_outlined), hands),
     ]);
   }
@@ -829,7 +830,7 @@ class EffectivenessBadge extends StatelessWidget {
     final color = effectivenessColor(p);
     final text = loading ? '…' : (p == null ? 'S/E' : '${p.round()} %');
     return Tooltip(
-      message: 'Efectividad actual del atleta',
+      message: 'sectionSetup.efectividadActualAtleta'.tr,
       child: InkWell(
         borderRadius: BorderRadius.circular(AppRadius.xl),
         onTap: onTap,
@@ -910,7 +911,7 @@ class _EffectivenessContent extends StatelessWidget {
       Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('EFECTIVIDAD ACTUAL',
+            Text('sectionSetup.efectividadActual'.tr,
                 style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.caption, fontWeight: FontWeight.w700, letterSpacing: 0.6, color: AppColors.textSecondary)),
             const SizedBox(height: AppSpace.s2),
             Text(title, style: const TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.titleSm, fontWeight: FontWeight.bold)),
@@ -918,7 +919,7 @@ class _EffectivenessContent extends StatelessWidget {
               Text(data!.athleteName, style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.label, color: AppColors.textSecondary)),
           ]),
         ),
-        IconButton(tooltip: 'Cerrar',
+        IconButton(tooltip: 'comun.cerrar'.tr,
           visualDensity: VisualDensity.compact,
           onPressed: () => Navigator.pop(context),
           icon: const Icon(Icons.close_rounded),
@@ -926,11 +927,10 @@ class _EffectivenessContent extends StatelessWidget {
       ]),
       const SizedBox(height: AppSpace.s16),
       if (data == null)
-        const _Empty('No se pudo consultar la efectividad del atleta. Revisa la conexión e inténtalo de nuevo.')
+        _Empty('sectionSetup.noPudoConsultarEfectividad'.tr)
       else if (it == null || !it.hasData) ...[
         _Empty(it?.note ??
-            'El atleta aún no tiene evaluaciones que midan este ejercicio. Programa una evaluación de '
-                '${_suggestedTest(componentKey, it?.code)} para conocer su efectividad.'),
+            'sectionSetup.atletaAunNoTiene'.trParams({'a': '${_suggestedTest(componentKey, it?.code)}'})),
         const SizedBox(height: AppSpace.s12),
         _Overview(data: data!),
       ] else ...[
@@ -956,12 +956,12 @@ class _EffectivenessContent extends StatelessWidget {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(
                 atDistance != null
-                    ? 'En distancia ${SectionSetup.distanceLabel(distance).toLowerCase()}'
-                    : 'Efectividad general',
+                    ? 'sectionSetup.distancia'.trParams({'a': '${SectionSetup.distanceLabel(distance).toLowerCase()}'})
+                    : 'sectionSetup.efectividadGeneral'.tr,
                 style: const TextStyle(fontFamily: AppType.fontFamily, fontWeight: FontWeight.w600),
               ),
               if (atDistance != null && it.percent != null)
-                Text('General: ${_pct(it.percent!)}',
+                Text('sectionSetup.general'.trParams({'a': '${_pct(it.percent!)}'}),
                     style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.label, color: AppColors.textSecondary)),
               if (it.change != null) ...[
                 const SizedBox(height: AppSpace.s4),
@@ -974,7 +974,7 @@ class _EffectivenessContent extends StatelessWidget {
         ]),
         if (it.hasDistances) ...[
           const SizedBox(height: AppSpace.s16),
-          const Text('Por distancia', style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.bodySm, fontWeight: FontWeight.w700)),
+          Text('ep.porDistancia'.tr, style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.bodySm, fontWeight: FontWeight.w700)),
           const SizedBox(height: AppSpace.s6),
           for (final d in SectionSetup.distances)
             if (it.atDistance(d) != null)
@@ -986,11 +986,11 @@ class _EffectivenessContent extends StatelessWidget {
         ],
         if (it.items.isNotEmpty) ...[
           const SizedBox(height: AppSpace.s16),
-          Text(it.componentKey == 'propulsion' ? 'Se calcula con' : 'Gestos evaluados',
+          Text(it.componentKey == 'propulsion' ? 'sectionSetup.calculaCon'.tr : 'sectionSetup.gestosEvaluados'.tr,
               style: const TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.bodySm, fontWeight: FontWeight.w700)),
           const SizedBox(height: AppSpace.s6),
           for (final g in it.items)
-            _Bar(label: g.throws > 0 ? '${g.name} (${g.throws} lanz.)' : g.name, percent: g.percent),
+            _Bar(label: g.throws > 0 ? 'sectionSetup.lanz2'.trParams({'a': '${g.name}', 'b': '${g.throws}'}) : g.name, percent: g.percent),
         ],
         const SizedBox(height: AppSpace.s12),
         Row(children: [
@@ -1011,23 +1011,23 @@ class _EffectivenessContent extends StatelessWidget {
       const SizedBox(height: AppSpace.s8),
       Align(
         alignment: Alignment.centerRight,
-        child: TextButton(onPressed: () => Navigator.pop(context), child: const Text('Entendido')),
+        child: TextButton(onPressed: () => Navigator.pop(context), child: Text('register.entendido'.tr)),
       ),
     ]);
   }
 
   static String _levelText(double p) {
-    if (p < 40) return 'Necesita trabajo: dale prioridad a este ejercicio.';
-    if (p < 70) return 'En desarrollo: mantén el volumen y ajusta la dificultad.';
-    return 'Dominado: puedes subir la exigencia o la distancia.';
+    if (p < 40) return 'sectionSetup.necesitaTrabajoDalePrioridad'.tr;
+    if (p < 70) return 'sectionSetup.desarrolloMantenVolumenAjusta'.tr;
+    return 'sectionSetup.dominadoPuedesSubirExigencia'.tr;
   }
 
   static String _suggestedTest(String? componentKey, String? code) {
     if (componentKey == 'propulsion') {
       return switch ((code ?? '').toUpperCase()) {
-        'FUE' => 'control de fuerza',
-        'DIR' => 'control de dirección',
-        _ => 'control de fuerza y de dirección',
+        'FUE' => 'sectionSetup.controlFuerza'.tr,
+        'DIR' => 'sectionSetup.controlDireccion'.tr,
+        _ => 'sectionSetup.controlFuerzaDireccion'.tr,
       };
     }
     return 'SAREMAS+';
@@ -1065,7 +1065,7 @@ class _Overview extends StatelessWidget {
     final areas = [data.strength, data.direction, data.saremas].whereType<EffectivenessArea>().toList();
     if (areas.isEmpty) return const SizedBox.shrink();
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      const Text('Últimas evaluaciones', style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.bodySm, fontWeight: FontWeight.w700)),
+      Text('sectionSetup.ultimasEvaluaciones'.tr, style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.bodySm, fontWeight: FontWeight.w700)),
       const SizedBox(height: AppSpace.s6),
       for (final a in areas) _Bar(label: a.name, percent: a.percent),
     ]);
@@ -1084,7 +1084,7 @@ class _ChangeChip extends StatelessWidget {
       Icon(change == 0 ? Icons.trending_flat_rounded : (up ? Icons.trending_up_rounded : Icons.trending_down_rounded),
           size: 16, color: c),
       const SizedBox(width: AppSpace.s4),
-      Text('${up ? '+' : ''}${change.toStringAsFixed(1)} pts vs. evaluación anterior',
+      Text('sw.vsAnterior'.trParams({'a': '${up ? '+' : ''}${change.toStringAsFixed(1)}'}),
           style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.label, color: c, fontWeight: FontWeight.w600)),
     ]);
   }
