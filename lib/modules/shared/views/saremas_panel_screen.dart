@@ -610,6 +610,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
           //    tablet; y estadísticas fijas a la derecha en computador.
           Expanded(
             child: EvaluationWorkspace(
+          step: provider.currentThrowNumber,
               banner: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
