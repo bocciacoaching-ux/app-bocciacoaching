@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/user_session.dart';
@@ -209,32 +210,26 @@ class OnboardingProvider extends ChangeNotifier {
     return [
       OnboardingStep(
         id: 'account',
-        title: 'Crea tu cuenta',
-        subtitle: 'Ya tienes tu perfil de coach activo',
+        title: 'ob.creaCuenta'.tr,
+        subtitle: 'ob.cuentaCoach'.tr,
         completed: true,
       ),
       OnboardingStep(
         id: 'team',
-        title: 'Crea tu equipo',
-        subtitle: hasTeam
-            ? 'Gestiona tu equipo desde el menú'
-            : 'Ponle nombre, bandera y categorías',
+        title: 'ob.creaEquipo'.tr,
+        subtitle: hasTeam ? 'ob.equipoListo'.tr : 'ob.equipoPendiente'.tr,
         completed: hasTeam,
       ),
       OnboardingStep(
         id: 'athletes',
-        title: 'Agrega atletas',
-        subtitle: hasAthletes
-            ? 'Gestiona tus atletas desde el menú'
-            : 'Registra a tus atletas para evaluarlos',
+        title: 'ob.agregaAtletas'.tr,
+        subtitle: hasAthletes ? 'ob.atletasListo'.tr : 'ob.atletasPendiente'.tr,
         completed: hasAthletes,
       ),
       OnboardingStep(
         id: 'evaluation',
-        title: 'Realiza tu primera evaluación',
-        subtitle: hasEvaluation
-            ? 'Ya registraste tu primera evaluación'
-            : 'Mide el rendimiento de tus atletas',
+        title: 'ob.primeraEval'.tr,
+        subtitle: hasEvaluation ? 'ob.evalLista'.tr : 'ob.evalPendiente'.tr,
         completed: hasEvaluation,
       ),
     ];
@@ -251,26 +246,22 @@ class OnboardingProvider extends ChangeNotifier {
             (session.country != null && session.country!.isNotEmpty);
     // Sin paso de evaluación: al atleta lo evalúa su entrenador.
     return [
-      const OnboardingStep(
+      OnboardingStep(
         id: 'account',
-        title: 'Crea tu cuenta',
-        subtitle: 'Ya tienes tu perfil de deportista activo',
+        title: 'ob.creaCuenta'.tr,
+        subtitle: 'ob.cuentaAtleta'.tr,
         completed: true,
       ),
       OnboardingStep(
         id: 'profile',
-        title: 'Completa tu perfil',
-        subtitle: profileReady
-            ? 'Tu información personal está lista'
-            : 'Añade tu foto y tu información personal',
+        title: 'ob.completaPerfil'.tr,
+        subtitle: profileReady ? 'ob.perfilListo'.tr : 'ob.perfilPendiente'.tr,
         completed: profileReady,
       ),
       OnboardingStep(
         id: 'team',
-        title: 'Únete a tu primer equipo',
-        subtitle: hasTeam
-            ? 'Ya formas parte de un equipo'
-            : 'Responde a la invitación de tu entrenador',
+        title: 'ob.uneteEquipo'.tr,
+        subtitle: hasTeam ? 'ob.uneteListo'.tr : 'ob.unetePendiente'.tr,
         completed: hasTeam,
       ),
     ];

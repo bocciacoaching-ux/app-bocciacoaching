@@ -784,11 +784,11 @@ class _DashboardScreenState extends State<DashboardScreen>
   Widget _buildQuickActionsBar() {
     final nav = Navigator.of(context);
     final actions = <(IconData, String, VoidCallback)>[
-      (Icons.add_rounded, 'Nueva evaluación', () => setState(() => _selectedIndex = 1)),
-      (Icons.play_arrow_rounded, 'Entrenamiento en vivo', () => nav.pushNamed(AppRoutes.liveTrainings)),
-      (Icons.fitness_center_outlined, 'Entrenamiento', () => nav.pushNamed(AppRoutes.microcycleOverview)),
-      (Icons.calendar_month_outlined, 'Planificación', () => nav.pushNamed(AppRoutes.macrocycles)),
-      (Icons.group_outlined, 'Atletas', () => nav.pushNamed(AppRoutes.athletes, arguments: {
+      (Icons.add_rounded, 'qa.nuevaEvaluacion'.tr, () => setState(() => _selectedIndex = 1)),
+      (Icons.play_arrow_rounded, 'qa.enVivo'.tr, () => nav.pushNamed(AppRoutes.liveTrainings)),
+      (Icons.fitness_center_outlined, 'menu.entrenamiento'.tr, () => nav.pushNamed(AppRoutes.microcycleOverview)),
+      (Icons.calendar_month_outlined, 'qa.planificacion'.tr, () => nav.pushNamed(AppRoutes.macrocycles)),
+      (Icons.group_outlined, 'menu.atletas'.tr, () => nav.pushNamed(AppRoutes.athletes, arguments: {
             'teamName': _selectedTeam,
             'teamFlag': _selectedFlag,
             'teamSubtitle': _selectedSubtitle,

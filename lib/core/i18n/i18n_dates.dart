@@ -52,3 +52,34 @@ String nombreEvaluacion(String prueba, DateTime d) {
   String two(int n) => n.toString().padLeft(2, '0');
   return '$prueba · ${fechaCorta(d)} ${two(d.hour)}:${two(d.minute)}';
 }
+
+/// Abreviatura del mes (1 = enero): "dic" / "Dec" / "dez".
+String mesCorto(int month) => _mes(month);
+
+const _diasCapEs = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+const _diasCapPt = ['Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado', 'Domingo'];
+
+/// "Martes 22 de dic" (es), "Tuesday, Dec 22" (en), "Terça-feira, 22 de dez" (pt).
+String diaYFecha(DateTime d) => switch (_lang()) {
+      'en' => '${_diasEn[d.weekday - 1]}, ${_mesesEn[d.month - 1]} ${d.day}',
+      'pt' => '${_diasCapPt[d.weekday - 1]}, ${d.day} de ${_mesesPt[d.month - 1]}',
+      _ => '${_diasCapEs[d.weekday - 1]} ${d.day} de ${_mesesEs[d.month - 1]}',
+    };
+
+/// "Martes 22 de diciembre" (es), "Tuesday, December 22" (en), "Terça-feira, 22 de dezembro" (pt).
+String diaYFechaLarga(DateTime d) => switch (_lang()) {
+      'en' => '${_diasEn[d.weekday - 1]}, ${_largosEn[d.month - 1]} ${d.day}',
+      'pt' => '${_diasCapPt[d.weekday - 1]}, ${d.day} de ${_largosPt[d.month - 1]}',
+      _ => '${_diasCapEs[d.weekday - 1]} ${d.day} de ${_largosEs[d.month - 1]}',
+    };
+
+const _tresEs = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+const _tresEn = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const _tresPt = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+
+/// "Lun" / "Mon" / "Seg" (1 = lunes).
+String diaTres(int weekday) => switch (_lang()) {
+      'en' => _tresEn[weekday - 1],
+      'pt' => _tresPt[weekday - 1],
+      _ => _tresEs[weekday - 1],
+    };

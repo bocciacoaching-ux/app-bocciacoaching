@@ -438,7 +438,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '${session.dayOfWeek ?? "Sesión"} · ${session.duration} min',
+                    '${session.dayOfWeek ?? 'qa.sesion'.tr} · ${session.duration} min',
                     style: TextStyle(
                       fontSize: AppType.bodySm,
                       fontWeight: FontWeight.w600,

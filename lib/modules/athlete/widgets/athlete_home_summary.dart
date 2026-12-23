@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../../core/i18n/i18n_dates.dart';
+import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/reports/athlete_home.dart';
@@ -153,26 +155,26 @@ class _AthleteHomeSummarySectionState extends State<AthleteHomeSummarySection> {
           final hasProgress = s != null && s.tests.any((t) => t.points.isNotEmpty);
           final Widget? week = s == null ? null : StatsCard(
               key: k?.week,
-              title: 'Mi semana',
-              subtitle: 'Sesiones de lunes a domingo',
+              title: 'ih.miSemana'.tr,
+              subtitle: 'ih.miSemanaSub'.tr,
               child: _Week(summary: s),
             );
           final Widget? progress = !hasProgress ? null : StatsCard(
               key: k?.progress,
-              title: 'Mi progreso',
-              subtitle: 'Resultado de cada prueba en el tiempo',
+              title: 'ih.miProgreso'.tr,
+              subtitle: 'ih.miProgresoSub'.tr,
               child: StatsDateLines(
                 height: 200,
                 series: [
                   for (final t in s.tests)
-                    if (t.points.isNotEmpty) StatsDateSeries(t.label, _testColor(t.key), t.points),
+                    if (t.points.isNotEmpty) StatsDateSeries(_testLabel(t), _testColor(t.key), t.points),
                 ],
               ),
             );
           final Widget? strengthCard = !hasStrength ? null : StatsCard(
-              title: 'Mi perfil de fuerza',
-              subtitle: '% de aciertos en cada distancia '
-                  '(${strength.evals.length} prueba${strength.evals.length == 1 ? '' : 's'})',
+              title: 'ih.miPerfilFuerza'.tr,
+              subtitle: (strength.evals.length == 1 ? 'ih.perfilFuerzaSub1' : 'ih.perfilFuerzaSubN')
+                  .trParams({'n': '${strength.evals.length}'}),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -185,7 +187,7 @@ class _AthleteHomeSummarySectionState extends State<AthleteHomeSummarySection> {
               ),
             );
           final Widget? achievements = _achievements != null && _achievements!.items.isNotEmpty
-              ? StatsCard(key: k?.achievements, title: 'Mis logros', child: _Achievements(_achievements!))
+              ? StatsCard(key: k?.achievements, title: 'menu.misLogros'.tr, child: _Achievements(_achievements!))
               : null;
           final Widget? tipCard = tip == null ? null : Container(
               padding: const EdgeInsets.all(AppSpace.s16),
@@ -200,7 +202,7 @@ class _AthleteHomeSummarySectionState extends State<AthleteHomeSummarySection> {
                   Row(children: [
                     Icon(Icons.lightbulb_outline_rounded, color: AppColors.warning, size: 18),
                     SizedBox(width: AppSpace.s6),
-                    Text('Consejo para ti', style: TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.body)),
+                    Text('ih.consejo'.tr, style: TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.body)),
                   ]),
                   const SizedBox(height: AppSpace.s8),
                   _Rich(tip),
@@ -234,6 +236,14 @@ class _AthleteHomeSummarySectionState extends State<AthleteHomeSummarySection> {
     return FeatureTourAutoStart(id: tour.id, ready: tour.ready && s != null, steps: tour.steps, scroll: tour.scroll, child: content);
   }
 
+  /// Nombre de la prueba en el idioma de la app (el servidor lo manda en español).
+  static String _testLabel(HomeTest t) => switch (t.key) {
+        'fuerza' => 'tablero.fuerza'.tr,
+        'direccion' => 'tablero.direccion'.tr,
+        'saremas' => 'SAREMAS+',
+        _ => t.label,
+      };
+
   static Color _testColor(String key) => switch (key) {
         'fuerza' => AppColors.primary,
         'direccion' => AppColors.chart2,
@@ -248,8 +258,8 @@ class _AthleteHomeSummarySectionState extends State<AthleteHomeSummarySection> {
         label,
         t?.last == null ? '–' : '${_n(t!.last!)} %',
         note: d == null
-            ? (t?.lastDate == null ? 'sin evaluaciones' : 'una sola evaluación')
-            : '${d >= 0 ? '▲' : '▼'} ${_n(d.abs())} vs anterior',
+            ? (t?.lastDate == null ? 'ih.sinEvaluaciones'.tr : 'ih.unaEvaluacion'.tr)
+            : 'ih.vsAnterior'.trParams({'cambio': '${d >= 0 ? '▲' : '▼'} ${_n(d.abs())}'}),
         tone: d == null ? 0 : (d > 0.05 ? 1 : (d < -0.05 ? -1 : 0)),
       );
     }
@@ -257,13 +267,13 @@ class _AthleteHomeSummarySectionState extends State<AthleteHomeSummarySection> {
     final c = s.monthCompliance;
     return [
       StatsKpi(
-        'Sesiones del mes',
-        s.monthDue == 0 ? '–' : '${s.monthDone} de ${s.monthDue}',
-        note: c == null ? 'sin sesiones vencidas' : '${_n(c, 0)} % de cumplimiento',
+        'tablero.sesionesDelMes'.tr,
+        s.monthDue == 0 ? '–' : 'ih.nDeM'.trParams({'n': '${s.monthDone}', 'm': '${s.monthDue}'}),
+        note: c == null ? 'ih.sinVencidas'.tr : 'ih.cumplimientoPct'.trParams({'pct': _n(c, 0)}),
         tone: c == null ? 0 : (c >= 80 ? 1 : (c < 60 ? -1 : 0)),
       ),
-      test('fuerza', 'Fuerza'),
-      test('direccion', 'Dirección'),
+      test('fuerza', 'tablero.fuerza'.tr),
+      test('direccion', 'tablero.direccion'.tr),
       test('saremas', 'SAREMAS+'),
     ];
   }
@@ -271,11 +281,13 @@ class _AthleteHomeSummarySectionState extends State<AthleteHomeSummarySection> {
   /// Frase del alcance efectivo de fuerza.
   String? _reachText(StrengthAnalytics a) {
     final r = a.reach;
-    if (r == null) return 'Acierta más de la mitad desde 1,5 m para empezar a marcar tu alcance.';
-    if (r.dropFrom == null) return '🎯 Aciertas al menos la mitad en todas las distancias. ¡Muy bien!';
-    return '🎯 Tu alcance efectivo es hasta **${StrengthAnalytics.meters(r.upTo)}**. Desde '
-        '${StrengthAnalytics.meters(r.dropFrom!)} aciertas el ${StrengthAnalytics.pct(r.dropAccuracy, decimals: 0)}: '
-        '**trabaja ${r.dropFrom! <= 7 ? 'las distancias medias y largas' : 'las distancias largas'}.**';
+    if (r == null) return 'ih.alcanceSin'.tr;
+    if (r.dropFrom == null) return 'ih.alcanceTodas'.tr;
+    return (r.dropFrom! <= 7 ? 'ih.alcanceMediasLargas' : 'ih.alcanceLargas').trParams({
+      'hasta': StrengthAnalytics.meters(r.upTo),
+      'desde': StrengthAnalytics.meters(r.dropFrom!),
+      'pct': StrengthAnalytics.pct(r.dropAccuracy, decimals: 0),
+    });
   }
 
   /// Consejo calculado con sus datos de fuerza (fatiga, desviación) o su bienestar.
@@ -286,21 +298,18 @@ class _AthleteHomeSummarySectionState extends State<AthleteHomeSummarySection> {
         return x != null && y != null && y < x;
       }).length;
       if (a.evals.length >= 2 && tired * 2 > a.evals.length) {
-        return 'Rindes menos en la **última parte de las pruebas**. Hidrátate y respira entre '
-            'lanzamientos para mantener el control hasta el final.';
+        return 'ih.tipFatiga'.tr;
       }
       final dev = a.deviation;
       final right = dev.entries.where((e) => e.key > 0).fold(0, (s, e) => s + e.value);
       final left = dev.entries.where((e) => e.key < 0).fold(0, (s, e) => s + e.value);
       if (right + left >= 5 && (right * 10 >= (right + left) * 7 || left * 10 >= (right + left) * 7)) {
-        return 'Cuando fallas, la bola se te va **${right >= left ? 'a la derecha' : 'a la izquierda'}**. '
-            'Revisa con tu entrenador la alineación del lanzamiento.';
+        return (right >= left ? 'ih.tipDerecha' : 'ih.tipIzquierda').tr;
       }
     }
     final w = _summary?.wellnessAverage;
     if (w != null && w < 3) {
-      return 'Tu bienestar de las últimas dos semanas está bajo (**${_n(w)} / 5**). Cuéntale a tu '
-          'entrenador cómo te sientes y cuida tu descanso.';
+      return 'ih.tipBienestar'.trParams({'valor': _n(w)});
     }
     return null;
   }
@@ -318,9 +327,6 @@ class _TodayCard extends StatelessWidget {
   final Widget? trailing;
   const _TodayCard({required this.summary, required this.onChanged, this.trailing});
 
-  static const _months = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto',
-      'septiembre', 'octubre', 'noviembre', 'diciembre'];
-  static const _days = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
 
   @override
   Widget build(BuildContext context) {
@@ -361,27 +367,27 @@ class _TodayCard extends StatelessWidget {
     return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Hoy · ${_days[now.weekday - 1]} ${now.day} de ${_months[now.month - 1]}',
+          Text('${'tablero.hoy'.tr} · ${diaYFechaLarga(now)}',
               style: const TextStyle(color: AppColors.onColorMuted, fontSize: AppType.bodySm)),
           const SizedBox(height: AppSpace.s6),
           if (session == null) ...[
-            const Text('Hoy no tienes sesión programada',
+            Text('ih.sinSesionHoy'.tr,
                 style: TextStyle(color: Colors.white, fontSize: AppType.titleSm, fontWeight: FontWeight.bold)),
             const SizedBox(height: AppSpace.s2),
-            const Text('Descansa y recupérate. 💤', style: TextStyle(color: AppColors.onColorMuted, fontSize: AppType.bodySm)),
+            Text('ih.descansa'.tr, style: TextStyle(color: AppColors.onColorMuted, fontSize: AppType.bodySm)),
           ] else ...[
             Text(
-              '${session.isDone ? '✓ Sesión completada' : 'Sesión de hoy'} · ${session.duration} min'
+              '${session.isDone ? 'ih.sesionCompletada'.tr : 'ih.sesionHoy'.tr} · ${session.duration} min'
               '${session.scheduledTime == null ? '' : ' · ${session.scheduledTime}'}',
               style: const TextStyle(color: Colors.white, fontSize: AppType.titleSm, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: AppSpace.s2),
             Text(
               [
-                'Microciclo ${session.microcycleNumber}',
+                'ih.microciclo'.trParams({'n': '${session.microcycleNumber}'}),
                 if ((session.microcycleType ?? '').isNotEmpty) session.microcycleType!,
-                if (session.parts > 0) '${session.parts} parte${session.parts == 1 ? '' : 's'}',
-                if (session.throws > 0) '${session.throws} lanzamientos',
+                if (session.parts > 0) (session.parts == 1 ? 'ih.parte1' : 'ih.partesN').trParams({'n': '${session.parts}'}),
+                if (session.throws > 0) 'ih.lanzamientosN'.trParams({'n': '${session.throws}'}),
               ].join(' · '),
               style: const TextStyle(color: AppColors.onColorMuted, fontSize: AppType.bodySm),
             ),
@@ -394,13 +400,13 @@ class _TodayCard extends StatelessWidget {
                   await onChanged();
                 },
                 icon: const Icon(Icons.play_arrow_rounded),
-                child: Text(session.isInProgress ? 'Continuar sesión' : 'Iniciar sesión'),
+                child: Text(session.isInProgress ? 'ih.continuarSesion'.tr : 'ih.iniciarSesion'.tr),
               ),
             ],
             if (sessions.length > 1)
               Padding(
                 padding: const EdgeInsets.only(top: AppSpace.s6),
-                child: Text('Tienes ${sessions.length} sesiones hoy.',
+                child: Text('ih.nSesionesHoy'.trParams({'n': '${sessions.length}'}),
                     style: const TextStyle(color: AppColors.onColorMuted, fontSize: AppType.label)),
               ),
           ],
@@ -412,22 +418,26 @@ class _TodayCard extends StatelessWidget {
                   arguments: const WellnessQuestionnaireArgs.self(),
                 );
                 await onChanged();
-              }, icon: const Icon(Icons.favorite_outline_rounded, size: 18), color: Colors.white, child: const Text('Responder bienestar de hoy')),
+              }, icon: const Icon(Icons.favorite_outline_rounded, size: 18), color: Colors.white, child: Text('ih.responderBienestar'.tr)),
           ],
           if (wellness != null || event != null) ...[
             const SizedBox(height: AppSpace.s12),
             Wrap(spacing: AppSpace.s8, runSpacing: AppSpace.s6, children: [
               if (wellness != null)
-                pill('💚 Bienestar de hoy: ${switch (wellness.level) {
-                  'Green' => 'Óptimo',
-                  'Yellow' => 'Precaución',
-                  'Red' => 'Riesgo',
-                  _ => 'Registrado',
-                }} (${wellness.score.toStringAsFixed(1).replaceAll('.', ',')})'),
+                pill('ih.bienestarHoy'.trParams({
+                  'nivel': switch (wellness.level) {
+                    'Green' => 'ih.optimo'.tr,
+                    'Yellow' => 'ih.precaucion'.tr,
+                    'Red' => 'ih.riesgo'.tr,
+                    _ => 'ih.registrado'.tr,
+                  },
+                  'valor': wellness.score.toStringAsFixed(1).replaceAll('.', ','),
+                })),
               if (event != null)
                 pill(event.daysLeft == 0
-                    ? '🏆 ${event.name} es hoy'
-                    : '🏆 ${event.name} en ${event.daysLeft} día${event.daysLeft == 1 ? '' : 's'}'),
+                    ? 'ih.eventoHoy'.trParams({'evento': event.name})
+                    : (event.daysLeft == 1 ? 'ih.eventoEn1' : 'ih.eventoEnN')
+                        .trParams({'evento': event.name, 'n': '${event.daysLeft}'})),
             ]),
           ],
         ],
@@ -443,17 +453,18 @@ class _Week extends StatelessWidget {
   final AthleteHomeSummary summary;
   const _Week({required this.summary});
 
-  static const _names = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
 
   @override
   Widget build(BuildContext context) {
     final today = summary.today;
     final s = summary;
     final parts = <String>[
-      if (s.weekLoad != null) 'Carga de la semana: ${s.weekLoad!.round()} UA',
+      if (s.weekLoad != null) 'ih.cargaSemana'.trParams({'n': '${s.weekLoad!.round()}'}),
       if (s.weekRpe != null)
-        'RPE promedio ${s.weekRpe!.toStringAsFixed(1).replaceAll('.', ',')}'
-            '${s.weekPlannedRpe == null ? '' : ' (planificado ${s.weekPlannedRpe!.toStringAsFixed(1).replaceAll('.', ',')})'}',
+        'ih.rpePromedio'.trParams({'valor': s.weekRpe!.toStringAsFixed(1).replaceAll('.', ',')}) +
+            (s.weekPlannedRpe == null
+                ? ''
+                : ' ${'ih.rpePlanificado'.trParams({'valor': s.weekPlannedRpe!.toStringAsFixed(1).replaceAll('.', ',')})}'),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -479,16 +490,16 @@ class _Week extends StatelessWidget {
       'done' => (AppColors.successContainer, AppColors.success, '✓'),
       'missed' => (AppColors.errorContainer, AppColors.error, '✗'),
       'partial' => (AppColors.warningContainer, AppColors.warning, '½'),
-      'pending' => (AppColors.primaryContainer, AppColors.onPrimaryContainer, isToday ? 'Hoy' : '•'),
-      _ => (AppColors.surfaceVariant, AppColors.textSecondary, isToday ? 'Hoy' : '–'),
+      'pending' => (AppColors.primaryContainer, AppColors.onPrimaryContainer, isToday ? 'tablero.hoy'.tr : '•'),
+      _ => (AppColors.surfaceVariant, AppColors.textSecondary, isToday ? 'tablero.hoy'.tr : '–'),
     };
     return Tooltip(
       message: switch (d.status) {
-        'done' => 'Sesión hecha',
-        'missed' => 'No se realizó',
-        'partial' => '${d.done} de ${d.sessions} sesiones',
-        'pending' => 'Pendiente',
-        _ => 'Descanso',
+        'done' => 'ih.diaHecha'.tr,
+        'missed' => 'ih.diaPerdida'.tr,
+        'partial' => 'ih.diaParcial'.trParams({'n': '${d.done}', 'm': '${d.sessions}'}),
+        'pending' => 'ih.diaPendiente'.tr,
+        _ => 'ih.diaDescanso'.tr,
       },
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: AppSpace.s8),
@@ -498,7 +509,7 @@ class _Week extends StatelessWidget {
           border: isToday ? Border.all(color: AppColors.primary, width: 2) : null,
         ),
         child: Column(children: [
-          Text(_names[i], style: TextStyle(fontSize: AppType.caption, color: fg)),
+          Text(diaTres(i + 1), style: TextStyle(fontSize: AppType.caption, color: fg)),
           Text('${d.date.day}', style: TextStyle(fontSize: AppType.body, fontWeight: FontWeight.bold, color: fg)),
           Text(mark, style: TextStyle(fontSize: AppType.caption, color: fg)),
         ]),
@@ -533,11 +544,11 @@ class _Achievements extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(children: [
-          medal('Oro', data.gold, Medal.oro.color),
+          medal('ih.oro'.tr, data.gold, Medal.oro.color),
           const SizedBox(width: AppSpace.s8),
-          medal('Plata', data.silver, Medal.plata.color),
+          medal('ih.plata'.tr, data.silver, Medal.plata.color),
           const SizedBox(width: AppSpace.s8),
-          medal('Bronce', data.bronze, Medal.bronce.color),
+          medal('ih.bronce'.tr, data.bronze, Medal.bronce.color),
         ]),
         const SizedBox(height: AppSpace.s8),
         for (final a in last.take(2))

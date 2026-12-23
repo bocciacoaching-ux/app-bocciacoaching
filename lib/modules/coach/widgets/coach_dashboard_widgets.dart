@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:fl_chart/fl_chart.dart';
+import '../../../core/i18n/i18n_dates.dart';
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/reports/athlete_home.dart';
@@ -23,7 +25,6 @@ class CoachHero extends StatelessWidget {
   final TeamHomeEvent? next;
   const CoachHero({required this.greeting, required this.subtitle, required this.chips, this.next, super.key});
 
-  static const _months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
   @override
   Widget build(BuildContext context) {
@@ -39,21 +40,21 @@ class CoachHero extends StatelessWidget {
               borderRadius: BorderRadius.circular(AppRadius.md),
             ),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-              Text(e.type.toLowerCase().contains('compet') ? 'PRÓXIMA COMPETENCIA' : 'PRÓXIMO EVENTO',
+              Text(e.type.toLowerCase().contains('compet') ? 'ic.proximaCompetencia'.tr : 'ic.proximoEvento'.tr,
                   style: const TextStyle(fontSize: AppType.caption, letterSpacing: 0.4, color: AppColors.onColorMuted)),
               const SizedBox(height: AppSpace.s2),
               Text(
                   e.daysLeft == 0
-                      ? 'Hoy'
+                      ? 'tablero.hoy'.tr
                       : e.daysLeft == 1
-                          ? 'Mañana'
-                          : '${e.daysLeft} días',
+                          ? 'tablero.manana'.tr
+                          : 'ic.nDias'.trParams({'n': '${e.daysLeft}'}),
                   style: const TextStyle(fontSize: AppType.headline, fontWeight: FontWeight.bold, color: Colors.white)),
               Text(
                 [
                   e.name,
                   if ((e.location ?? '').isNotEmpty) e.location!,
-                  if (date != null) '${date.day} ${_months[date.month - 1]}',
+                  if (date != null) fechaCorta(date, year: false),
                 ].join(' · '),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
@@ -244,10 +245,10 @@ class CoachTodayCard extends StatelessWidget {
   });
 
   static (String, Color) _status(TeamHomeSession s) => switch (s.statusKey) {
-        'terminada' || 'finalizada' => ('Terminada', AppColors.success),
-        'en_proceso' => ('En curso', AppColors.warning),
-        'cancelada' => ('Cancelada', AppColors.error),
-        _ => ('Programada', AppColors.primary),
+        'terminada' || 'finalizada' => ('ic.estTerminada'.tr, AppColors.success),
+        'en_proceso' => ('ic.enCurso'.tr, AppColors.warning),
+        'cancelada' => ('ic.estCancelada'.tr, AppColors.error),
+        _ => ('ic.estProgramada'.tr, AppColors.primary),
       };
 
   @override
@@ -257,10 +258,11 @@ class CoachTodayCard extends StatelessWidget {
     Widget seg(int n, Color c) => n == 0 ? const SizedBox.shrink() : Expanded(flex: n, child: Container(color: c));
 
     return StatsCard(
-      title: 'Hoy en el equipo',
+      title: 'ic.hoyEquipo'.tr,
       subtitle: home.todaySessions.isEmpty
-          ? 'Bienestar del día · no hay sesiones programadas hoy'
-          : 'Bienestar del día y ${home.todaySessionsPlanned} ${home.todaySessionsPlanned == 1 ? 'sesión programada' : 'sesiones programadas'}',
+          ? 'ic.hoyEquipoSinSesiones'.tr
+          : (home.todaySessionsPlanned == 1 ? 'ic.hoyEquipoSesiones1' : 'ic.hoyEquipoSesionesN')
+              .trParams({'n': '${home.todaySessionsPlanned}'}),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         if (w.available) ...[
           InkWell(
@@ -283,10 +285,10 @@ class CoachTodayCard extends StatelessWidget {
               ),
               const SizedBox(height: AppSpace.s8),
               StatsLegend([
-                ('Óptimo ${w.green}', TeamWellnessStyle.green),
-                ('Precaución ${w.yellow}', TeamWellnessStyle.yellow),
-                ('Riesgo ${w.red}', TeamWellnessStyle.red),
-                ('Sin responder ${w.pending}', AppColors.borderStrong),
+                ('${'ih.optimo'.tr} ${w.green}', TeamWellnessStyle.green),
+                ('${'ih.precaucion'.tr} ${w.yellow}', TeamWellnessStyle.yellow),
+                ('${'ih.riesgo'.tr} ${w.red}', TeamWellnessStyle.red),
+                ('${'ic.sinResponder'.tr} ${w.pending}', AppColors.borderStrong),
               ]),
             ]),
           ),
@@ -301,12 +303,12 @@ class CoachTodayCard extends StatelessWidget {
           const SizedBox(height: AppSpace.s4),
           Align(
             alignment: Alignment.centerRight,
-            child: TextButton(onPressed: onOpenTraining, child: const Text('Ver entrenamiento')),
+            child: TextButton(onPressed: onOpenTraining, child: Text('ic.verEntrenamiento'.tr)),
           ),
         ] else
           Align(
             alignment: Alignment.centerRight,
-            child: TextButton(onPressed: onOpenWellness, child: const Text('Ver bienestar del equipo')),
+            child: TextButton(onPressed: onOpenWellness, child: Text('ic.verBienestar'.tr)),
           ),
       ]),
     );
@@ -316,7 +318,7 @@ class CoachTodayCard extends StatelessWidget {
     final (label, color) = _status(s);
     final today = dashboard.todayOf(s.athleteId);
     final pill = today == null
-        ? ('Sin responder', AppColors.textSecondary)
+        ? ('ic.sinResponder'.tr, AppColors.textSecondary)
         : ('${TeamWellnessStyle.levelName(today.level)} ${_n1(today.score)}', TeamWellnessStyle.levelColor(today.level));
     final detail = [s.macrocycleName, if (s.duration > 0) '${s.duration} min'].where((t) => t.isNotEmpty).join(' · ');
 
@@ -381,10 +383,10 @@ class CoachAttentionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final shown = items.take(6).toList();
     return StatsCard(
-      title: 'Requieren atención',
-      subtitle: 'Bienestar, carga, cumplimiento y evaluaciones',
+      title: 'ic.atencion'.tr,
+      subtitle: 'ic.atencionSub'.tr,
       child: shown.isEmpty
-          ? const StatsMessage(icon: Icons.verified_outlined, text: 'Todo en orden: nadie necesita atención especial.')
+          ? StatsMessage(icon: Icons.verified_outlined, text: 'ic.todoEnOrden'.tr)
           : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               for (final (i, a) in shown.indexed) ...[
                 if (i > 0) Divider(height: 1, color: AppColors.background),
@@ -428,7 +430,7 @@ class CoachAttentionCard extends StatelessWidget {
               if (items.length > shown.length)
                 Align(
                   alignment: Alignment.centerRight,
-                  child: TextButton(onPressed: onSeeAll, child: Text('Ver los ${items.length} avisos')),
+                  child: TextButton(onPressed: onSeeAll, child: Text('ic.verAvisos'.trParams({'n': '${items.length}'}))),
                 ),
             ]),
     );
@@ -453,10 +455,10 @@ class CoachSessionsChart extends StatelessWidget {
     final interval = math.max(1, (top / 4).ceil()).toDouble();
 
     return StatsCard(
-      title: 'Sesiones por semana',
-      subtitle: 'Terminadas y perdidas en las últimas ${b.length} semanas',
+      title: 'ic.sesionesPorSemana'.tr,
+      subtitle: 'ic.sesionesPorSemanaSub'.trParams({'n': '${b.length}'}),
       child: !any
-          ? const StatsMessage(icon: Icons.bar_chart_rounded, text: 'Aún no hay sesiones en este período.')
+          ? StatsMessage(icon: Icons.bar_chart_rounded, text: 'ic.sinSesionesPeriodo'.tr)
           : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               SizedBox(
                 height: 200,
@@ -498,7 +500,7 @@ class CoachSessionsChart extends StatelessWidget {
                       fitInsideHorizontally: true,
                       fitInsideVertically: true,
                       getTooltipItem: (g, gi, r, ri) => BarTooltipItem(
-                        '${b[g.x].label}\n${b[g.x].sessionsDone} terminadas · ${b[g.x].sessionsMissed} perdidas',
+                        '${b[g.x].label}\n${'ic.terminadasPerdidas'.trParams({'n': '${b[g.x].sessionsDone}', 'm': '${b[g.x].sessionsMissed}'})}',
                         const TextStyle(fontFamily: AppType.fontFamily, color: Colors.white, fontSize: AppType.caption),
                       ),
                     ),
@@ -523,7 +525,7 @@ class CoachSessionsChart extends StatelessWidget {
                 )),
               ),
               const SizedBox(height: AppSpace.s8),
-              StatsLegend([('Terminadas', AppColors.primary), ('Perdidas', _missed)]),
+              StatsLegend([('ic.terminadas'.tr, AppColors.primary), ('ic.perdidas'.tr, _missed)]),
             ]),
     );
   }
@@ -544,25 +546,25 @@ class CoachPerformanceChart extends StatelessWidget {
   Widget build(BuildContext context) {
     final m = months.length > 6 ? months.sublist(months.length - 6) : months;
     final series = [
-      ('Fuerza', strength, [for (final x in m) x.strength]),
-      ('Dirección', direction, [for (final x in m) x.direction]),
+      ('tablero.fuerza'.tr, strength, [for (final x in m) x.strength]),
+      ('tablero.direccion'.tr, direction, [for (final x in m) x.direction]),
       ('SAREMAS+', saremas, [for (final x in m) x.saremas]),
     ].where((s) => s.$3.any((v) => v != null)).toList();
     final values = [for (final s in series) ...s.$3.whereType<double>()];
 
     if (values.isEmpty) {
-      return const StatsCard(
-        title: 'Evolución del rendimiento',
-        subtitle: 'Promedio del equipo por mes',
-        child: StatsMessage(icon: Icons.show_chart_rounded, text: 'Aún no hay evaluaciones en los últimos meses.'),
+      return StatsCard(
+        title: 'ic.evolucion'.tr,
+        subtitle: 'ic.evolucionSub'.tr,
+        child: StatsMessage(icon: Icons.show_chart_rounded, text: 'ic.sinEvalMeses'.tr),
       );
     }
     final lo = math.max(0.0, ((values.reduce(math.min) - 5) / 10).floor() * 10.0);
     final hi = math.min(100.0, ((values.reduce(math.max) + 5) / 10).ceil() * 10.0);
 
     return StatsCard(
-      title: 'Evolución del rendimiento',
-      subtitle: 'Promedio del equipo por mes en cada evaluación (%)',
+      title: 'ic.evolucion'.tr,
+      subtitle: 'ic.evolucionSubPct'.tr,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         SizedBox(
           height: 200,
@@ -659,15 +661,15 @@ class CoachRosterTable extends StatelessWidget {
   Widget build(BuildContext context) {
     // Columnas: nombre, bienestar 7 días, hoy, cumplimiento, carga, fuerza, tendencia, dirección, SAREMAS+.
     const widths = [170.0, 130.0, 120.0, 150.0, 120.0, 80.0, 90.0, 90.0, 90.0];
-    const headers = [
-      'Deportista',
-      'Bienestar 7 días',
-      'Hoy',
-      'Cumplimiento',
-      'Carga aguda/crónica',
-      'Fuerza',
-      'Tendencia',
-      'Dirección',
+    final headers = [
+      'ic.colDeportista'.tr,
+      'ic.colBienestar7'.tr,
+      'tablero.hoy'.tr,
+      'ic.colCumplimiento'.tr,
+      'ic.colCarga'.tr,
+      'tablero.fuerza'.tr,
+      'ic.colTendencia'.tr,
+      'tablero.direccion'.tr,
       'SAREMAS+',
     ];
 
@@ -704,7 +706,7 @@ class CoachRosterTable extends StatelessWidget {
         Align(
           alignment: Alignment.centerLeft,
           child: today == null
-              ? _Pill('Sin responder', AppColors.textSecondary)
+              ? _Pill('ic.sinResponder'.tr, AppColors.textSecondary)
               : _Pill(TeamWellnessStyle.levelName(today.level), TeamWellnessStyle.levelColor(today.level)),
         ),
         r.compliance == null
@@ -763,11 +765,10 @@ class CoachRosterTable extends StatelessWidget {
     final tableWidth = widths.reduce((a, b) => a + b);
 
     return StatsCard(
-      title: 'Estado de los deportistas',
-      subtitle: 'Bienestar de 7 días, cumplimiento y carga de las últimas semanas y última evaluación. '
-          'Toca un deportista para abrir su perfil.',
+      title: 'ic.estadoDeportistas'.tr,
+      subtitle: 'ic.estadoDeportistasSub'.tr,
       child: rows.isEmpty
-          ? const StatsMessage(icon: Icons.groups_outlined, text: 'El equipo aún no tiene deportistas.')
+          ? StatsMessage(icon: Icons.groups_outlined, text: 'ic.equipoSinDeportistas'.tr)
           : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               LayoutBuilder(
                 builder: (context, c) => SingleChildScrollView(
@@ -778,7 +779,7 @@ class CoachRosterTable extends StatelessWidget {
               const SizedBox(height: AppSpace.s8),
               Row(children: [
                 Expanded(child: StatsLegend(TeamWellnessStyle.legend)),
-                TextButton(onPressed: onSeeAll, child: const Text('Ver atletas')),
+                TextButton(onPressed: onSeeAll, child: Text('ic.verAtletas'.tr)),
               ]),
             ]),
     );

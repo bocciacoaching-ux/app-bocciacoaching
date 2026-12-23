@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../../core/i18n/i18n_dates.dart';
+import 'package:get/get.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimens.dart';
@@ -32,21 +34,14 @@ class NewUserHome extends StatelessWidget {
     this.belowGreeting,
   });
 
-  static const _months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
-  static const _weekdays = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
-
-  static String _today() {
-    final d = DateTime.now();
-    final w = _weekdays[d.weekday - 1];
-    return '${w[0].toUpperCase()}${w.substring(1)} ${d.day} de ${_months[d.month - 1]}';
-  }
+  static String _today() => diaYFecha(DateTime.now());
 
   @override
   Widget build(BuildContext context) {
     final name = firstName.trim().split(' ').first;
     final hero = CoachHero(
-      greeting: name.isEmpty ? '¡Bienvenido a Boccia Coaching!' : '¡Hola, $name!',
-      subtitle: 'Bienvenido a Boccia Coaching · ${_today()}',
+      greeting: name.isEmpty ? 'nu.bienvenido'.tr : 'ic.holaNombre'.trParams({'nombre': name}),
+      subtitle: 'nu.bienvenidoFecha'.trParams({'fecha': _today()}),
       // Sin etiquetas: «Tu perfil» ya muestra el progreso de la cuenta.
       chips: const [],
     );
@@ -54,10 +49,10 @@ class NewUserHome extends StatelessWidget {
     final setupCard = KeyedSubtree(key: tourKeys?.setup, child: this.setupCard);
     Widget preview(int Function(double) columns) =>
         Column(key: tourKeys?.preview, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text('Tu resumen',
+          Text('nu.tuResumen'.tr,
               style: TextStyle(fontSize: AppType.titleSm, fontWeight: FontWeight.w600, color: AppColors.textStrong)),
           const SizedBox(height: AppSpace.s2),
-          Text('Se completa a medida que registras tus primeros datos.',
+          Text('nu.tuResumenSub'.tr,
               style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary)),
           const SizedBox(height: AppSpace.s12),
           CoachKpiGrid(previewKpis, columns: columns),
@@ -115,7 +110,7 @@ class _TipCard extends StatelessWidget {
         const SizedBox(width: AppSpace.s12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('¿Sabías que…?', style: TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w600, color: AppColors.textStrong)),
+            Text('nu.sabiasQue'.tr, style: TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w600, color: AppColors.textStrong)),
             const SizedBox(height: AppSpace.s4),
             Text(text, style: TextStyle(fontSize: AppType.bodySm, height: 1.45, color: AppColors.textSecondary)),
           ]),
