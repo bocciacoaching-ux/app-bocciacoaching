@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../core/theme/app_colors.dart';
@@ -67,12 +68,12 @@ class _TrainingSessionDetailScreenState
       appBar: AppBar(
         backgroundColor: AppColors.surface,
         elevation: AppElevation.none,
-        leading: IconButton(tooltip: 'Volver',
+        leading: IconButton(tooltip: 'bn.volver'.tr,
           icon: Icon(Icons.arrow_back, color: AppColors.textSecondary),
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
-          'Detalle de la sesión',
+          'trainingSessionDetail.detalleSesion'.tr,
           style: AppTextStyles.titleLarge.copyWith(fontSize: AppType.titleSm),
         ),
         centerTitle: true,
@@ -88,7 +89,7 @@ class _TrainingSessionDetailScreenState
                     Icon(Icons.edit_outlined,
                         size: 18, color: AppColors.primary),
                     SizedBox(width: AppSpace.s8),
-                    Text('Editar en el planificador'),
+                    Text('trainingSessionDetail.editarPlanificador'.tr),
                   ],
                 ),
               ),
@@ -98,7 +99,7 @@ class _TrainingSessionDetailScreenState
                   children: [
                     Icon(Icons.copy_all_rounded, size: 18, color: AppColors.primary),
                     SizedBox(width: AppSpace.s8),
-                    Text('Copiar a otro día'),
+                    Text('microcycleOverview.copiarOtroDia'.tr),
                   ],
                 ),
               ),
@@ -108,7 +109,7 @@ class _TrainingSessionDetailScreenState
                   children: [
                     Icon(Icons.event_repeat_rounded, size: 18, color: AppColors.primary),
                     SizedBox(width: AppSpace.s8),
-                    Text('Mover a otra fecha'),
+                    Text('microcycleOverview.moverOtraFecha'.tr),
                   ],
                 ),
               ),
@@ -120,7 +121,7 @@ class _TrainingSessionDetailScreenState
                     Icon(Icons.delete_outline,
                         size: 18, color: AppColors.error),
                     SizedBox(width: AppSpace.s8),
-                    Text('Eliminar', style: TextStyle(color: AppColors.error)),
+                    Text('privacySecurity.eliminar'.tr, style: TextStyle(color: AppColors.error)),
                   ],
                 ),
               ),
@@ -147,7 +148,7 @@ class _TrainingSessionDetailScreenState
                       size: 48, color: AppColors.iconMuted),
                   const SizedBox(height: AppSpace.s16),
                   Text(
-                    provider.errorMessage ?? 'Sesión no encontrada',
+                    provider.errorMessage ?? 'trainingSessionDetail.sesionNoEncontrada'.tr,
                     style: AppTextStyles.bodyMedium.copyWith(
                       color: AppColors.textSecondary,
                     ),
@@ -191,8 +192,8 @@ class _TrainingSessionDetailScreenState
     final t = await showTimePicker(
       context: context,
       initialTime: initial,
-      helpText: 'Hora de la sesión',
-      cancelText: session.scheduledTime == null ? 'Cancelar' : 'Quitar hora',
+      helpText: 'microPlanner.horaSesion'.tr,
+      cancelText: session.scheduledTime == null ? 'comun.cancelar'.tr : 'trainingSessionDetail.quitarHora'.tr,
       builder: (ctx, child) => MediaQuery(
         data: MediaQuery.of(ctx).copyWith(alwaysUse24HourFormat: true),
         child: child!,
@@ -228,7 +229,7 @@ class _TrainingSessionDetailScreenState
         Row(children: [
           Icon(Icons.speed_rounded, size: 20, color: AppColors.primary),
           const SizedBox(width: AppSpace.s8),
-          Expanded(child: Text('Intensidad de la sesión', style: AppTextStyles.titleMedium.copyWith(fontSize: AppType.body))),
+          Expanded(child: Text('trainingSessionDetail.intensidadSesion'.tr, style: AppTextStyles.titleMedium.copyWith(fontSize: AppType.body))),
           if (editable)
             TextButton.icon(
               onPressed: () async {
@@ -236,18 +237,18 @@ class _TrainingSessionDetailScreenState
                 if (ok && mounted) await context.read<TrainingSessionProvider>().loadFullSession(widget.sessionId);
               },
               icon: Icon(session.plannedRpe == null ? Icons.add_rounded : Icons.edit_outlined, size: 18),
-              label: Text(session.plannedRpe == null ? 'Indicar' : 'Cambiar'),
+              label: Text(session.plannedRpe == null ? 'trainingSessionDetail.indicar'.tr : 'comun.cambiar'.tr),
             ),
         ]),
         const SizedBox(height: AppSpace.s8),
         IntensityVs(planned: session.plannedRpe, athlete: session.athleteRpe),
         if (editable && session.plannedRpe == null) ...[
           const SizedBox(height: AppSpace.s8),
-          Text('Indica qué tan dura esperas que sea antes de que el atleta entrene; al terminar la compararemos con su RPE.',
+          Text('trainingSessionDetail.indicaTanDuraEsperas'.tr,
               style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
         ] else if (!editable && session.plannedRpe == null) ...[
           const SizedBox(height: AppSpace.s8),
-          Text('No se indicó la intensidad esperada antes de iniciar, así que esta sesión no cuenta en la calibración.',
+          Text('trainingSessionDetail.noIndicoIntensidadEsperada'.tr,
               style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
         ],
       ]),
@@ -263,7 +264,7 @@ class _TrainingSessionDetailScreenState
     final saved = await showCoachRatingSheet(
       context,
       partId: id,
-      partName: part.name ?? 'Bloque ${part.order}',
+      partName: part.name ?? 'trainingSessionDetail.bloque'.trParams({'a': '${part.order}'}),
       athleteRpe: part.athleteRpe,
       athleteScore: part.athleteScore,
       coachRpe: part.coachRpe,
@@ -291,10 +292,10 @@ class _TrainingSessionDetailScreenState
                 LivePulse(size: 8),
                 SizedBox(width: AppSpace.s8),
                 Expanded(
-                  child: Text('El atleta está entrenando ahora',
+                  child: Text('trainingSessionDetail.atletaEstaEntrenandoAhora'.tr,
                       style: TextStyle(fontWeight: FontWeight.w800)),
                 ),
-                Text('Ver en vivo', style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.inProgress)),
+                Text('liveTraining.verVivo'.tr, style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.inProgress)),
                 Icon(Icons.chevron_right_rounded, color: AppColors.inProgress),
               ]),
             ),
@@ -382,13 +383,13 @@ class _TrainingSessionDetailScreenState
       _buildStatusSection(session, provider),
       const SizedBox(height: AppSpace.s20),
       if (_hasAthleteReport(session)) ...[
-        _sectionTitle('Lo que reportó el atleta', Icons.forum_outlined),
+        _sectionTitle('trainingSessionDetail.loReportoAtleta'.tr, Icons.forum_outlined),
         const SizedBox(height: AppSpace.s8),
         _buildAthleteReport(session),
         const SizedBox(height: AppSpace.s20),
       ],
       if (session.photoEvidences.isNotEmpty) ...[
-        _sectionTitle('Evidencias Fotográficas', Icons.photo_library_outlined),
+        _sectionTitle('trainingSessionDetail.evidenciasFotograficas'.tr, Icons.photo_library_outlined),
         const SizedBox(height: AppSpace.s8),
         _buildPhotoEvidences(session),
         const SizedBox(height: AppSpace.s20),
@@ -400,17 +401,17 @@ class _TrainingSessionDetailScreenState
   List<Widget> _blocksChildren(TrainingSession session) {
     return [
       Row(children: [
-        Expanded(child: _sectionTitle('Componentes', Icons.view_agenda_outlined)),
+        Expanded(child: _sectionTitle('trainingSessionDetail.componentes'.tr, Icons.view_agenda_outlined)),
         if (_isScheduled(session))
           TextButton.icon(
             onPressed: () => _addTheoryBlock(session),
             icon: Icon(Icons.menu_book_rounded, size: 18, color: AppColors.chart4),
-            label: const Text('Bloque teórico', style: TextStyle(fontWeight: FontWeight.w600)),
+            label: Text('trainingPlayer.bloqueTeorico'.tr, style: TextStyle(fontWeight: FontWeight.w600)),
           ),
       ]),
       Padding(
         padding: EdgeInsets.only(bottom: AppSpace.s8),
-        child: Text('Igual que en el planificador. Cada ejercicio se divide en tandas.',
+        child: Text('trainingSessionDetail.igualPlanificadorCadaEjercicio'.tr,
             style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
       ),
       for (final part in session.parts)
@@ -435,7 +436,7 @@ class _TrainingSessionDetailScreenState
       return SizedBox(
         width: double.infinity,
         height: 48,
-        child: AppButton.primary(onPressed: () => _editInPlanner(session), icon: const Icon(Icons.edit_rounded, size: 20), child: const Text('Editar en el planificador', style: TextStyle(fontWeight: FontWeight.w700))),
+        child: AppButton.primary(onPressed: () => _editInPlanner(session), icon: const Icon(Icons.edit_rounded, size: 20), child: Text('trainingSessionDetail.editarPlanificador'.tr, style: TextStyle(fontWeight: FontWeight.w700))),
       );
     }
     final done = _isFinished(session);
@@ -453,8 +454,8 @@ class _TrainingSessionDetailScreenState
         Expanded(
           child: Text(
             done
-                ? 'Sesión cerrada: el atleta ya no puede cambiarla. Tú puedes calificar cada componente.'
-                : 'La sesión ya empezó: no se puede editar. Puedes seguirla en vivo y contar aciertos.',
+                ? 'trainingSessionDetail.sesionCerradaAtletaYa'.tr
+                : 'trainingSessionDetail.sesionYaEmpezoNo'.tr,
             style: TextStyle(fontSize: AppType.label, color: AppColors.textPrimary),
           ),
         ),
@@ -468,7 +469,7 @@ class _TrainingSessionDetailScreenState
     final day = MicroPlannerScreen.dayKey(session.dayOfWeek);
     if (day == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-          AppNotice.snackBar('No se reconoce el día de la sesión.', type: NoticeType.error));
+          AppNotice.snackBar('trainingSessionDetail.noReconoceDiaSesion'.tr, type: NoticeType.error));
       return;
     }
     final provider = context.read<TrainingSessionProvider>();
@@ -477,7 +478,7 @@ class _TrainingSessionDetailScreenState
         microcycleId: session.microcycleId,
         initialDay: day,
         sessionId: id,
-        title: 'Editar sesión',
+        title: 'microPlanner.editarSesion'.tr,
       ),
     ));
     if (mounted) await provider.loadFullSession(widget.sessionId);
@@ -516,12 +517,12 @@ class _TrainingSessionDetailScreenState
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      session.dayOfWeek ?? 'Sin día asignado',
+                      session.dayOfWeek ?? 'trainingSessionDetail.sinDiaAsignado'.tr,
                       style: AppTextStyles.titleMedium,
                     ),
                     const SizedBox(height: AppSpace.s4),
                     Text(
-                      'Duración: ${session.duration} minutos',
+                      'trainingSessionDetail.duracionMinutos'.trParams({'a': '${session.duration}'}),
                       style: AppTextStyles.bodySmall.copyWith(
                         color: AppColors.textSecondary,
                       ),
@@ -535,7 +536,7 @@ class _TrainingSessionDetailScreenState
                         Icon(Icons.schedule_rounded, size: 15, color: AppColors.primary),
                         const SizedBox(width: AppSpace.s4),
                         Text(
-                          session.scheduledTime == null ? 'Sin hora · asignar' : 'Hora: ${session.scheduledTime}',
+                          session.scheduledTime == null ? 'trainingSessionDetail.sinHoraAsignar'.tr : 'trainingSessionDetail.hora'.trParams({'a': '${session.scheduledTime}'}),
                           style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w700, color: AppColors.primary),
                         ),
                         if (!_isFinished(session)) ...[
@@ -560,13 +561,13 @@ class _TrainingSessionDetailScreenState
                 if (session.startTime != null)
                   _infoChip(
                     Icons.play_arrow_outlined,
-                    'Inicio: ${_formatDateTime(session.startTime!)}',
+                    'td.inicio'.trParams({'a': _formatDateTime(session.startTime!)}),
                     AppColors.primary,
                   ),
                 if (session.endTime != null)
                   _infoChip(
                     Icons.stop_outlined,
-                    'Fin: ${_formatDateTime(session.endTime!)}',
+                    'td.fin'.trParams({'a': _formatDateTime(session.endTime!)}),
                     AppColors.textSecondary,
                   ),
               ],
@@ -601,7 +602,7 @@ class _TrainingSessionDetailScreenState
                   size: 20, color: AppColors.primary),
               const SizedBox(width: AppSpace.s8),
               Text(
-                'Lanzamientos',
+                'sx.lanzamientos'.tr,
                 style: AppTextStyles.titleMedium.copyWith(fontSize: AppType.body),
               ),
               const Spacer(),
@@ -630,10 +631,10 @@ class _TrainingSessionDetailScreenState
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _throwStat('Asignados', '$assigned', AppColors.primary),
-              _throwStat('Máximo', '$max', AppColors.chart2),
+              _throwStat('td.asignados'.tr, '$assigned', AppColors.primary),
+              _throwStat('trainingPlayer.maximo'.tr, '$max', AppColors.chart2),
               _throwStat(
-                'Restantes',
+                'td.restantes'.tr,
                 '$remaining',
                 remaining < 0 ? AppColors.error : AppColors.success,
               ),
@@ -687,7 +688,7 @@ class _TrainingSessionDetailScreenState
                   size: 20, color: AppColors.primary),
               const SizedBox(width: AppSpace.s8),
               Text(
-                'Estado de la Sesión',
+                'trainingSessionDetail.estadoSesion'.tr,
                 style: AppTextStyles.titleMedium.copyWith(fontSize: AppType.body),
               ),
             ],
@@ -721,7 +722,7 @@ class _TrainingSessionDetailScreenState
                     ),
                   ),
                   child: Text(
-                    status.label,
+                    sessionStatusText(status.label),
                     style: TextStyle(
                       fontSize: AppType.bodySm,
                       fontWeight:
@@ -792,7 +793,7 @@ class _TrainingSessionDetailScreenState
                 size: 40, color: AppColors.iconMuted),
             const SizedBox(height: AppSpace.s8),
             Text(
-              'Sin partes registradas',
+              'trainingSessionDetail.sinPartesRegistradas'.tr,
               style: AppTextStyles.bodyMedium.copyWith(
                 color: AppColors.textSecondary,
               ),
@@ -857,19 +858,19 @@ class _TrainingSessionDetailScreenState
             decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(AppRadius.md)),
             child: Icon(_componentIcon(key), color: color, size: 19),
           ),
-          title: Text(part.name ?? 'Bloque',
+          title: Text(part.name ?? 'st.bloque'.tr,
               style: const TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.body)),
           subtitle: Text(
-            '${part.totalThrows} lanzamientos · $share % de la sesión'
-            '${seconds > 0 ? ' · ⏱ ${_fmt(seconds)}' : ''}'
-            '${hitThrows > 0 ? ' · ${(_partHits(part) * 100 / hitThrows).round()} % aciertos' : ''}',
+            'td.lanzShare'.trParams({'a': '${part.totalThrows}', 'b': '$share'}) +
+                (seconds > 0 ? ' · ⏱ ${_fmt(seconds)}' : '') +
+                (hitThrows > 0 ? ' · ${'liveTraining.aciertos'.trParams({'a': '${(_partHits(part) * 100 / hitThrows).round()}'})}' : ''),
             style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
           ),
           children: [
             if (exercises.isEmpty)
               Padding(
                 padding: EdgeInsets.symmetric(vertical: AppSpace.s8),
-                child: Text('Sin ejercicios.',
+                child: Text('trainingSessionDetail.sinEjercicios'.tr,
                     style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary, fontStyle: FontStyle.italic)),
               )
             else
@@ -944,13 +945,13 @@ class _TrainingSessionDetailScreenState
                   if (pct != null) ...[
                     const TextSpan(text: ' · '),
                     TextSpan(text: '${e.hits}', style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
-                    TextSpan(text: e.isOpenGoal ? ' aciertos en ${e.hitThrows} lanzamientos ($pct %)' : ' aciertos ($pct %)'),
+                    TextSpan(text: e.isOpenGoal ? 'trainingSessionDetail.aciertosLanzamientos'.trParams({'a': '${e.hitThrows}', 'b': '$pct'}) : 'trainingSessionDetail.aciertos'.trParams({'a': '$pct'})),
                   ],
                   if (e.goalLabel != null && e.doneSets > 0)
                     TextSpan(
                       text: e.isOpenGoal
-                          ? (e.setsOnGoal > 0 ? ' · meta lograda' : ' · sin lograr la meta')
-                          : ' · ${e.setsOnGoal}/${e.doneSets} en meta',
+                          ? (e.setsOnGoal > 0 ? 'td.metaLograda'.tr : 'trainingSessionDetail.sinLograrMeta'.tr)
+                          : 'trainingSessionDetail.meta'.trParams({'a': '${e.setsOnGoal}', 'b': '${e.doneSets}'}),
                       style: TextStyle(
                           fontWeight: FontWeight.w700,
                           color: e.setsOnGoal == e.doneSets ? AppColors.success : AppColors.warning),
@@ -964,7 +965,7 @@ class _TrainingSessionDetailScreenState
         const SizedBox(width: AppSpace.s8),
         Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
           Text('${e.throws}', style: const TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w800)),
-          Text(e.isOpenGoal ? 'volumen abierto' : e.setCount > 1 ? e.splitLabel : 'Sin dividir',
+          Text(e.isOpenGoal ? 'trainingSessionDetail.volumenAbierto'.tr : e.setCount > 1 ? e.splitLabel : 'teamTrainingSettings.sinDividir'.tr,
               style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary, fontWeight: FontWeight.w600)),
         ]),
       ]),
@@ -987,26 +988,26 @@ class _TrainingSessionDetailScreenState
         const SizedBox(width: AppSpace.s12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(part.name ?? 'Bloque teórico', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.body)),
-            Text('Cuestionario del reglamento', style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
+            Text(part.name ?? 'trainingPlayer.bloqueTeorico'.tr, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.body)),
+            Text('trainingSessionDetail.cuestionarioReglamento'.tr, style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
           ]),
         ),
         PopupMenuButton<String>(
-          tooltip: 'Opciones del bloque',
+          tooltip: 'trainingSessionDetail.opcionesBloque'.tr,
           icon: Icon(Icons.more_vert, size: 20, color: AppColors.iconMuted),
           onSelected: (v) {
             if (v == 'rename') _renameBlock(part);
             if (v == 'delete') _deleteBlock(part);
             if (v == 'results' && part.quizId != null) {
               Navigator.of(context).push(MaterialPageRoute(
-                  builder: (_) => QuizResultsScreen(quizId: part.quizId!, title: part.name ?? 'Cuestionario')));
+                  builder: (_) => QuizResultsScreen(quizId: part.quizId!, title: part.name ?? 'trainingSessionDetail.cuestionario'.tr)));
             }
           },
           itemBuilder: (_) => [
-            const PopupMenuItem(value: 'results', child: Text('Ver resultados del cuestionario')),
-            const PopupMenuItem(value: 'rename', child: Text('Renombrar bloque')),
+            PopupMenuItem(value: 'results', child: Text('trainingSessionDetail.verResultadosCuestionario'.tr)),
+            PopupMenuItem(value: 'rename', child: Text('trainingSessionDetail.renombrarBloque'.tr)),
             PopupMenuItem(
-                value: 'delete', child: Text('Eliminar bloque', style: TextStyle(color: AppColors.error))),
+                value: 'delete', child: Text('trainingSessionDetail.eliminarBloque'.tr, style: TextStyle(color: AppColors.error))),
           ],
         ),
       ]),
@@ -1035,7 +1036,7 @@ class _TrainingSessionDetailScreenState
     final rpe = session.athleteRpe;
     final sat = session.athleteSatisfaction;
     const faces = ['😣', '😕', '😐', '🙂', '🤩'];
-    const feelings = ['Mal', 'Regular', 'Normal', 'Bien', 'Excelente'];
+    final feelings = ['tp.mal'.tr, 'tp.regular'.tr, 'tp.normal'.tr, 'tp.bien'.tr, 'tp.excelente'.tr];
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(AppSpace.s12),
@@ -1049,27 +1050,27 @@ class _TrainingSessionDetailScreenState
           if (session.startFatigueRpe != null)
             _infoChip(
                 Icons.battery_charging_full_rounded,
-                'Fatiga al llegar ${session.startFatigueRpe}/10',
+                'trainingSessionDetail.fatigaLlegar10'.trParams({'a': '${session.startFatigueRpe}'}),
                 session.startFatigueRpe! >= 7
                     ? AppColors.error
                     : (session.startFatigueRpe! >= 4 ? AppColors.warning : AppColors.success)),
           if (ht > 0)
             _infoChip(Icons.gps_fixed_rounded,
-                '${_hits(session)}/$ht aciertos · ${(_hits(session) * 100 / ht).round()} %', AppColors.success),
+                'td.aciertosPct'.trParams({'a': '${_hits(session)}/$ht', 'b': '${(_hits(session) * 100 / ht).round()}'}), AppColors.success),
           if (rpe != null)
-            _infoChip(Icons.fitness_center_rounded, 'Esfuerzo $rpe/10',
+            _infoChip(Icons.fitness_center_rounded, 'lw.esfuerzo'.trParams({'a': '$rpe'}),
                 rpe >= 8 ? AppColors.error : (rpe >= 6 ? AppColors.warning : AppColors.success)),
           if (sat != null && sat >= 1 && sat <= 5)
             _infoChip(Icons.mood_rounded, '${faces[sat - 1]} ${feelings[sat - 1]}', AppColors.primary),
           if (session.startDistanceMeters != null)
             _infoChip(Icons.location_on_outlined,
-                'Inició a ${session.startDistanceMeters!.round()} m del escenario', AppColors.chart3),
+                'trainingSessionDetail.inicioMEscenario'.trParams({'a': '${session.startDistanceMeters!.round()}'}), AppColors.chart3),
         ]),
         // RPE y foto de cada bloque.
         if (session.startTime != null ||
             session.parts.any((p) => p.athleteRpe != null || p.photoEvidence != null || p.coachRated)) ...[
           const SizedBox(height: AppSpace.s12),
-          Text('Cada bloque: lo que reportó el atleta y tu calificación',
+          Text('trainingSessionDetail.cadaBloqueLoReporto'.tr,
               style: TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
           const SizedBox(height: AppSpace.s8),
           for (final part in [...session.parts]..sort((a, b) => a.order.compareTo(b.order)))
@@ -1099,7 +1100,7 @@ class _TrainingSessionDetailScreenState
                         borderRadius: BorderRadius.circular(AppRadius.md),
                         child: AppImage(
                           source: part.photoEvidence!,
-                          semanticLabel: 'Ver foto de evidencia',
+                          semanticLabel: 'liveTraining.verFotoEvidencia'.tr,
                           width: 56,
                           height: 56,
                           fallback: Container(
@@ -1120,7 +1121,7 @@ class _TrainingSessionDetailScreenState
                     ),
                   const SizedBox(width: AppSpace.s12),
                   Expanded(
-                    child: Text(part.name ?? 'Bloque ${part.order}',
+                    child: Text(part.name ?? 'trainingSessionDetail.bloque'.trParams({'a': '${part.order}'}),
                         style: const TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodySm)),
                   ),
                   if (part.athleteRpe != null)
@@ -1128,7 +1129,7 @@ class _TrainingSessionDetailScreenState
                         part.athleteRpe! >= 8 ? AppColors.error : (part.athleteRpe! >= 6 ? AppColors.warning : AppColors.success)),
                   if (part.quizId == null && session.startTime != null)
                     IconButton(
-                      tooltip: part.coachRated ? 'Editar tu calificación' : 'Calificar bloque',
+                      tooltip: part.coachRated ? 'liveTraining.editarTuCalificacion'.tr : 'liveTraining.calificarBloque'.tr,
                       onPressed: () => _rateBlock(part),
                       icon: Icon(part.coachRated ? Icons.star_rounded : Icons.star_outline_rounded,
                           color: part.coachRated ? AppColors.rating : AppColors.primary),
@@ -1149,7 +1150,7 @@ class _TrainingSessionDetailScreenState
                 if (part.coachNote != null)
                   Padding(
                     padding: const EdgeInsets.only(left: AppSpace.s64, top: AppSpace.s4),
-                    child: Text('Tu nota: ${part.coachNote}',
+                    child: Text('liveTraining.tuNota'.trParams({'a': '${part.coachNote}'}),
                         style: TextStyle(fontSize: AppType.label, fontStyle: FontStyle.italic, color: AppColors.textSecondary)),
                   ),
                 ]),
@@ -1183,22 +1184,22 @@ class _TrainingSessionDetailScreenState
             controller: ctrl,
             autofocus: true,
             maxLength: 80,
-            decoration: const InputDecoration(
-              labelText: 'Nombre del bloque',
-              hintText: 'Ej.: Precisión al jack, Calentamiento técnico…',
+            decoration: InputDecoration(
+              labelText: 'microPlanner.nombreBloque'.tr,
+              hintText: 'trainingSessionDetail.ejPrecisionJackCalentamiento'.tr,
               border: OutlineInputBorder(),
             ),
             onSubmitted: (v) => Navigator.pop(ctx, v),
           ),
           const SizedBox(height: AppSpace.s4),
           Wrap(spacing: AppSpace.s6, runSpacing: AppSpace.s6, children: [
-            for (final s in const ['Propulsión', 'SAREMAS+', '2x1', 'Escenarios de juego', 'Calentamiento', 'Vuelta a la calma'])
+            for (final s in ['bankExerciseForm.propulsion'.tr, 'SAREMAS+', '2x1', 'trainingSessionDetail.escenariosJuego'.tr, 'td.calentamiento'.tr, 'trainingSessionDetail.vueltaCalma'.tr])
               ActionChip(label: Text(s, style: const TextStyle(fontSize: AppType.label)), onPressed: () => ctrl.text = s),
           ]),
         ]),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
-          AppButton.primary(onPressed: () => Navigator.pop(ctx, ctrl.text), child: const Text('Guardar')),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text('comun.cancelar'.tr)),
+          AppButton.primary(onPressed: () => Navigator.pop(ctx, ctrl.text), child: Text('comun.guardar'.tr)),
         ],
       ),
     );
@@ -1223,16 +1224,16 @@ class _TrainingSessionDetailScreenState
     if (quiz == null || !mounted) return;
     final r = await TheoryService.instance.attachToSession(id, quiz.id);
     if (!mounted) return;
-    _showResult(RulesResult(data: r.ok ? true : null, error: r.error), 'Bloque teórico agregado: ${quiz.title}');
+    _showResult(RulesResult(data: r.ok ? true : null, error: r.error), 'trainingSessionDetail.bloqueTeoricoAgregado'.trParams({'a': '${quiz.title}'}));
   }
 
   Future<void> _renameBlock(SessionPart part) async {
     final id = part.sessionPartId;
     if (id == null) return;
-    final name = await _askBlockName(initial: part.name ?? '', title: 'Renombrar bloque');
+    final name = await _askBlockName(initial: part.name ?? '', title: 'trainingSessionDetail.renombrarBloque'.tr);
     if (name == null || !mounted) return;
     final r = await TrainingRulesService.instance.updateBlock(id, name: name);
-    if (mounted) _showResult(r, 'Bloque renombrado');
+    if (mounted) _showResult(r, 'td.renombrado'.tr);
   }
 
   Future<void> _deleteBlock(SessionPart part) async {
@@ -1241,17 +1242,17 @@ class _TrainingSessionDetailScreenState
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Eliminar bloque'),
-        content: Text('Se eliminará "${part.name ?? 'el bloque'}" con sus ${part.sections.length} tandas.'),
+        title: Text('trainingSessionDetail.eliminarBloque'.tr),
+        content: Text('td.seEliminara'.trParams({'a': part.name ?? 'td.elBloque'.tr, 'b': '${part.sections.length}'})),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
-          AppButton.danger(onPressed: () => Navigator.pop(ctx, true), child: const Text('Eliminar')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('comun.cancelar'.tr)),
+          AppButton.danger(onPressed: () => Navigator.pop(ctx, true), child: Text('privacySecurity.eliminar'.tr)),
         ],
       ),
     );
     if (ok != true || !mounted) return;
     final r = await TrainingRulesService.instance.deleteBlock(id);
-    if (mounted) _showResult(r, 'Bloque eliminado');
+    if (mounted) _showResult(r, 'td.eliminado'.tr);
   }
 
   Widget _sectionTitle(String title, IconData icon) {
@@ -1304,7 +1305,7 @@ class _TrainingSessionDetailScreenState
           _editInPlanner(session);
         } else {
           ScaffoldMessenger.of(context).showSnackBar(AppNotice.snackBar(
-              'La sesión ya empezó: no se puede editar.', type: NoticeType.warning));
+              'trainingSessionDetail.sesionYaEmpezoNo2'.tr, type: NoticeType.warning));
         }
         break;
       case 'copy':
@@ -1313,7 +1314,7 @@ class _TrainingSessionDetailScreenState
       case 'move':
         if (!_isScheduled(session)) {
           ScaffoldMessenger.of(context).showSnackBar(AppNotice.snackBar(
-              'La sesión ya empezó: no se puede mover. Puedes copiarla a otro día.', type: NoticeType.warning));
+              'trainingSessionDetail.sesionYaEmpezoNo3'.tr, type: NoticeType.warning));
           break;
         }
         showSessionScheduleSheet(context, session.trainingSessionId!, SessionScheduleMode.move).then((moved) {
@@ -1343,13 +1344,13 @@ class _TrainingSessionDetailScreenState
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
-        title: const Text('Eliminar sesión'),
-        content: const Text(
-            '¿Estás seguro de que deseas eliminar esta sesión de entrenamiento?'),
+        title: Text('trainingSessionDetail.eliminarSesion'.tr),
+        content: Text(
+            'trainingSessionDetail.estasSeguroDeseasEliminar'.tr),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Cancelar'),
+            child: Text('comun.cancelar'.tr),
           ),
           AppButton.danger(onPressed: () async {
               Navigator.of(ctx).pop();
@@ -1360,10 +1361,10 @@ class _TrainingSessionDetailScreenState
                 Navigator.of(context).pop(); // Volver a la lista
               } else {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  AppNotice.snackBar('Error al eliminar la sesión', type: NoticeType.error),
+                  AppNotice.snackBar('trainingSessionDetail.errorEliminarSesion'.tr, type: NoticeType.error),
                 );
               }
-            }, expand: true, child: const Text('Eliminar')),
+            }, expand: true, child: Text('privacySecurity.eliminar'.tr)),
         ],
       ),
     );

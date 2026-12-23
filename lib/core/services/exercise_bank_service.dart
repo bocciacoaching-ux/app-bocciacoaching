@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'dart:convert';
 
 import '../../data/models/bank_exercise.dart';
@@ -20,7 +21,7 @@ class ExerciseBankService {
     final r = await _call(
       () => HttpLogger.get(Uri.parse(_base), showErrorNotices: false),
       (d) => (d as List).whereType<Map<String, dynamic>>().map(BankExercise.fromJson).toList(),
-      'No se pudo cargar el banco de ejercicios.',
+      'exerciseBank.noPudoCargarBanco'.tr,
     );
     if (r.ok) cached = r.data;
     return r;
@@ -31,7 +32,7 @@ class ExerciseBankService {
             ? HttpLogger.post(Uri.parse(_base), headers: _json, showErrorNotices: false, body: jsonEncode(e.toSaveJson()))
             : HttpLogger.put(Uri.parse('$_base/$id'), headers: _json, showErrorNotices: false, body: jsonEncode(e.toSaveJson())),
         (d) => BankExercise.fromJson(d as Map<String, dynamic>),
-        'No se pudo guardar el ejercicio.',
+        'exerciseBank.noPudoGuardarEjercicio'.tr,
       );
 
   /// Borrador de la jugada a partir de la descripción (IA). Devuelve el JSON de la jugada.
@@ -58,7 +59,7 @@ class ExerciseBankService {
           }),
         ),
         (d) => (d as Map<String, dynamic>)['playJson'].toString(),
-        'No se pudo generar la jugada.',
+        'exerciseBank.noPudoGenerarJugada'.tr,
       );
 
   // ── Bloques: los del Modelo COA y los propios (solo los ve quien los crea) ──
@@ -70,7 +71,7 @@ class ExerciseBankService {
     final r = await _call(
       () => HttpLogger.get(Uri.parse('$_base/blocks'), showErrorNotices: false),
       (d) => (d as List).whereType<Map<String, dynamic>>().map(BankBlock.fromJson).toList(),
-      'No se pudieron cargar los bloques.',
+      'exerciseBank.noPudieronCargarBloques'.tr,
     );
     if (r.ok) cachedBlocks = r.data;
     return r;
@@ -80,20 +81,20 @@ class ExerciseBankService {
         () => HttpLogger.post(Uri.parse('$_base/blocks'),
             headers: _json, showErrorNotices: false, body: jsonEncode({'name': name})),
         (d) => BankBlock.fromJson(d as Map<String, dynamic>),
-        'No se pudo crear el bloque.',
+        'exerciseBank.noPudoCrearBloque'.tr,
       );
 
   Future<MicroPlanResult<BankBlock>> renameBlock(String id, String name) => _call(
         () => HttpLogger.put(Uri.parse('$_base/blocks/$id'),
             headers: _json, showErrorNotices: false, body: jsonEncode({'name': name})),
         (d) => BankBlock.fromJson(d as Map<String, dynamic>),
-        'No se pudo renombrar el bloque.',
+        'exerciseBank.noPudoRenombrarBloque'.tr,
       );
 
   Future<MicroPlanResult<bool>> deleteBlock(String id) => _call(
         () => HttpLogger.delete(Uri.parse('$_base/blocks/$id'), headers: _json, showErrorNotices: false),
         (_) => true,
-        'No se pudo borrar el bloque.',
+        'exerciseBank.noPudoBorrarBloque'.tr,
       );
 
   /// Cambia un ejercicio propio de bloque.
@@ -101,13 +102,13 @@ class ExerciseBankService {
         () => HttpLogger.put(Uri.parse('$_base/$id/block'),
             headers: _json, showErrorNotices: false, body: jsonEncode({'componentKey': componentKey})),
         (d) => BankExercise.fromJson(d as Map<String, dynamic>),
-        'No se pudo mover el ejercicio.',
+        'exerciseBank.noPudoMoverEjercicio'.tr,
       );
 
   Future<MicroPlanResult<bool>> delete(String id) => _call(
         () => HttpLogger.delete(Uri.parse('$_base/$id'), headers: _json, showErrorNotices: false),
         (_) => true,
-        'No se pudo borrar el ejercicio.',
+        'exerciseBank.noPudoBorrarEjercicio'.tr,
       );
 
   Future<MicroPlanResult<T>> _call<T>(
@@ -123,11 +124,11 @@ class ExerciseBankService {
         return MicroPlanResult(data: parse(body['data']), message: message);
       }
       if (res.statusCode == 404 && message == null || res.statusCode == 405) {
-        return const MicroPlanResult(error: 'El servidor aún no tiene el banco de ejercicios. Despliega la API.');
+        return MicroPlanResult(error: 'exerciseBank.servidorAunNoTiene'.tr);
       }
       return MicroPlanResult(error: message ?? fallback);
     } catch (_) {
-      return const MicroPlanResult(error: 'No se pudo conectar con el servidor. Revisa tu conexión.');
+      return MicroPlanResult(error: 'teamHome.noPudoConectarCon'.tr);
     }
   }
 }

@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
@@ -37,13 +38,13 @@ class LiveTrainingService {
   Future<LiveResult<List<LiveTrainingSummary>>> board() => _call(
         () => HttpLogger.get(Uri.parse('$_base/live-trainings'), headers: _headers, showErrorNotices: false),
         (d) => (d as List).whereType<Map<String, dynamic>>().map(LiveTrainingSummary.fromJson).toList(),
-        'No se pudieron cargar los entrenamientos en vivo.',
+        'liveTraining.noPudieronCargarEntrenamientos'.tr,
       );
 
   Future<LiveResult<LiveTraining>> session(String sessionId) => _call(
         () => HttpLogger.get(Uri.parse('$_base/live-trainings/$sessionId'), headers: _headers, showErrorNotices: false),
         (d) => LiveTraining.fromJson(d as Map<String, dynamic>),
-        'No se pudo cargar el entrenamiento.',
+        'liveTraining.noPudoCargarEntrenamiento'.tr,
       );
 
   /// Calificación del entrenador de un bloque. Todo en null la borra.
@@ -55,7 +56,7 @@ class LiveTrainingService {
           body: jsonEncode({'rpe': rpe, 'score': score, 'note': (note ?? '').trim().isEmpty ? null : note!.trim()}),
         ),
         (d) => LivePart.fromJson(d as Map<String, dynamic>),
-        'No se pudo guardar la calificación.',
+        'liveTraining.noPudoGuardarCalificacion'.tr,
       );
 
   /// Hora programada de una sesión ("HH:mm"). Null la borra.
@@ -67,7 +68,7 @@ class LiveTrainingService {
           body: jsonEncode({'time': time}),
         ),
         (_) => true,
-        'No se pudo guardar la hora.',
+        'liveTraining.noPudoGuardarHora'.tr,
       );
 
   /// Aciertos de una tanda contados por el entrenador. Null los borra.
@@ -79,7 +80,7 @@ class LiveTrainingService {
           body: jsonEncode({'hits': hits}),
         ),
         (_) => true,
-        'No se pudieron guardar los aciertos.',
+        'liveTraining.noPudieronGuardarAciertos'.tr,
       );
 
   /// Intensidad que el entrenador espera de una sesión aún no iniciada (RPE 0-10). Null la borra.
@@ -92,7 +93,7 @@ class LiveTrainingService {
         body: jsonEncode({'rpe': rpe}),
       ),
       (d) => <int?>[d is Map && d['rpe'] is num ? (d['rpe'] as num).toInt() : null],
-      'No se pudo guardar la intensidad esperada.',
+      'liveTraining.noPudoGuardarIntensidad'.tr,
     );
     return r.ok ? LiveResult(data: r.data!.first, message: r.message) : LiveResult(error: r.error);
   }
@@ -108,7 +109,7 @@ class LiveTrainingService {
     return _call(
       () => HttpLogger.get(uri, headers: _headers, showErrorNotices: false),
       (d) => IntensityCalibration.fromJson(d as Map<String, dynamic>),
-      'No se pudo cargar la calibración.',
+      'liveTraining.noPudoCargarCalibracion'.tr,
     );
   }
 
@@ -122,7 +123,7 @@ class LiveTrainingService {
     return _call(
       () => HttpLogger.get(uri, headers: _headers, showErrorNotices: false),
       (d) => RatingComparison.fromJson(d as Map<String, dynamic>),
-      'No se pudo cargar la comparación.',
+      'liveTraining.noPudoCargarComparacion'.tr,
     );
   }
 
@@ -139,11 +140,11 @@ class LiveTrainingService {
         return LiveResult(data: parse(body['data']), message: message);
       }
       if ((res.statusCode == 404 && message == null) || res.statusCode == 405) {
-        return const LiveResult(error: 'El servidor aún no tiene el seguimiento en vivo. Despliega la API.');
+        return LiveResult(error: 'liveTraining.servidorAunNoTiene'.tr);
       }
       return LiveResult(error: message ?? fallback);
     } catch (_) {
-      return const LiveResult(error: 'Sin conexión con el servidor. Revisa tu internet.');
+      return LiveResult(error: 'profileVerification.sinConexionConServidor'.tr);
     }
   }
 }
