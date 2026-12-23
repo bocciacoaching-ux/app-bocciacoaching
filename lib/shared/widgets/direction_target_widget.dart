@@ -264,30 +264,26 @@ class DirectionCourtPainter extends CustomPainter {
     // El radio queda contenido dentro de la zona de bola
     final ballRadius = zw[1] * 0.46;
 
-    // Bolas en los índices de zona 1, 3, 5(jack), 7, 9
-    // Colores alternados: azul, rojo, jack, azul, rojo
-    _drawDecorativeBall(canvas, Offset(centers[1], ballRowY), ballRadius,
-        const Color(0xFF2E5B8B)); // azul exterior izq (score 1)
-    _drawDecorativeBall(canvas, Offset(centers[3], ballRowY), ballRadius,
-        const Color(0xFFB03A2E)); // roja interior izq (score 3)
+    // Bolas en los índices de zona 1, 3, 5(jack), 7, 9.
+    // Como en un partido de boccia, a cada lado la bola pasa entre una roja
+    // y una azul (azul-roja · jack · azul-roja), sin dos del mismo color
+    // en el centro: así no se sesga la referencia hacia un lado.
+    const blue = Color(0xFF2E5B8B);
+    const red = Color(0xFFB03A2E);
+    _drawDecorativeBall(canvas, Offset(centers[1], ballRowY), ballRadius, blue); // exterior izq (1)
+    _drawDecorativeBall(canvas, Offset(centers[3], ballRowY), ballRadius, red); // interior izq (3)
     _drawGreenJackBall(canvas, Offset(centers[5], ballRowY), ballRadius);
-    _drawDecorativeBall(canvas, Offset(centers[7], ballRowY), ballRadius,
-        const Color(0xFFB03A2E)); // roja interior der (score 3)
-    _drawDecorativeBall(canvas, Offset(centers[9], ballRowY), ballRadius,
-        const Color(0xFF2E5B8B)); // azul exterior der (score 1)
+    _drawDecorativeBall(canvas, Offset(centers[7], ballRowY), ballRadius, blue); // interior der (3)
+    _drawDecorativeBall(canvas, Offset(centers[9], ballRowY), ballRadius, red); // exterior der (1)
 
     // Mini-etiquetas de puntaje debajo de cada bola
     final labelY = ballRowY + ballRadius + 4;
-    _miniLabel(canvas, '1', centers[1], labelY,
-        const Color(0xFF2E5B8B), size.width);
-    _miniLabel(canvas, '3', centers[3], labelY,
-        const Color(0xFFB03A2E), size.width);
+    _miniLabel(canvas, '1', centers[1], labelY, blue, size.width);
+    _miniLabel(canvas, '3', centers[3], labelY, red, size.width);
     _miniLabel(canvas, '5', centers[5], labelY,
         const Color(0xFF2E7A2E), size.width);
-    _miniLabel(canvas, '3', centers[7], labelY,
-        const Color(0xFFB03A2E), size.width);
-    _miniLabel(canvas, '1', centers[9], labelY,
-        const Color(0xFF2E5B8B), size.width);
+    _miniLabel(canvas, '3', centers[7], labelY, blue, size.width);
+    _miniLabel(canvas, '1', centers[9], labelY, red, size.width);
   }
 
   void _miniLabel(Canvas canvas, String text, double cx, double top,
