@@ -6,6 +6,8 @@
 /// `distance`, `rightHandPercent`).
 library;
 
+import 'package:get/get.dart';
+
 import 'dart:math' as math;
 
 class SectionSetup {
@@ -188,42 +190,42 @@ class SectionSetup {
   // ── Textos ───────────────────────────────────────────────────────
 
   static String modalityLabel(String? m) => switch (m) {
-        'pares' => 'Pares',
-        'equipos' => 'Equipos',
-        'individual' => 'Individual',
-        _ => 'Sin modalidad',
+        'pares' => 'sectionSetup.pares'.tr,
+        'equipos' => 'menu.equipos'.tr,
+        'individual' => 'comp.individual'.tr,
+        _ => 'sectionSetup.sinModalidad'.tr,
       };
 
   static String colorLabel(String? c) => switch (c) {
-        'azul' => 'Azul',
-        'roja' => 'Roja',
-        _ => 'Sin color',
+        'azul' => 'bocciaCalibration.azul'.tr,
+        'roja' => 'bocciaCalibration.roja'.tr,
+        _ => 'sectionSetup.sinColor'.tr,
       };
 
   static String distanceLabel(String? d) => switch (d) {
-        'corta' => 'Corta',
-        'media' => 'Media',
-        'larga' => 'Larga',
-        _ => 'Sin distancia',
+        'corta' => 'eh.corta'.tr,
+        'media' => 'eh.media'.tr,
+        'larga' => 'eh.larga'.tr,
+        _ => 'sectionSetup.sinDistancia'.tr,
       };
 
   /// Texto del reparto de manos: "Der 60 % · Izq 40 %".
   String? get handLabel {
     final r = rightHandPercent;
     if (r == null) return null;
-    if (r == 100) return 'Solo mano derecha';
-    if (r == 0) return 'Solo mano izquierda';
-    return 'Der $r % · Izq ${100 - r} %';
+    if (r == 100) return 'ss.soloDer'.tr;
+    if (r == 0) return 'ss.soloIzq'.tr;
+    return 'sectionSetup.derIzq'.trParams({'a': '$r', 'b': '${100 - r}'});
   }
 
   /// Resumen corto para listas: "Individual · Cajón 3 · Roja · Media · D60/I40".
   String summary() => [
         if (modality != null) modalityLabel(modality),
-        if (box != null) 'Cajón $box',
+        if (box != null) 'sectionSetup.cajon'.trParams({'a': '$box'}),
         if (ballColor != null) colorLabel(ballColor),
         if (distanceText != null) distanceText!,
-        if (hasJack) 'Blanca ${metersLabel(linearMeters!)} · diag. ${metersLabel(diagonalMeters!)}',
-        if (rightHandPercent != null) 'D$rightHandPercent/I${100 - rightHandPercent!}',
+        if (hasJack) 'sw.blancaCap'.trParams({'a': metersLabel(linearMeters!), 'b': metersLabel(diagonalMeters!)}),
+        if (rightHandPercent != null) 'ss.manosCorto'.trParams({'a': '$rightHandPercent', 'b': '${100 - rightHandPercent!}'}),
       ].join(' · ');
 
   @override

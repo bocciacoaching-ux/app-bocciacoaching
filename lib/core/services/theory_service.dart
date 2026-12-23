@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
@@ -35,14 +36,14 @@ class TheoryService {
     return _call(
       () => HttpLogger.get(Uri.parse('$_v1/rule-questions').replace(queryParameters: q), headers: _json, showErrorNotices: false),
       (d) => QuestionBank.fromJson(d as Map<String, dynamic>),
-      'No se pudo cargar el banco de preguntas.',
+      'theory.noPudoCargarBanco'.tr,
     );
   }
 
   Future<TheoryResult<BankQuestion>> saveQuestion(QuizItem q, {String? id}) {
     final body = jsonEncode({
       'type': q.type.key,
-      'topic': q.topic ?? 'Mis preguntas',
+      'topic': q.topic ?? 'theory.misPreguntas'.tr,
       'difficulty': 2,
       'ruleRef': q.ruleRef,
       'text': q.text,
@@ -54,14 +55,14 @@ class TheoryService {
           ? HttpLogger.post(Uri.parse('$_v1/rule-questions'), headers: _json, body: body, showErrorNotices: false)
           : HttpLogger.put(Uri.parse('$_v1/rule-questions/$id'), headers: _json, body: body, showErrorNotices: false),
       (d) => BankQuestion.fromJson(d as Map<String, dynamic>),
-      'No se pudo guardar la pregunta.',
+      'theory.noPudoGuardarPregunta'.tr,
     );
   }
 
   Future<TheoryResult<bool>> deleteQuestion(String id) => _call(
         () => HttpLogger.delete(Uri.parse('$_v1/rule-questions/$id'), headers: _json, showErrorNotices: false),
         (_) => true,
-        'No se pudo borrar la pregunta.',
+        'theory.noPudoBorrarPregunta'.tr,
       );
 
   // ── Cuestionarios ────────────────────────────────────────────────
@@ -73,13 +74,13 @@ class TheoryService {
           showErrorNotices: false,
         ),
         (d) => (d as List).whereType<Map<String, dynamic>>().map(QuizSummary.fromJson).toList(),
-        'No se pudieron cargar los cuestionarios.',
+        'theory.noPudieronCargarCuestionarios'.tr,
       );
 
   Future<TheoryResult<Quiz>> quiz(String id) => _call(
         () => HttpLogger.get(Uri.parse('$_v1/quizzes/$id'), headers: _json, showErrorNotices: false),
         (d) => Quiz.fromJson(d as Map<String, dynamic>),
-        'No se pudo cargar el cuestionario.',
+        'bn.errorCuestionario'.tr,
       );
 
   Future<TheoryResult<Quiz>> saveQuiz(Quiz quiz) => _call(
@@ -88,13 +89,13 @@ class TheoryService {
             : HttpLogger.put(Uri.parse('$_v1/quizzes/${quiz.id}'),
                 headers: _json, body: jsonEncode(quiz.toJson()), showErrorNotices: false),
         (d) => Quiz.fromJson(d as Map<String, dynamic>),
-        'No se pudo guardar el cuestionario.',
+        'theory.noPudoGuardarCuestionario'.tr,
       );
 
   Future<TheoryResult<bool>> deleteQuiz(String id) => _call(
         () => HttpLogger.delete(Uri.parse('$_v1/quizzes/$id'), headers: _json, showErrorNotices: false),
         (_) => true,
-        'No se pudo borrar el cuestionario.',
+        'theory.noPudoBorrarCuestionario'.tr,
       );
 
   Future<TheoryResult<Quiz>> generate({
@@ -122,7 +123,7 @@ class TheoryService {
           }),
         ),
         (d) => Quiz.fromJson(d as Map<String, dynamic>),
-        'No se pudo generar el cuestionario.',
+        'theory.noPudoGenerarCuestionario'.tr,
       );
 
   /// Agrega un bloque teórico con el cuestionario a la sesión.
@@ -134,7 +135,7 @@ class TheoryService {
           body: jsonEncode({'quizId': quizId, 'name': name}),
         ),
         (_) => true,
-        'No se pudo agregar el bloque teórico.',
+        'theory.noPudoAgregarBloque'.tr,
       );
 
   // ── Resultados ───────────────────────────────────────────────────
@@ -142,13 +143,13 @@ class TheoryService {
   Future<TheoryResult<List<QuizAttempt>>> attempts(String quizId) => _call(
         () => HttpLogger.get(Uri.parse('$_v1/quizzes/$quizId/attempts'), headers: _json, showErrorNotices: false),
         (d) => (d as List).whereType<Map<String, dynamic>>().map(QuizAttempt.fromJson).toList(),
-        'No se pudieron cargar los resultados.',
+        'theory.noPudieronCargarResultados'.tr,
       );
 
   Future<TheoryResult<QuizAttempt>> attempt(String id) => _call(
         () => HttpLogger.get(Uri.parse('$_v1/quiz-attempts/$id'), headers: _json, showErrorNotices: false),
         (d) => QuizAttempt.fromJson(d as Map<String, dynamic>),
-        'No se pudo cargar el intento.',
+        'theory.noPudoCargarIntento'.tr,
       );
 
   Future<TheoryResult<QuizAttempt>> grade(String attemptId, List<({String itemId, double points, String? feedback})> grades) =>
@@ -164,7 +165,7 @@ class TheoryService {
           }),
         ),
         (d) => QuizAttempt.fromJson(d as Map<String, dynamic>),
-        'No se pudo guardar la calificación.',
+        'liveTraining.noPudoGuardarCalificacion'.tr,
       );
 
   // ── Atleta ───────────────────────────────────────────────────────
@@ -172,7 +173,7 @@ class TheoryService {
   Future<TheoryResult<TakeQuiz>> take(String partId) => _call(
         () => HttpLogger.get(Uri.parse('$_v1/me/theory/parts/$partId'), headers: _json, showErrorNotices: false),
         (d) => TakeQuiz.fromJson(d as Map<String, dynamic>),
-        'No se pudo cargar el cuestionario.',
+        'bn.errorCuestionario'.tr,
       );
 
   Future<TheoryResult<QuizAttempt>> submit(String partId, Map<String, ({List<String> selected, String? text})> answers) =>
@@ -188,7 +189,7 @@ class TheoryService {
           }),
         ),
         (d) => QuizAttempt.fromJson(d as Map<String, dynamic>),
-        'No se pudieron enviar tus respuestas.',
+        'theory.noPudieronEnviarTus'.tr,
       );
 
   Future<TheoryResult<T>> _call<T>(
@@ -204,11 +205,11 @@ class TheoryService {
         return TheoryResult(data: parse(body['data']), message: message);
       }
       if ((res.statusCode == 404 && message == null) || res.statusCode == 405) {
-        return const TheoryResult(error: 'El servidor aún no tiene el entrenamiento teórico. Despliega la API.');
+        return TheoryResult(error: 'theory.servidorAunNoTiene'.tr);
       }
       return TheoryResult(error: message ?? fallback);
     } catch (_) {
-      return const TheoryResult(error: 'Sin conexión con el servidor. Revisa tu internet.');
+      return TheoryResult(error: 'profileVerification.sinConexionConServidor'.tr);
     }
   }
 }

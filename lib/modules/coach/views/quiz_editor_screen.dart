@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/services/theory_service.dart';
@@ -72,11 +73,11 @@ class _QuizEditorScreenState extends State<QuizEditorScreen> {
       ..title = _title.text.trim()
       ..description = _description.text.trim().isEmpty ? null : _description.text.trim();
     if (_quiz.title.isEmpty) {
-      showMacroSnack(context, 'Ponle un título al cuestionario.', error: true);
+      showMacroSnack(context, 'quizEditor.ponleTituloCuestionario'.tr, error: true);
       return;
     }
     if (_quiz.items.isEmpty) {
-      showMacroSnack(context, 'Agrega al menos una pregunta.', error: true);
+      showMacroSnack(context, 'quizEditor.agregaMenosPregunta'.tr, error: true);
       return;
     }
     setState(() => _saving = true);
@@ -91,7 +92,7 @@ class _QuizEditorScreenState extends State<QuizEditorScreen> {
       _quiz = r.data!;
       _dirty = false;
     });
-    showMacroSnack(context, 'Cuestionario guardado', success: true);
+    showMacroSnack(context, 'qe.guardado'.tr, success: true);
     Navigator.of(context).pop(true);
   }
 
@@ -101,7 +102,7 @@ class _QuizEditorScreenState extends State<QuizEditorScreen> {
     ));
     if (picked == null || picked.isEmpty) return;
     _touch(() => _quiz.items.addAll(picked.map((q) => q.toItem())));
-    if (mounted) showMacroSnack(context, '${picked.length} preguntas agregadas', success: true);
+    if (mounted) showMacroSnack(context, 'qe.agregadas'.trParams({'a': '${picked.length}'}), success: true);
   }
 
   Future<void> _editItem([int? index]) async {
@@ -125,11 +126,11 @@ class _QuizEditorScreenState extends State<QuizEditorScreen> {
     final leave = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('¿Salir sin guardar?'),
-        content: const Text('Tienes cambios sin guardar en el cuestionario.'),
+        title: Text('teamForm.salirSinGuardar'.tr),
+        content: Text('quizEditor.tienesCambiosSinGuardar'.tr),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Seguir editando')),
-          AppButton.primary(onPressed: () => Navigator.pop(ctx, true), child: const Text('Salir')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('communityProfileEdit.seguirEditando'.tr)),
+          AppButton.primary(onPressed: () => Navigator.pop(ctx, true), child: Text('changePassword.salir'.tr)),
         ],
       ),
     );
@@ -149,12 +150,12 @@ class _QuizEditorScreenState extends State<QuizEditorScreen> {
         appBar: AppBar(
           backgroundColor: AppColors.surface,
           elevation: AppElevation.none,
-          title: Text(widget.quizId == null ? 'Nuevo cuestionario' : 'Editar cuestionario',
+          title: Text(widget.quizId == null ? 'quizEditor.nuevoCuestionario'.tr : 'quizEditor.editarCuestionario'.tr,
               style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: AppType.titleSm)),
           actions: [
             if (_quiz.id != null)
               IconButton(
-                tooltip: 'Resultados',
+                tooltip: 'quizEditor.resultados'.tr,
                 icon: Icon(Icons.bar_chart_rounded, color: AppColors.primary),
                 onPressed: () => Navigator.of(context).push(
                     MaterialPageRoute(builder: (_) => QuizResultsScreen(quizId: _quiz.id!, title: _quiz.title))),
@@ -163,7 +164,7 @@ class _QuizEditorScreenState extends State<QuizEditorScreen> {
               padding: const EdgeInsets.only(right: AppSpace.s8),
               child: AppButton.primary(onPressed: _saving ? null : _save, icon: _saving
                     ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                    : const Icon(Icons.save_outlined, size: 18), child: const Text('Guardar')),
+                    : const Icon(Icons.save_outlined, size: 18), child: Text('comun.guardar'.tr)),
             ),
           ],
         ),
@@ -203,7 +204,7 @@ class _QuizEditorScreenState extends State<QuizEditorScreen> {
             controller: _title,
             onChanged: (_) => _dirty = true,
             style: const TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.w800),
-            decoration: const InputDecoration(labelText: 'Título', hintText: 'Ej.: Violaciones y sanciones', border: OutlineInputBorder()),
+            decoration: InputDecoration(labelText: 'av.titulo'.tr, hintText: 'quizEditor.ejViolacionesSanciones'.tr, border: OutlineInputBorder()),
           ),
           const SizedBox(height: AppSpace.s12),
           TextField(
@@ -211,14 +212,14 @@ class _QuizEditorScreenState extends State<QuizEditorScreen> {
             onChanged: (_) => _dirty = true,
             minLines: 1,
             maxLines: 3,
-            decoration: const InputDecoration(
-                labelText: 'Instrucciones para el atleta (opcional)', border: OutlineInputBorder()),
+            decoration: InputDecoration(
+                labelText: 'quizEditor.instruccionesParaAtletaOpcional'.tr, border: OutlineInputBorder()),
           ),
           const SizedBox(height: AppSpace.s12),
           Row(children: [
             Icon(Icons.emoji_events_outlined, size: 18, color: AppColors.primary),
             const SizedBox(width: AppSpace.s6),
-            Text('Aprueba con ${_quiz.passPercent} %', style: const TextStyle(fontWeight: FontWeight.w700)),
+            Text('quizEditor.apruebaCon'.trParams({'a': '${_quiz.passPercent}'}), style: const TextStyle(fontWeight: FontWeight.w700)),
           ]),
           Slider(
             value: _quiz.passPercent.toDouble(),
@@ -233,15 +234,15 @@ class _QuizEditorScreenState extends State<QuizEditorScreen> {
             dense: true,
             value: _quiz.shuffleQuestions,
             onChanged: (v) => _touch(() => _quiz.shuffleQuestions = v),
-            title: const Text('Preguntas en orden aleatorio'),
-            subtitle: const Text('Cada atleta las ve en un orden distinto'),
+            title: Text('quizEditor.preguntasOrdenAleatorio'.tr),
+            subtitle: Text('quizEditor.cadaAtletaVeOrden'.tr),
           ),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             dense: true,
             value: _quiz.shuffleOptions,
             onChanged: (v) => _touch(() => _quiz.shuffleOptions = v),
-            title: const Text('Opciones en orden aleatorio'),
+            title: Text('quizEditor.opcionesOrdenAleatorio'.tr),
           ),
         ]),
       ),
@@ -249,11 +250,11 @@ class _QuizEditorScreenState extends State<QuizEditorScreen> {
       Row(children: [
         Expanded(
           child: MacroSectionTitle(
-            title: 'Preguntas (${_quiz.items.length})',
+            title: 'quizEditor.preguntas'.trParams({'a': '${_quiz.items.length}'}),
             icon: Icons.help_outline_rounded,
           ),
         ),
-        Text('${formatPoints(_quiz.maxScore)} pts',
+        Text('quizEditor.pts'.trParams({'a': '${formatPoints(_quiz.maxScore)}'}),
             style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.primary)),
       ]),
       if (byType.isNotEmpty) ...[
@@ -275,7 +276,7 @@ class _QuizEditorScreenState extends State<QuizEditorScreen> {
           child: Column(children: [
             Icon(Icons.playlist_add_rounded, size: 40, color: AppColors.iconMuted),
             SizedBox(height: AppSpace.s8),
-            Text('Agrega preguntas del banco del reglamento o crea las tuyas.',
+            Text('quizEditor.agregaPreguntasBancoReglamento'.tr,
                 textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
           ]),
         ),
@@ -286,11 +287,11 @@ class _QuizEditorScreenState extends State<QuizEditorScreen> {
         padding: const EdgeInsets.only(top: AppSpace.s8),
         child: Row(children: [
           Expanded(
-            child: AppButton.secondary(onPressed: _addFromBank, icon: const Icon(Icons.menu_book_rounded), child: const Text('Del banco')),
+            child: AppButton.secondary(onPressed: _addFromBank, icon: const Icon(Icons.menu_book_rounded), child: Text('quizEditor.banco'.tr)),
           ),
           const SizedBox(width: AppSpace.s8),
           Expanded(
-            child: AppButton.primary(onPressed: () => _editItem(), icon: const Icon(Icons.add_rounded), child: const Text('Nueva pregunta')),
+            child: AppButton.primary(onPressed: () => _editItem(), icon: const Icon(Icons.add_rounded), child: Text('quizEditor.nuevaPregunta'.tr)),
           ),
         ]),
       );
@@ -324,7 +325,7 @@ class _QuizEditorScreenState extends State<QuizEditorScreen> {
                   QuestionTypeTag(it.type),
                   RuleRefTag(it.ruleRef),
                   if (!it.official)
-                    MacroTag(label: 'Propia', color: AppColors.chart4, icon: Icons.person_outline_rounded),
+                    MacroTag(label: 'quizEditor.propia'.tr, color: AppColors.chart4, icon: Icons.person_outline_rounded),
                 ]),
                 const SizedBox(height: AppSpace.s6),
                 Text(it.text, style: const TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w600, height: 1.3)),
@@ -354,7 +355,7 @@ class _QuizEditorScreenState extends State<QuizEditorScreen> {
             Column(children: [
               _pointsStepper(it),
               IconButton(
-                tooltip: 'Quitar',
+                tooltip: 'eq.quitar'.tr,
                 visualDensity: VisualDensity.compact,
                 icon: Icon(Icons.delete_outline_rounded, color: AppColors.error, size: 20),
                 onPressed: () => _touch(() => _quiz.items.removeAt(index)),
@@ -371,12 +372,12 @@ class _QuizEditorScreenState extends State<QuizEditorScreen> {
         child: Column(children: [
           InkWell(
             onTap: it.points >= 10 ? null : () => _touch(() => it.points += 0.5),
-            child: Padding(padding: EdgeInsets.all(AppSpace.s2), child: Icon(Icons.keyboard_arrow_up_rounded, size: 18, color: AppColors.primary, semanticLabel: 'Sumar medio punto')),
+            child: Padding(padding: EdgeInsets.all(AppSpace.s2), child: Icon(Icons.keyboard_arrow_up_rounded, size: 18, color: AppColors.primary, semanticLabel: 'quizEditor.sumarMedioPunto'.tr)),
           ),
-          Text('${formatPoints(it.points)} pt', style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w800, color: AppColors.primary)),
+          Text('quizEditor.pt'.trParams({'a': '${formatPoints(it.points)}'}), style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w800, color: AppColors.primary)),
           InkWell(
             onTap: it.points <= 0.5 ? null : () => _touch(() => it.points -= 0.5),
-            child: Padding(padding: EdgeInsets.all(AppSpace.s2), child: Icon(Icons.keyboard_arrow_down_rounded, size: 18, color: AppColors.primary, semanticLabel: 'Restar medio punto')),
+            child: Padding(padding: EdgeInsets.all(AppSpace.s2), child: Icon(Icons.keyboard_arrow_down_rounded, size: 18, color: AppColors.primary, semanticLabel: 'quizEditor.restarMedioPunto'.tr)),
           ),
         ]),
       );
@@ -470,7 +471,7 @@ class _QuestionBankScreenState extends State<QuestionBankScreen> {
   Future<void> _deleteOwn(BankQuestion q) async {
     final r = await TheoryService.instance.deleteQuestion(q.id);
     if (!mounted) return;
-    showMacroSnack(context, r.ok ? 'Pregunta eliminada de tu banco' : r.error!, error: !r.ok, success: r.ok);
+    showMacroSnack(context, r.ok ? 'quizEditor.preguntaEliminadaTuBanco'.tr : r.error!, error: !r.ok, success: r.ok);
     if (r.ok) _load();
   }
 
@@ -482,11 +483,11 @@ class _QuestionBankScreenState extends State<QuestionBankScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.surface,
         elevation: AppElevation.none,
-        title: Text('Banco de preguntas',
+        title: Text('quizEditor.bancoPreguntas'.tr,
             style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: AppType.titleSm)),
         actions: [
           IconButton(
-            tooltip: 'Nueva pregunta propia',
+            tooltip: 'quizEditor.nuevaPreguntaPropia'.tr,
             icon: Icon(Icons.add_circle_outline_rounded, color: AppColors.primary),
             onPressed: _newOwn,
           ),
@@ -499,7 +500,7 @@ class _QuestionBankScreenState extends State<QuestionBankScreen> {
                 padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s8, AppSpace.s16, AppSpace.s12),
                 child: SizedBox(
                   height: 50,
-                  child: AppButton.primary(onPressed: () => Navigator.of(context).pop(_picked.values.toList()), icon: const Icon(Icons.playlist_add_check_rounded), child: Text('Agregar ${_picked.length} ${_picked.length == 1 ? 'pregunta' : 'preguntas'}',
+                  child: AppButton.primary(onPressed: () => Navigator.of(context).pop(_picked.values.toList()), icon: const Icon(Icons.playlist_add_check_rounded), child: Text((_picked.length == 1 ? 'qe.agregar1' : 'qe.agregarN').trParams({'a': '${_picked.length}'}),
                         style: const TextStyle(fontWeight: FontWeight.w800))),
                 ),
               ),
@@ -513,11 +514,11 @@ class _QuestionBankScreenState extends State<QuestionBankScreen> {
               controller: _search,
               onChanged: (_) => setState(() {}),
               decoration: InputDecoration(
-                hintText: 'Buscar por texto o número de regla…',
+                hintText: 'quizEditor.buscarPorTextoNumero'.tr,
                 prefixIcon: const Icon(Icons.search_rounded),
                 suffixIcon: _search.text.isEmpty
                     ? null
-                    : IconButton(tooltip: 'Cerrar', icon: const Icon(Icons.close_rounded), onPressed: () => setState(_search.clear)),
+                    : IconButton(tooltip: 'comun.cerrar'.tr, icon: const Icon(Icons.close_rounded), onPressed: () => setState(_search.clear)),
               ),
             ),
           ),
@@ -525,7 +526,7 @@ class _QuestionBankScreenState extends State<QuestionBankScreen> {
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s6),
             child: Row(children: [
-              for (final s in const [('all', 'Todas'), ('official', 'Reglamento'), ('mine', 'Mías')])
+              for (final s in [('all', 'ae.todas'.tr), ('official', 'qe.reglamento'.tr), ('mine', 'quizEditor.mias'.tr)])
                 Padding(
                   padding: const EdgeInsets.only(right: AppSpace.s6),
                   child: ChoiceChip(
@@ -555,7 +556,7 @@ class _QuestionBankScreenState extends State<QuestionBankScreen> {
               children: [
                 Padding(
                   padding: const EdgeInsets.only(right: AppSpace.s6),
-                  child: ChoiceChip(label: const Text('Todos los temas'), selected: _topic == null, onSelected: (_) => setState(() => _topic = null)),
+                  child: ChoiceChip(label: Text('quizEditor.todosTemas'.tr), selected: _topic == null, onSelected: (_) => setState(() => _topic = null)),
                 ),
                 for (final t in _bank.topics)
                   Padding(
@@ -568,7 +569,7 @@ class _QuestionBankScreenState extends State<QuestionBankScreen> {
           Padding(
             padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s2, AppSpace.s16, AppSpace.s4),
             child: Row(children: [
-              Text('${list.length} preguntas', style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
+              Text('quizEditor.preguntas2'.trParams({'a': '${list.length}'}), style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
               const Spacer(),
               if (list.isNotEmpty)
                 TextButton(
@@ -577,7 +578,7 @@ class _QuestionBankScreenState extends State<QuestionBankScreen> {
                       if (!widget.alreadyAdded.contains(q.id)) _picked[q.id] = q;
                     }
                   }),
-                  child: const Text('Seleccionar todas'),
+                  child: Text('quizEditor.seleccionarTodas'.tr),
                 ),
             ]),
           ),
@@ -591,7 +592,7 @@ class _QuestionBankScreenState extends State<QuestionBankScreen> {
     if (_loading) return Center(child: CircularProgressIndicator(color: AppColors.primary));
     if (_error != null) return Center(child: Text(_error!, textAlign: TextAlign.center));
     if (list.isEmpty) {
-      return Center(child: Text('No hay preguntas con esos filtros.', style: TextStyle(color: AppColors.textSecondary)));
+      return Center(child: Text('quizEditor.noHayPreguntasCon'.tr, style: TextStyle(color: AppColors.textSecondary)));
     }
     return ListView.builder(
       padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s4, AppSpace.s16, AppSpace.s24),
@@ -625,8 +626,8 @@ class _QuestionBankScreenState extends State<QuestionBankScreen> {
                   QuestionTypeTag(q.type),
                   RuleRefTag(q.ruleRef),
                   Text(q.topic, style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
-                  if (added) MacroTag(label: 'Ya agregada', color: AppColors.success),
-                  if (!q.official) MacroTag(label: 'Propia', color: AppColors.chart4),
+                  if (added) MacroTag(label: 'quizEditor.yaAgregada'.tr, color: AppColors.success),
+                  if (!q.official) MacroTag(label: 'quizEditor.propia'.tr, color: AppColors.chart4),
                 ]),
               ),
               children: [
@@ -653,7 +654,7 @@ class _QuestionBankScreenState extends State<QuestionBankScreen> {
                       onPressed: () => _deleteOwn(q),
                       style: TextButton.styleFrom(foregroundColor: AppColors.error),
                       icon: const Icon(Icons.delete_outline_rounded, size: 18),
-                      label: const Text('Eliminar de mi banco'),
+                      label: Text('quizEditor.eliminarMiBanco'.tr),
                     ),
                   ),
               ],
@@ -726,13 +727,13 @@ class _QuestionEditorScreenState extends State<QuestionEditorScreen> {
   }
 
   String? _validate() {
-    if (_text.text.trim().length < 5) return 'Escribe el enunciado de la pregunta.';
+    if (_text.text.trim().length < 5) return 'quizEditor.escribeEnunciadoPregunta'.tr;
     if (_type == QuestionType.single || _type == QuestionType.multiple) {
       final filled = [for (var i = 0; i < _options.length; i++) if (_options[i].text.trim().isNotEmpty) i];
-      if (filled.length < 2) return 'Escribe al menos 2 opciones.';
+      if (filled.length < 2) return 'quizEditor.escribeMenos2Opciones'.tr;
       final correct = filled.where((i) => _correct[i]).length;
-      if (correct == 0) return 'Marca la opción correcta.';
-      if (_type == QuestionType.single && correct > 1) return 'En opción única solo hay una respuesta correcta.';
+      if (correct == 0) return 'quizEditor.marcaOpcionCorrecta'.tr;
+      if (_type == QuestionType.single && correct > 1) return 'quizEditor.opcionUnicaSoloHay'.tr;
     }
     return null;
   }
@@ -790,14 +791,14 @@ class _QuestionEditorScreenState extends State<QuestionEditorScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.surface,
         elevation: AppElevation.none,
-        title: Text(widget.item == null ? 'Nueva pregunta' : 'Editar pregunta',
+        title: Text(widget.item == null ? 'quizEditor.nuevaPregunta'.tr : 'quizEditor.editarPregunta'.tr,
             style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: AppType.titleSm)),
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: AppSpace.s8),
             child: AppButton.primary(onPressed: _saving ? null : _done, child: _saving
                   ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                  : const Text('Listo')),
+                  : Text('athleteAddDialogs.listo'.tr)),
           ),
         ],
       ),
@@ -806,7 +807,7 @@ class _QuestionEditorScreenState extends State<QuestionEditorScreen> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s16, AppSpace.s16, AppSpace.s40),
           children: [
-            const Text('Tipo de pregunta', style: TextStyle(fontWeight: FontWeight.w700)),
+            Text('quizEditor.tipoPregunta'.tr, style: TextStyle(fontWeight: FontWeight.w700)),
             const SizedBox(height: AppSpace.s8),
             Wrap(spacing: AppSpace.s8, runSpacing: AppSpace.s8, children: [
               for (final t in QuestionType.values)
@@ -832,21 +833,21 @@ class _QuestionEditorScreenState extends State<QuestionEditorScreen> {
               minLines: 2,
               maxLines: 5,
               decoration: InputDecoration(
-                labelText: _type == QuestionType.trueFalse ? 'Afirmación' : 'Pregunta',
+                labelText: _type == QuestionType.trueFalse ? 'quizEditor.afirmacion'.tr : 'quizEditor.pregunta'.tr,
                 hintText: _type == QuestionType.trueFalse
-                    ? 'Ej.: El operador de rampa puede mirar el área de juego.'
-                    : 'Ej.: ¿Cuánto tiempo tiene un atleta BC3 por end?',
+                    ? 'quizEditor.ejOperadorRampaPuede'.tr
+                    : 'quizEditor.ejCuantoTiempoTiene'.tr,
                 border: const OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: AppSpace.s16),
             if (_type == QuestionType.trueFalse) ...[
-              const Text('Respuesta correcta', style: TextStyle(fontWeight: FontWeight.w700)),
+              Text('quizEditor.respuestaCorrecta'.tr, style: TextStyle(fontWeight: FontWeight.w700)),
               const SizedBox(height: AppSpace.s8),
               SegmentedButton<bool>(
-                segments: const [
-                  ButtonSegment(value: true, icon: Icon(Icons.check_rounded), label: Text('Verdadero')),
-                  ButtonSegment(value: false, icon: Icon(Icons.close_rounded), label: Text('Falso')),
+                segments: [
+                  ButtonSegment(value: true, icon: Icon(Icons.check_rounded), label: Text('quizEditor.verdadero'.tr)),
+                  ButtonSegment(value: false, icon: Icon(Icons.close_rounded), label: Text('quizEditor.falso'.tr)),
                 ],
                 selected: {_isTrue},
                 onSelectionChanged: (v) => setState(() => _isTrue = v.first),
@@ -854,7 +855,7 @@ class _QuestionEditorScreenState extends State<QuestionEditorScreen> {
             ],
             if (choice) ...[
               Row(children: [
-                Text(_type == QuestionType.single ? 'Opciones (marca la correcta)' : 'Opciones (marca todas las correctas)',
+                Text(_type == QuestionType.single ? 'quizEditor.opcionesMarcaCorrecta'.tr : 'quizEditor.opcionesMarcaTodasCorrectas'.tr,
                     style: const TextStyle(fontWeight: FontWeight.w700)),
                 const Spacer(),
                 if (_options.length < 6)
@@ -864,7 +865,7 @@ class _QuestionEditorScreenState extends State<QuestionEditorScreen> {
                       _correct.add(false);
                     }),
                     icon: const Icon(Icons.add_rounded, size: 18),
-                    label: const Text('Opción'),
+                    label: Text('quizEditor.opcion'.tr),
                   ),
               ]),
               for (var i = 0; i < _options.length; i++)
@@ -883,14 +884,14 @@ class _QuestionEditorScreenState extends State<QuestionEditorScreen> {
                       child: TextField(
                         controller: _options[i],
                         decoration: InputDecoration(
-                          hintText: 'Opción ${String.fromCharCode(65 + i)}',
+                          hintText: 'quizEditor.opcion2'.trParams({'a': '${String.fromCharCode(65 + i)}'}),
                           isDense: true,
                           fillColor: _correct[i] ? AppColors.successBg : null,
                         ),
                       ),
                     ),
                     if (_options.length > 2)
-                      IconButton(tooltip: 'Restar',
+                      IconButton(tooltip: 'teamTrainingSettings.restar'.tr,
                         icon: Icon(Icons.remove_circle_outline_rounded, color: AppColors.iconMuted),
                         onPressed: () => setState(() {
                           _options.removeAt(i).dispose();
@@ -906,7 +907,7 @@ class _QuestionEditorScreenState extends State<QuestionEditorScreen> {
               minLines: 2,
               maxLines: 6,
               decoration: InputDecoration(
-                labelText: _type == QuestionType.open ? 'Respuesta esperada (guía para calificar)' : 'Explicación (la ve el atleta al terminar)',
+                labelText: _type == QuestionType.open ? 'quizEditor.respuestaEsperadaGuiaPara'.tr : 'quizEditor.explicacionVeAtletaTerminar'.tr,
                 border: const OutlineInputBorder(),
               ),
             ),
@@ -915,7 +916,7 @@ class _QuestionEditorScreenState extends State<QuestionEditorScreen> {
               Expanded(
                 child: TextField(
                   controller: _rule,
-                  decoration: const InputDecoration(labelText: 'Regla', hintText: 'Ej.: 10.16', border: OutlineInputBorder()),
+                  decoration: InputDecoration(labelText: 'quizEditor.regla'.tr, hintText: 'quizEditor.ej1016'.tr, border: OutlineInputBorder()),
                 ),
               ),
               const SizedBox(width: AppSpace.s8),
@@ -923,7 +924,7 @@ class _QuestionEditorScreenState extends State<QuestionEditorScreen> {
                 flex: 2,
                 child: TextField(
                   controller: _topic,
-                  decoration: const InputDecoration(labelText: 'Tema', hintText: 'Ej.: Violaciones', border: OutlineInputBorder()),
+                  decoration: InputDecoration(labelText: 'quizEditor.tema'.tr, hintText: 'quizEditor.ejViolaciones'.tr, border: OutlineInputBorder()),
                 ),
               ),
             ]),
@@ -932,7 +933,7 @@ class _QuestionEditorScreenState extends State<QuestionEditorScreen> {
               Row(children: [
                 Icon(Icons.star_outline_rounded, color: AppColors.primary),
                 const SizedBox(width: AppSpace.s6),
-                Text('Vale ${formatPoints(_points)} ${_points == 1 ? 'punto' : 'puntos'}',
+                Text((_points == 1 ? 'qe.vale1' : 'qe.valeN').trParams({'a': formatPoints(_points)}),
                     style: const TextStyle(fontWeight: FontWeight.w700)),
               ]),
               Slider(
@@ -947,8 +948,8 @@ class _QuestionEditorScreenState extends State<QuestionEditorScreen> {
                 contentPadding: EdgeInsets.zero,
                 value: _saveToBank,
                 onChanged: (v) => setState(() => _saveToBank = v),
-                title: const Text('Guardar también en mi banco'),
-                subtitle: const Text('Para reutilizarla en otros cuestionarios'),
+                title: Text('quizEditor.guardarTambienMiBanco'.tr),
+                subtitle: Text('quizEditor.paraReutilizarlaOtrosCuestionari'.tr),
               ),
             ],
           ],

@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -15,6 +16,7 @@ import '../../../shared/widgets/master_detail.dart';
 import '../../../shared/widgets/app_modal.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../shared/widgets/app_button.dart';
+import '../../../core/i18n/i18n_dates.dart';
 
 /// Semana de entrenamiento (microciclo) del entrenador: cada día con sus
 /// sesiones, su estado y accesos directos para verlas, editarlas, duplicarlas
@@ -29,8 +31,12 @@ class TrainingSessionListScreen extends StatefulWidget {
 }
 
 class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
-  static const _days = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
-  static const _short = ['LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB', 'DOM'];
+  /// Días como los manda la API (para reconocer el de cada sesión).
+  static const _daysEs = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+
+  /// Días en el idioma de la app.
+  static List<String> get _days => [for (var d = 1; d <= 7; d++) nombreDia(d)];
+  static List<String> get _short => [for (var d = 1; d <= 7; d++) diaCorto(d)];
 
   String? get _microId => widget.microcycle.microcycleId;
 
@@ -76,7 +82,7 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
     if (day == null) return null;
     final f = _fold(day);
     for (var i = 0; i < _days.length; i++) {
-      if (_fold(_days[i]) == f) return i;
+      if (_fold(_daysEs[i]) == f) return i;
     }
     return null;
   }
@@ -85,10 +91,10 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
   static String _statusKey(String? s) => _fold(s ?? '').replaceAll(' ', '_').replaceAll('enproceso', 'en_proceso');
 
   static (String, Color, IconData) _status(String? s) => switch (_statusKey(s)) {
-        'en_proceso' => ('En curso', AppColors.inProgress, Icons.timelapse_rounded),
-        'terminada' || 'finalizada' => ('Realizada', AppColors.success, Icons.check_circle_rounded),
-        'cancelada' => ('Cancelada', AppColors.error, Icons.cancel_outlined),
-        _ => ('Programada', AppColors.primary, Icons.event_available_rounded),
+        'en_proceso' => ('ic.enCurso'.tr, AppColors.inProgress, Icons.timelapse_rounded),
+        'terminada' || 'finalizada' => ('comp.estado.done'.tr, AppColors.success, Icons.check_circle_rounded),
+        'cancelada' => ('ic.estCancelada'.tr, AppColors.error, Icons.cancel_outlined),
+        _ => ('ic.estProgramada'.tr, AppColors.primary, Icons.event_available_rounded),
       };
 
   DateTime _dateOf(int i) {
@@ -113,17 +119,17 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.surface,
         elevation: AppElevation.none,
-        title: Text('Sesiones · Semana ${micro.number}',
+        title: Text('trainingSessionList.sesionesSemana'.trParams({'a': '${micro.number}'}),
             style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: AppType.titleSm)),
         actions: [
           if (_microId != null)
             IconButton(
-              tooltip: 'Planificar la semana',
+              tooltip: 'trainingSessionList.planificarSemana'.tr,
               icon: Icon(Icons.auto_awesome_outlined, color: AppColors.primary),
               onPressed: _openPlanner,
             ),
           IconButton(
-            tooltip: 'Actualizar',
+            tooltip: 'ticketDetail.actualizar'.tr,
             icon: Icon(Icons.refresh_rounded, color: AppColors.iconMuted),
             onPressed: _reload,
           ),
@@ -140,7 +146,7 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
                       backgroundColor: AppColors.primaryFill,
                       foregroundColor: AppColors.white,
                       icon: const Icon(Icons.add),
-                      label: const Text('Nueva sesión'),
+                      label: Text('microPlanner.nuevaSesion'.tr),
                     ),
             ),
       body: MasterDetailLayout(
@@ -177,7 +183,7 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
         (byDay[i] ??= []).add(s);
       }
     }
-    final done = sessions.where((s) => _status(s.status).$1 == 'Realizada').length;
+    final done = sessions.where((s) => const {'terminada', 'finalizada'}.contains(_statusKey(s.status))).length;
     final throws = sessions.fold<int>(0, (a, s) => a + s.maxThrows);
     final minutes = sessions.fold<int>(0, (a, s) => a + s.duration);
     final progress = sessions.isEmpty ? 0.0 : done / sessions.length;
@@ -187,16 +193,16 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
       padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s16, AppSpace.s16, 96),
       children: [
         MacroHeader(
-          title: '${micro.type.label} · Semana ${micro.number}',
+          title: 'trainingSessionList.semana'.trParams({'a': '${micro.type.label}', 'b': '${micro.number}'}),
           subtitle: [
             MacroStyle.range(micro.startDate, micro.endDate),
             if ((micro.mesocycleName ?? '').isNotEmpty) micro.mesocycleName!,
           ].join(' · '),
           icon: Icons.view_week_rounded,
           chips: [
-            MacroHeaderChip(icon: Icons.event_note_rounded, label: '${sessions.length} sesiones'),
-            MacroHeaderChip(icon: Icons.sports_baseball_outlined, label: '$throws lanzamientos'),
-            if (minutes > 0) MacroHeaderChip(icon: Icons.timer_outlined, label: '$minutes min'),
+            MacroHeaderChip(icon: Icons.event_note_rounded, label: 'trainingSessionList.sesiones'.trParams({'a': '${sessions.length}'})),
+            MacroHeaderChip(icon: Icons.sports_baseball_outlined, label: 'sectionSetup.lanzamientos'.trParams({'a': '$throws'})),
+            if (minutes > 0) MacroHeaderChip(icon: Icons.timer_outlined, label: 'trainingSessionList.min'.trParams({'a': '$minutes'})),
           ],
           bottom: sessions.isEmpty
               ? null
@@ -212,7 +218,7 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
                     ),
                   ),
                   const SizedBox(height: AppSpace.s4),
-                  Text('$done de ${sessions.length} sesiones realizadas',
+                  Text('trainingSessionList.sesionesRealizadas'.trParams({'a': '$done', 'b': '${sessions.length}'}),
                       style: const TextStyle(color: Colors.white, fontSize: AppType.label, fontWeight: FontWeight.w600)),
                 ]),
         ),
@@ -221,7 +227,7 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
         for (var i = 0; i < 7; i++) _dayRow(i, byDay[i] ?? const []),
         if (noDay.isNotEmpty) ...[
           const SizedBox(height: AppSpace.s8),
-          const MacroSectionTitle(title: 'Sin día asignado', icon: Icons.help_outline),
+          MacroSectionTitle(title: 'trainingSessionDetail.sinDiaAsignado'.tr, icon: Icons.help_outline),
           const SizedBox(height: AppSpace.s8),
           for (final s in noDay) _sessionCard(s, null),
         ],
@@ -236,14 +242,14 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
           child: Row(children: [
             Icon(Icons.auto_awesome_outlined, color: AppColors.primary),
             const SizedBox(width: AppSpace.s12),
-            const Expanded(
+            Expanded(
               child: Text(
-                'Esta semana no tiene sesiones. Genera la semana con el planificador o crea una sesión en un día.',
+                'trainingSessionList.estaSemanaNoTiene'.tr,
                 style: TextStyle(fontSize: AppType.bodySm),
               ),
             ),
             const SizedBox(width: AppSpace.s8),
-            AppButton.primary(onPressed: _openPlanner, child: const Text('Planificar')),
+            AppButton.primary(onPressed: _openPlanner, child: Text('ovw.planificar'.tr)),
           ]),
         ),
       );
@@ -294,7 +300,7 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
                     child: TextButton.icon(
                       onPressed: () => _create(day: i),
                       icon: const Icon(Icons.add_rounded, size: 18),
-                      label: const Text('Otra sesión este día'),
+                      label: Text('trainingSessionList.otraSesionEsteDia'.tr),
                     ),
                   ),
                 ]),
@@ -317,10 +323,10 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
           child: Row(children: [
             Icon(Icons.self_improvement_rounded, size: 18, color: AppColors.iconMuted),
             SizedBox(width: AppSpace.s8),
-            Expanded(child: Text('Descanso', style: TextStyle(color: AppColors.textSecondary))),
+            Expanded(child: Text('ih.diaDescanso'.tr, style: TextStyle(color: AppColors.textSecondary))),
             Icon(Icons.add_rounded, size: 18, color: AppColors.primary),
             SizedBox(width: AppSpace.s4),
-            Text('Agregar sesión',
+            Text('trainingSessionList.agregarSesion'.tr,
                 style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700, fontSize: AppType.label)),
           ]),
         ),
@@ -328,7 +334,7 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
 
   Widget _sessionCard(TrainingSessionSummary s, int? day, {int index = 1, int count = 1}) {
     final (label, color, icon) = _status(s.status);
-    final cancelled = label == 'Cancelada';
+    final cancelled = label == 'ic.estCancelada'.tr;
     return MacroCard(
       margin: const EdgeInsets.only(bottom: AppSpace.s8),
       accent: color,
@@ -343,10 +349,10 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
                 child: Text(
                   [
                     day == null
-                        ? (s.dayOfWeek ?? 'Sesión')
+                        ? (s.dayOfWeek ?? 'qa.sesion'.tr)
                         : count > 1
-                            ? 'Sesión $index del ${_days[day].toLowerCase()}'
-                            : 'Sesión del ${_days[day].toLowerCase()}',
+                            ? 'trainingSessionList.sesion'.trParams({'a': '$index', 'b': diaEnFrase(day + 1)})
+                            : 'trainingSessionList.sesion2'.trParams({'a': diaEnFrase(day + 1)}),
                     if ((s.scheduledTime ?? '').isNotEmpty) s.scheduledTime!,
                   ].join(' · '),
                   maxLines: 1,
@@ -363,15 +369,15 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
             ]),
             const SizedBox(height: AppSpace.s8),
             Wrap(spacing: AppSpace.s6, runSpacing: AppSpace.s6, children: [
-              _stat(Icons.sports_baseball_outlined, '${s.maxThrows} lanz.'),
+              _stat(Icons.sports_baseball_outlined, 'sty.lanz'.trParams({'a': '${s.maxThrows}'})),
               if (s.duration > 0) _stat(Icons.timer_outlined, '${s.duration} min'),
-              _stat(Icons.view_agenda_outlined, '${s.totalParts} bloques'),
-              _stat(Icons.checklist_rounded, '${s.totalSections} tandas'),
+              _stat(Icons.view_agenda_outlined, 'sl.nBloques'.trParams({'a': '${s.totalParts}'})),
+              _stat(Icons.checklist_rounded, 'lw.nTandas'.trParams({'a': '${s.totalSections}'})),
             ]),
           ]),
         ),
         PopupMenuButton<String>(
-          tooltip: 'Opciones',
+          tooltip: 'mi.opciones'.tr,
           icon: Icon(Icons.more_vert_rounded, color: AppColors.iconMuted),
           onSelected: (v) {
             switch (v) {
@@ -388,27 +394,27 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
             }
           },
           itemBuilder: (_) => [
-            const PopupMenuItem(
+            PopupMenuItem(
                 value: 'open',
                 child: ListTile(
-                    dense: true, leading: Icon(Icons.edit_note_rounded), title: Text('Ver y editar tandas'))),
-            const PopupMenuItem(
+                    dense: true, leading: Icon(Icons.edit_note_rounded), title: Text('trainingSessionList.verEditarTandas'.tr))),
+            PopupMenuItem(
                 value: 'edit',
-                child: ListTile(dense: true, leading: Icon(Icons.tune_rounded), title: Text('Cambiar día y duración'))),
-            const PopupMenuItem(
+                child: ListTile(dense: true, leading: Icon(Icons.tune_rounded), title: Text('trainingSessionList.cambiarDiaDuracion'.tr))),
+            PopupMenuItem(
                 value: 'copy',
-                child: ListTile(dense: true, leading: Icon(Icons.copy_all_rounded), title: Text('Copiar a otro día'))),
+                child: ListTile(dense: true, leading: Icon(Icons.copy_all_rounded), title: Text('microcycleOverview.copiarOtroDia'.tr))),
             if ((s.status ?? 'programada').toLowerCase() == 'programada')
-              const PopupMenuItem(
+              PopupMenuItem(
                   value: 'move',
                   child: ListTile(
-                      dense: true, leading: Icon(Icons.event_repeat_rounded), title: Text('Mover a otra fecha'))),
+                      dense: true, leading: Icon(Icons.event_repeat_rounded), title: Text('microcycleOverview.moverOtraFecha'.tr))),
             PopupMenuItem(
                 value: 'delete',
                 child: ListTile(
                     dense: true,
                     leading: Icon(Icons.delete_outline_rounded, color: AppColors.error),
-                    title: Text('Eliminar', style: TextStyle(color: AppColors.error)))),
+                    title: Text('privacySecurity.eliminar'.tr, style: TextStyle(color: AppColors.error)))),
           ],
         ),
       ]),
@@ -432,7 +438,7 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
     if (id == null) return;
     Navigator.of(context)
         .push<bool>(MaterialPageRoute(
-            builder: (_) => MicroPlannerScreen(microcycleId: id, title: 'Semana ${widget.microcycle.number}')))
+            builder: (_) => MicroPlannerScreen(microcycleId: id, title: 'trainingSessionList.semana2'.trParams({'a': '${widget.microcycle.number}'}))))
         .then((created) {
       if (created == true) _reload();
     });
@@ -452,7 +458,7 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
       builder: (_) => MicroPlannerScreen(
         microcycleId: id,
         initialDay: _planDays[chosen],
-        title: 'Nueva sesión · ${_days[chosen]}',
+        title: 'trainingSessionList.nuevaSesion'.trParams({'a': _days[chosen]}),
       ),
     ));
     if (created == true) _reload();
@@ -466,13 +472,13 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
         builder: (ctx) => SafeArea(
           child: SingleChildScrollView(
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              const Padding(
+              Padding(
                 padding: EdgeInsets.fromLTRB(AppSpace.s20, 0, AppSpace.s20, AppSpace.s4),
-                child: Text('¿Qué día es la sesión?', style: TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.bold)),
+                child: Text('trainingSessionList.diaEsSesion'.tr, style: TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.bold)),
               ),
               Padding(
                 padding: EdgeInsets.fromLTRB(AppSpace.s20, 0, AppSpace.s20, AppSpace.s8),
-                child: Text('Se planifica con las cargas del macrociclo y las alertas del atleta.',
+                child: Text('trainingSessionList.planificaConCargasMacrociclo'.tr,
                     style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
               ),
               for (var i = 0; i < 7; i++)
@@ -487,7 +493,7 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
                             color: _isToday(_dateOf(i)) ? AppColors.white : AppColors.primary)),
                   ),
                   title: Text('${_days[i]} ${_dateOf(i).day}/${_dateOf(i).month}'),
-                  subtitle: _isToday(_dateOf(i)) ? const Text('Hoy') : null,
+                  subtitle: _isToday(_dateOf(i)) ? Text('tablero.hoy'.tr) : null,
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: () => Navigator.pop(ctx, i),
                 ),
@@ -522,18 +528,18 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Eliminar sesión'),
-        content: Text('Se eliminará la sesión del ${s.dayOfWeek ?? 'día'} con sus ${s.totalSections} tandas.'),
+        title: Text('trainingSessionDetail.eliminarSesion'.tr),
+        content: Text('sl.seEliminara'.trParams({'a': s.dayOfWeek == null ? 'sl.dia'.tr : diaDelServidorEnFrase(s.dayOfWeek!), 'b': '${s.totalSections}'})),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
-          AppButton.danger(onPressed: () => Navigator.pop(ctx, true), child: const Text('Eliminar')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('comun.cancelar'.tr)),
+          AppButton.danger(onPressed: () => Navigator.pop(ctx, true), child: Text('privacySecurity.eliminar'.tr)),
         ],
       ),
     );
     if (ok != true || !mounted) return;
     final deleted = await context.read<TrainingSessionProvider>().deleteSession(s.trainingSessionId);
     if (!mounted) return;
-    showMacroSnack(context, deleted ? 'Sesión eliminada' : 'No se pudo eliminar la sesión', error: !deleted, success: deleted);
+    showMacroSnack(context, deleted ? 'trainingSessionList.sesionEliminada'.tr : 'trainingSessionList.noPudoEliminarSesion'.tr, error: !deleted, success: deleted);
     _reload();
   }
 }

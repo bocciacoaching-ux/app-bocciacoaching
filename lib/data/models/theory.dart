@@ -2,6 +2,8 @@
 /// cuestionarios del entrenador, intentos del atleta y su calificación.
 library;
 
+import 'package:get/get.dart';
+
 String _s(Object? v) => v?.toString() ?? '';
 double _d(Object? v) => v is num ? v.toDouble() : double.tryParse('$v') ?? 0;
 int _i(Object? v) => v is num ? v.toInt() : int.tryParse('$v') ?? 0;
@@ -10,14 +12,16 @@ List<Map<String, dynamic>> _list(Object? v) => v is List ? v.whereType<Map<Strin
 
 /// Tipos de pregunta.
 enum QuestionType {
-  single('single', 'Opción única'),
-  trueFalse('truefalse', 'Verdadero / Falso'),
-  multiple('multiple', 'Selección múltiple'),
-  open('open', 'Respuesta abierta');
+  single('single'),
+  trueFalse('truefalse'),
+  multiple('multiple'),
+  open('open');
 
   final String key;
-  final String label;
-  const QuestionType(this.key, this.label);
+  const QuestionType(this.key);
+
+  /// Nombre en el idioma de la app.
+  String get label => 'qtype.$key'.tr;
 
   static QuestionType parse(String? k) =>
       QuestionType.values.firstWhere((t) => t.key == k, orElse: () => QuestionType.single);
@@ -37,8 +41,8 @@ class QuestionOption {
   QuestionOption copy() => QuestionOption(id: id, text: text, correct: correct);
 
   static List<QuestionOption> trueFalse(bool isTrue) => [
-        QuestionOption(id: 'v', text: 'Verdadero', correct: isTrue),
-        QuestionOption(id: 'f', text: 'Falso', correct: !isTrue),
+        QuestionOption(id: 'v', text: 'quizEditor.verdadero'.tr, correct: isTrue),
+        QuestionOption(id: 'f', text: 'quizEditor.falso'.tr, correct: !isTrue),
       ];
 }
 

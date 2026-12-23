@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
@@ -57,7 +58,7 @@ class RuleRefTag extends StatelessWidget {
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Icon(Icons.menu_book_rounded, size: 13, color: AppColors.iconMuted),
         const SizedBox(width: AppSpace.s4),
-        Text(isRule ? 'Regla $r' : r,
+        Text(isRule ? 'theory.regla'.trParams({'a': '$r'}) : r,
             style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
       ]),
     );
@@ -136,19 +137,20 @@ class AnswerReviewCard extends StatelessWidget {
   final Widget? footer;
 
   /// "Tu respuesta" (atleta) o "Respondió" (entrenador).
-  final String selectedLabel;
-  const AnswerReviewCard({super.key, required this.answer, this.footer, this.selectedLabel = 'Tu respuesta'});
+  final String? _selectedLabel;
+  String get selectedLabel => _selectedLabel ?? 'tw.tuRespuesta'.tr;
+  const AnswerReviewCard({super.key, required this.answer, this.footer, String? selectedLabel}) : _selectedLabel = selectedLabel;
 
   @override
   Widget build(BuildContext context) {
     final a = answer;
     final status = a.pending
-        ? (AppColors.warning, Icons.hourglass_top_rounded, 'Pendiente de calificar')
+        ? (AppColors.warning, Icons.hourglass_top_rounded, 'theory.pendienteCalificar'.tr)
         : a.correct == true
-            ? (AppColors.success, Icons.check_circle_rounded, 'Correcta')
+            ? (AppColors.success, Icons.check_circle_rounded, 'tw.correcta'.tr)
             : (a.points ?? 0) > 0
-                ? (AppColors.warning, Icons.adjust_rounded, 'Parcial')
-                : (AppColors.error, Icons.cancel_rounded, 'Incorrecta');
+                ? (AppColors.warning, Icons.adjust_rounded, 'tw.parcial'.tr)
+                : (AppColors.error, Icons.cancel_rounded, 'tw.incorrecta'.tr);
 
     return Container(
       margin: const EdgeInsets.only(bottom: AppSpace.s12),
@@ -166,7 +168,7 @@ class AnswerReviewCard extends StatelessWidget {
               padding: const EdgeInsets.all(AppSpace.s12),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
-                  Text('Pregunta ${a.order}',
+                  Text('theory.pregunta'.trParams({'a': '${a.order}'}),
                       style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w800, color: AppColors.textSecondary)),
                   const SizedBox(width: AppSpace.s8),
                   Icon(status.$2, size: 16, color: status.$1),
@@ -174,7 +176,7 @@ class AnswerReviewCard extends StatelessWidget {
                   Text(status.$3, style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w700, color: status.$1)),
                   const Spacer(),
                   Text(
-                    a.pending ? '— / ${formatPoints(a.maxPoints)} pts' : '${formatPoints(a.points ?? 0)} / ${formatPoints(a.maxPoints)} pts',
+                    a.pending ? 'theory.pts'.trParams({'a': '${formatPoints(a.maxPoints)}'}) : 'theory.pts2'.trParams({'a': '${formatPoints(a.points ?? 0)}', 'b': '${formatPoints(a.maxPoints)}'}),
                     style: const TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w800),
                   ),
                 ]),
@@ -187,7 +189,7 @@ class AnswerReviewCard extends StatelessWidget {
                     padding: const EdgeInsets.all(AppSpace.s8),
                     decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(AppRadius.md)),
                     child: Text(
-                      (a.textAnswer ?? '').isEmpty ? '(Sin respuesta)' : a.textAnswer!,
+                      (a.textAnswer ?? '').isEmpty ? 'theory.sinRespuesta'.tr : a.textAnswer!,
                       style: TextStyle(
                         fontSize: AppType.bodySm,
                         fontStyle: (a.textAnswer ?? '').isEmpty ? FontStyle.italic : FontStyle.normal,
@@ -206,7 +208,7 @@ class AnswerReviewCard extends StatelessWidget {
                       Row(children: [
                         Icon(Icons.lightbulb_outline_rounded, size: 16, color: AppColors.primary),
                         const SizedBox(width: AppSpace.s6),
-                        Text(a.type == QuestionType.open ? 'Respuesta esperada' : 'Explicación',
+                        Text(a.type == QuestionType.open ? 'theory.respuestaEsperada'.tr : 'theory.explicacion'.tr,
                             style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w800, color: AppColors.primary)),
                         const Spacer(),
                         RuleRefTag(a.ruleRef),
@@ -222,7 +224,7 @@ class AnswerReviewCard extends StatelessWidget {
                     Icon(Icons.chat_bubble_outline_rounded, size: 15, color: AppColors.chart4),
                     const SizedBox(width: AppSpace.s6),
                     Expanded(
-                      child: Text('Entrenador: ${a.feedback}',
+                      child: Text('theory.entrenador'.trParams({'a': '${a.feedback}'}),
                           style: TextStyle(fontSize: AppType.bodySm, fontStyle: FontStyle.italic, color: AppColors.textSecondary)),
                     ),
                   ]),
