@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -36,15 +37,20 @@ class TrainingIndicatorsTab extends StatefulWidget {
 }
 
 enum _Period {
-  w4('4 semanas', 4),
-  w8('8 semanas', 8),
-  w12('12 semanas', 12),
-  m6('6 meses', 26),
-  custom('Personalizado', 0);
+  w4(4),
+  w8(8),
+  w12(12),
+  m6(26),
+  custom(0);
 
-  final String label;
   final int weeks;
-  const _Period(this.label, this.weeks);
+  const _Period(this.weeks);
+
+  String get label => switch (this) {
+        _Period.m6 => 'ti.meses6'.tr,
+        _Period.custom => 'ti.personalizado'.tr,
+        _ => 'ti.semanasN'.trParams({'a': '$weeks'}),
+      };
 }
 
 class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with AutomaticKeepAliveClientMixin {
@@ -116,8 +122,8 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
       firstDate: DateTime(now.year - 2),
       lastDate: DateTime(now.year, now.month, now.day),
       initialDateRange: _custom ?? _range,
-      helpText: 'Periodo de los indicadores',
-      saveText: 'Aplicar',
+      helpText: 'trainingIndicators.periodoIndicadores'.tr,
+      saveText: 'sl.aplicar'.tr,
     );
     if (picked == null) return;
     setState(() {
@@ -131,7 +137,7 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
 
   Future<void> _exportPdf() async {
     final d = _data;
-    if (d == null || d.isEmpty) return showMacroSnack(context, 'No hay datos para el informe.', error: true);
+    if (d == null || d.isEmpty) return showMacroSnack(context, 'trainingIndicators.noHayDatosPara'.tr, error: true);
     setState(() => _exporting = true);
     try {
       final session = context.read<SessionProvider>().session;
@@ -146,7 +152,7 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
       final path = await saveReportFile(bytes, name);
       if (mounted) _saved(name, path, 'application/pdf');
     } catch (_) {
-      if (mounted) showMacroSnack(context, 'No se pudo generar el PDF.', error: true);
+      if (mounted) showMacroSnack(context, 'trainingIndicators.noPudoGenerarPdf'.tr, error: true);
     } finally {
       if (mounted) setState(() => _exporting = false);
     }
@@ -154,13 +160,13 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
 
   Future<void> _exportExcel() async {
     final d = _data;
-    if (d == null || d.isEmpty) return showMacroSnack(context, 'No hay datos para el informe.', error: true);
+    if (d == null || d.isEmpty) return showMacroSnack(context, 'trainingIndicators.noHayDatosPara'.tr, error: true);
     setState(() => _exporting = true);
     try {
       final (name, path) = await TrainingExcelExport.export(d, teamName: widget.teamName);
       if (mounted) _saved(name, path, TrainingExcelExport.xlsxMimeType);
     } catch (_) {
-      if (mounted) showMacroSnack(context, 'No se pudo generar el Excel.', error: true);
+      if (mounted) showMacroSnack(context, 'trainingIndicators.noPudoGenerarExcel'.tr, error: true);
     } finally {
       if (mounted) setState(() => _exporting = false);
     }
@@ -181,7 +187,7 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Informe generado', style: TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.bold)),
+              Text('st.informeGenerado'.tr, style: TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.bold)),
               const SizedBox(height: AppSpace.s4),
               Text(name, style: TextStyle(color: AppColors.textSecondary)),
               const SizedBox(height: AppSpace.s12),
@@ -190,15 +196,15 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
                   child: AppButton.secondary(onPressed: () async {
                       Navigator.pop(ctx);
                       final ok = await openReportFile(path);
-                      if (!ok && mounted) showMacroSnack(context, 'No hay una aplicación para abrirlo. Compártelo.');
-                    }, icon: const Icon(Icons.open_in_new_rounded, size: 18), child: const Text('Abrir')),
+                      if (!ok && mounted) showMacroSnack(context, 'trainingIndicators.noHayAplicacionPara'.tr);
+                    }, icon: const Icon(Icons.open_in_new_rounded, size: 18), child: Text('hx.abrir'.tr)),
                 ),
                 const SizedBox(width: AppSpace.s12),
                 Expanded(
                   child: AppButton.primary(onPressed: () async {
                       Navigator.pop(ctx);
-                      await shareReportFile(path, mimeType: mime, subject: 'Indicadores de entrenamiento');
-                    }, icon: const Icon(Icons.share_outlined, size: 18), child: const Text('Compartir')),
+                      await shareReportFile(path, mimeType: mime, subject: 'trainingIndicators.indicadoresEntrenamiento'.tr);
+                    }, icon: const Icon(Icons.share_outlined, size: 18), child: Text('hx.compartir'.tr)),
                 ),
               ]),
             ],
@@ -226,10 +232,10 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
           if (_loading && d == null)
             const Padding(padding: EdgeInsets.all(AppSpace.s48), child: Center(child: CircularProgressIndicator()))
           else if (_error != null && d == null)
-            _message(Icons.cloud_off_outlined, _error!, action: TextButton(onPressed: _load, child: const Text('Reintentar')))
+            _message(Icons.cloud_off_outlined, _error!, action: TextButton(onPressed: _load, child: Text('ic.reintentar'.tr)))
           else if (d == null || d.isEmpty)
             _message(Icons.fitness_center_outlined,
-                'No hay sesiones de entrenamiento en este periodo${_athleteId != null ? ' para este atleta' : ''}.')
+                (_athleteId != null ? 'ti.sinSesionesAtleta' : 'ti.sinSesiones').tr)
           else
             AnimatedOpacity(
               opacity: _loading ? 0.5 : 1,
@@ -249,7 +255,7 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
       initialValue: _athleteId,
       isExpanded: true,
       decoration: InputDecoration(
-        labelText: 'Atleta',
+        labelText: 'tablero.atleta'.tr,
         prefixIcon: const Icon(Icons.person_search_outlined, size: 20),
         isDense: true,
         filled: true,
@@ -257,7 +263,7 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
       ),
       items: [
-        const DropdownMenuItem<String?>(value: null, child: Text('Todo el equipo')),
+        DropdownMenuItem<String?>(value: null, child: Text('trainingIndicators.todoEquipo'.tr)),
         for (final o in _options) DropdownMenuItem<String?>(value: o.id, child: Text(o.name, overflow: TextOverflow.ellipsis)),
       ],
       onChanged: (v) {
@@ -360,85 +366,85 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
           if (d.athleteName != null)
             Padding(
               padding: const EdgeInsets.only(bottom: AppSpace.s8),
-              child: Text('Indicadores de ${d.athleteName}',
+              child: Text('trainingIndicators.indicadores'.trParams({'a': '${d.athleteName}'}),
                   style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodyLg, color: AppColors.textPrimary)),
             ),
           KpiGrid(tiles: [
             KpiTile(
-              label: 'Efectividad',
+              label: 'ep.efectividad'.tr,
               value: _pct(d.total.effectiveness),
               color: AppColors.primary,
               icon: Icons.track_changes_rounded,
               ring: (d.total.effectiveness ?? 0) / 100,
-              caption: '${d.total.hits} aciertos de ${d.total.scored}',
+              caption: 'trainingIndicators.aciertos'.trParams({'a': '${d.total.hits}', 'b': '${d.total.scored}'}),
             ),
             KpiTile(
-              label: 'Cumplimiento',
+              label: 'ic.colCumplimiento'.tr,
               value: _pct(d.total.compliance),
               color: AppColors.chart2,
               icon: Icons.task_alt_rounded,
               ring: (d.total.compliance ?? 0) / 100,
-              caption: '${d.total.done} de ${d.total.planned} lanzamientos',
+              caption: 'trainingIndicators.lanzamientos'.trParams({'a': '${d.total.done}', 'b': '${d.total.planned}'}),
             ),
             KpiTile(
-              label: 'Sesiones hechas',
+              label: 'rp.sesionesHechas'.tr,
               value: '${d.sessionsDone}/${d.sessions}',
               color: AppColors.chart3,
               icon: Icons.event_available_rounded,
-              caption: d.athleteName == null ? '${d.athletes} atletas' : 'del periodo',
+              caption: d.athleteName == null ? 'trainingIndicators.atletas'.trParams({'a': '${d.athletes}'}) : 'trainingIndicators.periodo'.tr,
             ),
             KpiTile(
-              label: 'Esfuerzo (RPE)',
+              label: 'trainingIndicators.esfuerzoRpe'.tr,
               value: d.avgRpe == null ? '–' : d.avgRpe!.toStringAsFixed(1),
               color: AppColors.readinessAmber,
               icon: Icons.local_fire_department_outlined,
               caption: d.analysis.avgPlannedRpe == null
-                  ? 'promedio reportado (1-10)'
-                  : 'planificado ${d.analysis.avgPlannedRpe!.toStringAsFixed(1)}',
+                  ? 'trainingIndicators.promedioReportado110'.tr
+                  : 'trainingIndicators.planificado'.trParams({'a': '${d.analysis.avgPlannedRpe!.toStringAsFixed(1)}'}),
             ),
             KpiTile(
-              label: 'Horas',
+              label: 'trainingIndicators.horas'.tr,
               value: '${(d.analysis.minutes / 60).toStringAsFixed(d.analysis.minutes >= 600 ? 0 : 1)} h',
               color: AppColors.primary,
               icon: Icons.schedule_rounded,
               caption: d.sessionsDone == 0
-                  ? 'sin sesiones hechas'
-                  : '${(d.analysis.minutes / d.sessionsDone).round()} min por sesión',
+                  ? 'trainingIndicators.sinSesionesHechas'.tr
+                  : 'trainingIndicators.minPorSesion'.trParams({'a': '${(d.analysis.minutes / d.sessionsDone).round()}'}),
             ),
             KpiTile(
-              label: 'Carga semanal',
-              value: d.analysis.weeklyLoad == null ? '–' : '${d.analysis.weeklyLoad!.round()} UA',
+              label: 'trainingIndicators.cargaSemanal'.tr,
+              value: d.analysis.weeklyLoad == null ? '–' : 'trainingIndicators.ua'.trParams({'a': '${d.analysis.weeklyLoad!.round()}'}),
               color: AppColors.chart3,
               icon: Icons.trending_up_rounded,
-              caption: 'por atleta (RPE × min)',
+              caption: 'teamOverview.porAtletaRpeMin'.tr,
             ),
             KpiTile(
-              label: 'Objetivos de series',
+              label: 'trainingIndicators.objetivosSeries'.tr,
               value: d.analysis.goals == 0 ? '–' : '${(d.analysis.goalsReached * 100 / d.analysis.goals).round()} %',
               color: AppColors.success,
               icon: Icons.flag_outlined,
               ring: d.analysis.goals == 0 ? null : d.analysis.goalsReached / d.analysis.goals,
-              caption: d.analysis.goals == 0 ? 'sin series con meta' : 'de ${d.analysis.goals} series llegaron a la meta',
+              caption: d.analysis.goals == 0 ? 'trainingIndicators.sinSeriesConMeta'.tr : 'trainingIndicators.seriesLlegaronMeta'.trParams({'a': '${d.analysis.goals}'}),
             ),
             KpiTile(
-              label: 'Validación',
+              label: 'trainingIndicators.validacion'.tr,
               value: d.analysis.validationGap == null
                   ? '–'
                   : '${d.analysis.validationGap! > 0 ? '+' : ''}${d.analysis.validationGap!.toStringAsFixed(1)} pts',
               color: AppColors.teamRed,
               icon: Icons.fact_check_outlined,
               caption: d.analysis.validatedSets == 0
-                  ? 'sin series validadas'
-                  : 'atleta vs entrenador (${d.analysis.validatedSets} series)',
+                  ? 'trainingIndicators.sinSeriesValidadas'.tr
+                  : 'trainingIndicators.atletaVsEntrenadorSeries'.trParams({'a': '${d.analysis.validatedSets}'}),
             ),
           ]),
           // Análisis por montaje, momento de la sesión, metas, esfuerzo y día.
           TrainingAnalysisView(data: d),
           const SizedBox(height: AppSpace.s8),
           LiveSection(
-            title: 'Componentes técnicos',
+            title: 'trainingIndicators.componentesTecnicos'.tr,
             icon: Icons.category_outlined,
-            caption: 'Toca un componente para ver sus ejercicios',
+            caption: 'trainingIndicators.tocaComponenteParaVer'.tr,
             child: _componentCards(d),
           ),
           if (wide && trend != null)
@@ -474,7 +480,7 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
     return LiveSection(
       title: c.name,
       icon: TrainingComponentStyle.icon(c.key),
-      caption: 'Efectividad por ejercicio · lanzamientos hechos/planificados',
+      caption: 'trainingIndicators.efectividadPorEjercicioLanzamien'.tr,
       child: Column(
         children: [
           for (final e in c.exercises)
@@ -483,8 +489,8 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
               fraction: ((e.v.effectiveness ?? 0) / 100).clamp(0, 1).toDouble(),
               value: _pct(e.v.effectiveness),
               color: color,
-              caption: '${e.v.done}/${e.v.planned} lanz. · cumplimiento ${_pct(e.v.compliance)}'
-                  '${e.v.scored > 0 ? ' · ${e.v.hits} aciertos' : ' · sin aciertos registrados'}',
+              caption: 'ti.lanzCumplimiento'.trParams({'a': '${e.v.done}', 'b': '${e.v.planned}', 'c': _pct(e.v.compliance)}) +
+                  (e.v.scored > 0 ? ' · ${'ti.aciertosN'.trParams({'a': '${e.v.hits}'})}' : ' · ${'ti.sinAciertos'.tr}'),
             ),
         ],
       ),
@@ -513,9 +519,9 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
     }
 
     return LiveSection(
-      title: 'Evolución semanal',
+      title: 'trainingIndicators.evolucionSemanal'.tr,
       icon: Icons.show_chart_rounded,
-      caption: 'Efectividad por semana (línea punteada: total)',
+      caption: 'trainingIndicators.efectividadPorSemanaLinea'.tr,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -586,9 +592,9 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
 
   Widget _athletes(TrainingIndicators d) {
     return LiveSection(
-      title: 'Atletas del equipo',
+      title: 'trainingIndicators.atletasEquipo'.tr,
       icon: Icons.groups_outlined,
-      caption: 'Ordenados por efectividad · toca uno para ver sus indicadores',
+      caption: 'trainingIndicators.ordenadosPorEfectividadToca'.tr,
       child: Column(
         children: [
           for (var i = 0; i < d.athleteRows.length; i++)
@@ -660,7 +666,7 @@ class _ComponentCard extends StatelessWidget {
             ),
             const SizedBox(height: AppSpace.s6),
             Text(
-              '${comp.v.done}/${comp.v.planned} lanz. · ${comp.v.setsDone}/${comp.v.setsPlanned} tandas',
+              'trainingIndicators.lanzTandas'.trParams({'a': '${comp.v.done}', 'b': '${comp.v.planned}', 'c': '${comp.v.setsDone}', 'd': '${comp.v.setsPlanned}'}),
               style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary),
             ),
           ],
@@ -720,7 +726,7 @@ class _AthleteRow extends StatelessWidget {
               children: [
                 Text(eff == null ? '–' : '${eff.toStringAsFixed(1)} %',
                     style: TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.body, color: AppColors.primary)),
-                Text('${row.sessionsDone}/${row.sessions} ses. · ${row.v.done} lanz.',
+                Text('trainingIndicators.sesLanz'.trParams({'a': '${row.sessionsDone}', 'b': '${row.sessions}', 'c': '${row.v.done}'}),
                     style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
               ],
             ),

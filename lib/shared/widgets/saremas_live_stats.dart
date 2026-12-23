@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
@@ -76,40 +77,40 @@ class SaremasLiveStats extends StatelessWidget {
         padding: EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s16 + topPadding, AppSpace.s16, AppSpace.s24),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           LiveStatsHeader(
-            title: 'SAREMAS+ · $templateName',
-            subtitle: hasData ? 'Se actualiza con cada lanzamiento' : 'Califica el primer lanzamiento para ver datos',
+            title: 'saremasLiveStats.saremas'.trParams({'a': '$templateName'}),
+            subtitle: hasData ? 'ep.seActualiza'.tr : 'saremasLiveStats.calificaPrimerLanzamientoPara'.tr,
             done: done,
             total: totalShots,
           ),
           const SizedBox(height: AppSpace.s12),
           KpiGrid(tiles: [
             KpiTile(
-              label: 'Efectividad',
+              label: 'ep.efectividad'.tr,
               value: '${(eff * 100).toStringAsFixed(0)}%',
-              caption: '$points de ${done * 5} puntos',
+              caption: 'saremasLiveStats.puntos'.trParams({'a': '$points', 'b': '${done * 5}'}),
               color: AppColors.primary,
               icon: Icons.insights_rounded,
               ring: eff,
             ),
             KpiTile(
-              label: 'Precisión',
+              label: 'ep.precision'.tr,
               value: '${(prec * 100).toStringAsFixed(0)}%',
-              caption: 'Lanzamientos de 3 o más',
+              caption: 'ep.precisionSub'.tr,
               color: AppColors.chart2,
               icon: Icons.gps_fixed_rounded,
               ring: prec,
             ),
             KpiTile(
-              label: 'Promedio',
+              label: 'ep.promedio'.tr,
               value: '${avg.toStringAsFixed(1)} / 5',
-              caption: 'Puntos por lanzamiento',
+              caption: 'ep.promedioSub'.tr,
               color: averageColor(avg),
               icon: Icons.star_rounded,
             ),
             KpiTile(
-              label: 'Efectivos · fallidos',
+              label: 'ep.efectivosFallidos'.tr,
               value: '$effective · ${done - effective}',
-              caption: 'Fallido = 2 o menos',
+              caption: 'saremasLiveStats.fallido2Menos'.tr,
               color: AppColors.chart3,
               icon: Icons.check_circle_outline_rounded,
             ),
@@ -119,45 +120,45 @@ class SaremasLiveStats extends StatelessWidget {
             handComparison!,
           ],
           LiveSection(
-            title: 'Últimos lanzamientos',
+            title: 'ep.ultimos'.tr,
             icon: Icons.timeline_rounded,
-            caption: 'Puntaje de los 12 más recientes (el último a la derecha).',
+            caption: 'ep.ultimosSub'.tr,
             child: hasData
                 ? RecentScoresStrip(scores: [for (final t in throws) t.scoreObtained])
-                : const LiveEmpty('Aún no hay lanzamientos.'),
+                : LiveEmpty('ep.sinLanzamientos'.tr),
           ),
           LiveSection(
-            title: 'Por componente técnico',
+            title: 'saremasLiveStats.porComponenteTecnico'.tr,
             icon: Icons.category_outlined,
-            caption: 'Promedio de cada componente de la prueba (de 0 a 5).',
-            child: hasData ? _byComponent() : const LiveEmpty('Aparece al calificar lanzamientos.'),
+            caption: 'saremasLiveStats.promedioCadaComponentePrueba'.tr,
+            child: hasData ? _byComponent() : LiveEmpty('saremasLiveStats.apareceCalificarLanzamientos'.tr),
           ),
           LiveSection(
-            title: 'Por diagonal',
+            title: 'saremasLiveStats.porDiagonal'.tr,
             icon: Icons.swap_horiz_rounded,
-            caption: 'Rendimiento en la diagonal roja y en la azul.',
-            child: hasData ? _byDiagonal() : const LiveEmpty('Aparece al calificar lanzamientos.'),
+            caption: 'saremasLiveStats.rendimientoDiagonalRojaAzul'.tr,
+            child: hasData ? _byDiagonal() : LiveEmpty('saremasLiveStats.apareceCalificarLanzamientos'.tr),
           ),
           LiveSection(
-            title: 'Rendimiento por bloque',
+            title: 'ep.porBloque'.tr,
             icon: Icons.show_chart_rounded,
-            caption: 'Promedio cada $blockSize lanzamientos: si baja al final puede ser fatiga.',
-            child: hasData ? BlockTrendChart(averages: blockAvg) : const LiveEmpty('Aparece al calificar lanzamientos.'),
+            caption: 'saremasLiveStats.promedioCadaLanzamientosSi'.trParams({'a': '$blockSize'}),
+            child: hasData ? BlockTrendChart(averages: blockAvg) : LiveEmpty('saremasLiveStats.apareceCalificarLanzamientos'.tr),
           ),
           LiveSection(
-            title: 'Distribución de puntajes',
+            title: 'ep.distribucion'.tr,
             icon: Icons.stacked_bar_chart_rounded,
-            caption: 'Cuántos lanzamientos hubo de cada nivel.',
+            caption: 'saremasLiveStats.cuantosLanzamientosHuboCada'.tr,
             child: ScoreDistributionChart(counts: dist),
           ),
           LiveSection(
-            title: 'Causas de fallo',
+            title: 'saremasLiveStats.causasFallo'.tr,
             icon: Icons.report_gmailerrorred_rounded,
             caption: failures.isEmpty
-                ? 'Se registran en los lanzamientos de 2 o menos.'
+                ? 'saremasLiveStats.registranLanzamientos2Menos'.tr
                 : '${failures.length} ${failures.length == 1 ? 'lanzamiento fallido' : 'lanzamientos fallidos'}.',
             child: causeList.isEmpty
-                ? const LiveEmpty('Sin causas registradas.')
+                ? LiveEmpty('saremasLiveStats.sinCausasRegistradas'.tr)
                 : Column(children: [
                     for (final c in causeList)
                       LiveBarRow(
@@ -184,7 +185,7 @@ class SaremasLiveStats extends StatelessWidget {
           fraction: 0,
           value: '—',
           color: AppColors.iconMuted,
-          caption: '0 de $planned lanzamientos',
+          caption: 'saremasLiveStats.n0Lanzamientos'.trParams({'a': '$planned'}),
         ));
         continue;
       }
@@ -194,7 +195,7 @@ class SaremasLiveStats extends StatelessWidget {
         fraction: avg / 5,
         value: '${avg.toStringAsFixed(1)} / 5',
         color: averageColor(avg),
-        caption: '${list.length} de $planned lanzamientos',
+        caption: 'trainingIndicators.lanzamientos'.trParams({'a': '${list.length}', 'b': '$planned'}),
       ));
     }
     return Column(children: rows);
@@ -205,11 +206,11 @@ class SaremasLiveStats extends StatelessWidget {
       final list = throws.where((t) => t.diagonal == d).toList();
       final pts = list.fold<int>(0, (a, t) => a + t.scoreObtained);
       return LiveBarRow(
-        label: 'Diagonal $d',
+        label: 'saremasLiveStats.diagonal'.trParams({'a': '$d'}),
         fraction: list.isEmpty ? 0 : pts / (list.length * 5),
         value: list.isEmpty ? '—' : '${(100 * pts / (list.length * 5)).toStringAsFixed(0)}%',
         color: color,
-        caption: list.isEmpty ? 'Sin lanzamientos todavía' : '$pts de ${list.length * 5} puntos',
+        caption: list.isEmpty ? 'ep.sinLanzamientosDist'.tr : 'saremasLiveStats.puntos'.trParams({'a': '$pts', 'b': '${list.length * 5}'}),
       );
     }
 

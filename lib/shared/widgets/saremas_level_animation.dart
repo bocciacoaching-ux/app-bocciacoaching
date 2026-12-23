@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
@@ -189,7 +190,7 @@ Future<void> showSaremasLevelDetail(
           const _Legend(),
         ]),
       ),
-      actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cerrar'))],
+      actions: [TextButton(onPressed: () => Navigator.pop(context), child: Text('comun.cerrar'.tr))],
     ),
   );
 }
@@ -214,12 +215,11 @@ class _Legend extends StatelessWidget {
         ]);
     return Wrap(spacing: AppSpace.s12, runSpacing: AppSpace.s4, children: [
       dot(AppColors.white, 'Blanca', border: true),
-      dot(const Color(0xFF4E9A3D), 'Menos de 25 cm'),
-      dot(const Color(0xFFC2D6A8), 'Menos de 50 cm'),
-      dot(_red, 'Roja: sale a su lado'),
+      dot(const Color(0xFF4E9A3D), 'saremasLevelAnimation.menos25Cm'.tr),
+      dot(const Color(0xFFC2D6A8), 'saremasLevelAnimation.menos50Cm'.tr),
+      dot(_red, 'saremasLevelAnimation.rojaSaleSuLado'.tr),
       dot(_blue, 'Azul: lado contrario'),
-      Text('La otra bola de color es del rival. La roja hace la salida a su lado y el rival lanza '
-          'desde el box contrario: la línea discontinua es lo que ve desde ahí y la raya verde indica que está bloqueado.',
+      Text('saremasLevelAnimation.otraBolaColorEs'.tr,
           style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.caption, color: AppColors.textSecondary)),
     ]);
   }
@@ -595,7 +595,7 @@ class _ScenePainter extends CustomPainter {
       );
       final tp = TextPainter(
         text: TextSpan(
-          text: '35 cm',
+          text: 'saremasLevelAnimation.n35Cm'.tr,
           style: TextStyle(fontFamily: AppType.fontFamily, fontSize: math.max(7, 0.07 * s), fontWeight: FontWeight.w700, color: const Color(0xFF545D69)),
         ),
         textDirection: TextDirection.ltr,
@@ -685,7 +685,7 @@ class _ScenePainter extends CustomPainter {
     if (_rivalVisible) {
       final tp = TextPainter(
         text: TextSpan(
-          text: 'Box rival',
+          text: 'saremasLevelAnimation.boxRival'.tr,
           style: TextStyle(fontFamily: AppType.fontFamily, fontSize: math.max(8, 0.075 * s), fontWeight: FontWeight.w800, color: rival),
         ),
         textDirection: TextDirection.ltr,

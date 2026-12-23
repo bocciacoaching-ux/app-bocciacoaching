@@ -113,7 +113,7 @@ class _AthleteEvaluationHistoryScreenState extends State<AthleteEvaluationHistor
             else if (items.isEmpty)
               Padding(
                 padding: const EdgeInsets.all(AppSpace.s24),
-                child: Text('$_first todavía no tiene evaluaciones.',
+                child: Text('athleteEvaluationHistory.todaviaNoTieneEvaluaciones'.trParams({'a': '$_first'}),
                     textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
               )
             else
@@ -182,7 +182,7 @@ class _AthleteEvaluationHistoryScreenState extends State<AthleteEvaluationHistor
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text('${e.kindLabel} · ${_date(e.date)}',
                     style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.body, color: AppColors.textPrimary)),
-                Text('${e.throws} lanzamientos · ${e.points} pts',
+                Text('athleteEvaluationHistory.lanzamientosPts'.trParams({'a': '${e.throws}', 'b': '${e.points}'}),
                     style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
               ]),
             ),
@@ -276,7 +276,7 @@ class _AthleteEvaluationHistoryScreenState extends State<AthleteEvaluationHistor
             Text(
               [
                 if (e.teamName != null) e.teamName!,
-                '${e.points} pts en ${e.throws} lanzamientos',
+                'athleteEvaluationHistory.ptsLanzamientos'.trParams({'a': '${e.points}', 'b': '${e.throws}'}),
                 if (e.percent != null) '${e.percent!.toStringAsFixed(1)} %',
               ].join(' · '),
               style: TextStyle(color: AppColors.textSecondary, fontSize: AppType.bodySm),

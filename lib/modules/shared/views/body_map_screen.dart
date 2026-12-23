@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import '../../../shared/widgets/app_button.dart';
 import 'package:flutter/services.dart';
@@ -243,24 +244,24 @@ class _BodyMapScreenState extends State<BodyMapScreen> {
         backgroundColor: AppColors.surface,
         elevation: AppElevation.none,
         title: Text(
-          picker ? 'Zonas con dolor' : 'Mapa corporal',
+          picker ? 'bodyMap.zonasConDolor'.tr : 'bodyMap.mapaCorporal'.tr,
           style: const TextStyle(fontWeight: FontWeight.w600),
         ),
         actions: [
           IconButton(
-            tooltip: 'Lista de músculos',
+            tooltip: 'bodyMap.listaMusculos'.tr,
             onPressed: _openMuscleList,
             icon: const Icon(Icons.format_list_bulleted_rounded),
           ),
           IconButton(
-            tooltip: _showHints ? 'Ocultar guías' : 'Mostrar guías',
+            tooltip: _showHints ? 'bodyMap.ocultarGuias'.tr : 'bodyMap.mostrarGuias'.tr,
             onPressed: () => setState(() => _showHints = !_showHints),
             icon: Icon(_showHints
                 ? Icons.visibility_outlined
                 : Icons.visibility_off_outlined),
           ),
           IconButton(
-            tooltip: isFront ? 'Ver espalda' : 'Ver frente',
+            tooltip: isFront ? 'bodyMap.verEspalda'.tr : 'bodyMap.verFrente'.tr,
             onPressed: _flip,
             icon: const Icon(Icons.flip_camera_android_outlined),
           ),
@@ -287,8 +288,7 @@ class _BodyMapScreenState extends State<BodyMapScreen> {
             Padding(
               padding: EdgeInsets.symmetric(horizontal: AppSpace.s16),
               child: Text(
-                'Toca los músculos donde sientes molestia. '
-                'Pellizca para hacer zoom.',
+                'bodyMap.tocaMusculosDondeSientes'.tr,
                 textAlign: TextAlign.center,
                 style: TextStyle(color: AppColors.textSecondary, fontSize: AppType.bodySm),
               ),
@@ -382,7 +382,7 @@ class _BodyMapScreenState extends State<BodyMapScreen> {
                         shape: const CircleBorder(),
                         elevation: AppElevation.md,
                         child: IconButton(
-                          tooltip: 'Restablecer zoom',
+                          tooltip: 'bodyMap.restablecerZoom'.tr,
                           onPressed: _resetZoom,
                           icon: Icon(Icons.zoom_out_map_rounded,
                               color: AppColors.primary),
@@ -414,8 +414,8 @@ class _BodyMapScreenState extends State<BodyMapScreen> {
                     expand: true,
                     icon: const Icon(Icons.check_rounded),
                     child: Text(_selected.isEmpty
-                        ? 'Confirmar sin zonas'
-                        : 'Confirmar zonas (${_selected.length})'),
+                        ? 'bodyMap.confirmarSinZonas'.tr
+                        : 'bodyMap.confirmarZonas'.trParams({'a': '${_selected.length}'})),
                   ),
                 ),
               ),
@@ -609,7 +609,7 @@ class _SelectedPanel extends StatelessWidget {
         size: 16,
         color: AppColors.error,
       ),
-      tooltip: isBack ? 'Vista posterior' : 'Vista frontal',
+      tooltip: isBack ? 'bodyMap.vistaPosterior'.tr : 'bodyMap.vistaFrontal'.tr,
       label: Text(name),
       labelStyle: TextStyle(
         color: AppColors.error,
@@ -648,7 +648,7 @@ class _SelectedPanel extends StatelessWidget {
               const SizedBox(width: AppSpace.s8),
               Expanded(
                 child: Text(
-                  'Zonas con molestia (${selected.length})',
+                  'bodyMap.zonasConMolestia'.trParams({'a': '${selected.length}'}),
                   style: const TextStyle(
                     fontWeight: FontWeight.w700,
                     fontSize: AppType.body,
@@ -658,7 +658,7 @@ class _SelectedPanel extends StatelessWidget {
               if (selected.isNotEmpty)
                 TextButton(
                   onPressed: onClear,
-                  child: const Text('Limpiar'),
+                  child: Text('bodyMap.limpiar'.tr),
                 ),
             ],
           ),
@@ -674,7 +674,7 @@ class _SelectedPanel extends StatelessWidget {
                     child: Row(
                       children: [
                         Text(
-                          'Aún no marcaste zonas.',
+                          'bodyMap.aunNoMarcasteZonas'.tr,
                           style: TextStyle(color: AppColors.textSecondary),
                         ),
                         const SizedBox(width: AppSpace.s8),
@@ -682,7 +682,7 @@ class _SelectedPanel extends StatelessWidget {
                           onPressed: onOpenList,
                           icon: const Icon(Icons.format_list_bulleted_rounded,
                               size: 18),
-                          label: const Text('Elegir de la lista'),
+                          label: Text('bodyMap.elegirLista'.tr),
                         ),
                       ],
                     ),
@@ -760,16 +760,16 @@ class _MuscleListSheetState extends State<_MuscleListSheet> {
               padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s12, AppSpace.s16, AppSpace.s8),
               child: Row(
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: Text(
-                      'Músculos principales',
+                      'bodyMap.musculosPrincipales'.tr,
                       style:
                           TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.w700),
                     ),
                   ),
                   TextButton(
                     onPressed: () => Navigator.of(context).pop(),
-                    child: const Text('Listo'),
+                    child: Text('athleteAddDialogs.listo'.tr),
                   ),
                 ],
               ),
@@ -777,9 +777,9 @@ class _MuscleListSheetState extends State<_MuscleListSheet> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16),
               child: SegmentedButton<BodyView>(
-                segments: const [
-                  ButtonSegment(value: BodyView.front, label: Text('Frente')),
-                  ButtonSegment(value: BodyView.back, label: Text('Espalda')),
+                segments: [
+                  ButtonSegment(value: BodyView.front, label: Text('bodyMap.frente'.tr)),
+                  ButtonSegment(value: BodyView.back, label: Text('bodyMap.espalda'.tr)),
                 ],
                 selected: {_view},
                 showSelectedIcon: false,
@@ -793,7 +793,7 @@ class _MuscleListSheetState extends State<_MuscleListSheet> {
                 decoration: InputDecoration(
                   isDense: true,
                   prefixIcon: const Icon(Icons.search_rounded),
-                  hintText: 'Buscar músculo',
+                  hintText: 'bodyMap.buscarMusculo'.tr,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(AppRadius.md),
                   ),
@@ -804,7 +804,7 @@ class _MuscleListSheetState extends State<_MuscleListSheet> {
               child: byGroup.isEmpty
                   ? Center(
                       child: Text(
-                        'Sin resultados',
+                        'athletes.sinResultados'.tr,
                         style: TextStyle(color: AppColors.textSecondary),
                       ),
                     )

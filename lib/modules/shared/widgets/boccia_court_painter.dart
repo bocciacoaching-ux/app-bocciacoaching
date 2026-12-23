@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
@@ -407,7 +408,7 @@ class _BocciaCourtWidgetState extends State<BocciaCourtWidget> with SingleTicker
                       children: [
                         Icon(Icons.zoom_out_map_rounded, size: 16, color: AppColors.primary),
                         SizedBox(width: AppSpace.s6),
-                        Text('Ver toda la cancha',
+                        Text('bocciaCourtPainter.verTodaCancha'.tr,
                             style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.label, fontWeight: FontWeight.w700, color: AppColors.primary)),
                       ],
                     ),
@@ -428,7 +429,7 @@ class _BocciaCourtWidgetState extends State<BocciaCourtWidget> with SingleTicker
           SizedBox(width: AppSpace.s4),
           Flexible(
             child: Text(
-              'Pellizca para hacer zoom · Toca para colocar o mover',
+              'bocciaCourtPainter.pellizcaParaHacerZoom'.tr,
               style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.caption, color: AppColors.textSecondary),
             ),
           ),
@@ -442,7 +443,7 @@ class _BocciaCourtWidgetState extends State<BocciaCourtWidget> with SingleTicker
       child: TextButton.icon(
         onPressed: _resetAll,
         icon: const Icon(Icons.restart_alt_rounded, size: 18),
-        label: const Text('Reiniciar posiciones'),
+        label: Text('bocciaCourtPainter.reiniciarPosiciones'.tr),
         style: TextButton.styleFrom(foregroundColor: AppColors.textSecondary),
       ),
     );
@@ -534,7 +535,7 @@ class _BocciaCourtWidgetState extends State<BocciaCourtWidget> with SingleTicker
         const SizedBox(width: AppSpace.s8),
         step(1, _SelectedPoint.white, 'Blanca', dot(AppColors.white, border: AppColors.iconMuted)),
         const SizedBox(width: AppSpace.s8),
-        step(2, _SelectedPoint.color, 'Bola de color', dot(widget.teamBallColor)),
+        step(2, _SelectedPoint.color, 'bocciaCourtPainter.bolaColor'.tr, dot(widget.teamBallColor)),
       ],
     );
   }
@@ -545,14 +546,14 @@ class _BocciaCourtWidgetState extends State<BocciaCourtWidget> with SingleTicker
     final tiles = [
       _distanceTile(
         icon: Icons.straighten_rounded,
-        label: 'Blanca ↔ bola (borde a borde)',
+        label: 'bocciaCourtPainter.blancaBolaBordeBorde'.tr,
         meters: _edgeToEdgeDistance,
         color: widget.teamBallColor,
       ),
       if (_launchPoint != null)
         _distanceTile(
           icon: Icons.near_me_outlined,
-          label: 'Lanzamiento → blanca',
+          label: 'bocciaCourtPainter.lanzamientoBlanca'.tr,
           meters: _launchToJackDistance,
           color: AppColors.primary,
         ),
@@ -612,7 +613,7 @@ class _BocciaCourtWidgetState extends State<BocciaCourtWidget> with SingleTicker
                     style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.caption, color: AppColors.textSecondary)),
                 const SizedBox(height: AppSpace.s2),
                 Text(
-                  cm < 100 ? '${cm.toStringAsFixed(1)} cm' : '${meters.toStringAsFixed(2)} m',
+                  cm < 100 ? 'bocciaCourtPainter.cm'.trParams({'a': '${cm.toStringAsFixed(1)}'}) : '${meters.toStringAsFixed(2)} m',
                   style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.titleSm, fontWeight: FontWeight.w900, color: AppColors.textPrimary),
                 ),
               ],
@@ -629,21 +630,21 @@ class _BocciaCourtWidgetState extends State<BocciaCourtWidget> with SingleTicker
     final String text;
     final IconData icon;
     if (_placingStep == 0) {
-      text = 'Toca dentro del box ${widget.launchBox} para marcar el punto de lanzamiento.';
+      text = 'bocciaCourtPainter.tocaDentroBoxPara'.trParams({'a': '${widget.launchBox}'});
       icon = Icons.change_history_rounded;
     } else if (_placingStep == 1) {
-      text = 'Toca la cancha donde quedó la bola blanca.';
+      text = 'bocciaCourtPainter.tocaCanchaDondeQuedo'.tr;
       icon = Icons.touch_app_outlined;
     } else if (_placingStep == 2) {
-      text = 'Toca la cancha donde quedó la bola de color.';
+      text = 'bocciaCourtPainter.tocaCanchaDondeQuedo2'.tr;
       icon = Icons.touch_app_outlined;
     } else {
       final pointName = switch (_selectedPoint) {
-        _SelectedPoint.launch => 'el punto de lanzamiento',
-        _SelectedPoint.white => 'la bola blanca',
-        _SelectedPoint.color => 'la bola de color',
+        _SelectedPoint.launch => 'bocciaCourtPainter.puntoLanzamiento'.tr,
+        _SelectedPoint.white => 'bocciaCourtPainter.bolaBlanca'.tr,
+        _SelectedPoint.color => 'bocciaCourtPainter.bolaColor2'.tr,
       };
-      text = 'Listo. Toca la cancha para mover $pointName, o elige otro punto abajo.';
+      text = 'bocciaCourtPainter.listoTocaCanchaPara'.trParams({'a': '$pointName'});
       icon = Icons.open_with_rounded;
     }
 

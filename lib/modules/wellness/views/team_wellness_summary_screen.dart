@@ -90,7 +90,7 @@ class _TeamWellnessSummaryScreenState extends State<TeamWellnessSummaryScreen> {
         _history = h is TeamWellnessHistory ? h : null;
         _historyError = h is TeamWellnessHistory
             ? null
-            : (h is WellnessException ? h.message : 'No se pudo cargar el historial del equipo.');
+            : (h is WellnessException ? h.message : 'teamWellnessSummary.noPudoCargarHistorial'.tr);
       });
     } on WellnessForbidden catch (e) {
       if (!mounted) return;
@@ -114,7 +114,7 @@ class _TeamWellnessSummaryScreenState extends State<TeamWellnessSummaryScreen> {
       initialDate: _date,
       firstDate: today.subtract(Duration(days: 365)),
       lastDate: today,
-      helpText: 'Fecha del resumen',
+      helpText: 'teamWellnessSummary.fechaResumen'.tr,
     );
     if (picked == null) return;
     setState(() {
@@ -193,7 +193,7 @@ class _TeamWellnessSummaryScreenState extends State<TeamWellnessSummaryScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.surface,
         elevation: AppElevation.none,
-        title: Text('Bienestar del equipo',
+        title: Text('nav.bienestarEquipo'.tr,
             style: TextStyle(fontWeight: FontWeight.w600)),
         actions: [
           if (_summary != null) FeatureTourButton(onPressed: _startTour),
@@ -238,7 +238,7 @@ class _TeamWellnessSummaryScreenState extends State<TeamWellnessSummaryScreen> {
 
   List<Widget> _buildContent(List<Team> teams) {
     if (teams.isEmpty && !_loading) {
-      return [_Empty(message: 'No tienes equipos todavía.')];
+      return [_Empty(message: 'teamWellnessSummary.noTienesEquiposTodavia'.tr)];
     }
     if (_loading) {
       return [
@@ -250,15 +250,15 @@ class _TeamWellnessSummaryScreenState extends State<TeamWellnessSummaryScreen> {
       ];
     }
     if (_forbidden) {
-      return [_Empty(message: _error ?? 'Sin permiso.', icon: Icons.lock_outline)];
+      return [_Empty(message: _error ?? 'teamWellnessSummary.sinPermiso'.tr, icon: Icons.lock_outline)];
     }
     final summary = _summary;
     if (summary == null) {
       return [
-        _Empty(message: _error ?? 'Selecciona un equipo.'),
+        _Empty(message: _error ?? 'teamMacrocycle.seleccionaEquipo'.tr),
         if (_error != null)
           Center(
-            child: AppButton.primary(onPressed: _load, icon: const Icon(Icons.refresh_rounded), child: const Text('Reintentar')),
+            child: AppButton.primary(onPressed: _load, icon: const Icon(Icons.refresh_rounded), child: Text('ic.reintentar'.tr)),
           ),
       ];
     }
@@ -281,8 +281,8 @@ class _TeamWellnessSummaryScreenState extends State<TeamWellnessSummaryScreen> {
 
     final responses = StatsCard(
       key: _kResponses,
-      title: 'Respuestas del día',
-      subtitle: 'Toca una para ver el detalle y el seguimiento',
+      title: 'teamWellnessSummary.respuestasDia'.tr,
+      subtitle: 'teamWellnessSummary.tocaParaVerDetalle'.tr,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -296,7 +296,7 @@ class _TeamWellnessSummaryScreenState extends State<TeamWellnessSummaryScreen> {
             if (visible.isEmpty)
               Padding(
                 padding: EdgeInsets.symmetric(vertical: AppSpace.s16),
-                child: Text('Ningún atleta en este filtro.',
+                child: Text('teamWellnessSummary.ningunAtletaEsteFiltro'.tr,
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: AppType.body, color: AppColors.textSecondary)),
               ),
@@ -310,7 +310,7 @@ class _TeamWellnessSummaryScreenState extends State<TeamWellnessSummaryScreen> {
           ] else
             Padding(
               padding: EdgeInsets.symmetric(vertical: AppSpace.s8),
-              child: Text('Nadie ha respondido en este día.',
+              child: Text('teamWellnessInsights.nadieHaRespondidoEste'.tr,
                   style: TextStyle(fontSize: AppType.body, color: AppColors.textSecondary)),
             ),
           if (summary.pendingAthletes.isNotEmpty) ...[
@@ -329,11 +329,11 @@ class _TeamWellnessSummaryScreenState extends State<TeamWellnessSummaryScreen> {
         WellnessNavigation.openHistory(context, athleteId: a.id, athleteName: a.name);
 
     final historyMessage = StatsCard(
-      title: 'Historial del equipo',
+      title: 'teamWellnessSummary.historialEquipo'.tr,
       child: StatsMessage(
         icon: Icons.cloud_off_rounded,
-        text: _historyError ?? 'No se pudo cargar el historial del equipo.',
-        action: TextButton(onPressed: _load, child: const Text('Reintentar')),
+        text: _historyError ?? 'teamWellnessSummary.noPudoCargarHistorial'.tr,
+        action: TextButton(onPressed: _load, child: Text('ic.reintentar'.tr)),
       ),
     );
 
@@ -393,7 +393,7 @@ class _TeamWellnessSummaryScreenState extends State<TeamWellnessSummaryScreen> {
         ]);
       }),
       if (summary.assessments.isEmpty && summary.pendingAthletes.isEmpty)
-        const _Empty(message: 'No hay atletas en este equipo.'),
+        _Empty(message: 'tws.sinAtletas'.tr),
     ];
   }
 }
@@ -433,7 +433,7 @@ class _Filters extends StatelessWidget {
                 : null,
             isExpanded: true,
             decoration: InputDecoration(
-              labelText: 'Equipo',
+              labelText: 'teamMacrocycle.equipo'.tr,
               border: OutlineInputBorder(),
             ),
             items: [
@@ -449,7 +449,7 @@ class _Filters extends StatelessWidget {
         // Misma altura que el selector de equipo.
         SizedBox(
           height: 56,
-          child: AppButton.secondary(onPressed: onPickDate, icon: const Icon(Icons.event_rounded), child: Text('Fecha: $dateText')),
+          child: AppButton.secondary(onPressed: onPickDate, icon: const Icon(Icons.event_rounded), child: Text('teamWellnessSummary.fecha'.trParams({'a': '$dateText'}))),
         ),
       ],
     );
@@ -505,7 +505,7 @@ class _AssessmentTile extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                    child: Text(assessment.athleteName ?? 'Atleta',
+                    child: Text(assessment.athleteName ?? 'tablero.atleta'.tr,
                         style: TextStyle(
                             fontSize: AppType.body, fontWeight: FontWeight.w700)),
                   ),
@@ -565,12 +565,12 @@ class _AttentionFilter extends StatelessWidget {
       ),
       (
         AthleteAttention.caution,
-        'En precaución (${count(AthleteAttention.caution)})',
+        'teamWellnessSummary.precaucion'.trParams({'a': '${count(AthleteAttention.caution)}'}),
         Icons.warning_amber_rounded
       ),
       (
         AthleteAttention.optimal,
-        'Óptimos (${count(AthleteAttention.optimal)})',
+        'teamWellnessSummary.optimos'.trParams({'a': '${count(AthleteAttention.optimal)}'}),
         Icons.check_circle_rounded
       ),
     ];
@@ -638,7 +638,7 @@ class _PendingTile extends StatelessWidget {
             onPressed: onRegister,
             size: AppButtonSize.sm,
             icon: const Icon(Icons.edit_note_rounded),
-            child: const Text('Registrar por el atleta'));
+            child: Text('bn.asistido'.tr));
         // Nombre a la izquierda y botón a la derecha; si no entra, uno debajo del otro.
         return c.maxWidth >= 380
             ? Row(children: [Expanded(child: name), const SizedBox(width: AppSpace.s8), button])

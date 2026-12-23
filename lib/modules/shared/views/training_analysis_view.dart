@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:get/get.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
@@ -41,14 +42,14 @@ class TrainingAnalysisView extends StatelessWidget {
     final cells = <StatsCell>[
       if (insights.isNotEmpty)
         StatsCell.wide(StatsCard(
-          title: 'Hallazgos',
-          subtitle: 'Calculados con los ejercicios del período',
+          title: 'sa.hallazgos'.tr,
+          subtitle: 'trainingAnalysis.calculadosConEjerciciosPeriodo'.tr,
           child: _Insights(insights),
         )),
       if (a.byRange.isNotEmpty)
         StatsCell(3, StatsCard(
-          title: 'Por distancia',
-          subtitle: '% de aciertos y lanzamientos por rango',
+          title: 'ep.porDistancia'.tr,
+          subtitle: 'trainingAnalysis.aciertosLanzamientosPorRango'.tr,
           child: _PctBars(
             groups: a.byRange,
             colorOf: (g) => _rangeColors[g.key] ?? AppColors.primary,
@@ -57,26 +58,26 @@ class TrainingAnalysisView extends StatelessWidget {
         )),
       if (a.byMeters.length >= 2)
         StatsCell(3, StatsCard(
-          title: 'Por metros',
-          subtitle: '% de aciertos según la distancia en metros',
+          title: 'trainingAnalysis.porMetros'.tr,
+          subtitle: 'trainingAnalysis.aciertosSegunDistanciaMetros'.tr,
           child: _MetersLine(a.byMeters),
         )),
       if (a.byBox.isNotEmpty)
         StatsCell(2, StatsCard(
-          title: 'Por cajón',
-          subtitle: '% de aciertos desde cada cajón',
+          title: 'trainingAnalysis.porCajon'.tr,
+          subtitle: 'trainingAnalysis.aciertosDesdeCadaCajon'.tr,
           child: _Court(a.byBox),
         )),
       if (a.byHand.isNotEmpty || a.byColor.isNotEmpty || a.byModality.isNotEmpty || a.byDiagonal.isNotEmpty)
         StatsCell(4, StatsCard(
-          title: 'Comparativos',
-          subtitle: '% de aciertos según el montaje del ejercicio',
+          title: 'trainingAnalysis.comparativos'.tr,
+          subtitle: 'trainingAnalysis.aciertosSegunMontajeEjercicio'.tr,
           child: _Comparatives(a),
         )),
       if (a.bySessionMoment.any((g) => g.v.effectiveness != null))
         StatsCell(2, StatsCard(
-          title: 'Dentro de la sesión',
-          subtitle: '% de aciertos según el momento de la sesión',
+          title: 'trainingAnalysis.dentroSesion'.tr,
+          subtitle: 'trainingAnalysis.aciertosSegunMomentoSesion'.tr,
           child: _PctBars(
             groups: a.bySessionMoment,
             colorOf: (_) => AppColors.primary,
@@ -86,8 +87,8 @@ class TrainingAnalysisView extends StatelessWidget {
         )),
       if (a.validatedSets > 0)
         StatsCell(2, StatsCard(
-          title: 'Atleta vs entrenador',
-          subtitle: 'Aciertos que registra el atleta y los que valida el entrenador',
+          title: 'trainingAnalysis.atletaVsEntrenador'.tr,
+          subtitle: 'trainingAnalysis.aciertosRegistraAtletaValida'.tr,
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             _PctBars(
               groups: [
@@ -102,19 +103,19 @@ class TrainingAnalysisView extends StatelessWidget {
               labelOf: (g) => g.label,
               height: 150,
             ),
-            Text('En ${a.validatedSets} series con las dos marcas.',
+            Text('trainingAnalysis.seriesConDosMarcas'.trParams({'a': '${a.validatedSets}'}),
                 style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
           ]),
         )),
       if (a.goals > 0)
         StatsCell(2, StatsCard(
-          title: 'Objetivos de las series',
-          subtitle: 'Series con meta de aciertos (${a.goals})',
+          title: 'trainingAnalysis.objetivosSeries'.tr,
+          subtitle: 'trainingAnalysis.seriesConMetaAciertos'.trParams({'a': '${a.goals}'}),
           child: _PctBars(
             groups: [
-              TrainingGroup('meta', 'Llegó a la meta', TrainingVolume(effectiveness: a.goalsReached * 100 / a.goals, hits: a.goalsReached)),
-              TrainingGroup('minimo', 'Mínimo', TrainingVolume(effectiveness: a.goalsMinimum * 100 / a.goals, hits: a.goalsMinimum)),
-              TrainingGroup('no', 'No llegó', TrainingVolume(effectiveness: a.goalsMissed * 100 / a.goals, hits: a.goalsMissed)),
+              TrainingGroup('meta', 'trainingAnalysis.llegoMeta'.tr, TrainingVolume(effectiveness: a.goalsReached * 100 / a.goals, hits: a.goalsReached)),
+              TrainingGroup('minimo', 'trainingAnalysis.minimo'.tr, TrainingVolume(effectiveness: a.goalsMinimum * 100 / a.goals, hits: a.goalsMinimum)),
+              TrainingGroup('no', 'trainingAnalysis.noLlego'.tr, TrainingVolume(effectiveness: a.goalsMissed * 100 / a.goals, hits: a.goalsMissed)),
             ],
             colorOf: (g) => switch (g.key) { 'meta' => AppColors.success, 'minimo' => _yellow, _ => _red },
             labelOf: (g) => g.label,
@@ -124,14 +125,14 @@ class TrainingAnalysisView extends StatelessWidget {
         )),
       if (a.rpeWeeks.length >= 2)
         StatsCell(3, StatsCard(
-          title: 'Esfuerzo y fatiga',
-          subtitle: 'RPE planificado y percibido · fatiga al iniciar y al terminar (0-10)',
+          title: 'trainingAnalysis.esfuerzoFatiga'.tr,
+          subtitle: 'trainingAnalysis.rpePlanificadoPercibidoFatiga'.tr,
           child: _RpeLines(a.rpeWeeks),
         )),
       if (a.byWeekday.isNotEmpty)
         StatsCell(3, StatsCard(
-          title: 'Por día de la semana',
-          subtitle: '% de aciertos y sesiones hechas por día',
+          title: 'trainingAnalysis.porDiaSemana'.tr,
+          subtitle: 'trainingAnalysis.aciertosSesionesHechasPor'.tr,
           child: _PctBars(
             groups: a.byWeekday,
             colorOf: (_) => AppColors.primary,
@@ -385,8 +386,8 @@ class _Court extends StatelessWidget {
           Expanded(
             child: Tooltip(
               message: byKey['$i'] == null
-                  ? 'Cajón $i: sin ejercicios'
-                  : 'Cajón $i: ${byKey['$i']!.v.hits} de ${byKey['$i']!.v.scored} aciertos',
+                  ? 'trainingAnalysis.cajonSinEjercicios'.trParams({'a': '$i'})
+                  : 'ta.cajonAciertos'.trParams({'a': '$i', 'b': '${byKey['$i']!.v.hits}', 'c': '${byKey['$i']!.v.scored}'}),
               child: Container(
                 padding: const EdgeInsets.symmetric(vertical: AppSpace.s8, horizontal: AppSpace.s2),
                 decoration: BoxDecoration(color: _bg(byKey['$i']?.v.effectiveness), borderRadius: BorderRadius.circular(AppRadius.sm)),
@@ -478,7 +479,7 @@ class _Comparatives extends StatelessWidget {
                 ),
                 SizedBox(
                   width: 70,
-                  child: Text('${g.v.done} lanz.',
+                  child: Text('trainingAnalysis.lanz'.trParams({'a': '${g.v.done}'}),
                       textAlign: TextAlign.right, style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
                 ),
               ]),
@@ -490,7 +491,7 @@ class _Comparatives extends StatelessWidget {
   Widget build(BuildContext context) {
     final blocks = [
       if (a.byHand.isNotEmpty) _group('Mano', a.byHand),
-      if (a.byColor.isNotEmpty) _group('Color de bola', a.byColor),
+      if (a.byColor.isNotEmpty) _group('trainingAnalysis.colorBola'.tr, a.byColor),
       if (a.byModality.isNotEmpty) _group('Modalidad', a.byModality),
       if (a.byDiagonal.isNotEmpty) _group('Diagonal', a.byDiagonal),
     ];
@@ -518,8 +519,8 @@ class _RpeLines extends StatelessWidget {
     final series = <(String, Color, List<double?>, bool)>[
       ('RPE planificado', AppColors.iconMuted, [for (final w in weeks) w.plannedRpe], true),
       ('RPE percibido', AppColors.warning, [for (final w in weeks) w.reportedRpe], false),
-      ('Fatiga al iniciar', AppColors.chart2, [for (final w in weeks) w.startFatigue], false),
-      ('Fatiga al terminar', AppColors.teamRed, [for (final w in weeks) w.endFatigue], false),
+      ('trainingAnalysis.fatigaIniciar'.tr, AppColors.chart2, [for (final w in weeks) w.startFatigue], false),
+      ('trainingAnalysis.fatigaTerminar'.tr, AppColors.teamRed, [for (final w in weeks) w.endFatigue], false),
     ].where((s) => s.$3.any((v) => v != null)).toList();
     final step = math.max(1, (weeks.length / 6).ceil());
     String label(DateTime d) => '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}';

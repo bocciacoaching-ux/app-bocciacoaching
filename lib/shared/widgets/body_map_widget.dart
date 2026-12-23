@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import 'body_muscle_shapes.dart';
@@ -82,8 +83,8 @@ class HumanBodyMap extends StatelessWidget {
 
             return Semantics(
               label: view == BodyView.front
-                  ? 'Mapa corporal, vista frontal'
-                  : 'Mapa corporal, vista posterior',
+                  ? 'bodyMap.mapaCorporalVistaFrontal'.tr
+                  : 'bodyMap.mapaCorporalVistaPosterior'.tr,
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTapUp: (details) {
@@ -144,10 +145,7 @@ class MissingBodyAsset extends StatelessWidget {
               size: 40, color: AppColors.iconMuted),
           SizedBox(height: AppSpace.s12),
           Text(
-            'Falta la imagen anatomica.\n\n'
-            'Agrega los archivos:\n'
-            'assets/images/body_front.png\n'
-            'assets/images/body_back.png',
+            'bodyMap.faltaImagenAnatomicaN'.tr,
             textAlign: TextAlign.center,
             style: TextStyle(color: AppColors.textSecondary, fontSize: AppType.label),
           ),

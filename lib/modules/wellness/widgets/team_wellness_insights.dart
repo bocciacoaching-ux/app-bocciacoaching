@@ -9,6 +9,7 @@ import '../../../core/reports/team_wellness.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../shared/widgets/stats_layout.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../core/i18n/i18n_dates.dart';
 
 /// Colores y formatos compartidos por las tarjetas del bienestar del equipo.
 abstract final class TeamWellnessStyle {
@@ -41,7 +42,7 @@ abstract final class TeamWellnessStyle {
 
   static String n(double v) => v.toStringAsFixed(1).replaceAll('.', ',');
   static String day(DateTime d) => '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}';
-  static const weekdays = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+  static List<String> get weekdays => [for (var d = 1; d <= 7; d++) diaTres(d)];
 
   static List<(String, Color)> get legend => [
     ('ih.optimo'.tr, green),
@@ -72,7 +73,7 @@ class TeamWellnessHeatmap extends StatelessWidget {
       final color = w == null ? TeamWellnessStyle.empty : TeamWellnessStyle.levelColor(w.level);
       final text = w == null ? '·' : TeamWellnessStyle.n(w.score);
       final label = w == null
-          ? '$name, ${TeamWellnessStyle.day(d)}: sin respuesta'
+          ? 'teamWellnessInsights.sinRespuesta'.trParams({'a': '$name', 'b': '${TeamWellnessStyle.day(d)}'})
           : '$name, ${TeamWellnessStyle.day(d)}: ${TeamWellnessStyle.n(w.score)}, ${TeamWellnessStyle.levelName(w.level)}';
       return Tooltip(
         message: label,
@@ -111,7 +112,7 @@ class TeamWellnessHeatmap extends StatelessWidget {
               child: Text('${TeamWellnessStyle.weekdays[d.weekday - 1]}\n${d.day}',
                   textAlign: TextAlign.center, style: head),
             ),
-          SizedBox(width: 48, child: Text('Prom.', textAlign: TextAlign.center, style: head)),
+          SizedBox(width: 48, child: Text('teamWellnessInsights.prom'.tr, textAlign: TextAlign.center, style: head)),
         ]),
         const SizedBox(height: AppSpace.s4),
         for (final r in rows)
@@ -144,13 +145,13 @@ class TeamWellnessHeatmap extends StatelessWidget {
     );
 
     return StatsCard(
-      title: 'Mapa de los últimos 14 días',
-      subtitle: 'Puntaje diario de cada atleta (1 a 5). Toca un nombre para ver su historial.',
+      title: 'teamWellnessInsights.mapaUltimos14Dias'.tr,
+      subtitle: 'teamWellnessInsights.puntajeDiarioCadaAtleta'.tr,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (rows.isEmpty)
-            const StatsMessage(icon: Icons.groups_outlined, text: 'El equipo no tiene atletas activos.')
+            StatsMessage(icon: Icons.groups_outlined, text: 'teamWellnessInsights.equipoNoTieneAtletas'.tr)
           else
             // Las celdas se achican un poco (hasta 32) para que entre todo en
             // iPad; si aun así no entra, se desplaza de lado.
@@ -228,8 +229,7 @@ class TeamWellnessTrend extends StatelessWidget {
           getTooltipItems: (spots) => [
             for (final s in spots)
               LineTooltipItem(
-                '${TeamWellnessStyle.day(days[s.x.round()].date)}\nEquipo: ${TeamWellnessStyle.n(s.y)} · '
-                '${days[s.x.round()].responseRate.round()} % respondió',
+                'teamWellnessInsights.nequipoRespondio'.trParams({'a': '${TeamWellnessStyle.day(days[s.x.round()].date)}', 'b': '${TeamWellnessStyle.n(s.y)}', 'c': '${days[s.x.round()].responseRate.round()}'}),
                 const TextStyle(fontFamily: AppType.fontFamily, color: Colors.white, fontSize: AppType.caption),
               ),
           ],
@@ -273,7 +273,7 @@ class TeamWellnessTrend extends StatelessWidget {
           fitInsideHorizontally: true,
           fitInsideVertically: true,
           getTooltipItem: (g, gi, r, ri) => BarTooltipItem(
-            '${TeamWellnessStyle.day(days[g.x].date)}: ${r.toY.round()} % respondió',
+            'teamWellnessInsights.respondio'.trParams({'a': '${TeamWellnessStyle.day(days[g.x].date)}', 'b': '${r.toY.round()}'}),
             const TextStyle(fontFamily: AppType.fontFamily, color: Colors.white, fontSize: AppType.caption),
           ),
         ),
@@ -292,16 +292,16 @@ class TeamWellnessTrend extends StatelessWidget {
     ));
 
     return StatsCard(
-      title: 'Tendencia del equipo',
-      subtitle: 'Puntaje promedio diario (1 a 5) en los últimos 30 días',
+      title: 'teamWellnessInsights.tendenciaEquipo'.tr,
+      subtitle: 'teamWellnessInsights.puntajePromedioDiario1'.tr,
       child: answered == 0
-          ? const StatsMessage(icon: Icons.show_chart_rounded, text: 'Aún no hay respuestas en los últimos 30 días.')
+          ? StatsMessage(icon: Icons.show_chart_rounded, text: 'teamWellnessInsights.aunNoHayRespuestas'.tr)
           : Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 SizedBox(height: 200, child: average),
                 const SizedBox(height: AppSpace.s12),
-                Text('% de atletas que respondieron',
+                Text('teamWellnessInsights.atletasRespondieron'.tr,
                     style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
                 const SizedBox(height: AppSpace.s6),
                 SizedBox(height: 56, child: rate),
@@ -320,10 +320,10 @@ class TeamWellnessAlerts extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return StatsCard(
-      title: 'Atletas a vigilar',
-      subtitle: 'Según sus últimos 7 a 14 días',
+      title: 'teamWellnessInsights.atletasVigilar'.tr,
+      subtitle: 'teamWellnessInsights.segunSusUltimos7'.tr,
       child: alerts.isEmpty
-          ? const StatsMessage(icon: Icons.verified_outlined, text: 'Nadie necesita atención especial por ahora.')
+          ? StatsMessage(icon: Icons.verified_outlined, text: 'teamWellnessInsights.nadieNecesitaAtencionEspecial'.tr)
           : Column(children: [
               for (final (i, a) in alerts.take(8).indexed) ...[
                 if (i > 0) Divider(height: 1, color: AppColors.background),
@@ -370,10 +370,10 @@ class TeamWellnessDimensions extends StatelessWidget {
   Widget build(BuildContext context) {
     final any = dimensions.any((d) => d.value != null);
     return StatsCard(
-      title: 'Dimensiones del equipo',
-      subtitle: 'Promedio del día (1 a 5, más alto es mejor) y cambio frente a los 7 días anteriores',
+      title: 'teamWellnessInsights.dimensionesEquipo'.tr,
+      subtitle: 'teamWellnessInsights.promedioDia15'.tr,
       child: !any
-          ? const StatsMessage(icon: Icons.tune_rounded, text: 'Nadie ha respondido en este día.')
+          ? StatsMessage(icon: Icons.tune_rounded, text: 'teamWellnessInsights.nadieHaRespondidoEste'.tr)
           : Column(children: [
               for (final d in dimensions)
                 Padding(
@@ -437,7 +437,7 @@ List<StatsKpi> teamWellnessKpis({
 }) {
   String firstNames(List<String> names) {
     final shown = names.take(2).map((n) => n.split(' ').first).join(' y ');
-    return names.length > 2 ? '$shown y ${names.length - 2} más' : shown;
+    return names.length > 2 ? 'teamWellnessInsights.mas'.trParams({'a': '$shown', 'b': '${names.length - 2}'}) : shown;
   }
 
   final avg = analytics?.average;
@@ -446,18 +446,18 @@ List<StatsKpi> teamWellnessKpis({
   final respondedPct = total == 0 ? 0 : (completed * 100 / total).round();
   final answered = math.max(1, completed);
   return [
-    StatsKpi('Respondieron', '$completed de $total',
-        note: pendingNames.isEmpty ? '$respondedPct % del equipo' : 'Faltan ${firstNames(pendingNames)}',
+    StatsKpi('Respondieron', 'teamOverview.de'.trParams({'a': '$completed', 'b': '$total'}),
+        note: pendingNames.isEmpty ? 'teamWellnessInsights.equipo'.trParams({'a': '$respondedPct'}) : 'teamWellnessInsights.faltan'.trParams({'a': '${firstNames(pendingNames)}'}),
         tone: pendingNames.isEmpty ? 1 : -1),
-    StatsKpi('Promedio del equipo', avg == null ? '-' : '${TeamWellnessStyle.n(avg)} / 5',
+    StatsKpi('teamWellnessInsights.promedioEquipo'.tr, avg == null ? '-' : '${TeamWellnessStyle.n(avg)} / 5',
         note: diff == null
-            ? 'Sin datos de los 7 días anteriores'
-            : '${diff >= 0 ? '▲' : '▼'} ${TeamWellnessStyle.n(diff.abs())} vs 7 días',
+            ? 'teamWellnessInsights.sinDatos7Dias'.tr
+            : 'twi.vs7Dias'.trParams({'a': '${diff >= 0 ? '▲' : '▼'} ${TeamWellnessStyle.n(diff.abs())}'}),
         tone: diff == null || diff.abs() < 0.05 ? 0 : (diff > 0 ? 1 : -1)),
-    StatsKpi('Óptimo', '$green', note: '${(green * 100 / answered).round()} % de los que respondieron'),
-    StatsKpi('Precaución', '$yellow', note: '${(yellow * 100 / answered).round()} % de los que respondieron'),
-    StatsKpi('Riesgo', '$red', note: red == 0 ? 'Nadie en riesgo' : 'Revisa su detalle', tone: red == 0 ? 1 : -1),
+    StatsKpi('ih.optimo'.tr, '$green', note: 'teamWellnessInsights.respondieron'.trParams({'a': '${(green * 100 / answered).round()}'})),
+    StatsKpi('ih.precaucion'.tr, '$yellow', note: 'teamWellnessInsights.respondieron'.trParams({'a': '${(yellow * 100 / answered).round()}'})),
+    StatsKpi('Riesgo', '$red', note: red == 0 ? 'teamWellnessInsights.nadieRiesgo'.tr : 'teamWellnessInsights.revisaSuDetalle'.tr, tone: red == 0 ? 1 : -1),
     StatsKpi('Banderas rojas', '$redFlags',
-        note: redFlags == 0 ? 'Sin dolor que requiera atención' : 'Seguimiento de dolor', tone: redFlags == 0 ? 1 : -1),
+        note: redFlags == 0 ? 'teamWellnessInsights.sinDolorRequieraAtencion'.tr : 'teamWellnessInsights.seguimientoDolor'.tr, tone: redFlags == 0 ? 1 : -1),
   ];
 }

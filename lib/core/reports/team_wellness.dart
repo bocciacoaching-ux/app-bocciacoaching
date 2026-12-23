@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'athlete_home.dart';
 
 double? _d(dynamic v) => v is num ? v.toDouble() : null;
@@ -91,7 +92,11 @@ class TeamWellnessAlert {
   /// 2 = riesgo, 1 = precaución.
   final int severity;
   final String text;
-  const TeamWellnessAlert(this.athlete, this.severity, this.text);
+
+  /// Tipo de aviso (para no comparar textos, que van traducidos): 'risk' cuando
+  /// estuvo en riesgo en los últimos días.
+  final String? kind;
+  const TeamWellnessAlert(this.athlete, this.severity, this.text, {this.kind});
 }
 
 /// Indicadores del equipo calculados desde el historial, para el día elegido.
@@ -172,7 +177,7 @@ class TeamWellnessAnalytics {
       if (all.isEmpty) continue; // nunca ha respondido: lo muestra "Pendientes"
       final reds = week.where((d) => _on(a.id, d)?.level == 'Red').length;
       if (reds >= 2) {
-        out.add(TeamWellnessAlert(a, 2, 'en riesgo $reds de los últimos 7 días.'));
+        out.add(TeamWellnessAlert(a, 2, 'teamWellness.riesgoUltimos7Dias'.trParams({'a': '$reds'}), kind: 'risk'));
         continue;
       }
       final today = _on(a.id, day);
@@ -186,13 +191,13 @@ class TeamWellnessAnalytics {
           final low = today.hasDimensions
               ? (WellnessDimension.values.toList()..sort((x, y) => today.dimension(x).compareTo(today.dimension(y))))
                   .take(2)
-                  .map((d) => d.label.toLowerCase())
-                  .join(' y ')
+                  .map((d) => d.trLabel.toLowerCase())
+                  .join(' ${'tw.y'.tr} ')
               : null;
           out.add(TeamWellnessAlert(
               a,
               today.level == 'Red' ? 2 : 1,
-              'bajó ${_fmt(base - today.score)} frente a su promedio${low == null ? '' : ' ($low)'}.'));
+              'tw.bajo'.trParams({'a': _fmt(base - today.score), 'b': low == null ? '' : ' ($low)'})));
           continue;
         }
       }
@@ -206,14 +211,14 @@ class TeamWellnessAnalytics {
             a,
             1,
             missing == fortnight.length
-                ? 'no responde hace ${fortnight.length} días o más.'
-                : 'lleva $missing días sin responder.'));
+                ? 'teamWellness.noRespondeHaceDias'.trParams({'a': '${fortnight.length}'})
+                : 'teamWellness.llevaDiasSinResponder'.trParams({'a': '$missing'})));
         continue;
       }
       final answered = fortnight.where((d) => _on(a.id, d) != null).length;
       final rate = answered * 100 / fortnight.length;
       if (rate < 60 && answered > 0) {
-        out.add(TeamWellnessAlert(a, 1, 'respondió ${rate.round()} % de los últimos 14 días.'));
+        out.add(TeamWellnessAlert(a, 1, 'teamWellness.respondioUltimos14Dias'.trParams({'a': '${rate.round()}'})));
       }
     }
     out.sort((x, y) => y.severity != x.severity ? y.severity.compareTo(x.severity) : x.athlete.name.compareTo(y.athlete.name));
