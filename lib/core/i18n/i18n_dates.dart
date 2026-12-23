@@ -146,3 +146,38 @@ String diaTres(int weekday) => switch (_lang()) {
       'pt' => _tresPt[weekday - 1],
       _ => _tresEs[weekday - 1],
     };
+
+/// "Diciembre 2026" / "December 2026" / "Dezembro 2026".
+String mesYAnio(DateTime d) {
+  final m = switch (_lang()) {
+    'en' => _largosEn[d.month - 1],
+    'pt' => _largosPt[d.month - 1],
+    _ => _largosEs[d.month - 1],
+  };
+  return '${m[0].toUpperCase()}${m.substring(1)} ${d.year}';
+}
+
+/// "Martes 22 de diciembre de 2026" / "Tuesday, December 22, 2026" / "Terça-feira, 22 de dezembro de 2026".
+String diaYFechaConAnio(DateTime d) => _lang() == 'en' ? '${diaYFechaLarga(d)}, ${d.year}' : '${diaYFechaLarga(d)} de ${d.year}';
+
+/// Nombre del día (1 = lunes), con mayúscula: "Lunes" / "Monday" / "Segunda-feira".
+String nombreDia(int weekday) => switch (_lang()) {
+      'en' => _diasEn[weekday - 1],
+      'pt' => _diasCapPt[weekday - 1],
+      _ => _diasCapEs[weekday - 1],
+    };
+
+/// El servidor manda el día de la semana en español ("Lunes", "miércoles"):
+/// lo muestra en el idioma de la app. Si no lo reconoce, lo deja igual.
+String diaDelServidor(String nombre) {
+  String plano(String x) => x.toLowerCase().replaceAll('é', 'e').replaceAll('á', 'a').trim();
+  final i = _diasEs.indexWhere((d) => plano(d) == plano(nombre));
+  return i < 0 ? nombre : nombreDia(i + 1);
+}
+
+/// Nombre del día dentro de una frase (1 = lunes): "lunes" / "Monday" / "segunda-feira".
+String diaEnFrase(int weekday) => switch (_lang()) {
+      'en' => _diasEn[weekday - 1],
+      'pt' => _diasPt[weekday - 1],
+      _ => _diasEs[weekday - 1],
+    };

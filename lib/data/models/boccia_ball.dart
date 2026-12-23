@@ -5,6 +5,8 @@
 /// a qué altura soltarla para que llegue a cada distancia (150 a 1000 cm).
 library;
 
+import 'package:get/get.dart';
+
 int _i(Object? v) => v is num ? v.toInt() : int.tryParse('${v ?? ''}') ?? 0;
 double? _dN(Object? v) => v is num ? v.toDouble() : double.tryParse('${v ?? ''}');
 String _s(Object? v) => v?.toString() ?? '';
@@ -19,15 +21,17 @@ final List<double> ballTargetDistances = [for (var i = 3; i <= 20; i++) i * 50.0
 
 /// Dureza de la bola (de la más blanda a la más dura).
 enum BallHardness {
-  muyBlanda('muy_blanda', 'Muy blanda'),
-  blanda('blanda', 'Blanda'),
-  media('media', 'Media'),
-  dura('dura', 'Dura'),
-  muyDura('muy_dura', 'Muy dura');
+  muyBlanda('muy_blanda'),
+  blanda('blanda'),
+  media('media'),
+  dura('dura'),
+  muyDura('muy_dura');
 
   final String key;
-  final String label;
-  const BallHardness(this.key, this.label);
+  const BallHardness(this.key);
+
+  /// Nombre en el idioma de la app.
+  String get label => 'ball.dureza.$key'.tr;
 
   static BallHardness? parse(Object? v) {
     final s = (v ?? '').toString().trim().toLowerCase();
@@ -38,8 +42,8 @@ enum BallHardness {
   }
 }
 
-/// Cubiertas posibles: clave de la API → nombre.
-const Map<String, String> ballCovers = {'cuero': 'Cuero', 'sintetico': 'Sintético'};
+/// Cubiertas posibles: clave de la API → clave de traducción del nombre.
+const Map<String, String> ballCovers = {'cuero': 'ball.cuero', 'sintetico': 'ball.sintetico'};
 
 /// Fabricante de bolas con licencia de World Boccia.
 class LicensedBallMaker {
@@ -89,15 +93,17 @@ final List<String> ballBrandSuggestions = [for (final m in licensedBallMakers) m
 
 /// Tipo de piso donde se mide la bola: corre distinto en cada uno.
 enum BallFloor {
-  baldosa('baldosa', 'Baldosa', 'Cerámica o porcelanato · rueda rápido', 'B'),
-  taraflex('taraflex', 'Taraflex', 'Piso deportivo sintético · frena más', 'T'),
-  madera('madera', 'Madera', 'Parqué o duela · rueda rápido', 'M');
+  baldosa('baldosa', 'B'),
+  taraflex('taraflex', 'T'),
+  madera('madera', 'M');
 
   final String key;
-  final String label;
-  final String description;
   final String short;
-  const BallFloor(this.key, this.label, this.description, this.short);
+  const BallFloor(this.key, this.short);
+
+  /// Nombre y descripción en el idioma de la app.
+  String get label => 'ball.piso.$key'.tr;
+  String get description => 'ball.pisoDesc.$key'.tr;
 
   static BallFloor parse(Object? v) {
     final s = (v ?? '').toString().trim().toLowerCase();
@@ -298,12 +304,12 @@ String fmtCm(double v) => v == v.roundToDouble() ? '${v.round()} cm' : '${v.toSt
 List<Map<String, dynamic>> _maps(Object? v) =>
     (v is List ? v : const []).whereType<Map<String, dynamic>>().toList();
 
-/// Áreas de evaluación que se comparan: clave de la API → nombre.
-const Map<String, String> ballPerformanceAreas = {
-  'fuerza': 'Control de fuerza',
-  'direccion': 'Control de dirección',
-  'saremas': 'SAREMAS+',
-};
+/// Áreas de evaluación que se comparan: clave de la API → nombre en el idioma de la app.
+Map<String, String> get ballPerformanceAreas => {
+      'fuerza': 'eval.controlFuerza'.tr,
+      'direccion': 'eval.controlDireccion'.tr,
+      'saremas': 'SAREMAS+',
+    };
 
 class BallChangeItem {
   final String ballId;

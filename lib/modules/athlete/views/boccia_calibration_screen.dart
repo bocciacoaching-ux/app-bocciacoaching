@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -179,7 +180,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
       if (name.text.trim().isEmpty || saving) return;
       final w = weight.text.trim().isEmpty ? null : double.tryParse(weight.text.trim().replaceAll(',', '.'));
       if (weight.text.trim().isNotEmpty && w == null) {
-        _snack('Escribe el peso en gramos (ej.: 275).', error: true);
+        _snack('bocciaCalibration.escribePesoGramosEj'.tr, error: true);
         return;
       }
       set(() => saving = true);
@@ -221,8 +222,8 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
     List<Widget> fields(BuildContext ctx, StateSetter set) => [
           SegmentedButton<bool>(
             segments: [
-              ButtonSegment(value: true, icon: Icon(Icons.circle, color: _red, size: 16), label: Text('Roja')),
-              ButtonSegment(value: false, icon: Icon(Icons.circle, color: _blue, size: 16), label: Text('Azul')),
+              ButtonSegment(value: true, icon: Icon(Icons.circle, color: _red, size: 16), label: Text('bocciaCalibration.roja'.tr)),
+              ButtonSegment(value: false, icon: Icon(Icons.circle, color: _blue, size: 16), label: Text('bocciaCalibration.azul'.tr)),
             ],
             selected: {color},
             showSelectedIcon: false,
@@ -234,7 +235,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
             maxLength: 60,
             autofocus: ball == null && !narrow,
             textCapitalization: TextCapitalization.sentences,
-            decoration: deco('Nombre o apodo', hint: 'Ej.: R1 · La firme'),
+            decoration: deco('bocciaCalibration.nombreApodo'.tr, hint: 'bocciaCalibration.ejR1Firme'.tr),
           ),
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(
@@ -242,7 +243,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
                 controller: brand,
                 maxLength: 60,
                 textCapitalization: TextCapitalization.words,
-                decoration: deco('Marca'),
+                decoration: deco('bc.marca'.tr),
                 onChanged: (_) => set(() {}),
               ),
             ),
@@ -252,7 +253,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
                 controller: model,
                 maxLength: 60,
                 textCapitalization: TextCapitalization.words,
-                decoration: deco('Modelo (opcional)'),
+                decoration: deco('bc.modeloOpcional'.tr),
               ),
             ),
           ]),
@@ -260,14 +261,14 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
             Icon(Icons.verified_outlined, size: 15, color: _licensedColor),
             const SizedBox(width: AppSpace.s4),
             Expanded(
-              child: Text('Marcas con licencia World Boccia $ballLicensePeriod',
+              child: Text('bocciaCalibration.marcasConLicenciaWorld'.trParams({'a': '$ballLicensePeriod'}),
                   style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
             ),
             InkWell(
               onTap: () => launchUrl(Uri.parse(ballLicenseUrl), mode: LaunchMode.externalApplication),
               child: Padding(
                 padding: EdgeInsets.symmetric(horizontal: AppSpace.s4, vertical: AppSpace.s2),
-                child: Text('Ver fuente',
+                child: Text('bocciaCalibration.verFuente'.tr,
                     style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w700, color: AppColors.primary)),
               ),
             ),
@@ -292,14 +293,13 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
                 SizedBox(width: AppSpace.s8),
                 Expanded(
                   child: Text(
-                    'Esta marca no tiene licencia de World Boccia $ballLicensePeriod: sirve para entrenar y '
-                    'para torneos locales, pero no para competencias avaladas por World Boccia.',
+                    'bocciaCalibration.estaMarcaNoTiene'.trParams({'a': '$ballLicensePeriod'}),
                     style: TextStyle(fontSize: AppType.caption, height: 1.35, color: AppColors.textPrimary),
                   ),
                 ),
               ]),
             ),
-          sectionLabel('Dureza'),
+          sectionLabel('bc.dureza'.tr),
           Row(children: [
             for (final (i, h) in BallHardness.values.indexed) ...[
               if (i > 0) const SizedBox(width: AppSpace.s4),
@@ -318,14 +318,14 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
               child: TextField(
                 controller: weight,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: deco('Peso', hint: 'Ej.: 275', suffix: 'g'),
+                decoration: deco('bc.peso'.tr, hint: 'bocciaCalibration.ej275'.tr, suffix: 'g'),
               ),
             ),
             const SizedBox(width: AppSpace.s8),
             Expanded(
               child: SegmentedButton<String>(
                 segments: [
-                  for (final e in ballCovers.entries) ButtonSegment(value: e.key, label: Text(e.value)),
+                  for (final e in ballCovers.entries) ButtonSegment(value: e.key, label: Text(e.value.tr)),
                 ],
                 selected: {if (cover != null) cover!},
                 emptySelectionAllowed: true,
@@ -340,18 +340,18 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
             maxLength: 200,
             maxLines: 2,
             textCapitalization: TextCapitalization.sentences,
-            decoration: deco('Notas (opcional)', hint: 'Cómo se comporta, para qué tiro la usas…'),
+            decoration: deco('comp.notas'.tr, hint: 'bocciaCalibration.comoComportaParaTiro'.tr),
           ),
         ];
 
     List<Widget> actions(BuildContext ctx, StateSetter set) => [
-          TextButton(onPressed: saving ? null : () => Navigator.of(ctx).pop(), child: const Text('Cancelar')),
+          TextButton(onPressed: saving ? null : () => Navigator.of(ctx).pop(), child: Text('comun.cancelar'.tr)),
           AppButton.primary(onPressed: saving ? null : () => save(ctx, set), child: saving
                 ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                : const Text('Guardar')),
+                : Text('comun.guardar'.tr)),
         ];
 
-    final title = ball == null ? 'Nueva bola' : 'Editar bola';
+    final title = (ball == null ? 'bc.nuevaBola' : 'bc.editarBola').tr;
     if (narrow) {
       await showAppModal<void>(
         context: context,
@@ -406,15 +406,15 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
-        title: Text('¿Eliminar "${ball.name}"?'),
+        title: Text('bocciaCalibration.eliminar'.trParams({'a': '${ball.name}'})),
         content: Text(ball.points.isEmpty
             ? (ball.selected
-                ? 'Saldrá de tu juego de bolas y el cambio quedará registrado.'
-                : 'Se eliminará su ficha.')
-            : 'Se pierden también sus mediciones de calibración.'),
+                ? 'bocciaCalibration.saldraTuJuegoBolas'.tr
+                : 'bocciaCalibration.eliminaraSuFicha'.tr)
+            : 'bocciaCalibration.pierdenTambienSusMediciones'.tr),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
-          AppButton.danger(onPressed: () => Navigator.pop(ctx, true), child: const Text('Eliminar')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('comun.cancelar'.tr)),
+          AppButton.danger(onPressed: () => Navigator.pop(ctx, true), child: Text('privacySecurity.eliminar'.tr)),
         ],
       ),
     );
@@ -453,7 +453,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
     var isOut = point?.isOut ?? false;
     var saving = false;
     final narrow = MediaQuery.sizeOf(context).width < 600;
-    final title = point == null ? 'Nueva medición · ${ball.name}' : 'Editar medición · ${ball.name}';
+    final title = point == null ? 'bocciaCalibration.nuevaMedicion'.trParams({'a': '${ball.name}'}) : 'bocciaCalibration.editarMedicion'.trParams({'a': '${ball.name}'});
 
     Future<void> save(BuildContext ctx, StateSetter set) async {
       final h = double.tryParse(height.text.replaceAll(',', '.'));
@@ -475,19 +475,19 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
       Navigator.of(ctx).pop();
       if (floor != _floor) {
         _setFloor(floor);
-        _snack('Medición ${point == null ? 'guardada' : 'movida'} a ${floor.label}');
+        _snack((point == null ? 'bc.medGuardadaEn' : 'bc.medMovidaA').trParams({'a': floor.label}));
       } else if (point != null) {
-        _snack('Medición actualizada');
+        _snack('bocciaCalibration.medicionActualizada'.tr);
       }
     }
 
     List<Widget> fields(BuildContext ctx, StateSetter set) => [
           Text(
-            'Suelta la bola en caída libre (sin empujarla), mide a qué altura de la rampa la pusiste y hasta dónde llegó.',
+            'bocciaCalibration.sueltaBolaCaidaLibre'.tr,
             style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary),
           ),
           const SizedBox(height: AppSpace.s12),
-          const Text('¿En qué piso la mediste?', style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w800)),
+          Text('bocciaCalibration.pisoMediste'.tr, style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w800)),
           const SizedBox(height: AppSpace.s8),
           for (final f in BallFloor.values)
             Padding(
@@ -512,8 +512,8 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
                 autofocus: !narrow,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 decoration: InputDecoration(
-                  labelText: 'Altura en la rampa',
-                  hintText: 'Ej.: 45',
+                  labelText: 'bocciaCalibration.alturaRampa'.tr,
+                  hintText: 'bocciaCalibration.ej45'.tr,
                   suffixText: 'cm',
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
                 ),
@@ -525,8 +525,8 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
                 controller: distance,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 decoration: InputDecoration(
-                  labelText: isOut ? 'Hasta dónde llegó (opcional)' : 'Hasta dónde llegó',
-                  hintText: 'Ej.: 450',
+                  labelText: isOut ? 'bocciaCalibration.hastaDondeLlegoOpcional'.tr : 'bocciaCalibration.hastaDondeLlego'.tr,
+                  hintText: 'bocciaCalibration.ej450'.tr,
                   suffixText: 'cm',
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
                 ),
@@ -540,19 +540,19 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
             value: isOut,
             onChanged: (v) => set(() => isOut = v),
             secondary: Icon(Icons.logout_rounded, color: isOut ? AppColors.error : AppColors.iconMuted),
-            title: const Text('Bola fuera', style: TextStyle(fontWeight: FontWeight.w700)),
-            subtitle: const Text(
-              'Se salió de la cancha. No cuenta para estimar alturas, pero marca desde qué altura se sale.',
+            title: Text('bocciaCalibration.bolaFuera'.tr, style: TextStyle(fontWeight: FontWeight.w700)),
+            subtitle: Text(
+              'bocciaCalibration.salioCanchaNoCuenta'.tr,
               style: TextStyle(fontSize: AppType.label),
             ),
           ),
         ];
 
     List<Widget> actions(BuildContext ctx, StateSetter set) => [
-          TextButton(onPressed: saving ? null : () => Navigator.of(ctx).pop(), child: const Text('Cancelar')),
+          TextButton(onPressed: saving ? null : () => Navigator.of(ctx).pop(), child: Text('comun.cancelar'.tr)),
           AppButton.primary(onPressed: saving ? null : () => save(ctx, set), child: saving
                 ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                : const Text('Guardar')),
+                : Text('comun.guardar'.tr)),
         ];
 
     if (narrow) {
@@ -590,7 +590,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
         builder: (ctx) => StatefulBuilder(
           builder: (ctx, set) => AlertDialog(
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
-            title: Text(point == null ? 'Medición de "${ball.name}"' : 'Editar medición de "${ball.name}"'),
+            title: Text(point == null ? 'bocciaCalibration.medicion'.trParams({'a': '${ball.name}'}) : 'bocciaCalibration.editarMedicion2'.trParams({'a': '${ball.name}'})),
             content: SizedBox(
               width: 440,
               child: SingleChildScrollView(
@@ -613,30 +613,30 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
     final red = _forExport(true);
     final blue = _forExport(false);
     if (red.isEmpty && blue.isEmpty) {
-      _snack('Calibra al menos una bola en ${_floor.label} (agrega mediciones) para generar el documento.', error: true);
+      _snack('bocciaCalibration.calibraMenosBolaAgrega'.trParams({'a': '${_floor.label}'}), error: true);
       return;
     }
     setState(() => _exporting = true);
     try {
       final name = widget.athleteName?.trim().isNotEmpty == true
           ? widget.athleteName!.trim()
-          : (context.read<SessionProvider>().session?.fullName.trim() ?? 'Atleta');
+          : (context.read<SessionProvider>().session?.fullName.trim() ?? 'bc.atleta'.tr);
       final bytes = await StatsPdfBuilder()
           .buildBallCalibration(athleteName: name, red: red, blue: blue, floorLabel: _floor.label);
-      final file = 'Calibracion boccias ${name.split(' ').first} ${_floor.label}.pdf';
+      final file = '${'bc.archivoCalibracion'.tr} ${name.split(' ').first} ${_floor.label}.pdf';
       final path = await saveReportFile(bytes, file);
       if (!mounted) return;
       if (reportDownloadsDirectly || path == null) {
-        _snack('Documento descargado: $file');
+        _snack('bc.docDescargado'.trParams({'a': file}));
       } else {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text('Documento listo: $file'),
-          action: SnackBarAction(label: 'Abrir', onPressed: () => openReportFile(path)),
+          content: Text('bocciaCalibration.documentoListo'.trParams({'a': '$file'})),
+          action: SnackBarAction(label: 'hx.abrir'.tr, onPressed: () => openReportFile(path)),
           duration: const Duration(seconds: 6),
         ));
       }
     } catch (_) {
-      if (mounted) _snack('No se pudo generar el documento. Intenta de nuevo.', error: true);
+      if (mounted) _snack('bocciaCalibration.noPudoGenerarDocumento'.tr, error: true);
     } finally {
       if (mounted) setState(() => _exporting = false);
     }
@@ -669,12 +669,13 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
     final balls = _ballsOn(f);
     final sub = subtitle ??
         (compact
-            ? '$n med.'
-            : '$n ${n == 1 ? 'medición' : 'mediciones'} · $balls ${balls == 1 ? 'bola' : 'bolas'}');
+            ? 'bc.nMedCorto'.trParams({'a': '$n'})
+            : '${(n == 1 ? 'bc.unaMedicion' : 'bc.nMediciones').trParams({'a': '$n'})} · '
+                '${(balls == 1 ? 'bc.unaBola' : 'bc.nBolas').trParams({'a': '$balls'})}');
     return Semantics(
       selected: selected,
       button: true,
-      label: 'Piso ${f.label}',
+      label: 'bocciaCalibration.piso'.trParams({'a': '${f.label}'}),
       child: Material(
         color: selected ? c.withValues(alpha: 0.12) : AppColors.surface,
         shape: RoundedRectangleBorder(
@@ -741,11 +742,10 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
         Expanded(
           child: Text.rich(
             TextSpan(style: const TextStyle(fontSize: AppType.label, height: 1.35), children: [
-              TextSpan(text: _readOnly ? 'Calibración del atleta en ' : 'Estás viendo la calibración en '),
+              TextSpan(text: _readOnly ? 'bocciaCalibration.calibracionAtleta'.tr : 'bocciaCalibration.estasViendoCalibracion'.tr),
               TextSpan(text: _floor.label, style: const TextStyle(fontWeight: FontWeight.w800)),
-              const TextSpan(
-                text: '. Las mediciones (altura en la rampa → hasta dónde llega) y las alturas estimadas '
-                    'de cada bola se calculan solo con este piso; con 3 o más mediciones la estimación es confiable.',
+              TextSpan(
+                text: 'bocciaCalibration.medicionesAlturaRampaHasta'.tr,
               ),
             ]),
           ),
@@ -776,11 +776,11 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
 
     String note;
     if (values.isEmpty) {
-      note = 'Registra al menos 2 mediciones por bola en un piso para ver cuánto corren.';
+      note = 'bocciaCalibration.registraMenos2Mediciones'.tr;
     } else if (values.length < 2) {
-      note = 'Mide tus bolas en otro piso para comparar cuánto corren en cada uno.';
+      note = 'bocciaCalibration.mideTusBolasOtro'.tr;
     } else if (values[_floor] == null) {
-      note = 'Aún no hay datos suficientes en ${_floor.label} para compararlo.';
+      note = 'bocciaCalibration.aunNoHayDatos'.trParams({'a': '${_floor.label}'});
     } else {
       final cur = values[_floor]!;
       final ref = _floor != BallFloor.baldosa && values.containsKey(BallFloor.baldosa)
@@ -788,17 +788,17 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
           : values.keys.firstWhere((f) => f != _floor);
       final pct = ((cur - values[ref]!) / values[ref]! * 100).round();
       note = pct.abs() < 3
-          ? 'En ${_floor.label} tus bolas corren casi igual que en ${ref.label.toLowerCase()}.'
+          ? 'bocciaCalibration.tusBolasCorrenCasi'.trParams({'a': '${_floor.label}', 'b': '${ref.label.toLowerCase()}'})
           : pct < 0
-              ? 'En ${_floor.label} tus bolas corren ${pct.abs()} % menos que en ${ref.label.toLowerCase()}: súbelas más en la rampa.'
-              : 'En ${_floor.label} tus bolas corren $pct % más que en ${ref.label.toLowerCase()}: bájalas en la rampa.';
+              ? 'bocciaCalibration.tusBolasCorrenMenos'.trParams({'a': '${_floor.label}', 'b': '${pct.abs()}', 'c': '${ref.label.toLowerCase()}'})
+              : 'bocciaCalibration.tusBolasCorrenMas'.trParams({'a': '${_floor.label}', 'b': '$pct', 'c': '${ref.label.toLowerCase()}'});
     }
     final weak = [
       for (final f in values.keys)
         if ((counts[f] ?? 0) < 6) f.label,
     ];
     if (weak.isNotEmpty && values.length >= 2) {
-      note += ' ${weak.join(' y ')} ${weak.length == 1 ? 'tiene' : 'tienen'} pocas mediciones (estimación débil).';
+      note += ' ${(weak.length == 1 ? 'bc.tienePocas' : 'bc.tienenPocas').trParams({'a': weak.join(' ${'tw.y'.tr} ')})}';
     }
 
     return Container(
@@ -809,8 +809,8 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
         border: Border.all(color: AppColors.border),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        const Text('Cómo corren según el piso', style: TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w800)),
-        Text('soltadas a ${_refHeight.round()} cm · ${onlySelected ? 'bolas elegidas' : 'todas las bolas'}',
+        Text('bocciaCalibration.comoCorrenSegunPiso'.tr, style: TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w800)),
+        Text('bc.soltadasA'.trParams({'a': '${_refHeight.round()}'}) + ' · ${(onlySelected ? 'bc.bolasElegidas' : 'bc.todasLasBolas').tr}',
             style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
         const SizedBox(height: AppSpace.s8),
         for (final f in BallFloor.values)
@@ -899,11 +899,11 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
         border: Border.all(color: AppColors.border),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text('Dónde ponerla · ${b.name}',
+        Text('bocciaCalibration.dondePonerla'.trParams({'a': '${b.name}'}),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w800)),
-        Text('altura en la rampa por piso', style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
+        Text('bocciaCalibration.alturaRampaPorPiso'.tr, style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
         const SizedBox(height: AppSpace.s8),
         Table(
           columnWidths: const {0: FlexColumnWidth(0.9)},
@@ -912,7 +912,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
             TableRow(
               decoration: BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.border))),
               children: [
-                cell('Distancia', head: true, right: false),
+                cell('sa.distancia'.tr, head: true, right: false),
                 for (final f in BallFloor.values) cell(f.label, head: true, hl: f == _floor),
               ],
             ),
@@ -925,7 +925,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
           ],
         ),
         const SizedBox(height: AppSpace.s6),
-        Text('* Extrapolada · – sin datos suficientes en ese piso',
+        Text('bocciaCalibration.extrapoladaSinDatosSuficientes'.tr,
             style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
       ]),
     );
@@ -947,20 +947,20 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
         // Opción del menú: sin salto de "atrás". Si se llegó empujando la
         // pantalla (perfil o modo entrenador), sí se puede volver.
         leading: _readOnly || Navigator.of(context).canPop() && !AppScaffold.usesPersistentDrawer(context)
-            ? IconButton(tooltip: 'Volver',
+            ? IconButton(tooltip: 'bn.volver'.tr,
                 icon: Icon(Icons.arrow_back, color: AppColors.textSecondary),
                 onPressed: () => Navigator.of(context).maybePop(),
               )
             : (AppScaffold.usesPersistentDrawer(context)
                 ? null
-                : IconButton(tooltip: 'Abrir menú',
+                : IconButton(tooltip: 'athletes.abrirMenu'.tr,
                     icon: Icon(Icons.menu, color: AppColors.textSecondary),
                     onPressed: () => _scaffoldKey.currentState?.openDrawer(),
                   )),
         title: Text(
             _readOnly
-                ? 'Boccias · ${(widget.athleteName ?? 'Atleta').split(' ').first}'
-                : 'Mis boccias',
+                ? 'Boccias · ${(widget.athleteName ?? 'bc.atleta'.tr).split(' ').first}'
+                : 'menu.misBoccias'.tr,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: AppTextStyles.titleLarge.copyWith(fontSize: AppType.titleSm)),
@@ -968,7 +968,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
         actions: [
           if (_isBc3)
             IconButton(
-              tooltip: 'Descargar PDF de ${_floor.label} (una hoja por color)',
+              tooltip: 'bocciaCalibration.descargarPdfHojaPor'.trParams({'a': '${_floor.label}'}),
               onPressed: _exporting ? null : _export,
               icon: _exporting
                   ? SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary))
@@ -989,7 +989,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
                         const SizedBox(height: AppSpace.s8),
                         Text(_error!, textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
                         const SizedBox(height: AppSpace.s8),
-                        AppButton.secondary(onPressed: _load, child: const Text('Reintentar')),
+                        AppButton.secondary(onPressed: _load, child: Text('ic.reintentar'.tr)),
                       ]),
                     ),
             )
@@ -1037,7 +1037,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
                       SizedBox(
                         width: 430,
                         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                          label('Rendimiento y cambios de bolas'),
+                          label('bocciaCalibration.rendimientoCambiosBolas'.tr),
                           _performance(twoColumns: false),
                         ]),
                       ),
@@ -1053,7 +1053,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
                     Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                          label('Piso de la medición'),
+                          label('bocciaCalibration.pisoMedicion'.tr),
                           _floorSelector(vertical: false, compact: false),
                           const SizedBox(height: AppSpace.s12),
                           _floorBand(),
@@ -1065,7 +1065,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
                       SizedBox(
                         width: 340,
                         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                          label('Comparación general'),
+                          label('bocciaCalibration.comparacionGeneral'.tr),
                           _comparisonCard(),
                           if (focus != null) ...[const SizedBox(height: AppSpace.s12), _floorTable(focus)],
                         ]),
@@ -1078,7 +1078,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
                       Expanded(
                         flex: 21,
                         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                          label('Piso de la medición'),
+                          label('bocciaCalibration.pisoMedicion'.tr),
                           _floorSelector(vertical: true, compact: false),
                         ]),
                       ),
@@ -1086,7 +1086,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
                       Expanded(
                         flex: 20,
                         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                          label('Comparación general'),
+                          label('bocciaCalibration.comparacionGeneral'.tr),
                           _comparisonCard(),
                         ]),
                       ),
@@ -1098,7 +1098,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
                   ];
                 } else {
                   children = [
-                    label('Piso de la medición'),
+                    label('bocciaCalibration.pisoMedicion'.tr),
                     _floorSelector(vertical: false, compact: true),
                     const SizedBox(height: AppSpace.s8),
                     _floorBand(),
@@ -1123,9 +1123,9 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
   // ── Ficha y rendimiento (todas las categorías) ─────────────────────
 
   Widget _tabs() {
-    const items = [
-      (Icons.sports_baseball_outlined, 'Mis bolas'),
-      (Icons.insights_rounded, 'Rendimiento y cambios'),
+    final items = [
+      (Icons.sports_baseball_outlined, 'bc.misBolas'.tr),
+      (Icons.insights_rounded, 'bc.rendimientoCambios'.tr),
     ];
     return Container(
       padding: const EdgeInsets.all(AppSpace.s2),
@@ -1183,10 +1183,8 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
           Expanded(
             child: Text(
               _readOnly
-                  ? 'Bolas del atleta con su marca, dureza y peso. La ★ marca las 6 por color con las que juega; '
-                      'cada cambio queda registrado para compararlo con su rendimiento.'
-                  : 'Registra la marca, modelo, dureza y peso de cada bola y marca con ★ las 6 por color con las '
-                      'que juegas. Cada cambio queda guardado para compararlo con tu rendimiento.',
+                  ? 'bocciaCalibration.bolasAtletaConSu'.tr
+                  : 'bocciaCalibration.registraMarcaModeloDureza'.tr,
               style: const TextStyle(fontSize: AppType.label, height: 1.35),
             ),
           ),
@@ -1204,7 +1202,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
               : Column(mainAxisSize: MainAxisSize.min, children: [
                   Text(_perfError!, textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
                   const SizedBox(height: AppSpace.s8),
-                  AppButton.secondary(onPressed: _loadPerf, child: const Text('Reintentar')),
+                  AppButton.secondary(onPressed: _loadPerf, child: Text('ic.reintentar'.tr)),
                 ]),
         ),
       );
@@ -1221,14 +1219,14 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
 
   /// La marca tiene licencia de World Boccia.
   Widget _licenseChip() => Tooltip(
-        message: 'Fabricante con licencia de World Boccia $ballLicensePeriod: válida en torneos internacionales',
+        message: 'bocciaCalibration.fabricanteConLicenciaWorld'.trParams({'a': '$ballLicensePeriod'}),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: AppSpace.s6, vertical: AppSpace.s2),
           decoration: BoxDecoration(color: AppColors.chart2Bg, borderRadius: BorderRadius.circular(AppRadius.sm)),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             Icon(Icons.verified_rounded, size: 11, color: _licensedColor),
             SizedBox(width: AppSpace.s2),
-            Text('Licencia WB',
+            Text('bocciaCalibration.licenciaWb'.tr,
                 style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w800, color: _licensedColor)),
           ]),
         ),
@@ -1241,7 +1239,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
         if (b.hardness != null) HardnessChip(b.hardness!),
         if (b.weightG != null)
           _specChip('${b.weightG! == b.weightG!.roundToDouble() ? b.weightG!.round() : b.weightG!.toStringAsFixed(1)} g'),
-        if (b.cover != null) _specChip(ballCovers[b.cover] ?? b.cover!),
+        if (b.cover != null) _specChip(ballCovers[b.cover]?.tr ?? b.cover!),
       ]);
 
   /// Entró al juego hace poco: etiqueta "Entró 18 nov".
@@ -1267,9 +1265,9 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
               child: Text(
                 b.selected
                     ? (b.inGameSince == null
-                        ? 'En el juego'
-                        : 'En el juego desde el ${ballDay(b.inGameSince!)}')
-                    : 'Fuera del juego${_readOnly ? '' : ': toca la ★ para elegirla'}',
+                        ? 'bocciaCalibration.juego'.tr
+                        : 'bocciaCalibration.juegoDesde'.trParams({'a': '${ballDay(b.inGameSince!)}'}))
+                    : (_readOnly ? 'bc.fueraDelJuego' : 'bc.fueraDelJuegoToca').tr,
                 style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
               ),
             ),
@@ -1281,11 +1279,11 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
             TextButton.icon(
               onPressed: () => _editBall(ball: b),
               icon: const Icon(Icons.edit_outlined, size: 17),
-              label: const Text('Editar ficha'),
+              label: Text('bocciaCalibration.editarFicha'.tr),
             ),
             const Spacer(),
             IconButton(
-              tooltip: 'Eliminar bola',
+              tooltip: 'bocciaCalibration.eliminarBola'.tr,
               onPressed: () => _deleteBall(b),
               icon: Icon(Icons.delete_outline_rounded, color: AppColors.error, size: 20),
             ),
@@ -1302,10 +1300,10 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
       Row(children: [
         Container(width: 14, height: 14, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
         const SizedBox(width: AppSpace.s8),
-        Text(red ? 'Bolas rojas' : 'Bolas azules', style: const TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.w900)),
+        Text(red ? 'bocciaCalibration.bolasRojas'.tr : 'bocciaCalibration.bolasAzules'.tr, style: const TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.w900)),
         const SizedBox(width: AppSpace.s8),
         Flexible(
-          child: Text('$selected de 6 para jugar',
+          child: Text('bocciaCalibration.n6ParaJugar'.trParams({'a': '$selected'}),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
@@ -1315,7 +1313,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
           TextButton.icon(
             onPressed: () => _editBall(red: red),
             icon: const Icon(Icons.add_rounded, size: 18),
-            label: const Text('Agregar'),
+            label: Text('eq.agregar'.tr),
           ),
       ]),
       if (balls.isEmpty)
@@ -1328,8 +1326,8 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
           ),
           child: Text(
               _readOnly
-                  ? 'El atleta aún no registra bolas ${red ? 'rojas' : 'azules'}.'
-                  : 'Aún no registras bolas ${red ? 'rojas' : 'azules'}.',
+                  ? (red ? 'bc.atletaSinRojas' : 'bc.atletaSinAzules').tr
+                  : (red ? 'bc.sinRojas' : 'bc.sinAzules').tr,
               style: TextStyle(color: AppColors.textSecondary, fontSize: AppType.bodySm)),
         )
       else
@@ -1345,7 +1343,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
             final c = floorColor(f);
             final cur = f == _floor && n > 0;
             return Tooltip(
-              message: '${f.label}: ${n == 0 ? 'sin mediciones' : '$n ${n == 1 ? 'medición' : 'mediciones'}'}',
+              message: '${f.label}: ${n == 0 ? 'bc.sinMediciones'.tr : (n == 1 ? 'bc.unaMedicion' : 'bc.nMediciones').trParams({'a': '$n'})}',
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpace.s6, vertical: AppSpace.s2),
                 decoration: BoxDecoration(
@@ -1385,19 +1383,22 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
     final missingHere = v.points.isEmpty && b.points.isNotEmpty;
     final others = [
       for (final f in BallFloor.values)
-        if (f != _floor && b.countOn(f) > 0) '${b.countOn(f)} en ${f.label.toLowerCase()}',
+        if (f != _floor && b.countOn(f) > 0) 'bocciaCalibration.en'.trParams({'a': '${b.countOn(f)}', 'b': '${f.label.toLowerCase()}'}),
     ];
     // Las de bola fuera no cuentan para la recta; marcan desde qué altura se sale.
     final inCourt = v.points.where((p) => !p.isOut).length;
     final outFrom = b.floors[_floor]?.outFromHeightCm;
     final info = v.points.isEmpty
-        ? (b.points.isEmpty ? 'Sin mediciones todavía' : 'Sin mediciones en $floorName')
+        ? (b.points.isEmpty ? 'bocciaCalibration.sinMedicionesTodavia'.tr : 'bocciaCalibration.sinMediciones'.trParams({'a': '$floorName'}))
         : [
-            '${v.points.length} ${v.points.length == 1 ? 'medición' : 'mediciones'} en $floorName',
-            if (v.minDistanceCm != null) 'de ${fmtCm(v.minDistanceCm!)} a ${fmtCm(v.maxDistanceCm!)}',
-            if (v.r2 != null) 'ajuste ${(v.r2! * 100).round()} %',
-            if (outFrom != null) 'se sale desde ${fmtCm(outFrom)}',
-            if (inCourt < 3) 'necesita 3 o más dentro de la cancha',
+            'bc.medicionesEn'.trParams({
+              'a': (v.points.length == 1 ? 'bc.unaMedicion' : 'bc.nMediciones').trParams({'a': '${v.points.length}'}),
+              'b': floorName,
+            }),
+            if (v.minDistanceCm != null) 'bocciaCalibration.deA'.trParams({'a': '${fmtCm(v.minDistanceCm!)}', 'b': '${fmtCm(v.maxDistanceCm!)}'}),
+            if (v.r2 != null) 'bc.ajuste'.trParams({'a': '${(v.r2! * 100).round()}'}),
+            if (outFrom != null) 'bocciaCalibration.saleDesde'.trParams({'a': '${fmtCm(outFrom)}'}),
+            if (inCourt < 3) 'bocciaCalibration.necesita3MasDentro'.tr,
           ].join(' · ');
     return Container(
       margin: const EdgeInsets.only(bottom: AppSpace.s8),
@@ -1428,7 +1429,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpace.s6, vertical: AppSpace.s2),
                 decoration: BoxDecoration(color: AppColors.warningContainer, borderRadius: BorderRadius.circular(AppRadius.sm)),
-                child: Text('Entró ${ballDay(b.inGameSince!)}',
+                child: Text('bocciaCalibration.entro'.trParams({'a': '${ballDay(b.inGameSince!)}'}),
                     style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w800, color: AppColors.warning)),
               ),
           ]),
@@ -1444,7 +1445,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
               Padding(padding: EdgeInsets.only(top: _isBc3 ? AppSpace.s4 : AppSpace.s2), child: _specChips(b))
             else if (!_isBc3)
               Text(
-                _readOnly ? 'Sin ficha' : 'Sin ficha: agrega marca, dureza y peso en Editar ficha',
+                _readOnly ? 'bocciaCalibration.sinFicha'.tr : 'bocciaCalibration.sinFichaAgregaMarca'.tr,
                 style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary),
               ),
             if (_isBc3) ...[
@@ -1456,12 +1457,12 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
             if (_readOnly)
               (b.selected
                   ? Tooltip(
-                      message: 'Elegida para jugar',
+                      message: 'bocciaCalibration.elegidaParaJugar'.tr,
                       child: Icon(Icons.star_rounded, color: AppColors.rating))
                   : const SizedBox.shrink())
             else
               IconButton(
-                tooltip: b.selected ? 'Quitar del juego' : 'Elegir para jugar (máx. 6)',
+                tooltip: b.selected ? 'bocciaCalibration.quitarJuego'.tr : 'bocciaCalibration.elegirParaJugarMax'.tr,
                 onPressed: () => _toggleSelected(b),
                 icon: Icon(b.selected ? Icons.star_rounded : Icons.star_outline_rounded,
                     color: b.selected ? AppColors.rating : AppColors.iconMuted),
@@ -1486,8 +1487,8 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
                   const SizedBox(width: AppSpace.s8),
                   Expanded(
                     child: Text(
-                      'Sin mediciones en $floorName. Tiene ${others.join(' y ')}; '
-                      '${_readOnly ? 'aún no está calibrada' : 'mídela en este piso para estimar alturas'}.',
+                      (_readOnly ? 'bc.sinMedEnTieneRO' : 'bc.sinMedEnTiene')
+                          .trParams({'a': floorName, 'b': others.join(' ${'tw.y'.tr} ')}),
                       style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
                     ),
                   ),
@@ -1496,7 +1497,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
             else if (v.points.isEmpty)
               Align(
                 alignment: Alignment.centerLeft,
-                child: Text('Sin mediciones todavía.',
+                child: Text('bocciaCalibration.sinMedicionesTodavia2'.tr,
                     style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
               )
             else ...[
@@ -1510,21 +1511,21 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
                     Expanded(
                       child: Text.rich(
                         TextSpan(children: [
-                          TextSpan(text: 'Soltada a ${fmtCm(p.heightCm)} → '),
+                          TextSpan(text: 'bocciaCalibration.soltada'.trParams({'a': '${fmtCm(p.heightCm)}'})),
                           if (p.isOut) ...[
                             TextSpan(
-                                text: 'bola fuera',
+                                text: 'bocciaCalibration.bolaFuera2'.tr,
                                 style: TextStyle(color: AppColors.error, fontWeight: FontWeight.w700)),
-                            if (p.distanceCm > 0) TextSpan(text: ' (llegó a ${fmtCm(p.distanceCm)})'),
+                            if (p.distanceCm > 0) TextSpan(text: 'bocciaCalibration.llego'.trParams({'a': '${fmtCm(p.distanceCm)}'})),
                           ] else
-                            TextSpan(text: 'llegó a ${fmtCm(p.distanceCm)}'),
+                            TextSpan(text: 'bocciaCalibration.llego2'.trParams({'a': '${fmtCm(p.distanceCm)}'})),
                         ]),
                         style: const TextStyle(fontSize: AppType.label),
                       ),
                     ),
                     if (!_readOnly)
                       IconButton(
-                        tooltip: 'Editar medición',
+                        tooltip: 'bocciaCalibration.editarMedicion3'.tr,
                         iconSize: 17,
                         visualDensity: VisualDensity.compact,
                         onPressed: () => _pointForm(b, point: p),
@@ -1532,7 +1533,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
                       ),
                     if (!_readOnly)
                       IconButton(
-                        tooltip: 'Eliminar medición',
+                        tooltip: 'bocciaCalibration.eliminarMedicion'.tr,
                         iconSize: 17,
                         visualDensity: VisualDensity.compact,
                         onPressed: () async {
@@ -1548,7 +1549,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
                 const SizedBox(height: AppSpace.s6),
                 Align(
                   alignment: Alignment.centerLeft,
-                  child: Text('Dónde ponerla en $floorName (estimado):',
+                  child: Text('bocciaCalibration.dondePonerlaEstimado'.trParams({'a': '$floorName'}),
                       style: const TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w800)),
                 ),
                 const SizedBox(height: AppSpace.s6),
@@ -1567,7 +1568,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
                 const SizedBox(height: AppSpace.s4),
                 Align(
                   alignment: Alignment.centerLeft,
-                  child: Text('* Fuera del rango medido en este piso: verifícala en pista.',
+                  child: Text('bocciaCalibration.fueraRangoMedidoEste'.tr,
                       style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
                 ),
               ],
@@ -1575,12 +1576,12 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
             if (!_readOnly) ...[
               const SizedBox(height: AppSpace.s8),
               Row(children: [
-                AppButton.secondary(onPressed: () => _addPoint(b), icon: const Icon(Icons.add_rounded, size: 18), child: Text(missingHere ? 'Medición en $floorName' : 'Medición')),
+                AppButton.secondary(onPressed: () => _addPoint(b), icon: const Icon(Icons.add_rounded, size: 18), child: Text(missingHere ? 'bocciaCalibration.medicion2'.trParams({'a': '$floorName'}) : 'bocciaCalibration.medicion3'.tr)),
                 const SizedBox(width: AppSpace.s8),
-                TextButton(onPressed: () => _editBall(ball: b), child: const Text('Editar')),
+                TextButton(onPressed: () => _editBall(ball: b), child: Text('comp.editar'.tr)),
                 const Spacer(),
                 IconButton(
-                  tooltip: 'Eliminar bola',
+                  tooltip: 'bocciaCalibration.eliminarBola'.tr,
                   onPressed: () => _deleteBall(b),
                   icon: Icon(Icons.delete_outline_rounded, color: AppColors.error, size: 20),
                 ),
@@ -1698,7 +1699,7 @@ class HardnessChip extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: AppSpace.s6, vertical: AppSpace.s2),
         decoration: BoxDecoration(color: hardnessColor(hardness), borderRadius: BorderRadius.circular(AppRadius.sm)),
-        child: Text('Dureza ${hardness.label.toLowerCase()}',
+        child: Text('bocciaCalibration.dureza'.trParams({'a': '${hardness.label.toLowerCase()}'}),
             style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w800, color: hardnessInk(hardness))),
       );
 }
@@ -1715,7 +1716,7 @@ class _HardnessOption extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
         selected: selected,
         button: true,
-        label: 'Dureza ${hardness.label}',
+        label: 'bocciaCalibration.dureza'.trParams({'a': '${hardness.label}'}),
         child: Material(
           color: selected ? (AppColors.isDark ? const Color(0xFF8D74C9).withValues(alpha: 0.22) : const Color(0xFFF3EFFB)) : AppColors.surface,
           shape: RoundedRectangleBorder(

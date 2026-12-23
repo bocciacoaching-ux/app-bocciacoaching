@@ -105,7 +105,7 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
       final bytes = await StatsPdfBuilder().buildMyEvaluationsReport(named, teamName: team);
       final now = DateTime.now();
       String two(int n) => n.toString().padLeft(2, '0');
-      final fileName = 'Mis_evaluaciones_${now.year}${two(now.month)}${two(now.day)}.pdf';
+      final fileName = '${'ae.archivo'.tr}_${now.year}${two(now.month)}${two(now.day)}.pdf';
       final path = await saveReportFile(bytes, fileName);
       if (!mounted) return;
       if (reportDownloadsDirectly || path == null) {
@@ -288,7 +288,7 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
           icon: Icons.cloud_off_rounded,
           title: 'ae.noCargadas'.tr,
           message: _error ?? 'ae.intentaMinutos'.tr,
-          action: AppButton.primary(onPressed: _load, icon: const Icon(Icons.refresh_rounded, size: 18), child: const Text('Reintentar')),
+          action: AppButton.primary(onPressed: _load, icon: const Icon(Icons.refresh_rounded, size: 18), child: Text('ic.reintentar'.tr)),
         ),
       ];
     }
@@ -331,7 +331,7 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
           key: _kHistory,
           title: 'ae.historial'.tr,
           icon: Icons.history_rounded,
-          subtitle: '${_visible(data).length} evaluaciones · toca una para ver el detalle',
+          subtitle: 'athleteEvaluations.evaluacionesTocaParaVer'.trParams({'a': '${_visible(data).length}'}),
         ),
         for (final e in _visible(data)) ...[
           _ResultCard(result: e, onTap: () => _openDetail(e)),
@@ -353,7 +353,7 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
       subtitle: 'ae.resultadosSub'.tr,
       icon: Icons.insights_rounded,
       chips: [
-        MacroHeaderChip(icon: Icons.assignment_turned_in_outlined, label: '${data.total} evaluaciones'),
+        MacroHeaderChip(icon: Icons.assignment_turned_in_outlined, label: 'athleteEvaluations.evaluaciones'.trParams({'a': '${data.total}'})),
         if (last != null) MacroHeaderChip(icon: Icons.event_outlined, label: 'ae.ultimaFecha'.trParams({'f': _fmtDate(last)})),
       ],
       bottom: Align(
@@ -478,7 +478,7 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
               'ae.puntajeProm140'.tr, colorOf(k), iconOf(k), MyEvaluations.trendOf(l)));
           if (_filter == k && l.isNotEmpty) {
             items.add(_KpiData('ae.ultimoPuntaje'.tr, '${l.last.totalScore}',
-                '${l.last.averageScore.toStringAsFixed(2)} por lanzamiento', AppColors.chart4,
+                'athleteEvaluations.porLanzamiento'.trParams({'a': '${l.last.averageScore.toStringAsFixed(2)}'}), AppColors.chart4,
                 Icons.emoji_events_outlined, null));
           }
       }
@@ -583,12 +583,12 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
                 firstName: 'sx.efectividad'.tr,
                 color: colorOf(MyEvalKind.direccion),
               )),
-          section('Desviación lateral', Icons.swap_horiz_rounded, 'Hacia dónde se van tus lanzamientos',
+          section('sa.desvLateral'.tr, Icons.swap_horiz_rounded, 'athleteEvaluations.haciaDondeVanTus'.tr,
               _DeviationRow(left: l.deviatedLeft, right: l.deviatedRight)),
         ];
       case MyEvalKind.saremas when data.saremasComponents.isNotEmpty:
         return [
-          section('Componentes técnicos', Icons.tune_rounded, 'Promedio en todas tus evaluaciones (0 a 5)',
+          section('trainingIndicators.componentesTecnicos'.tr, Icons.tune_rounded, 'athleteEvaluations.promedioTodasTusEvaluaciones'.tr,
               _ComponentBars(components: data.saremasComponents)),
         ];
       case null:
@@ -605,7 +605,7 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
         ];
         if (rows.length < 2) return const [];
         return [
-          section('Comparativo', Icons.bar_chart_rounded, 'Promedio de cada tipo de evaluación (%)',
+          section('ae.comparativo'.tr, Icons.bar_chart_rounded, 'athleteEvaluations.promedioCadaTipoEvaluacion'.tr,
               Column(children: [for (final r in rows) _PercentRow(label: r.$1, value: r.$2, color: r.$3)])),
         ];
       default:
