@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/services/location_service.dart';
@@ -94,7 +95,7 @@ class _TeamTrainingSettingsScreenState extends State<TeamTrainingSettingsScreen>
       }
     });
     if (r.ok) {
-      showMacroSnack(context, 'Ubicación del escenario tomada (precisión ±${r.fix!.accuracy.round()} m).', success: true);
+      showMacroSnack(context, 'teamTrainingSettings.ubicacionEscenarioTomadaPrecisio'.trParams({'a': '${r.fix!.accuracy.round()}'}), success: true);
     } else {
       showMacroSnack(context, r.error!, error: true);
     }
@@ -102,7 +103,7 @@ class _TeamTrainingSettingsScreenState extends State<TeamTrainingSettingsScreen>
 
   Future<void> _save() async {
     if (_requireLocation && (_lat == null || _lng == null)) {
-      showMacroSnack(context, 'Toma la ubicación del escenario estando en él.', error: true);
+      showMacroSnack(context, 'teamTrainingSettings.tomaUbicacionEscenarioEstando'.tr, error: true);
       return;
     }
     setState(() => _saving = true);
@@ -137,7 +138,7 @@ class _TeamTrainingSettingsScreenState extends State<TeamTrainingSettingsScreen>
       appBar: AppBar(
         backgroundColor: AppColors.surface,
         elevation: AppElevation.none,
-        title: Text('Reglas de entrenamiento',
+        title: Text('teamTrainingSettings.reglasEntrenamiento'.tr,
             style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: AppType.titleSm)),
       ),
       body: SafeArea(
@@ -162,7 +163,7 @@ class _TeamTrainingSettingsScreenState extends State<TeamTrainingSettingsScreen>
             const SizedBox(height: AppSpace.s8),
             Text(_error!, textAlign: TextAlign.center),
             const SizedBox(height: AppSpace.s12),
-            AppButton.primary(onPressed: _load, child: const Text('Reintentar')),
+            AppButton.primary(onPressed: _load, child: Text('ic.reintentar'.tr)),
           ]),
         ),
       );
@@ -173,11 +174,11 @@ class _TeamTrainingSettingsScreenState extends State<TeamTrainingSettingsScreen>
       children: [
         MacroHeader(
           title: widget.team.nameTeam,
-          subtitle: 'Cómo deben realizar los atletas sus sesiones de entrenamiento',
+          subtitle: 'teamTrainingSettings.comoDebenRealizarAtletas'.tr,
           icon: Icons.rule_rounded,
           chips: [
             if (_updatedAt != null)
-              MacroHeaderChip(icon: Icons.update_rounded, label: 'Actualizado ${MacroStyle.date(_updatedAt!)}'),
+              MacroHeaderChip(icon: Icons.update_rounded, label: 'teamTrainingSettings.actualizado'.trParams({'a': '${MacroStyle.date(_updatedAt!)}'})),
           ],
         ),
         const SizedBox(height: AppSpace.s16),
@@ -188,8 +189,8 @@ class _TeamTrainingSettingsScreenState extends State<TeamTrainingSettingsScreen>
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             _switchRow(
               icon: Icons.location_on_outlined,
-              title: 'Verificar que el atleta esté en el escenario',
-              subtitle: 'Al iniciar la sesión se pide la ubicación del celular y se compara con la del escenario.',
+              title: 'teamTrainingSettings.verificarAtletaEsteEscenario'.tr,
+              subtitle: 'teamTrainingSettings.iniciarSesionPideUbicacion'.tr,
               value: _requireLocation,
               onChanged: (v) => setState(() => _requireLocation = v),
             ),
@@ -198,9 +199,9 @@ class _TeamTrainingSettingsScreenState extends State<TeamTrainingSettingsScreen>
               TextField(
                 controller: _venue,
                 maxLength: 150,
-                decoration: const InputDecoration(
-                  labelText: 'Nombre del escenario',
-                  hintText: 'Ej.: Coliseo Happy Lora',
+                decoration: InputDecoration(
+                  labelText: 'teamTrainingSettings.nombreEscenario'.tr,
+                  hintText: 'teamTrainingSettings.ejColiseoHappyLora'.tr,
                   prefixIcon: Icon(Icons.stadium_outlined),
                   border: OutlineInputBorder(),
                 ),
@@ -219,8 +220,8 @@ class _TeamTrainingSettingsScreenState extends State<TeamTrainingSettingsScreen>
                   Expanded(
                     child: Text(
                       _lat == null
-                          ? 'Aún no hay ubicación. Párate en el escenario y toca "Usar mi ubicación".'
-                          : 'Escenario: ${_lat!.toStringAsFixed(5)}, ${_lng!.toStringAsFixed(5)}',
+                          ? 'teamTrainingSettings.aunNoHayUbicacion'.tr
+                          : 'teamTrainingSettings.escenario'.trParams({'a': '${_lat!.toStringAsFixed(5)}', 'b': '${_lng!.toStringAsFixed(5)}'}),
                       style: const TextStyle(fontSize: AppType.label),
                     ),
                   ),
@@ -231,10 +232,10 @@ class _TeamTrainingSettingsScreenState extends State<TeamTrainingSettingsScreen>
                 alignment: Alignment.centerLeft,
                 child: AppButton.secondary(onPressed: _locating ? null : _useCurrentLocation, icon: _locating
                       ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-                      : const Icon(Icons.my_location_rounded, size: 18), child: Text(_lat == null ? 'Usar mi ubicación' : 'Actualizar con mi ubicación')),
+                      : const Icon(Icons.my_location_rounded, size: 18), child: Text(_lat == null ? 'teamTrainingSettings.usarMiUbicacion'.tr : 'teamTrainingSettings.actualizarConMiUbicacion'.tr)),
               ),
               const SizedBox(height: AppSpace.s12),
-              Text('Radio permitido: $_radius m',
+              Text('teamTrainingSettings.radioPermitidoM'.trParams({'a': '$_radius'}),
                   style: const TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodySm)),
               Slider(
                 value: _radius.toDouble().clamp(50, 1000),
@@ -245,7 +246,7 @@ class _TeamTrainingSettingsScreenState extends State<TeamTrainingSettingsScreen>
                 onChanged: (v) => setState(() => _radius = v.round()),
               ),
               Text(
-                'Se tolera además la imprecisión del GPS del celular (hasta 100 m).',
+                'teamTrainingSettings.toleraAdemasImprecisionGps'.tr,
                 style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary),
               ),
             ],
@@ -259,16 +260,16 @@ class _TeamTrainingSettingsScreenState extends State<TeamTrainingSettingsScreen>
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             _switchRow(
               icon: Icons.photo_camera_outlined,
-              title: 'Fotos de evidencia obligatorias',
+              title: 'teamTrainingSettings.fotosEvidenciaObligatorias'.tr,
               subtitle: _requirePhotos
-                  ? 'El atleta no puede terminar la sesión sin subirlas.'
-                  : 'Las fotos son opcionales: el atleta puede subir hasta 4.',
+                  ? 'teamTrainingSettings.atletaNoPuedeTerminar'.tr
+                  : 'teamTrainingSettings.fotosSonOpcionalesAtleta'.tr,
               value: _requirePhotos,
               onChanged: (v) => setState(() => _requirePhotos = v),
             ),
             if (_requirePhotos) ...[
               const SizedBox(height: AppSpace.s12),
-              const Text('¿Cuántas fotos?', style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodySm)),
+              Text('teamTrainingSettings.cuantasFotos'.tr, style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodySm)),
               const SizedBox(height: AppSpace.s8),
               SegmentedButton<int>(
                 segments: const [
@@ -290,9 +291,8 @@ class _TeamTrainingSettingsScreenState extends State<TeamTrainingSettingsScreen>
           accent: _enforcePace ? AppColors.primary : null,
           child: _switchRow(
             icon: Icons.speed_rounded,
-            title: 'Limitar la velocidad según el VPM',
-            subtitle: 'Cada tanda tiene un tiempo mínimo: lanzamientos × tiempo por bola del atleta '
-                '(prueba de 10 bolas), con 10 % de margen. Si el atleta no tiene prueba, no hay límite.',
+            title: 'teamTrainingSettings.limitarVelocidadSegunVpm'.tr,
+            subtitle: 'teamTrainingSettings.cadaTandaTieneTiempo'.tr,
             value: _enforcePace,
             onChanged: (v) => setState(() => _enforcePace = v),
           ),
@@ -313,27 +313,27 @@ class _TeamTrainingSettingsScreenState extends State<TeamTrainingSettingsScreen>
               const SizedBox(width: AppSpace.s12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('Lanzamientos por tanda', style: TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.body)),
+                  Text('teamTrainingSettings.lanzamientosPorTanda'.tr, style: TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.body)),
                   SizedBox(height: AppSpace.s2),
-                  Text('Valor por defecto del equipo. Lo puedes cambiar en cada ejercicio al planificar.',
+                  Text('teamTrainingSettings.valorPorDefectoEquipo'.tr,
                       style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
                 ]),
               ),
             ]),
             const SizedBox(height: AppSpace.s8),
             Row(children: [
-              IconButton.filledTonal(tooltip: 'Restar',
+              IconButton.filledTonal(tooltip: 'teamTrainingSettings.restar'.tr,
                 onPressed: _throwsPerSet <= 0 ? null : () => setState(() => _throwsPerSet = _throwsPerSet <= 1 ? 0 : _throwsPerSet - 1),
                 icon: const Icon(Icons.remove_rounded),
               ),
               Expanded(
                 child: Text(
-                  _throwsPerSet == 0 ? 'Sin dividir' : '$_throwsPerSet lanzamientos',
+                  _throwsPerSet == 0 ? 'teamTrainingSettings.sinDividir'.tr : 'teamTrainingSettings.lanzamientos'.trParams({'a': '$_throwsPerSet'}),
                   textAlign: TextAlign.center,
                   style: const TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.bodyLg),
                 ),
               ),
-              IconButton.filledTonal(tooltip: 'Sumar',
+              IconButton.filledTonal(tooltip: 'teamTrainingSettings.sumar'.tr,
                 onPressed: _throwsPerSet >= 100 ? null : () => setState(() => _throwsPerSet = _throwsPerSet == 0 ? 10 : _throwsPerSet + 1),
                 icon: const Icon(Icons.add_rounded),
               ),
@@ -341,9 +341,8 @@ class _TeamTrainingSettingsScreenState extends State<TeamTrainingSettingsScreen>
             const SizedBox(height: AppSpace.s6),
             Text(
               _throwsPerSet == 0
-                  ? 'Cada ejercicio es una sola tanda: 100 lanzamientos se registran de una vez.'
-                  : 'Ejemplo: 100 lanzamientos = ${setsLabel(splitSets(100, _throwsPerSet))}. '
-                      'Si no da exacto se reparte parejo: 32 = ${setsLabel(splitSets(32, _throwsPerSet))}.',
+                  ? 'teamTrainingSettings.cadaEjercicioEsSola'.tr
+                  : 'teamTrainingSettings.ejemplo100LanzamientosSi'.trParams({'a': '${setsLabel(splitSets(100, _throwsPerSet))}', 'b': '${setsLabel(splitSets(32, _throwsPerSet))}'}),
               style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
             ),
           ]),
@@ -353,7 +352,7 @@ class _TeamTrainingSettingsScreenState extends State<TeamTrainingSettingsScreen>
           height: 50,
           child: AppButton.primary(onPressed: _saving ? null : _save, icon: _saving
                 ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                : const Icon(Icons.save_outlined), child: const Text('Guardar reglas', style: TextStyle(fontWeight: FontWeight.w800))),
+                : const Icon(Icons.save_outlined), child: Text('teamTrainingSettings.guardarReglas'.tr, style: TextStyle(fontWeight: FontWeight.w800))),
         ),
       ],
     );

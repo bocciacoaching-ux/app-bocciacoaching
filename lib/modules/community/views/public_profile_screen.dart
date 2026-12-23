@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../data/providers/session_provider.dart';
@@ -120,7 +121,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> with TickerPr
     if (!mounted) return;
     if (!r.ok) return feedSnack(context, r.error!, error: true);
     setState(() => _about = r.data);
-    feedSnack(context, show ? 'Ahora se muestra en tu perfil.' : 'Ya no se muestra en tu perfil.');
+    feedSnack(context, show ? 'publicProfile.ahoraMuestraTuPerfil'.tr : 'publicProfile.yaNoMuestraTu'.tr);
   }
 
   Future<void> _editAbout() async {
@@ -219,7 +220,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> with TickerPr
       appBar: AppBar(
         backgroundColor: AppColors.surface,
         elevation: AppElevation.none,
-        title: Text(p?.isMe == true ? 'Mis publicaciones' : 'Perfil',
+        title: Text(p?.isMe == true ? 'publicProfile.misPublicaciones'.tr : 'ent.perfil'.tr,
             style: const TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodyLg)),
         centerTitle: true,
         actions: [
@@ -227,23 +228,23 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> with TickerPr
           if (p != null && !p.isMe && !p.blocked && p.author.role == 'athlete' &&
               context.watch<SessionProvider>().session?.isCoach == true)
             IconButton(
-              tooltip: 'Pedir información',
+              tooltip: 'publicProfile.pedirInformacion'.tr,
               icon: Icon(Icons.add_moderator_outlined, color: AppColors.textSecondary),
               onPressed: () => showDataShareSheet(context,
                   athleteId: p.author.userId, athleteName: p.author.name, mode: DataShareMode.request),
             ),
           if (p != null && !p.isMe && (p.blocked || p.canBlock))
             PopupMenuButton<String>(
-              tooltip: 'Opciones',
+              tooltip: 'mi.opciones'.tr,
               icon: Icon(Icons.more_horiz_rounded, color: AppColors.textSecondary),
               onSelected: (v) => v == 'unblock' ? _unblock() : _block(),
               itemBuilder: (_) => [
                 if (p.blocked)
-                  const PopupMenuItem(value: 'unblock', child: Text('Desbloquear'))
+                  PopupMenuItem(value: 'unblock', child: Text('publicProfile.desbloquear'.tr))
                 else
                   PopupMenuItem(
                     value: 'block',
-                    child: Text('Bloquear a ${p.author.name}', style: TextStyle(color: AppColors.error)),
+                    child: Text('publicProfile.bloquear'.trParams({'a': '${p.author.name}'}), style: TextStyle(color: AppColors.error)),
                   ),
               ],
             ),
@@ -255,7 +256,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> with TickerPr
               backgroundColor: AppColors.primaryFill,
               foregroundColor: Colors.white,
               icon: const Icon(Icons.edit_outlined),
-              label: const Text('Publicar'),
+              label: Text('publicProfile.publicar'.tr),
             )
           : null,
       body: _error != null && p == null
@@ -277,8 +278,8 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> with TickerPr
                             .push(MaterialPageRoute(builder: (_) => PublicProfileScreen(userId: id))),
                       ),
                     _postsTab(),
-                    _peopleTab(_followers, 'Aún no tiene seguidores.'),
-                    _peopleTab(_followingList, 'Aún no sigue a nadie.'),
+                    _peopleTab(_followers, 'publicProfile.aunNoTieneSeguidores'.tr),
+                    _peopleTab(_followingList, 'publicProfile.aunNoSigueNadie'.tr),
                   ]),
                 ),
     );
@@ -291,10 +292,10 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> with TickerPr
         indicatorColor: AppColors.primary,
         labelStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.bodySm),
         tabs: [
-          if (_withAbout) const Tab(text: 'Perfil'),
-          const Tab(text: 'Publicaciones'),
-          const Tab(text: 'Seguidores'),
-          const Tab(text: 'Siguiendo'),
+          if (_withAbout) Tab(text: 'ent.perfil'.tr),
+          Tab(text: 'publicProfile.publicaciones'.tr),
+          Tab(text: 'publicProfile.seguidores'.tr),
+          Tab(text: 'publicProfile.siguiendo'.tr),
         ],
       );
 
@@ -315,14 +316,14 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> with TickerPr
     final follow = p.isMe
         ? (_about == null
             ? null
-            : AppButton.secondary(onPressed: _editAbout, icon: const Icon(Icons.edit_outlined, size: 18), child: const Text('Editar perfil')))
+            : AppButton.secondary(onPressed: _editAbout, icon: const Icon(Icons.edit_outlined, size: 18), child: Text('perfil.editar'.tr)))
         : p.blocked
-            ? AppButton.secondary(onPressed: _busy ? null : _unblock, icon: const Icon(Icons.block_rounded, size: 18), child: const Text('Desbloquear'))
+            ? AppButton.secondary(onPressed: _busy ? null : _unblock, icon: const Icon(Icons.block_rounded, size: 18), child: Text('publicProfile.desbloquear'.tr))
             : _busy
             ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2))
             : _following
-                ? AppButton.secondary(onPressed: _toggleFollow, icon: const Icon(Icons.check_rounded, size: 18), child: const Text('Siguiendo'))
-                : AppButton.primary(onPressed: _toggleFollow, icon: const Icon(Icons.add_rounded, size: 18), child: const Text('Seguir'));
+                ? AppButton.secondary(onPressed: _toggleFollow, icon: const Icon(Icons.check_rounded, size: 18), child: Text('publicProfile.siguiendo'.tr))
+                : AppButton.primary(onPressed: _toggleFollow, icon: const Icon(Icons.add_rounded, size: 18), child: Text('publicProfile.seguir'.tr));
     return Container(
       color: AppColors.surface,
       padding: const EdgeInsets.fromLTRB(AppSpace.s20, AppSpace.s16, AppSpace.s20, AppSpace.s12),
@@ -405,12 +406,12 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> with TickerPr
                 padding: const EdgeInsets.all(AppSpace.s32),
                 child: Text(
                   _profile?.isMe == true
-                      ? 'Aún no has publicado. Comparte un logro, un ejercicio o una convocatoria.'
+                      ? 'publicProfile.aunNoHasPublicado'.tr
                       : _profile?.blocked == true
-                          ? 'Bloqueaste a esta persona: no ves sus publicaciones ni ella las tuyas. Puedes desbloquearla cuando quieras.'
+                          ? 'publicProfile.bloqueasteEstaPersonaNo'.tr
                           : _following
-                          ? 'No hay publicaciones que puedas ver.'
-                          : 'No hay publicaciones que puedas ver. Síguele para ver lo que comparte con sus seguidores.',
+                          ? 'publicProfile.noHayPublicacionesPuedas'.tr
+                          : 'publicProfile.noHayPublicacionesPuedas2'.tr,
                   textAlign: TextAlign.center,
                   style: TextStyle(color: AppColors.textSecondary, height: 1.4),
                 ),

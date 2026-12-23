@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -60,7 +61,7 @@ class _CommunityProfileEditScreenState extends State<CommunityProfileEditScreen>
   Future<void> _saveIntro() async {
     final years = int.tryParse(_years.text.trim());
     if (_years.text.trim().isNotEmpty && (years == null || years < 0 || years > 70)) {
-      return feedSnack(context, 'Los años de experiencia deben estar entre 0 y 70.', error: true);
+      return feedSnack(context, 'communityProfileEdit.anosExperienciaDebenEstar'.tr, error: true);
     }
     setState(() => _saving = true);
     final r = await _svc.saveIntro(
@@ -81,7 +82,7 @@ class _CommunityProfileEditScreenState extends State<CommunityProfileEditScreen>
       _about = r.data!;
       _dirty = false;
     });
-    feedSnack(context, 'Presentación guardada.');
+    feedSnack(context, 'communityProfileEdit.presentacionGuardada'.tr);
   }
 
   Future<void> _editItem(String kind, [CommunityItem? item]) async {
@@ -97,11 +98,11 @@ class _CommunityProfileEditScreenState extends State<CommunityProfileEditScreen>
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        title: Text(item.isAchievement ? 'Eliminar logro' : 'Eliminar experiencia'),
-        content: Text('¿Eliminar "${item.title}" de tu perfil?'),
+        title: Text(item.isAchievement ? 'communityProfileEdit.eliminarLogro'.tr : 'communityProfileEdit.eliminarExperiencia'.tr),
+        content: Text('communityProfileEdit.eliminarTuPerfil'.trParams({'a': '${item.title}'})),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancelar')),
-          AppButton.danger(onPressed: () => Navigator.pop(c, true), child: const Text('Eliminar')),
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text('comun.cancelar'.tr)),
+          AppButton.danger(onPressed: () => Navigator.pop(c, true), child: Text('privacySecurity.eliminar'.tr)),
         ],
       ),
     );
@@ -117,11 +118,11 @@ class _CommunityProfileEditScreenState extends State<CommunityProfileEditScreen>
     final leave = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        title: const Text('Cambios sin guardar'),
-        content: const Text('Tu presentación tiene cambios sin guardar. ¿Salir sin guardarlos?'),
+        title: Text('communityProfileEdit.cambiosSinGuardar'.tr),
+        content: Text('communityProfileEdit.tuPresentacionTieneCambios'.tr),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Seguir editando')),
-          TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Salir')),
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text('communityProfileEdit.seguirEditando'.tr)),
+          TextButton(onPressed: () => Navigator.pop(c, true), child: Text('changePassword.salir'.tr)),
         ],
       ),
     );
@@ -142,13 +143,13 @@ class _CommunityProfileEditScreenState extends State<CommunityProfileEditScreen>
         appBar: AppBar(
           backgroundColor: AppColors.surface,
           elevation: AppElevation.none,
-          title: const Text('Editar mi perfil', style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodyLg)),
+          title: Text('communityProfileEdit.editarMiPerfil'.tr, style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodyLg)),
           actions: [
             TextButton(
               onPressed: _saving || !_dirty ? null : _saveIntro,
               child: _saving
                   ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Text('Guardar'),
+                  : Text('comun.guardar'.tr),
             ),
             const SizedBox(width: AppSpace.s8),
           ],
@@ -227,18 +228,18 @@ class _CommunityProfileEditScreenState extends State<CommunityProfileEditScreen>
       );
 
   Widget _introCard() => _card(
-        title: 'Presentación',
-        subtitle: 'Lo primero que ven al abrir tu perfil. Se guarda con el botón Guardar.',
+        title: 'communityProfileEdit.presentacion'.tr,
+        subtitle: 'communityProfileEdit.loPrimeroVenAbrir'.tr,
         icon: Icons.person_outline_rounded,
         children: [
-          _field(_headline, 'Titular (ej. Entrenador de la Selección Córdoba · BC1-BC4)'),
-          _field(_bio, 'Sobre mí', maxLength: 1000, maxLines: 8),
+          _field(_headline, 'communityProfileEdit.titularEjEntrenadorSeleccion'.tr),
+          _field(_bio, 'communityProfileEdit.sobreMi'.tr, maxLength: 1000, maxLines: 8),
           LayoutBuilder(builder: (context, c) {
             final two = c.maxWidth >= 420;
             final fields = [
-              _field(_years, 'Años de experiencia',
+              _field(_years, 'communityProfileEdit.anosExperiencia'.tr,
                   maxLength: 2, keyboard: TextInputType.number, formatters: [FilteringTextInputFormatter.digitsOnly]),
-              _field(_education, 'Formación'),
+              _field(_education, 'communityProfileEdit.formacion'.tr),
               _field(_languages, 'Idiomas'),
               _field(_roles, 'Otros roles (ej. clasificador)'),
             ];
@@ -252,7 +253,7 @@ class _CommunityProfileEditScreenState extends State<CommunityProfileEditScreen>
                 ]),
             ]);
           }),
-          Text('Quién ve la presentación', style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
+          Text('communityProfileEdit.quienVePresentacion'.tr, style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
           const SizedBox(height: AppSpace.s6),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
@@ -284,15 +285,16 @@ class _CommunityProfileEditScreenState extends State<CommunityProfileEditScreen>
     final count = a?.items.length ?? 0;
     final hidden = a?.items.where((i) => i.hidden).length ?? 0;
     return _card(
-      title: 'Logros de mis deportistas',
+      title: 'communityProfileEdit.logrosMisDeportistas'.tr,
       subtitle: count == 0
-          ? 'Aparecen cuando tus deportistas te marcan como entrenador en un logro.'
-          : '$count ${count == 1 ? 'logro' : 'logros'} en los que te marcaron'
-              '${hidden > 0 ? ' · $hidden ${hidden == 1 ? 'oculto' : 'ocultos'}' : ''}. '
-              'Para ocultar uno, toca el ojo en la pestaña Perfil.',
+          ? 'communityProfileEdit.aparecenCuandoTusDeportistas'.tr
+          : 'cpe.logrosResumen'.trParams({
+              'a': (count == 1 ? 'cpe.logroMarcado1' : 'cpe.logrosMarcadosN').trParams({'a': '$count'}),
+              'b': hidden > 0 ? ' · ${(hidden == 1 ? 'cpe.oculto1' : 'cpe.ocultosN').trParams({'a': '$hidden'})}' : '',
+            }),
       icon: Icons.military_tech_outlined,
       children: [
-        Text('Quién ve esta sección', style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
+        Text('communityProfileEdit.quienVeEstaSeccion'.tr, style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
         const SizedBox(height: AppSpace.s6),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
@@ -315,10 +317,10 @@ class _CommunityProfileEditScreenState extends State<CommunityProfileEditScreen>
     final items = achievements ? _about.achievements : _about.experience;
     final thisYear = DateTime.now().year;
     return _card(
-      title: achievements ? 'Logros' : 'Experiencia',
+      title: achievements ? 'athleteProfile.logros'.tr : 'communityProfileEdit.experiencia'.tr,
       subtitle: achievements
-          ? 'Medallas, títulos, reconocimientos y certificaciones'
-          : 'Cargos, equipos y clubes donde has trabajado',
+          ? 'communityProfileEdit.medallasTitulosReconocimientosCe'.tr
+          : 'communityProfileEdit.cargosEquiposClubesDonde'.tr,
       icon: achievements ? Icons.emoji_events_outlined : Icons.work_outline_rounded,
       children: [
         for (final item in items)
@@ -337,17 +339,17 @@ class _CommunityProfileEditScreenState extends State<CommunityProfileEditScreen>
               trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                 VisibilityPill(item.visibility ?? ProfileVisibility.public),
                 PopupMenuButton<String>(
-                  tooltip: 'Opciones',
+                  tooltip: 'mi.opciones'.tr,
                   onSelected: (v) => v == 'edit' ? _editItem(kind, item) : _deleteItem(item),
                   itemBuilder: (_) => [
-                    PopupMenuItem(value: 'edit', child: Text('Editar')),
-                    PopupMenuItem(value: 'delete', child: Text('Eliminar', style: TextStyle(color: AppColors.error))),
+                    PopupMenuItem(value: 'edit', child: Text('comp.editar'.tr)),
+                    PopupMenuItem(value: 'delete', child: Text('privacySecurity.eliminar'.tr, style: TextStyle(color: AppColors.error))),
                   ],
                 ),
               ]),
             ),
           ),
-        AppButton.secondary(onPressed: () => _editItem(kind), icon: const Icon(Icons.add_rounded), child: Text(achievements ? 'Agregar logro' : 'Agregar experiencia')),
+        AppButton.secondary(onPressed: () => _editItem(kind), icon: const Icon(Icons.add_rounded), child: Text(achievements ? 'communityProfileEdit.agregarLogro'.tr : 'communityProfileEdit.agregarExperiencia'.tr)),
       ],
     );
   }
@@ -412,13 +414,13 @@ class _ItemFormState extends State<_ItemForm> {
     final end = _achievement || _current ? null : int.tryParse(_end.text.trim());
     String? error;
     if (_title.text.trim().isEmpty) {
-      error = _achievement ? 'Escribe el logro.' : 'Escribe el cargo.';
+      error = _achievement ? 'communityProfileEdit.escribeLogro'.tr : 'communityProfileEdit.escribeCargo'.tr;
     } else if (_start.text.trim().isNotEmpty && (start == null || start < 1950 || start > thisYear + 1)) {
-      error = 'Año no válido.';
+      error = 'communityProfileEdit.anoNoValido'.tr;
     } else if (!_achievement && !_current && _end.text.trim().isNotEmpty && (end == null || end < 1950 || end > thisYear + 1)) {
-      error = 'Año de fin no válido.';
+      error = 'communityProfileEdit.anoFinNoValido'.tr;
     } else if (start != null && end != null && end < start) {
-      error = 'El año de fin no puede ser anterior al de inicio.';
+      error = 'communityProfileEdit.anoFinNoPuede'.tr;
     }
     if (error != null) return setState(() => _error = error);
     String? t(TextEditingController c) => c.text.trim().isEmpty ? null : c.text.trim();
@@ -471,31 +473,31 @@ class _ItemFormState extends State<_ItemForm> {
               ),
           ]),
           const SizedBox(height: AppSpace.s12),
-          _f(_title, 'Logro (ej. Campeón nacional BC2)'),
-          pair(_f(_org, 'Evento u organización'), _f(_start, 'Año', max: 4, number: true)),
-          pair(_f(_place, 'Lugar', max: 120), _f(_desc, 'Deportista o detalle (opcional)', max: 500)),
+          _f(_title, 'communityProfileEdit.logroEjCampeonNacional'.tr),
+          pair(_f(_org, 'communityProfileEdit.eventoUOrganizacion'.tr), _f(_start, 'communityProfileEdit.ano'.tr, max: 4, number: true)),
+          pair(_f(_place, 'Lugar', max: 120), _f(_desc, 'communityProfileEdit.deportistaDetalleOpcional'.tr, max: 500)),
         ] else ...[
           _f(_title, 'Cargo (ej. Entrenador principal)'),
-          pair(_f(_org, 'Equipo, club u organización'), _f(_place, 'Lugar', max: 120)),
+          pair(_f(_org, 'communityProfileEdit.equipoClubUOrganizacion'.tr), _f(_place, 'Lugar', max: 120)),
           pair(
-            _f(_start, 'Año de inicio', max: 4, number: true),
+            _f(_start, 'communityProfileEdit.anoInicio'.tr, max: 4, number: true),
             _current
                 ? Padding(
                     padding: EdgeInsets.only(top: AppSpace.s16),
-                    child: Text('Hasta hoy', style: TextStyle(color: AppColors.textSecondary)),
+                    child: Text('communityProfileEdit.hastaHoy'.tr, style: TextStyle(color: AppColors.textSecondary)),
                   )
-                : _f(_end, 'Año de fin', max: 4, number: true),
+                : _f(_end, 'communityProfileEdit.anoFin'.tr, max: 4, number: true),
           ),
           CheckboxListTile(
             contentPadding: EdgeInsets.zero,
             controlAffinity: ListTileControlAffinity.leading,
             value: _current,
             onChanged: (v) => setState(() => _current = v ?? false),
-            title: const Text('Trabajo aquí actualmente'),
+            title: Text('communityProfileEdit.trabajoAquiActualmente'.tr),
           ),
-          _f(_desc, 'Descripción (opcional)', max: 500, lines: 3),
+          _f(_desc, 'communityProfileEdit.descripcionOpcional'.tr, max: 500, lines: 3),
         ],
-        const Text('Quién puede verlo', style: TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w700)),
+        Text('communityProfileEdit.quienPuedeVerlo'.tr, style: TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w700)),
         for (final v in ProfileVisibility.values)
           RadioListTile<ProfileVisibility>(
             contentPadding: EdgeInsets.zero,
@@ -512,9 +514,9 @@ class _ItemFormState extends State<_ItemForm> {
           ),
         const SizedBox(height: AppSpace.s12),
         Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-          TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancelar')),
+          TextButton(onPressed: () => Navigator.of(context).pop(), child: Text('comun.cancelar'.tr)),
           const SizedBox(width: AppSpace.s8),
-          AppButton.primary(onPressed: _submit, size: AppButtonSize.sm, child: const Text('Guardar')),
+          AppButton.primary(onPressed: _submit, size: AppButtonSize.sm, child: Text('comun.guardar'.tr)),
         ]),
       ]),
     );

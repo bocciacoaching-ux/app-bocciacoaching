@@ -400,7 +400,7 @@ class _EntityProfileTabState extends State<EntityProfileTab> {
             }),
           ),
         ),
-        _field('shortName', 'pf.siglas'.tr, hint: 'Ej.: LBC', maxLength: 20),
+        _field('shortName', 'pf.siglas'.tr, hint: 'entityProfile.ejLbc'.tr, maxLength: 20),
       ),
       _field('description', 'pf.descripcion'.tr, hint: 'pf.descripcionHint'.tr, maxLines: 4, maxLength: 1000),
       _pair(
@@ -459,7 +459,7 @@ class _EntityProfileTabState extends State<EntityProfileTab> {
         ),
         _field('taxId', 'pf.numero'.tr, maxLength: 40),
       ),
-      if (_taxIdType == _other) _field('taxIdOther', 'pf.nombreIdentificador'.tr, hint: 'Ej.: VAT, ABN, TIN…', maxLength: 40),
+      if (_taxIdType == _other) _field('taxIdOther', 'pf.nombreIdentificador'.tr, hint: 'entityProfile.ejVatAbnTin'.tr, maxLength: 40),
       _pair(
         _field('registryNumber', 'pf.registro'.tr, maxLength: 80),
         _field('registryIssuer', 'pf.otorgadoPor'.tr, maxLength: 120),
@@ -468,7 +468,7 @@ class _EntityProfileTabState extends State<EntityProfileTab> {
         onTap: _pickDate,
         borderRadius: BorderRadius.circular(AppRadius.md),
         child: InputDecorator(
-          decoration: _dec('Fecha de constitución', icon: Icons.event_outlined).copyWith(
+          decoration: _dec('pf.fechaConstitucion'.tr, icon: Icons.event_outlined).copyWith(
             suffixIcon: _foundedOn == null
                 ? null
                 : IconButton(
@@ -518,7 +518,7 @@ class _EntityProfileTabState extends State<EntityProfileTab> {
         EntityListTile(
           leading: Icon(Icons.verified_outlined, color: AppColors.primary),
           title: a.name,
-          subtitle: [if ((a.kind ?? '').isNotEmpty) a.kind!, if ((a.code ?? '').isNotEmpty) 'código ${a.code}'].join(' · '),
+          subtitle: [if ((a.kind ?? '').isNotEmpty) a.kind!, if ((a.code ?? '').isNotEmpty) 'entityProfile.codigo'.trParams({'a': '${a.code}'})].join(' · '),
           onTap: () => _editAffiliation(i),
           trailing: TextButton(
             onPressed: () => setState(() {
@@ -635,7 +635,7 @@ class _AffiliationDialogState extends State<_AffiliationDialog> {
               controller: _name,
               autofocus: true,
               maxLength: 120,
-              decoration: InputDecoration(labelText: 'pf.organismo'.tr, hintText: 'Ej.: World Boccia', border: const OutlineInputBorder()),
+              decoration: InputDecoration(labelText: 'pf.organismo'.tr, hintText: 'entityProfile.ejWorldBoccia'.tr, border: const OutlineInputBorder()),
             ),
             TextField(
               controller: _kind,
