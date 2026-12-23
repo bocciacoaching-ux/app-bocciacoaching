@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import '../../core/theme/app_colors.dart';
 import '../../data/models/statistics.dart';
 import 'charts/live_stats_widgets.dart';
+import 'evaluation_hand_widgets.dart' show distanceLabel;
 import '../../core/theme/app_dimens.dart';
 
 /// Tipo de prueba: cambia la gráfica de dispersión.
