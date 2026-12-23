@@ -1,19 +1,21 @@
+import 'package:get/get.dart';
+
 /// Categoría visual de una notificación (los tipos de la API son UUID; se
 /// reconocen por su nombre).
 enum NotificationKind {
-  invitation('Invitaciones'),
-  training('Entrenamiento'),
-  feedback('Retroalimentación'),
-  planning('Planificación'),
-  evaluation('Evaluaciones'),
-  team('Equipo'),
-  performance('Rendimiento'),
-  alert('Alertas'),
-  support('Soporte'),
-  general('General');
+  invitation,
+  training,
+  feedback,
+  planning,
+  evaluation,
+  team,
+  performance,
+  alert,
+  support,
+  general;
 
-  final String label;
-  const NotificationKind(this.label);
+  /// Nombre en el idioma de la app.
+  String get label => 'nkind.$name'.tr;
 
   /// Categoría que envía la API (`kind`).
   static NotificationKind? fromApi(String? kind) => switch ((kind ?? '').trim().toLowerCase()) {
@@ -186,7 +188,7 @@ class NotificationMessage {
     final diff = today.difference(day).inDays;
     if (diff <= 0) return 'Hoy';
     if (diff == 1) return 'Ayer';
-    if (diff < 7) return 'Esta semana';
+    if (diff < 7) return 'tablero.kpiEstaSemana'.tr;
     return 'Anteriores';
   }
 
@@ -197,8 +199,8 @@ class NotificationMessage {
     if (diff.inMinutes < 1) return 'Ahora mismo';
     if (diff.inMinutes < 60) return 'Hace ${diff.inMinutes} min';
     if (diff.inHours < 24) return 'Hace ${diff.inHours} h';
-    if (diff.inDays == 1) return 'Hace 1 día';
-    if (diff.inDays < 7) return 'Hace ${diff.inDays} días';
+    if (diff.inDays == 1) return 'notificationMessage.hace1Dia'.tr;
+    if (diff.inDays < 7) return 'notificationMessage.haceDias'.trParams({'a': '${diff.inDays}'});
     return 'Hace ${(diff.inDays / 7).floor()} semana(s)';
   }
 

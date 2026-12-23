@@ -1,6 +1,8 @@
 /// Perfil de la comunidad: presentación, logros y experiencia (`/api/v1/feed/.../about`).
 library;
 
+import 'package:get/get.dart';
+
 String? _sn(Object? v) {
   final t = v?.toString().trim() ?? '';
   return t.isEmpty ? null : t;
@@ -10,15 +12,17 @@ int? _in(Object? v) => v is num ? v.toInt() : int.tryParse('${v ?? ''}');
 
 /// Quién puede ver una parte del perfil.
 enum ProfileVisibility {
-  public('public', 'Todos', 'Cualquier persona de la comunidad'),
-  followers('followers', 'Seguidores', 'Solo quienes te siguen'),
-  team('team', 'Mi equipo', 'Deportistas y entrenadores de tus equipos'),
-  private('private', 'Solo yo', 'Queda guardado, nadie más lo ve');
+  public('public'),
+  followers('followers'),
+  team('team'),
+  private('private');
 
   final String key;
-  final String label;
-  final String description;
-  const ProfileVisibility(this.key, this.label, this.description);
+  const ProfileVisibility(this.key);
+
+  /// Nombre y descripción en el idioma de la app.
+  String get label => 'pvis.$key'.tr;
+  String get description => 'pvis.$key.desc'.tr;
 
   static ProfileVisibility parse(Object? v) =>
       values.firstWhere((x) => x.key == '${v ?? ''}'.trim().toLowerCase(), orElse: () => ProfileVisibility.public);
@@ -26,17 +30,19 @@ enum ProfileVisibility {
 
 /// Tipo de logro.
 enum AchievementCategory {
-  gold('gold', 'Oro', '🥇'),
-  silver('silver', 'Plata', '🥈'),
-  bronze('bronze', 'Bronce', '🥉'),
-  title('title', 'Título', '🏆'),
-  certification('certification', 'Certificación', '🎓'),
-  award('award', 'Reconocimiento', '⭐');
+  gold('gold', '🥇'),
+  silver('silver', '🥈'),
+  bronze('bronze', '🥉'),
+  title('title', '🏆'),
+  certification('certification', '🎓'),
+  award('award', '⭐');
 
   final String key;
-  final String label;
   final String emoji;
-  const AchievementCategory(this.key, this.label, this.emoji);
+  const AchievementCategory(this.key, this.emoji);
+
+  /// Nombre en el idioma de la app.
+  String get label => 'acat.$key'.tr;
 
   static AchievementCategory parse(Object? v) =>
       values.firstWhere((x) => x.key == '${v ?? ''}'.trim().toLowerCase(), orElse: () => AchievementCategory.title);
@@ -80,7 +86,7 @@ class CommunityIntro {
   /// Datos rápidos que se muestran bajo la biografía.
   List<(String, String)> get facts => [
         if (yearsExperience != null)
-          ('🏅', yearsExperience == 1 ? '1 año de experiencia' : '$yearsExperience años de experiencia'),
+          ('🏅', yearsExperience == 1 ? 'communityAbout.n1AnoExperiencia'.tr : 'communityAbout.anosExperiencia'.trParams({'a': '$yearsExperience'})),
         if (education != null) ('🎓', education!),
         if (languages != null) ('🌎', languages!),
         if (otherRoles != null) ('📋', otherRoles!),
@@ -244,7 +250,7 @@ class CommunityAthleteAchievement {
         if (position != null) '$position.º puesto',
         location,
         if (date != null) '${_months[date!.month - 1]} ${date!.year}',
-        if (teamName != null) 'con $teamName',
+        if (teamName != null) 'communityAbout.con'.trParams({'a': '$teamName'}),
       ].whereType<String>().where((t) => t.trim().isNotEmpty).join(' · ');
 }
 

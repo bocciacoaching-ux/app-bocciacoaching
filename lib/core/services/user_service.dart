@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'dart:convert';
 import 'dart:io';
 import '../network/http_logger.dart';
@@ -52,7 +53,7 @@ class UserService {
       default:
         return {
           'success': false,
-          'message': 'Solo puedes registrarte como entrenador o deportista.',
+          'message': 'user.soloPuedesRegistrarteComo'.tr,
         };
     }
 
@@ -79,13 +80,13 @@ class UserService {
         return {
           'success': false,
           'message':
-              'Demasiados intentos. Espera un momento e inténtalo de nuevo.',
+              'user.demasiadosIntentosEsperaMomento'.tr,
         };
       }
       if (response.statusCode >= 500) {
         return {
           'success': false,
-          'message': 'Error en el servidor. Inténtalo más tarde.',
+          'message': 'wellness.errorServidorIntentaloMas'.tr,
         };
       }
       try {
@@ -200,22 +201,22 @@ class UserService {
           return {
             'success': false,
             'message': body['message'] as String? ??
-                'No se pudo actualizar el perfil.',
+                'editProfile.noPudoActualizarPerfil'.tr,
           };
         }
         return {'success': true, 'data': body};
       }
 
       final String message = switch (response.statusCode) {
-        400 => 'Los datos enviados no son válidos.',
-        401 => 'Sesión expirada. Inicia sesión de nuevo.',
+        400 => 'user.datosEnviadosNoSon'.tr,
+        401 => 'user.sesionExpiradaIniciaSesion'.tr,
         // Solo se puede editar el propio perfil (salvo Admin).
-        403 => 'Solo puedes modificar tu propio perfil',
-        404 => 'Usuario no encontrado.',
-        413 => 'La imagen es demasiado grande. Prueba con una más pequeña.',
-        429 => 'Espera un minuto e inténtalo de nuevo',
-        >= 500 => 'Error en el servidor. Inténtalo más tarde.',
-        _ => 'No se pudo actualizar el perfil (código ${response.statusCode}).',
+        403 => 'user.soloPuedesModificarTu'.tr,
+        404 => 'user.usuarioNoEncontrado'.tr,
+        413 => 'user.imagenEsDemasiadoGrande'.tr,
+        429 => 'wellness.esperaMinutoEIntentalo'.tr,
+        >= 500 => 'wellness.errorServidorIntentaloMas'.tr,
+        _ => 'user.noPudoActualizarPerfil'.trParams({'a': '${response.statusCode}'}),
       };
 
       return {'success': false, 'message': message};
@@ -223,12 +224,12 @@ class UserService {
       return {
         'success': false,
         'message':
-            'Sin conexión a Internet. Comprueba tu red e inténtalo de nuevo.',
+            'wellness.sinConexionInternetComprueba'.tr,
       };
     } catch (_) {
       return {
         'success': false,
-        'message': 'Ocurrió un error inesperado. Inténtalo de nuevo.',
+        'message': 'user.ocurrioErrorInesperadoIntentalo'.tr,
       };
     }
   }

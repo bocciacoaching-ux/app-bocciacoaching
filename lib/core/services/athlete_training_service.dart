@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -38,13 +39,13 @@ class AthleteTrainingService {
   Future<TrainingResult<TrainingStreak>> streak() => _call(
         () => HttpLogger.get(Uri.parse('$_base/streak'), headers: _headers, showErrorNotices: false),
         (d) => TrainingStreak.fromJson(d as Map<String, dynamic>),
-        'No se pudo cargar tu racha.',
+        'athleteTraining.noPudoCargarTu'.tr,
       );
 
   Future<TrainingResult<TrainingPlayer>> session(String id) => _call(
         () => HttpLogger.get(Uri.parse('$_base/sessions/$id'), headers: _headers, showErrorNotices: false),
         (d) => TrainingPlayer.fromJson(d as Map<String, dynamic>),
-        'No se pudo cargar la sesión.',
+        'trainingPlayer.noPudoCargarSesion'.tr,
       );
 
   /// Inicia la sesión. Si el equipo exige estar en el escenario, se envía la ubicación.
@@ -75,7 +76,7 @@ class AthleteTrainingService {
           }),
         ),
         (d) => TrainingPlayer.fromJson(d as Map<String, dynamic>),
-        'No se pudo iniciar la sesión.',
+        'athleteTraining.noPudoIniciarSesion'.tr,
       );
 
   /// [done]: true (la hizo), false (no la hizo), null (deshacer). [hits]: aciertos de la tanda.
@@ -90,7 +91,7 @@ class AthleteTrainingService {
         (d) => TrainingSectionSaved(
           durationSeconds: d is Map && d['durationSeconds'] is num ? (d['durationSeconds'] as num).toInt() : null,
         ),
-        'No se pudo guardar el ejercicio.',
+        'exerciseBank.noPudoGuardarEjercicio'.tr,
       );
 
   /// Termina la sesión con la retroalimentación del atleta.
@@ -118,7 +119,7 @@ class AthleteTrainingService {
           }),
         ),
         (d) => TrainingFinishResult.fromJson(d as Map<String, dynamic>),
-        'No se pudo terminar la sesión.',
+        'athleteTraining.noPudoTerminarSesion'.tr,
       );
 
   /// Cambia el orden de los bloques (antes de empezar o mientras se hace).
@@ -130,7 +131,7 @@ class AthleteTrainingService {
           body: jsonEncode({'partIds': partIds}),
         ),
         (d) => TrainingPlayer.fromJson(d as Map<String, dynamic>),
-        'No se pudo cambiar el orden.',
+        'athleteTraining.noPudoCambiarOrden'.tr,
       );
 
   /// Pausa ([pause] = true) o reanuda el cronómetro de la sesión.
@@ -142,7 +143,7 @@ class AthleteTrainingService {
           body: jsonEncode({}),
         ),
         (d) => TrainingPlayer.fromJson(d as Map<String, dynamic>),
-        pause ? 'No se pudo pausar la sesión.' : 'No se pudo reanudar la sesión.',
+        pause ? 'athleteTraining.noPudoPausarSesion'.tr : 'athleteTraining.noPudoReanudarSesion'.tr,
       );
 
   /// Sube una foto de evidencia (multipart). Devuelve la sesión actualizada.
@@ -156,7 +157,7 @@ class AthleteTrainingService {
           return http.Response.fromStream(await req.send());
         },
         (d) => TrainingPlayer.fromJson(d as Map<String, dynamic>),
-        'No se pudo subir la foto.',
+        'athleteTraining.noPudoSubirFoto'.tr,
       );
 
   /// RPE (0-10) al terminar un bloque.
@@ -169,7 +170,7 @@ class AthleteTrainingService {
           body: jsonEncode({'rpe': rpe, if (score != null) 'score': score}),
         ),
         (d) => TrainingPlayer.fromJson(d as Map<String, dynamic>),
-        'No se pudo guardar el RPE del bloque.',
+        'athleteTraining.noPudoGuardarRpe'.tr,
       );
 
   /// Foto de evidencia de un bloque (una por bloque).
@@ -183,19 +184,19 @@ class AthleteTrainingService {
           return http.Response.fromStream(await req.send());
         },
         (d) => TrainingPlayer.fromJson(d as Map<String, dynamic>),
-        'No se pudo subir la foto del bloque.',
+        'athleteTraining.noPudoSubirFoto2'.tr,
       );
 
   Future<TrainingResult<TrainingPlayer>> deletePartPhoto(String partId) => _call(
         () => HttpLogger.delete(Uri.parse('$_base/parts/$partId/photo'), headers: _headers, showErrorNotices: false),
         (d) => TrainingPlayer.fromJson(d as Map<String, dynamic>),
-        'No se pudo borrar la foto del bloque.',
+        'athleteTraining.noPudoBorrarFoto'.tr,
       );
 
   Future<TrainingResult<TrainingPlayer>> deletePhoto(String id, int slot) => _call(
         () => HttpLogger.delete(Uri.parse('$_base/sessions/$id/photos/$slot'), headers: _headers, showErrorNotices: false),
         (d) => TrainingPlayer.fromJson(d as Map<String, dynamic>),
-        'No se pudo borrar la foto.',
+        'athleteTraining.noPudoBorrarFoto2'.tr,
       );
 
   Future<TrainingResult<T>> _call<T>(
@@ -211,11 +212,11 @@ class AthleteTrainingService {
         return TrainingResult(data: parse(body['data']));
       }
       if ((res.statusCode == 404 && message == null) || res.statusCode == 405) {
-        return const TrainingResult(error: 'El servidor aún no tiene el modo entrenamiento. Despliega la API.');
+        return TrainingResult(error: 'athleteTraining.servidorAunNoTiene'.tr);
       }
       return TrainingResult(error: message ?? fallback);
     } catch (_) {
-      return const TrainingResult(error: 'Sin conexión con el servidor. Revisa tu internet.');
+      return TrainingResult(error: 'profileVerification.sinConexionConServidor'.tr);
     }
   }
 }

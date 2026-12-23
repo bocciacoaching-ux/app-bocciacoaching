@@ -71,11 +71,11 @@ class BiometricService {
   /// Muestra el diálogo nativo de biometría.
   /// Devuelve `true` si la autenticación fue exitosa.
   Future<bool> authenticate({
-    String reason = 'Autentícate para acceder a la aplicación',
+    String? reason,
   }) async {
     try {
       return await _auth.authenticate(
-        localizedReason: reason,
+        localizedReason: reason ?? 'bi.razon'.tr,
         biometricOnly: false, // permite PIN/patrón como fallback
         persistAcrossBackgrounding: true,
       );

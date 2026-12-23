@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -26,7 +27,7 @@ Future<void> showAthleteCareerExport(BuildContext context, AthleteCareerProfile 
   );
   if (saved == null || !context.mounted) return;
   if (reportDownloadsDirectly || saved.path == null) {
-    showMacroSnack(context, 'Hoja de vida descargada: ${saved.name}', success: true);
+    showMacroSnack(context, 'athleteCareerExport.hojaVidaDescargada'.trParams({'a': '${saved.name}'}), success: true);
     return;
   }
   await showAppModal<void>(
@@ -39,7 +40,7 @@ Future<void> showAthleteCareerExport(BuildContext context, AthleteCareerProfile 
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Hoja de vida generada', style: TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.bold)),
+            Text('athleteCareerExport.hojaVidaGenerada'.tr, style: TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.bold)),
             const SizedBox(height: AppSpace.s4),
             Text(saved.name, style: TextStyle(color: AppColors.textSecondary)),
             const SizedBox(height: AppSpace.s12),
@@ -49,17 +50,17 @@ Future<void> showAthleteCareerExport(BuildContext context, AthleteCareerProfile 
                     Navigator.pop(ctx);
                     final ok = await openReportFile(saved.path!);
                     if (!ok && context.mounted) {
-                      showMacroSnack(context, 'No hay una aplicación para abrirlo. Compártelo.');
+                      showMacroSnack(context, 'trainingIndicators.noHayAplicacionPara'.tr);
                     }
-                  }, icon: const Icon(Icons.open_in_new_rounded, size: 18), child: const Text('Abrir')),
+                  }, icon: const Icon(Icons.open_in_new_rounded, size: 18), child: Text('hx.abrir'.tr)),
               ),
               const SizedBox(width: AppSpace.s12),
               Expanded(
                 child: AppButton.primary(onPressed: () async {
                     Navigator.pop(ctx);
                     await shareReportFile(saved.path!,
-                        mimeType: saved.mime, subject: 'Hoja de vida deportiva - ${profile.name}');
-                  }, icon: const Icon(Icons.share_outlined, size: 18), child: const Text('Compartir')),
+                        mimeType: saved.mime, subject: 'athleteCareerExport.hojaVidaDeportiva'.trParams({'a': '${profile.name}'}));
+                  }, icon: const Icon(Icons.share_outlined, size: 18), child: Text('hx.compartir'.tr)),
               ),
             ]),
           ],
@@ -112,7 +113,7 @@ class _CareerExportDialogState extends State<_CareerExportDialog> {
         _stats = AthleteCareerStats.from(res.data!);
         MedalTallyStore.instance.put(MedalTally.fromSummary(res.data!));
       } else {
-        _error = res.error ?? 'No se pudieron cargar los logros.';
+        _error = res.error ?? 'achievement.noPudieronCargarLogros'.tr;
       }
     });
   }
@@ -143,7 +144,7 @@ class _CareerExportDialogState extends State<_CareerExportDialog> {
       if (!mounted) return;
       setState(() {
         _exporting = false;
-        _error = 'No se pudo generar el archivo. Intenta de nuevo.';
+        _error = 'athleteCareerExport.noPudoGenerarArchivo'.tr;
       });
     }
   }
@@ -155,7 +156,7 @@ class _CareerExportDialogState extends State<_CareerExportDialog> {
       canPop: !_exporting,
       child: BrandDialog(
         icon: Icons.workspace_premium_outlined,
-        title: 'Hoja de vida deportiva',
+        title: 'athleteProfile.hojaVidaDeportiva'.tr,
         subtitle: widget.profile.name,
         busy: _loading || _exporting,
         body: Column(
@@ -169,7 +170,7 @@ class _CareerExportDialogState extends State<_CareerExportDialog> {
                   Icon(Icons.error_outline_rounded, color: AppColors.error, size: 20),
                   const SizedBox(width: AppSpace.s8),
                   Expanded(child: Text(_error!, style: TextStyle(color: AppColors.error, fontSize: AppType.bodySm))),
-                  if (s == null) TextButton(onPressed: _load, child: const Text('Reintentar')),
+                  if (s == null) TextButton(onPressed: _load, child: Text('ic.reintentar'.tr)),
                 ]),
               ),
               const SizedBox(height: AppSpace.s12),
@@ -182,13 +183,13 @@ class _CareerExportDialogState extends State<_CareerExportDialog> {
             else if (s != null) ...[
               _summary(s),
               const SizedBox(height: AppSpace.s16),
-              const MacroSectionTitle(title: 'Formato', icon: Icons.file_download_outlined),
+              MacroSectionTitle(title: 'athleteCareerExport.formato'.tr, icon: Icons.file_download_outlined),
               _FormatOption(
                 selected: _format == _Format.pdf,
                 icon: Icons.picture_as_pdf_outlined,
                 color: AppColors.primary,
-                title: 'PDF para compartir',
-                subtitle: 'Perfil, palmarés, trayectoria por temporada, logros destacados e historial completo.',
+                title: 'athleteCareerExport.pdfParaCompartir'.tr,
+                subtitle: 'athleteCareerExport.perfilPalmaresTrayectoriaPor'.tr,
                 onTap: () => setState(() => _format = _Format.pdf),
               ),
               const SizedBox(height: AppSpace.s8),
@@ -196,8 +197,8 @@ class _CareerExportDialogState extends State<_CareerExportDialog> {
                 selected: _format == _Format.excel,
                 icon: Icons.table_chart_outlined,
                 color: AppColors.primary,
-                title: 'Excel para analizar',
-                subtitle: 'Hojas de perfil, participaciones y temporadas, listas para filtrar.',
+                title: 'athleteCareerExport.excelParaAnalizar'.tr,
+                subtitle: 'athleteCareerExport.hojasPerfilParticipacionesTempor'.tr,
                 onTap: () => setState(() => _format = _Format.excel),
               ),
               const SizedBox(height: AppSpace.s8),
@@ -212,13 +213,13 @@ class _CareerExportDialogState extends State<_CareerExportDialog> {
               minimumSize: const Size(0, 46),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
             ),
-            child: const Text('Cancelar'),
+            child: Text('comun.cancelar'.tr),
           ),
           const SizedBox(width: AppSpace.s8),
           AppButton.primary(onPressed: s == null || _exporting ? null : _export, icon: _exporting
                 ? const SizedBox(
                     width: 18, height: 18, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
-                : const Icon(Icons.download_rounded, size: 20), child: Text(_exporting ? 'Generando…' : 'Exportar')),
+                : const Icon(Icons.download_rounded, size: 20), child: Text(_exporting ? 'bankExerciseForm.generando'.tr : 'athleteCareerExport.exportar'.tr)),
         ],
       ),
     );
@@ -236,7 +237,7 @@ class _CareerExportDialogState extends State<_CareerExportDialog> {
           Expanded(child: _stat('${s.podiums}', s.podiums == 1 ? 'Podio' : 'Podios')),
           Expanded(child: _stat('${s.seasons}', s.seasons == 1 ? 'Temporada' : 'Temporadas')),
           Expanded(
-              child: _stat(p.yearsInSport == null ? '-' : '${p.yearsInSport}', 'Años en la boccia')),
+              child: _stat(p.yearsInSport == null ? '-' : '${p.yearsInSport}', 'athleteCareerExport.anosBoccia'.tr)),
         ]),
         if (s.podiums > 0) ...[
           const SizedBox(height: AppSpace.s12),
@@ -244,10 +245,10 @@ class _CareerExportDialogState extends State<_CareerExportDialog> {
         ],
         Divider(height: 24, color: AppColors.border),
         if (s.items.isEmpty)
-          Text('Aún no tiene participaciones registradas. La hoja de vida incluirá su perfil.',
+          Text('athleteCareerExport.aunNoTieneParticipaciones'.tr,
               style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary))
         else ...[
-          Text('Últimas participaciones',
+          Text('athleteCareerExport.ultimasParticipaciones'.tr,
               style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w800, color: AppColors.primaryStrong)),
           const SizedBox(height: AppSpace.s8),
           for (final a in s.items.take(3))
@@ -272,7 +273,7 @@ class _CareerExportDialogState extends State<_CareerExportDialog> {
               ]),
             ),
           if (s.items.length > 3)
-            Text('y ${s.items.length - 3} más en el informe',
+            Text('athleteCareerExport.masInforme'.trParams({'a': '${s.items.length - 3}'}),
                 style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
         ],
       ]),

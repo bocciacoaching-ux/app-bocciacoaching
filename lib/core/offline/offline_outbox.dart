@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
@@ -257,7 +258,7 @@ class OfflineOutbox extends ChangeNotifier {
     _ops.add(op);
     await _save();
     if (_announcedGroups.add(op.groupId)) {
-      AppMessenger.show('Sin conexión: se está guardando en el teléfono y se enviará solo al volver la señal.');
+      AppMessenger.show('offlineOutbox.sinConexionEstaGuardando'.tr);
     }
     notifyListeners();
     // Por si la señal volvió: un intento, sin insistir en cada lanzamiento.
@@ -334,7 +335,7 @@ class OfflineOutbox extends ChangeNotifier {
       if (changed) {
         await _save();
         if (_ops.isEmpty && _failed.isEmpty) {
-          AppMessenger.show('Todo lo guardado en el teléfono ya se envió.');
+          AppMessenger.show('offlineOutbox.todoLoGuardadoTelefono'.tr);
           _announcedGroups.clear();
         }
       }
@@ -402,7 +403,7 @@ class OfflineOutbox extends ChangeNotifier {
         return decoded['message'] as String;
       }
     } catch (_) {}
-    return 'El servidor la rechazó (código ${r.statusCode}).';
+    return 'offlineOutbox.servidorRechazoCodigo'.trParams({'a': '${r.statusCode}'});
   }
 
   /// Solo para pruebas.

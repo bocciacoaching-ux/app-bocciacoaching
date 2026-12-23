@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
@@ -89,7 +90,7 @@ class TrainingRulesService {
   Future<RulesResult<TeamTrainingSettings>> settings(String teamId) => _call(
         () => HttpLogger.get(Uri.parse('$_v1/teams/$teamId/training-settings'), headers: _json, showErrorNotices: false),
         (d) => TeamTrainingSettings.fromJson(d as Map<String, dynamic>),
-        'No se pudieron cargar las reglas del equipo.',
+        'trainingRules.noPudieronCargarReglas'.tr,
       );
 
   Future<RulesResult<TeamTrainingSettings>> save(TeamTrainingSettings s) => _call(
@@ -100,7 +101,7 @@ class TrainingRulesService {
           body: jsonEncode(s.toJson()),
         ),
         (d) => TeamTrainingSettings.fromJson(d as Map<String, dynamic>),
-        'No se pudieron guardar las reglas.',
+        'trainingRules.noPudieronGuardarReglas'.tr,
       );
 
   /// Crea un bloque (componente) vacío al final de la sesión.
@@ -112,7 +113,7 @@ class TrainingRulesService {
           body: jsonEncode({'name': name}),
         ),
         (_) => true,
-        'No se pudo crear el bloque.',
+        'exerciseBank.noPudoCrearBloque'.tr,
       );
 
   Future<RulesResult<bool>> updateBlock(String partId, {required String name, int? order}) => _call(
@@ -123,13 +124,13 @@ class TrainingRulesService {
           body: jsonEncode({'name': name, 'order': order}),
         ),
         (_) => true,
-        'No se pudo actualizar el bloque.',
+        'trainingRules.noPudoActualizarBloque'.tr,
       );
 
   Future<RulesResult<bool>> deleteBlock(String partId) => _call(
         () => HttpLogger.delete(Uri.parse('$_v1/session-blocks/$partId'), headers: _json, showErrorNotices: false),
         (_) => true,
-        'No se pudo borrar el bloque.',
+        'exerciseBank.noPudoBorrarBloque'.tr,
       );
 
   Future<RulesResult<T>> _call<T>(
@@ -145,12 +146,12 @@ class TrainingRulesService {
         return RulesResult(data: parse(body['data']), message: message);
       }
       if ((res.statusCode == 404 && message == null) || res.statusCode == 405) {
-        return const RulesResult(error: 'El servidor aún no tiene esta función. Despliega la API.');
+        return RulesResult(error: 'trainingRules.servidorAunNoTiene'.tr);
       }
-      if (res.statusCode == 403) return RulesResult(error: message ?? 'No tienes permisos para esta acción.');
+      if (res.statusCode == 403) return RulesResult(error: message ?? 'trainingRules.noTienesPermisosPara'.tr);
       return RulesResult(error: message ?? fallback);
     } catch (_) {
-      return const RulesResult(error: 'Sin conexión con el servidor. Revisa tu internet.');
+      return RulesResult(error: 'profileVerification.sinConexionConServidor'.tr);
     }
   }
 }

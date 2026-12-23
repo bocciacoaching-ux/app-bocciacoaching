@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/athlete.dart';
@@ -244,7 +245,7 @@ class SaremasProvider extends ChangeNotifier {
       // Sin id del servidor no se puede evaluar: los lanzamientos no se guardarían.
       if (id == null || id.isEmpty) {
         throw SaremasStartException(
-          result?['message']?.toString() ?? 'No se pudo crear la evaluación. Revisa tu conexión e inténtalo de nuevo.',
+          result?['message']?.toString() ?? 'saremas.noPudoCrearEvaluacion'.tr,
         );
       }
       _saremasEvalId = id;
@@ -272,7 +273,7 @@ class SaremasProvider extends ChangeNotifier {
       rethrow;
     } catch (_) {
       _saremasEvalId = null;
-      throw const SaremasStartException('No se pudo crear la evaluación. Revisa tu conexión e inténtalo de nuevo.');
+      throw SaremasStartException('saremas.noPudoCrearEvaluacion'.tr);
     } finally {
       _isLoading = false;
       notifyListeners();
@@ -489,7 +490,7 @@ class SaremasProvider extends ChangeNotifier {
     // Construir tags de fallo
     final tags = <String>[];
     if (_tagFuerza) tags.add('Fuerza');
-    if (_tagDireccion) tags.add('Dirección');
+    if (_tagDireccion) tags.add('tablero.direccion'.tr);
     if (_tagCadencia) tags.add('Cadencia');
     if (_tagTrayectoria) tags.add('Trayectoria');
 
@@ -524,7 +525,7 @@ class SaremasProvider extends ChangeNotifier {
           scoreObtained: throwData.scoreObtained,
           observations: throwData.observations,
           failureTags: tags.join(','),
-          status: 'Activo',
+          status: 'profile.activo'.tr,
           athleteId:
               _selectedAthletes.isNotEmpty ? _selectedAthletes.first.id : '',
           saremasEvalId: _saremasEvalId!,

@@ -235,7 +235,7 @@ abstract final class AppPages {
         final team =
             Provider.of<TeamProvider>(context, listen: false).selectedTeam;
         return AthletesScreen(
-          teamName: (args?['teamName'] as String?) ?? team?.nameTeam ?? 'Sin equipo',
+          teamName: (args?['teamName'] as String?) ?? team?.nameTeam ?? 'tablero.sinEquipo'.tr,
           teamFlag: (args?['teamFlag'] as String?) ?? '',
           teamSubtitle: (args?['teamSubtitle'] as String?) ?? team?.country ?? '',
           openInvite: args?['openInvite'] == true,
@@ -335,7 +335,7 @@ abstract final class AppPages {
             microcycleId: microcycleId,
             initialDay: MicroPlannerScreen.dayKey(args['dayOfWeek'] as String?) ??
                 MicroPlannerScreen.defaultDay(args['weekStart'] as DateTime?),
-            title: 'Nueva sesión',
+            title: 'microPlanner.nuevaSesion'.tr,
           );
         }
         // Editar: el planificador con lo que la sesión tiene hoy (solo si no ha empezado).
@@ -345,7 +345,7 @@ abstract final class AppPages {
               MicroPlannerScreen.dayKey(args['dayOfWeek'] as String?) ??
               MicroPlannerScreen.defaultDay(null),
           sessionId: session.trainingSessionId,
-          title: 'Editar sesión',
+          title: 'microPlanner.editarSesion'.tr,
         );
       },
     ),

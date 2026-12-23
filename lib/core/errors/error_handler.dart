@@ -12,7 +12,7 @@ abstract final class ErrorHandler {
     } else if (error is Exception) {
       message = error.toString();
     } else {
-      message = 'Ha ocurrido un error inesperado.';
+      message = 'errorHandler.haOcurridoErrorInesperado'.tr;
     }
 
     Get.snackbar(

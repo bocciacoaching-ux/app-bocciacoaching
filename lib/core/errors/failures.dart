@@ -1,3 +1,5 @@
+import 'package:get/get.dart';
+
 /// Clase base para representar fallos en la capa de dominio.
 class Failure {
   final String message;
@@ -14,13 +16,13 @@ class ServerFailure extends Failure {
 }
 
 class NetworkFailure extends Failure {
-  const NetworkFailure([super.message = 'Sin conexión a Internet.']);
+  NetworkFailure([super.message = 'failures.sinConexionInternet'.tr]);
 }
 
 class CacheFailure extends Failure {
-  const CacheFailure([super.message = 'Error de almacenamiento local.']);
+  CacheFailure([super.message = 'failures.errorAlmacenamientoLocal'.tr]);
 }
 
 class AuthFailure extends Failure {
-  const AuthFailure([super.message = 'Error de autenticación.']);
+  AuthFailure([super.message = 'failures.errorAutenticacion'.tr]);
 }

@@ -50,7 +50,7 @@ class FeatureLockedView extends StatelessWidget {
     final key = keyFor(isAthlete);
     if (features.isEnabled(key)) return child;
 
-    final name = features.feature(key)?.name ?? 'Esta funcionalidad';
+    final name = features.feature(key)?.name ?? 'featureLock.estaFuncionalidad'.tr;
     final body = _LockedMessage(featureKey: key, name: name);
     if (!fullPage) return body;
 
@@ -97,7 +97,7 @@ class _LockedMessage extends StatelessWidget {
               ),
               const SizedBox(height: AppSpace.s20),
               Text(
-                '$name está bloqueada',
+                'featureGuard.estaBloqueada'.trParams({'a': '$name'}),
                 textAlign: TextAlign.center,
                 style:
                     const TextStyle(fontSize: AppType.title, fontWeight: FontWeight.bold),
@@ -105,8 +105,8 @@ class _LockedMessage extends StatelessWidget {
               const SizedBox(height: AppSpace.s8),
               Text(
                 plan != null
-                    ? 'Esta funcionalidad está bloqueada en tu plan ${plan.name}.'
-                    : 'Esta funcionalidad está bloqueada en tu plan.',
+                    ? 'featureGuard.estaFuncionalidadEstaBloqueada'.trParams({'a': '${plan.name}'})
+                    : 'featureGuard.estaFuncionalidadEstaBloqueada2'.tr,
                 textAlign: TextAlign.center,
                 style: TextStyle(
                     color: AppColors.textSecondary, height: 1.4),
@@ -115,7 +115,7 @@ class _LockedMessage extends StatelessWidget {
               TextButton(
                 onPressed: () => MenuNavigation.go(
                     context, NavigationHelper.dashboardRoute(context)),
-                child: const Text('Ir al inicio'),
+                child: Text('bn.irInicio'.tr),
               ),
             ],
           ),

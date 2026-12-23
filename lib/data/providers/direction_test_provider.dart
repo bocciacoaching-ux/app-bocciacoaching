@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -496,11 +497,11 @@ class DirectionTestProvider extends ChangeNotifier {
     int failedThrows = 0;
 
     DistanceStats short =
-        DistanceStats(label: 'Corta', hits: 0, total: 0, totalPoints: 0);
+        DistanceStats(label: 'eh.corta'.tr, hits: 0, total: 0, totalPoints: 0);
     DistanceStats medium =
-        DistanceStats(label: 'Media', hits: 0, total: 0, totalPoints: 0);
+        DistanceStats(label: 'eh.media'.tr, hits: 0, total: 0, totalPoints: 0);
     DistanceStats long =
-        DistanceStats(label: 'Larga', hits: 0, total: 0, totalPoints: 0);
+        DistanceStats(label: 'eh.larga'.tr, hits: 0, total: 0, totalPoints: 0);
 
     List<int> distribution = List.filled(6, 0);
     List<double> blocks = List.filled(6, 0);

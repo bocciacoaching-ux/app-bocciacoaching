@@ -2,6 +2,7 @@
 /// sesión en formato de tarjetas.
 library;
 
+import 'package:get/get.dart';
 import 'section_setup.dart';
 
 int _i(Object? v) => v is num ? v.toInt() : int.tryParse('$v') ?? 0;
@@ -141,7 +142,7 @@ class TrainingSessionCard {
 /// "Sesión 2 de 2 · 16:00", "16:00" o "" según haya varias sesiones el mismo día y hora programada.
 String sessionDayLabel(int index, int count, String? time) {
   final parts = [
-    if (count > 1) 'Sesión $index de $count',
+    if (count > 1) 'athleteTraining.sesion'.trParams({'a': '$index', 'b': '$count'}),
     if ((time ?? '').isNotEmpty) time!,
   ];
   return parts.join(' · ');
@@ -261,7 +262,7 @@ class TrainingSection {
   bool get hasSets => (setCount ?? 1) > 1 && setIndex != null;
 
   /// "Tanda 3 de 5" (vacío si el ejercicio no está dividido).
-  String get setLabel => hasSets ? 'Tanda $setIndex de $setCount' : '';
+  String get setLabel => hasSets ? 'athleteTraining.tanda'.trParams({'a': '$setIndex', 'b': '$setCount'}) : '';
 
   /// Meta: "volumen" (aciertos mínimos por tanda) o "aciertos" (lanza hasta
   /// lograr [targetHits], con tope [plannedThrows]).

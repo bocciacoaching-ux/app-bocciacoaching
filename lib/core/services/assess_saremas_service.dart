@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'dart:convert';
 import '../network/http_logger.dart';
 import '../offline/offline_outbox.dart';
@@ -40,7 +41,7 @@ class AssessSaremasService {
           if (plan != null) 'plan': plan,
         },
         groupId: tempId,
-        label: 'SAREMAS · $description',
+        label: 'assessSaremas.saremas'.trParams({'a': '$description'}),
         captureTempId: tempId,
         captureKeys: const ['saremasEvaluationId', 'saremasEvalId'],
       );
@@ -75,7 +76,7 @@ class AssessSaremasService {
           'saremasEvalId': saremasEvalId,
         },
         groupId: saremasEvalId,
-        label: 'SAREMAS · atletas',
+        label: 'assessSaremas.saremasAtletas'.tr,
       );
       if (response == null) return const {'offline': true};
       if (response.statusCode == 200) {
@@ -113,7 +114,7 @@ class AssessSaremasService {
         method: 'POST',
         path: '/AssessSaremas/AddDetailsToEvaluation',
         groupId: saremasEvalId,
-        label: 'SAREMAS · lanzamientos',
+        label: 'assessSaremas.saremasLanzamientos'.tr,
         body: {
           'throwNumber': throwNumber,
           'diagonal': diagonal,
@@ -186,7 +187,7 @@ class AssessSaremasService {
           'state': state,
         },
         groupId: saremasEvalId,
-        label: 'SAREMAS · cierre',
+        label: 'assessSaremas.saremasCierre'.tr,
       );
       if (response == null) return const {'offline': true};
       if (response.statusCode == 200) {

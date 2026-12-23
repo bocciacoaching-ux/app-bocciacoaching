@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../data/models/team.dart';
@@ -52,12 +53,12 @@ class _TeamsScreenState extends State<TeamsScreen> {
         backgroundColor: AppColors.surface,
         elevation: AppElevation.none,
         centerTitle: false,
-        leading: IconButton(tooltip: 'Volver',
+        leading: IconButton(tooltip: 'bn.volver'.tr,
           icon: Icon(Icons.arrow_back, color: AppColors.textSecondary),
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
-          'Mis Equipos',
+          'teams.misEquipos'.tr,
           style: TextStyle(
             color: AppColors.textPrimary,
             fontWeight: FontWeight.bold,
@@ -120,7 +121,7 @@ class _TeamsScreenState extends State<TeamsScreen> {
                   ),
                   const SizedBox(height: AppSpace.s20),
                   Text(
-                    'Sin conexión',
+                    'teams.sinConexion'.tr,
                     style: TextStyle(
                       color: AppColors.textPrimary,
                       fontWeight: FontWeight.bold,
@@ -129,7 +130,7 @@ class _TeamsScreenState extends State<TeamsScreen> {
                   ),
                   const SizedBox(height: AppSpace.s8),
                   Text(
-                    message ?? 'No se pudieron cargar los equipos.',
+                    message ?? 'organization.noPudieronCargarEquipos'.tr,
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: AppColors.textSecondary,
@@ -140,8 +141,8 @@ class _TeamsScreenState extends State<TeamsScreen> {
                   const SizedBox(height: AppSpace.s24),
                   SizedBox(
                     width: double.infinity,
-                    child: AppButton.primary(onPressed: _loadTeams, icon: const Icon(Icons.refresh_rounded), expand: true, child: const Text(
-                        'Reintentar',
+                    child: AppButton.primary(onPressed: _loadTeams, icon: const Icon(Icons.refresh_rounded), expand: true, child: Text(
+                        'ic.reintentar'.tr,
                         style: TextStyle(fontWeight: FontWeight.bold),
                       )),
                   ),
@@ -164,7 +165,7 @@ class _TeamsScreenState extends State<TeamsScreen> {
         Row(
           children: [
             Text(
-              'Equipos activos',
+              'teams.equiposActivos'.tr,
               style: TextStyle(
                 fontWeight: FontWeight.bold,
                 fontSize: AppType.body,
@@ -213,7 +214,7 @@ class _TeamsScreenState extends State<TeamsScreen> {
 
         // ── Sección administración ──────────────────────────────────
         Text(
-          'Administración',
+          'teams.administracion'.tr,
           style: TextStyle(
             fontWeight: FontWeight.bold,
             fontSize: AppType.body,
@@ -222,29 +223,29 @@ class _TeamsScreenState extends State<TeamsScreen> {
         ),
         const SizedBox(height: AppSpace.s12),
         _AdminCard(
-          title: 'Crear nuevo equipo',
-          subtitle: 'Registra un nuevo equipo de boccia',
+          title: 'nav.crearEquipo'.tr,
+          subtitle: 'teams.registraNuevoEquipoBoccia'.tr,
           icon: Icons.add_circle_outline_rounded,
           onTap: () => _openTeamForm(),
         ),
         const SizedBox(height: AppSpace.s12),
         _AdminCard(
-          title: 'Administrar equipos',
-          subtitle: 'Edita miembros y configuración',
+          title: 'nav.administrarEquipos'.tr,
+          subtitle: 'teams.editaMiembrosConfiguracion'.tr,
           icon: Icons.settings_outlined,
           onTap: () => _showManageTeamsSheet(teams),
         ),
         const SizedBox(height: AppSpace.s12),
         _AdminCard(
-          title: 'Entrenadores del equipo',
-          subtitle: 'Invita a otros entrenadores a trabajar contigo',
+          title: 'teamCoaches.entrenadoresEquipo'.tr,
+          subtitle: 'teams.invitaOtrosEntrenadoresTrabajar'.tr,
           icon: Icons.sports_outlined,
           onTap: () => _openCoaches(teams),
         ),
         const SizedBox(height: AppSpace.s12),
         _AdminCard(
-          title: 'Reglas de entrenamiento',
-          subtitle: 'Ubicación en el escenario, fotos de evidencia y ritmo (VPM)',
+          title: 'teamTrainingSettings.reglasEntrenamiento'.tr,
+          subtitle: 'teams.ubicacionEscenarioFotosEvidencia'.tr,
           icon: Icons.rule_rounded,
           onTap: () => _openTrainingRules(teams),
         ),
@@ -264,7 +265,7 @@ class _TeamsScreenState extends State<TeamsScreen> {
 
   Future<void> _openCoaches(List<Team> teams) async {
     if (teams.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(AppNotice.snackBar('Primero crea un equipo.'));
+      ScaffoldMessenger.of(context).showSnackBar(AppNotice.snackBar('teams.primeroCreaEquipo'.tr));
       return;
     }
     final selected = teams.where((t) => t.teamId == _selectedTeamId).firstOrNull ?? teams.first;
@@ -286,9 +287,9 @@ class _TeamsScreenState extends State<TeamsScreen> {
       showDragHandle: true,
       builder: (ctx) => SafeArea(
         child: ListView(shrinkWrap: true, children: [
-          const Padding(
+          Padding(
             padding: EdgeInsets.fromLTRB(AppSpace.s20, 0, AppSpace.s20, AppSpace.s8),
-            child: Text('¿De qué equipo?', style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodyLg)),
+            child: Text('teams.equipo'.tr, style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodyLg)),
           ),
           for (final t in teams)
             ListTile(
@@ -307,7 +308,7 @@ class _TeamsScreenState extends State<TeamsScreen> {
   void _showManageTeamsSheet(List<Team> teams) {
     if (teams.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        AppNotice.snackBar('Aún no tienes equipos para administrar.'),
+        AppNotice.snackBar('teams.aunNoTienesEquipos'.tr),
       );
       return;
     }
@@ -326,7 +327,7 @@ class _TeamsScreenState extends State<TeamsScreen> {
               Padding(
                 padding: EdgeInsets.all(AppSpace.s16),
                 child: Text(
-                  'Editar equipo',
+                  'eq.editarTitulo'.tr,
                   style: TextStyle(
                     fontWeight: FontWeight.w700,
                     fontSize: AppType.bodyLg,
@@ -362,7 +363,7 @@ class _TeamsScreenState extends State<TeamsScreen> {
                         ),
                       ),
                       subtitle: Text(
-                        '${team.memberCount} integrantes',
+                        'teams.integrantes'.trParams({'a': '${team.memberCount}'}),
                         style: TextStyle(
                           color: AppColors.textSecondary,
                           fontSize: AppType.label,
@@ -418,7 +419,7 @@ class _TeamsScreenState extends State<TeamsScreen> {
           ),
           const SizedBox(height: AppSpace.s16),
           Text(
-            'Sin equipo asignado',
+            'teams.sinEquipoAsignado'.tr,
             style: TextStyle(
               color: AppColors.textPrimary,
               fontWeight: FontWeight.bold,
@@ -427,7 +428,7 @@ class _TeamsScreenState extends State<TeamsScreen> {
           ),
           const SizedBox(height: AppSpace.s8),
           Text(
-            'Aún no tienes ningún equipo.\nCrea uno desde la sección de administración.',
+            'teams.aunNoTienesNingun'.tr,
             textAlign: TextAlign.center,
             style: TextStyle(
               color: AppColors.textSecondary,

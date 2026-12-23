@@ -1,3 +1,5 @@
+import 'package:get/get.dart';
+
 /// Validadores reutilizables para formularios.
 ///
 /// Las reglas de contraseña replican la `PasswordPolicy` de la API
@@ -19,8 +21,8 @@ abstract final class Validators {
 
   static String? email(String? value) {
     final v = value?.trim() ?? '';
-    if (v.isEmpty) return 'Introduce tu correo electrónico';
-    if (v.contains(' ')) return 'El correo no puede tener espacios';
+    if (v.isEmpty) return 'validators.introduceTuCorreoElectronico'.tr;
+    if (v.contains(' ')) return 'validators.correoNoPuedeTener'.tr;
     if (!isEmail(v)) return 'Revisa el correo: debe ser como nombre@dominio.com';
     return null;
   }
@@ -28,7 +30,7 @@ abstract final class Validators {
   /// Contraseña para iniciar sesión: solo obligatoria. Las cuentas antiguas
   /// pueden tener contraseñas que no cumplen la política actual.
   static String? loginPassword(String? value) {
-    if (value == null || value.isEmpty) return 'Introduce tu contraseña';
+    if (value == null || value.isEmpty) return 'validators.introduceTuContrasena'.tr;
     return null;
   }
 
@@ -40,15 +42,15 @@ abstract final class Validators {
   /// Contraseña nueva (registro, cambio o restablecimiento).
   static String? newPassword(String? value) {
     final v = value ?? '';
-    if (v.isEmpty) return 'Crea una contraseña';
+    if (v.isEmpty) return 'validators.creaContrasena'.tr;
     if (v.length < passwordMinLength) {
-      return 'Debe tener al menos $passwordMinLength caracteres';
+      return 'validators.debeTenerMenosCaracteres'.trParams({'a': '$passwordMinLength'});
     }
     if (v.length > passwordMaxLength) {
-      return 'Debe tener como máximo $passwordMaxLength caracteres';
+      return 'validators.debeTenerComoMaximo'.trParams({'a': '$passwordMaxLength'});
     }
-    if (!passwordHasLetter(v)) return 'Incluye al menos una letra';
-    if (!passwordHasNumber(v)) return 'Incluye al menos un número';
+    if (!passwordHasLetter(v)) return 'validators.incluyeMenosLetra'.tr;
+    if (!passwordHasNumber(v)) return 'validators.incluyeMenosNumero'.tr;
     return null;
   }
 
@@ -70,9 +72,9 @@ abstract final class Validators {
   /// Compatibilidad: validador antiguo de contraseña nueva.
   static String? password(String? value) => newPassword(value);
 
-  static String? required(String? value, [String fieldName = 'Este campo']) {
+  static String? required(String? value, [String? fieldName]) {
     if (value == null || value.trim().isEmpty) {
-      return '$fieldName es obligatorio';
+      return 'validators.esObligatorio'.trParams({'a': fieldName ?? 'va.esteCampo'.tr});
     }
     return null;
   }
@@ -80,19 +82,19 @@ abstract final class Validators {
   /// Nombre completo: al menos 2 letras, sin números.
   static String? fullName(String? value) {
     final v = value?.trim() ?? '';
-    if (v.isEmpty) return 'Escribe tu nombre';
-    if (v.length < 2) return 'El nombre es muy corto';
-    if (v.length > 100) return 'El nombre es muy largo';
-    if (_digit.hasMatch(v)) return 'El nombre no debe tener números';
+    if (v.isEmpty) return 'validators.escribeTuNombre'.tr;
+    if (v.length < 2) return 'validators.nombreEsMuyCorto'.tr;
+    if (v.length > 100) return 'validators.nombreEsMuyLargo'.tr;
+    if (_digit.hasMatch(v)) return 'validators.nombreNoDebeTener'.tr;
     return null;
   }
 
   static String? confirmPassword(String? value, String password) {
     if (value == null || value.isEmpty) {
-      return 'Confirma tu contraseña';
+      return 'register.confirmaTuContrasena'.tr;
     }
     if (value != password) {
-      return 'Las contraseñas no coinciden';
+      return 'register.contrasenasNoCoinciden'.tr;
     }
     return null;
   }

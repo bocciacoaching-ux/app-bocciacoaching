@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'dart:convert';
 import 'dart:developer' as developer;
 import 'dart:io';
@@ -73,7 +74,7 @@ class GoogleAuthService {
       if (firebaseIdToken == null) {
         return {
           'success': false,
-          'message': 'No se pudo obtener el token de Firebase.',
+          'message': 'googleAuth.noPudoObtenerToken'.tr,
         };
       }
 
@@ -84,21 +85,20 @@ class GoogleAuthService {
           error: e, stackTrace: st, name: 'GoogleAuthService');
       return {
         'success': false,
-        'message': e.message ?? 'Error al autenticar con Firebase.',
+        'message': e.message ?? 'googleAuth.errorAutenticarConFirebase'.tr,
       };
     } on SocketException {
       return {
         'success': false,
         'message':
-            'Sin conexión a Internet. Comprueba tu red e inténtalo de nuevo.',
+            'wellness.sinConexionInternetComprueba'.tr,
       };
     } catch (e, st) {
       developer.log('Error inesperado en signInWithGoogle',
           error: e, stackTrace: st, name: 'GoogleAuthService');
       return {
         'success': false,
-        'message': 'Ocurrió un error inesperado al iniciar sesión con Google. '
-            '($e)',
+        'message': 'googleAuth.ocurrioErrorInesperadoIniciar'.trParams({'a': '$e'}),
       };
     }
   }
@@ -137,7 +137,7 @@ class GoogleAuthService {
     if (firebaseIdToken == null) {
       return {
         'success': false,
-        'message': 'No se pudo obtener el token de Firebase.',
+        'message': 'googleAuth.noPudoObtenerToken'.tr,
       };
     }
 
@@ -187,10 +187,10 @@ class GoogleAuthService {
       }
 
       final String message = switch (response.statusCode) {
-        401 => 'No se pudo verificar tu cuenta de Google. Inténtalo de nuevo.',
-        >= 500 => 'Error en el servidor. Inténtalo más tarde.',
+        401 => 'auth.noPudoVerificarTu'.tr,
+        >= 500 => 'wellness.errorServidorIntentaloMas'.tr,
         _ =>
-          'No se pudo verificar el correo con Google (código ${response.statusCode}).',
+          'googleAuth.noPudoVerificarCorreo'.trParams({'a': '${response.statusCode}'}),
       };
       return {'success': false, 'message': message};
     } on fb.FirebaseAuthException catch (e, st) {
@@ -198,13 +198,13 @@ class GoogleAuthService {
           error: e, stackTrace: st, name: 'GoogleAuthService');
       return {
         'success': false,
-        'message': e.message ?? 'Error al autenticar con Firebase.',
+        'message': e.message ?? 'googleAuth.errorAutenticarConFirebase'.tr,
       };
     } on SocketException {
       return {
         'success': false,
         'message':
-            'Sin conexión a Internet. Comprueba tu red e inténtalo de nuevo.',
+            'wellness.sinConexionInternetComprueba'.tr,
       };
     } catch (e, st) {
       developer.log('Error inesperado en verifyEmailWithGoogle',
@@ -212,8 +212,7 @@ class GoogleAuthService {
       return {
         'success': false,
         'message':
-            'Ocurrió un error inesperado al verificar tu cuenta de Google. '
-                '($e)',
+            'googleAuth.ocurrioErrorInesperadoVerificar'.trParams({'a': '$e'}),
       };
     }
   }
@@ -267,19 +266,19 @@ class GoogleAuthService {
 
       final String message = switch (response.statusCode) {
         400 =>
-          'Los datos de registro no son válidos. Revísalos e inténtalo de nuevo.',
-        401 => 'No se pudo verificar tu cuenta de Google. Inténtalo de nuevo.',
-        409 => 'Ya existe una cuenta asociada a este correo de Google.',
-        >= 500 => 'Error en el servidor. Inténtalo más tarde.',
+          'googleAuth.datosRegistroNoSon'.tr,
+        401 => 'auth.noPudoVerificarTu'.tr,
+        409 => 'googleAuth.yaExisteCuentaAsociada'.tr,
+        >= 500 => 'wellness.errorServidorIntentaloMas'.tr,
         _ =>
-          'No se pudo completar el registro con Google (código ${response.statusCode}).',
+          'googleAuth.noPudoCompletarRegistro'.trParams({'a': '${response.statusCode}'}),
       };
       return {'success': false, 'message': message};
     } on SocketException {
       return {
         'success': false,
         'message':
-            'Sin conexión a Internet. Comprueba tu red e inténtalo de nuevo.',
+            'wellness.sinConexionInternetComprueba'.tr,
       };
     } catch (e, st) {
       developer.log('Error inesperado en registerWithGoogle',
@@ -287,7 +286,7 @@ class GoogleAuthService {
       return {
         'success': false,
         'message':
-            'Ocurrió un error inesperado al registrarte con Google. ($e)',
+            'googleAuth.ocurrioErrorInesperadoRegistrart'.trParams({'a': '$e'}),
       };
     }
   }

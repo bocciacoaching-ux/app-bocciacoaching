@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
@@ -141,11 +142,11 @@ class NotificationProvider extends ChangeNotifier {
         return null;
       }
       if (res.statusCode == 404 || res.statusCode == 405) {
-        return 'El servidor aún no tiene la nueva bandeja de notificaciones. Despliega la API.';
+        return 'notification.servidorAunNoTiene'.tr;
       }
-      return body?['message']?.toString() ?? 'No se pudieron cargar las notificaciones.';
+      return body?['message']?.toString() ?? 'notif.errorCargar'.tr;
     } catch (_) {
-      return 'No hay conexión con el servidor. Revisa tu internet.';
+      return 'notification.noHayConexionCon'.tr;
     }
   }
 

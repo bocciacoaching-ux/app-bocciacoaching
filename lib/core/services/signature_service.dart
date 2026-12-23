@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -58,9 +59,9 @@ class SignatureService {
       final body = jsonDecode(res.body);
       return body is Map && body['message'] is String
           ? body['message'] as String
-          : 'No se pudo guardar la firma.';
+          : 'signature.noPudoGuardarFirma'.tr;
     } catch (e) {
-      return 'No se pudo guardar la firma. Revisa tu conexión.';
+      return 'signature.noPudoGuardarFirma2'.tr;
     }
   }
 
