@@ -25,7 +25,8 @@ void main() {
     final keys = AppTranslations().keys;
     final withParams = {
       for (final e in keys['es']!.entries)
-        if (e.value.contains('@')) e.key,
+        // Un «@» suelto (p. ej. «Escribe @ para mencionar») no es un parámetro.
+        if (RegExp(r'@\w+').hasMatch(e.value)) e.key,
     };
     for (final key in withParams) {
       final param = RegExp(r'@\w+').firstMatch(keys['es']![key]!)!.group(0)!;
