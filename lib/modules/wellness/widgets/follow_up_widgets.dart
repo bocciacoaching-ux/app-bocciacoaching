@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
@@ -18,22 +19,22 @@ class FollowUpFlagStyle {
 
   static FollowUpFlagStyle of(FollowUpFlag flag) => switch (flag) {
         FollowUpFlag.red => FollowUpFlagStyle._(Icons.report_rounded,
-            ReadinessStyle.red, AppColors.errorContainer.withAlpha(0x1A), 'Bandera roja'),
+            ReadinessStyle.red, AppColors.errorContainer.withAlpha(0x1A), 'fw.banderaRoja'.tr),
         FollowUpFlag.caution => FollowUpFlagStyle._(
             Icons.warning_amber_rounded,
             AppColors.warning,
             AppColors.warningBg,
-            'Precaución'),
+            'ih.precaucion'.tr),
         FollowUpFlag.green => FollowUpFlagStyle._(
             Icons.self_improvement_rounded,
             ReadinessStyle.green,
             AppColors.successBg,
-            'Ruta verde'),
+            'fw.rutaVerde'.tr),
         FollowUpFlag.none => FollowUpFlagStyle._(
             Icons.info_outline_rounded,
             AppColors.primary,
             AppColors.primary10,
-            'Información'),
+            'athleteProfile.informacion'.tr),
       };
 }
 
@@ -47,15 +48,15 @@ class FollowUpAlertLine extends StatelessWidget {
   Widget build(BuildContext context) {
     final style = FollowUpFlagStyle.of(alert.flag);
     final prefix = switch (alert.flag) {
-      FollowUpFlag.red => 'Bandera roja: ',
-      FollowUpFlag.caution => 'Precaución: ',
+      FollowUpFlag.red => 'fw.banderaRojaPref'.tr,
+      FollowUpFlag.caution => 'followUp.precaucion'.tr,
       _ => '',
     };
     return Semantics(
       container: true,
       label: alert.note == null
           ? '$prefix${alert.text}'
-          : '$prefix${alert.text}. Nota del atleta: ${alert.note}',
+          : 'followUp.notaAtleta'.trParams({'a': '$prefix', 'b': '${alert.text}', 'c': '${alert.note}'}),
       excludeSemantics: true,
       child: Container(
         width: double.infinity,
@@ -123,13 +124,15 @@ class FollowUpAlertLine extends StatelessWidget {
 /// fuentes de tensión).
 class FollowUpSummaryCard extends StatelessWidget {
   final WellnessFollowUp followUp;
-  final String title;
 
   const FollowUpSummaryCard({
     super.key,
     required this.followUp,
-    this.title = 'Detalle de tu reporte',
-  });
+    String? title,
+  }) : _title = title;
+
+  final String? _title;
+  String get title => _title ?? 'bn.detalleTu'.tr;
 
   @override
   Widget build(BuildContext context) {
@@ -137,20 +140,20 @@ class FollowUpSummaryCard extends StatelessWidget {
     final flag = evaluatePainFlag(f);
     final rows = <(String, String)>[
       if (f.painAreas.isNotEmpty)
-        ('Zonas con dolor', painAreasText(f.painAreas)),
+        ('bodyMap.zonasConDolor'.tr, painAreasText(f.painAreas)),
       if (f.painIntensity != null)
         (
-          'Intensidad',
+          'teamOverview.intensidad'.tr,
           '${f.painIntensity}/10 · ${painIntensityLabel(f.painIntensity!)}'
         ),
       if (f.trimmedPainNote != null)
-        ('Dónde se siente más', '«${f.trimmedPainNote}»'),
+        ('followUp.dondeSienteMas'.tr, '«${f.trimmedPainNote}»'),
       if (f.painNature.isNotEmpty)
-        ('Sensación', f.painNature.map((n) => n.label).join(' · ')),
-      if (f.painBehavior != null) ('Cuándo molesta', f.painBehavior!.label),
-      if (f.fatigueType != null) ('Tipo de fatiga', f.fatigueType!.label),
+        ('followUp.sensacion'.tr, f.painNature.map((n) => n.label).join(' · ')),
+      if (f.painBehavior != null) ('followUp.cuandoMolesta'.tr, f.painBehavior!.label),
+      if (f.fatigueType != null) ('followUp.tipoFatiga'.tr, f.fatigueType!.label),
       if (f.stressSources.isNotEmpty)
-        ('Fuente de tensión', f.stressSources.map((s) => s.label).join(' · ')),
+        ('followUp.fuenteTension'.tr, f.stressSources.map((s) => s.label).join(' · ')),
     ];
 
     return Container(

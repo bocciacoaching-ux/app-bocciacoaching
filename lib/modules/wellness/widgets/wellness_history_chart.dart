@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
@@ -35,7 +36,7 @@ class WellnessHistoryChart extends StatelessWidget {
         height: 120,
         child: Center(
           child: Text(
-            'La gráfica aparecerá cuando tengas al menos 2 registros.',
+            'wellnessHistoryChart.graficaApareceraCuandoTengas'.tr,
             textAlign: TextAlign.center,
             style: TextStyle(color: AppColors.textSecondary),
           ),
@@ -47,8 +48,7 @@ class WellnessHistoryChart extends StatelessWidget {
     final labelEvery = (points.length / 6).ceil().clamp(1, 1000);
 
     return Semantics(
-      label: 'Gráfica del puntaje total en ${points.length} días. '
-          'Último: ${last.totalScore} de ${maxY.toInt()}.',
+      label: 'wellnessHistoryChart.graficaPuntajeTotalDias'.trParams({'a': '${points.length}', 'b': '${last.totalScore}', 'c': '${maxY.toInt()}'}),
       excludeSemantics: true,
       child: AspectRatio(
         aspectRatio: 1.7,

@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
@@ -165,8 +166,8 @@ class WellnessService {
             headers: _headers, showErrorNotices: false),
       };
     } catch (_) {
-      throw const WellnessNetworkError(
-          'Sin conexión a Internet. Comprueba tu red e inténtalo de nuevo.');
+      throw WellnessNetworkError(
+          'wellness.sinConexionInternetComprueba'.tr);
     }
 
     final json = _decode(response.body);
@@ -181,32 +182,32 @@ class WellnessService {
         try {
           return parse(envelope.data!);
         } catch (_) {
-          throw const WellnessNetworkError(
-              'La respuesta del servidor no tiene el formato esperado.');
+          throw WellnessNetworkError(
+              'wellness.respuestaServidorNoTiene'.tr);
         }
       }
       throw WellnessNetworkError(
-          message ?? 'La respuesta del servidor está vacía.',
+          message ?? 'wellness.respuestaServidorEstaVacia'.tr,
           statusCode: status);
     }
 
     throw switch (status) {
       400 => WellnessValidation(
-          message ?? 'Revisa las respuestas: hay datos inválidos.',
+          message ?? 'wellness.revisaRespuestasHayDatos'.tr,
           fieldErrors: _fieldErrors(json?['data']),
         ),
       401 => WellnessNetworkError(
-          message ?? 'Tu sesión expiró. Inicia sesión de nuevo.',
+          message ?? 'wellness.tuSesionExpiroInicia'.tr,
           statusCode: 401),
       403 => WellnessForbidden(
-          message ?? 'No tienes permiso para ver esta información.'),
-      404 => WellnessNotFound(message ?? 'No se encontró el registro.'),
+          message ?? 'wellness.noTienesPermisoPara'.tr),
+      404 => WellnessNotFound(message ?? 'wellness.noEncontroRegistro'.tr),
       409 => WellnessAlreadySubmitted(
-          message ?? 'Ya respondiste el cuestionario de hoy.'),
+          message ?? 'wellness.yaRespondisteCuestionarioHoy'.tr),
       429 => WellnessNetworkError(
-          message ?? 'Espera un minuto e inténtalo de nuevo', statusCode: 429),
+          message ?? 'wellness.esperaMinutoEIntentalo'.tr, statusCode: 429),
       _ => WellnessNetworkError(
-          message ?? 'Error en el servidor. Inténtalo más tarde.',
+          message ?? 'wellness.errorServidorIntentaloMas'.tr,
           statusCode: status),
     };
   }
