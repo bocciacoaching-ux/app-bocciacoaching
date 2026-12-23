@@ -429,6 +429,7 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
         bottom: false,
         // Celular: una columna · Tablet: diana | calificación · Computador: + estadísticas fijas.
         child: EvaluationWorkspace(
+          step: provider.currentShotNumber,
           progress: progressPct,
           banner: CurrentHandBanner(
             setup: provider.hands,

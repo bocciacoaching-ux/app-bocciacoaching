@@ -11,7 +11,7 @@ import '../../core/theme/app_dimens.dart';
 ///   (causas, observación y botones) a la derecha; estadísticas en el panel lateral.
 /// - **Computador / tablet horizontal** (≥ [statsBreakpoint]): además, las
 ///   estadísticas en vivo quedan fijas a la derecha.
-class EvaluationWorkspace extends StatelessWidget {
+class EvaluationWorkspace extends StatefulWidget {
   /// Desde este ancho las estadísticas van fijas a la derecha.
   static const double statsBreakpoint = 1100;
   static const double statsWidth = 390;
@@ -46,6 +46,11 @@ class EvaluationWorkspace extends StatelessWidget {
   final int leadFlex;
   final int controlsFlex;
 
+  /// Lanzamiento en curso. Al cambiar (siguiente / anterior) la pantalla
+  /// vuelve arriba, a la diana, para calificar el siguiente sin tener que
+  /// subir a mano.
+  final Object? step;
+
   EvaluationWorkspace({
     super.key,
     this.progress,
@@ -56,15 +61,43 @@ class EvaluationWorkspace extends StatelessWidget {
     required this.stats,
     this.leadFlex = 11,
     this.controlsFlex = 9,
+    this.step,
   }) : progressColor = progressColor ?? AppColors.primary;
 
   @override
+  State<EvaluationWorkspace> createState() => _EvaluationWorkspaceState();
+}
+
+class _EvaluationWorkspaceState extends State<EvaluationWorkspace> {
+  final _scroll = ScrollController();
+
+  @override
+  void didUpdateWidget(covariant EvaluationWorkspace old) {
+    super.didUpdateWidget(old);
+    if (widget.step != old.step && _scroll.hasClients && _scroll.offset > 0) {
+      final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+      if (reduceMotion) {
+        _scroll.jumpTo(0);
+      } else {
+        _scroll.animateTo(0, duration: const Duration(milliseconds: 350), curve: Curves.easeOutCubic);
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final w = widget;
     final bottom = MediaQuery.of(context).padding.bottom;
     return LayoutBuilder(builder: (context, c) {
-      final showStats = showsStatsPanel(context);
-      final mainWidth = c.maxWidth - (showStats ? statsWidth + 1 : 0);
-      final twoCols = mainWidth >= twoColumnBreakpoint;
+      final showStats = EvaluationWorkspace.showsStatsPanel(context);
+      final mainWidth = c.maxWidth - (showStats ? EvaluationWorkspace.statsWidth + 1 : 0);
+      final twoCols = mainWidth >= EvaluationWorkspace.twoColumnBreakpoint;
       final hPad = twoCols ? 24.0 : 16.0;
 
       final content = twoCols
@@ -72,41 +105,42 @@ class EvaluationWorkspace extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
-                  flex: leadFlex,
-                  child: LayoutBuilder(builder: (context, k) => lead(k.maxWidth)),
+                  flex: w.leadFlex,
+                  child: LayoutBuilder(builder: (context, k) => w.lead(k.maxWidth)),
                 ),
                 const SizedBox(width: AppSpace.s24),
                 Expanded(
-                  flex: controlsFlex,
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: controls),
+                  flex: w.controlsFlex,
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: w.controls),
                 ),
               ],
             )
           : Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                LayoutBuilder(builder: (context, k) => lead(k.maxWidth)),
+                LayoutBuilder(builder: (context, k) => w.lead(k.maxWidth)),
                 const SizedBox(height: AppSpace.s20),
-                ...controls,
+                ...w.controls,
               ],
             );
 
       final main = Column(children: [
-        if (progress != null)
+        if (w.progress != null)
           LinearProgressIndicator(
-            value: progress!.clamp(0.0, 1.0),
+            value: w.progress!.clamp(0.0, 1.0),
             backgroundColor: AppColors.surfaceVariant,
-            valueColor: AlwaysStoppedAnimation<Color>(progressColor),
+            valueColor: AlwaysStoppedAnimation<Color>(w.progressColor),
             minHeight: 5,
           ),
         Expanded(
           child: SingleChildScrollView(
+            controller: _scroll,
             padding: EdgeInsets.fromLTRB(hPad, AppSpace.s16, hPad, AppSpace.s16 + bottom),
             child: Center(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: maxMainWidth),
+                constraints: const BoxConstraints(maxWidth: EvaluationWorkspace.maxMainWidth),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  if (banner != null) ...[banner!, SizedBox(height: twoCols ? 18 : 12)],
+                  if (w.banner != null) ...[w.banner!, SizedBox(height: twoCols ? 18 : 12)],
                   content,
                 ]),
               ),
@@ -119,7 +153,7 @@ class EvaluationWorkspace extends StatelessWidget {
       return Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Expanded(child: main),
         VerticalDivider(width: 1, thickness: 1, color: AppColors.border),
-        SizedBox(width: statsWidth, child: stats),
+        SizedBox(width: EvaluationWorkspace.statsWidth, child: w.stats),
       ]);
     });
   }

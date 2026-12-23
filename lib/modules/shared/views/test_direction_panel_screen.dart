@@ -422,6 +422,7 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
         bottom: false,
         // Celular: una columna · Tablet: diana | calificación · Computador: + estadísticas fijas.
         child: EvaluationWorkspace(
+          step: provider.currentShotNumber,
           progress: progressPct,
           banner: CurrentHandBanner(
             setup: provider.hands,
