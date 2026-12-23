@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -170,9 +171,9 @@ class _DataShareSheetState extends State<DataShareSheet> {
       return;
     }
     final text = switch (widget.mode) {
-      DataShareMode.athlete => 'Compartiste tu información con ${_recipient!.name}.',
-      DataShareMode.request => 'Le pedimos a $_first que apruebe tu solicitud.',
-      DataShareMode.coachShare => 'Enviado. $_first debe aprobarlo antes de que ${_recipient!.name} lo vea.',
+      DataShareMode.athlete => 'dataShare.compartisteTuInformacionCon'.trParams({'a': '${_recipient!.name}'}),
+      DataShareMode.request => 'dataShare.lePedimosApruebeTu'.trParams({'a': '$_first'}),
+      DataShareMode.coachShare => 'dataShare.enviadoDebeAprobarloAntes'.trParams({'a': '$_first', 'b': '${_recipient!.name}'}),
     };
     ScaffoldMessenger.of(context).showSnackBar(AppNotice.snackBar(text, type: NoticeType.success));
     Navigator.of(context).pop(r.data);
@@ -181,18 +182,18 @@ class _DataShareSheetState extends State<DataShareSheet> {
   @override
   Widget build(BuildContext context) {
     final title = switch (widget.mode) {
-      DataShareMode.coachShare => 'Compartir información de $_first',
-      DataShareMode.request => 'Pedir información de $_first',
-      DataShareMode.athlete => 'Compartir mi información',
+      DataShareMode.coachShare => 'dataShare.compartirInformacion'.trParams({'a': '$_first'}),
+      DataShareMode.request => 'dataShare.pedirInformacion'.trParams({'a': '$_first'}),
+      DataShareMode.athlete => 'dataShare.compartirMiInformacion'.tr,
     };
     final subtitle = switch (widget.mode) {
-      DataShareMode.coachShare => '$_first tendrá que aprobarlo. Solo verá lo de $_first, no el resto de tu equipo.',
-      DataShareMode.request => '$_first decide si lo aprueba. Verás solo lectura.',
-      DataShareMode.athlete => 'El entrenador verá solo lo que elijas y puedes quitarlo cuando quieras.',
+      DataShareMode.coachShare => 'dataShare.tendraAprobarloSoloVera'.trParams({'a': '$_first', 'b': '$_first'}),
+      DataShareMode.request => 'dataShare.decideSiLoAprueba'.trParams({'a': '$_first'}),
+      DataShareMode.athlete => 'dataShare.entrenadorVeraSoloLo'.tr,
     };
     final button = switch (widget.mode) {
-      DataShareMode.coachShare => 'Enviar al atleta para aprobar',
-      DataShareMode.request => 'Pedir al atleta',
+      DataShareMode.coachShare => 'dataShare.enviarAtletaParaAprobar'.tr,
+      DataShareMode.request => 'dataShare.pedirAtleta'.tr,
       DataShareMode.athlete => 'Compartir',
     };
 
@@ -211,19 +212,19 @@ class _DataShareSheetState extends State<DataShareSheet> {
                 const SizedBox(height: AppSpace.s4),
                 Text(subtitle, style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary, height: 1.35)),
                 if (_needsRecipient) ...[
-                  _label('¿Con quién?'),
+                  _label('dataShare.conQuien'.tr),
                   _recipientPicker(),
                 ],
-                _label('¿Qué información?'),
+                _label('dataShare.informacion'.tr),
                 if (widget.mode != DataShareMode.request)
                   _modeSwitch(),
                 const SizedBox(height: AppSpace.s8),
                 if (_byItems) _itemsPicker() else ...[
                   _scopeChips(),
-                  _label('¿Por cuánto tiempo?'),
+                  _label('dataShare.porCuantoTiempo'.tr),
                   _durationChips(),
                 ],
-                _label('Mensaje (opcional)'),
+                _label('dataShare.mensajeOpcional'.tr),
                 TextField(
                   controller: _message,
                   maxLength: 300,
@@ -231,8 +232,8 @@ class _DataShareSheetState extends State<DataShareSheet> {
                   maxLines: 4,
                   decoration: InputDecoration(
                     hintText: widget.mode == DataShareMode.request
-                        ? 'Ej.: Estamos preparando la convocatoria y queremos ver sus pruebas de fuerza.'
-                        : 'Ej.: Para que la selección vea cómo viene en el club.',
+                        ? 'dataShare.ejEstamosPreparandoConvocatoria'.tr
+                        : 'dataShare.ejParaSeleccionVea'.tr,
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
                     isDense: true,
                   ),
@@ -255,7 +256,7 @@ class _DataShareSheetState extends State<DataShareSheet> {
               const SizedBox(width: AppSpace.s6),
               Expanded(
                 child: Text(
-                  widget.mode == DataShareMode.athlete ? 'Solo lectura · lo quitas cuando quieras' : 'Nada se comparte sin aprobación del atleta',
+                  widget.mode == DataShareMode.athlete ? 'dataShare.soloLecturaLoQuitas'.tr : 'dataShare.nadaComparteSinAprobacion'.tr,
                   style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
                 ),
               ),
@@ -283,7 +284,7 @@ class _DataShareSheetState extends State<DataShareSheet> {
         onChanged: _onSearch,
         decoration: InputDecoration(
           prefixIcon: const Icon(Icons.search_rounded, size: 20),
-          hintText: 'Buscar otro entrenador por nombre o correo',
+          hintText: 'dataShare.buscarOtroEntrenadorPor'.tr,
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
           isDense: true,
           suffixIcon: _searching
@@ -299,7 +300,7 @@ class _DataShareSheetState extends State<DataShareSheet> {
         Padding(
           padding: const EdgeInsets.only(bottom: AppSpace.s4),
           child: Text(
-            widget.mode == DataShareMode.athlete ? 'Tus entrenadores' : 'Otros entrenadores de $_first',
+            widget.mode == DataShareMode.athlete ? 'dataShare.tusEntrenadores'.tr : 'dataShare.otrosEntrenadores'.trParams({'a': '$_first'}),
             style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
           ),
         ),
@@ -310,8 +311,8 @@ class _DataShareSheetState extends State<DataShareSheet> {
           padding: const EdgeInsets.symmetric(vertical: AppSpace.s8),
           child: Text(
             _found != null
-                ? 'No encontramos entrenadores con ese nombre.'
-                : '$_first no tiene otros entrenadores en sus equipos. Busca al entrenador por su nombre.',
+                ? 'dataShare.noEncontramosEntrenadoresCon'.tr
+                : 'dataShare.noTieneOtrosEntrenadores'.trParams({'a': '$_first'}),
             style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
           ),
         )
@@ -356,9 +357,9 @@ class _DataShareSheetState extends State<DataShareSheet> {
   }
 
   Widget _modeSwitch() => SegmentedButton<bool>(
-        segments: const [
-          ButtonSegment(value: false, icon: Icon(Icons.schedule_rounded, size: 18), label: Text('Acceso por un tiempo')),
-          ButtonSegment(value: true, icon: Icon(Icons.checklist_rounded, size: 18), label: Text('Solo lo que elija')),
+        segments: [
+          ButtonSegment(value: false, icon: Icon(Icons.schedule_rounded, size: 18), label: Text('dataShare.accesoPorTiempo'.tr)),
+          ButtonSegment(value: true, icon: Icon(Icons.checklist_rounded, size: 18), label: Text('dataShare.soloLoElija'.tr)),
         ],
         selected: {_byItems},
         showSelectedIcon: false,
@@ -391,7 +392,7 @@ class _DataShareSheetState extends State<DataShareSheet> {
   Widget _durationChips() => Wrap(spacing: AppSpace.s8, runSpacing: AppSpace.s8, children: [
         for (final d in const [30, 90, 180, null])
           ChoiceChip(
-            label: Text(d == null ? 'Hasta que se quite' : '$d días'),
+            label: Text(d == null ? 'dataShare.hastaQuite'.tr : 'dataShare.dias'.trParams({'a': '$d'})),
             selected: _days == d,
             showCheckmark: false,
             selectedColor: AppColors.primary10,
@@ -408,13 +409,13 @@ class _DataShareSheetState extends State<DataShareSheet> {
     if (list.isEmpty) {
       return Text(
         widget.mode == DataShareMode.athlete
-            ? 'Todavía no tienes evaluaciones para compartir.'
-            : '$_first no tiene evaluaciones en tus equipos.',
+            ? 'dataShare.todaviaNoTienesEvaluaciones'.tr
+            : 'dataShare.noTieneEvaluacionesTus'.trParams({'a': '$_first'}),
         style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
       );
     }
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Text('${_picked.length} de ${list.length} elegidas',
+      Text('dataShare.elegidas'.trParams({'a': '${_picked.length}', 'b': '${list.length}'}),
           style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
       const SizedBox(height: AppSpace.s6),
       for (final e in list.take(60))

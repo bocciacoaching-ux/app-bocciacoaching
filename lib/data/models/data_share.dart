@@ -1,3 +1,5 @@
+import 'package:get/get.dart';
+
 // Compartir información de un atleta entre entrenadores, siempre con su
 // aprobación (`/api/v1/data-shares`).
 
@@ -17,14 +19,21 @@ List<Map<String, dynamic>> _maps(Object? v) =>
 
 /// Qué información se puede compartir.
 enum ShareScope {
-  evaluations('evaluations', 'Evaluaciones'),
-  wellness('wellness', 'Bienestar'),
-  training('training', 'Entrenamientos'),
-  achievements('achievements', 'Logros y perfil técnico');
+  evaluations('evaluations'),
+  wellness('wellness'),
+  training('training'),
+  achievements('achievements');
 
   final String api;
-  final String label;
-  const ShareScope(this.api, this.label);
+  const ShareScope(this.api);
+
+  /// Nombre en el idioma de la app.
+  String get label => switch (this) {
+        ShareScope.evaluations => 'menu.evaluaciones'.tr,
+        ShareScope.wellness => 'tablero.bienestar'.tr,
+        ShareScope.training => 'ds.entrenamientos'.tr,
+        ShareScope.achievements => 'ds.logrosPerfil'.tr,
+      };
 
   static ShareScope? fromApi(String? v) {
     for (final s in values) {
@@ -76,9 +85,9 @@ class ShareEvaluation {
 
   String get kindLabel => switch (kind) {
         'strength' => 'Fuerza',
-        'direction' => 'Dirección',
+        'direction' => 'tablero.direccion'.tr,
         'saremas' => 'SAREMAS+',
-        _ => 'Evaluación',
+        _ => 'tablero.evaluacion'.tr,
       };
 
   String get key => '$kind:$id';
@@ -127,7 +136,7 @@ class SharePerson {
 
   factory SharePerson.fromJson(Map<String, dynamic>? j) => SharePerson(
         id: '${j?['userId'] ?? ''}',
-        name: _str(j?['name']) ?? 'Usuario',
+        name: _str(j?['name']) ?? 'nav.usuario'.tr,
         image: _str(j?['image']),
         detail: _str(j?['detail']),
       );
@@ -201,13 +210,13 @@ class DataShare {
 
   /// "90 días", "Hasta que se quite" o "Solo lo elegido".
   String get durationLabel => byItems
-      ? 'Solo lo elegido'
+      ? 'dataShare.soloLoElegido'.tr
       : durationDays == null
-          ? 'Hasta que se quite'
-          : '$durationDays días';
+          ? 'dataShare.hastaQuite'.tr
+          : 'dataShare.dias'.trParams({'a': '$durationDays'});
 
   String get statusLabel => switch (status) {
-        'pending' => 'Esperando al atleta',
+        'pending' => 'mySharedInfo.esperandoAtleta'.tr,
         'approved' => 'Activo',
         'rejected' => 'Rechazado',
         'revoked' => 'Quitado',
@@ -218,9 +227,9 @@ class DataShare {
 
   /// Frase de quién pide qué, desde el punto de vista del atleta.
   String get requestLine => switch (initiator) {
-        'recipient' => '${recipient.name} pide ver tu información',
-        'athlete' => 'Compartiste con ${recipient.name}',
-        _ => '${owner?.name ?? requestedBy.name} quiere compartir con ${recipient.name}',
+        'recipient' => 'dataShare.pideVerTuInformacion'.trParams({'a': '${recipient.name}'}),
+        'athlete' => 'dataShare.compartisteCon'.trParams({'a': '${recipient.name}'}),
+        _ => 'dataShare.quiereCompartirCon'.trParams({'a': '${owner?.name ?? requestedBy.name}', 'b': '${recipient.name}'}),
       };
 }
 

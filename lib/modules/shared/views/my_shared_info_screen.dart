@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -62,13 +63,13 @@ class _MySharedInfoScreenState extends State<MySharedInfoScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(s.pending ? '¿Cancelar la solicitud?' : '¿Quitar el acceso?'),
+        title: Text(s.pending ? 'profileVerification.cancelarSolicitud'.tr : 'mySharedInfo.quitarAcceso'.tr),
         content: Text(s.pending
-            ? 'La solicitud se cancela y ${athlete ? 'no se comparte nada' : 'el atleta ya no la verá'}.'
-            : '${s.recipient.name} dejará de ver la información de ${s.athlete.name} de inmediato.'),
+            ? (athlete ? 'msi.cancelaNada' : 'msi.cancelaAtleta').tr
+            : 'mySharedInfo.dejaraVerInformacionInmediato'.trParams({'a': '${s.recipient.name}', 'b': '${s.athlete.name}'})),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Volver')),
-          AppButton.danger(onPressed: () => Navigator.pop(ctx, true), child: Text(s.pending ? 'Cancelar solicitud' : 'Quitar acceso')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('bn.volver'.tr)),
+          AppButton.danger(onPressed: () => Navigator.pop(ctx, true), child: Text(s.pending ? 'profileVerification.cancelarSolicitud2'.tr : 'mySharedInfo.quitarAcceso2'.tr)),
         ],
       ),
     );
@@ -93,7 +94,7 @@ class _MySharedInfoScreenState extends State<MySharedInfoScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.surface,
         elevation: AppElevation.none,
-        title: Text(athlete ? 'Mi información compartida' : 'Información compartida',
+        title: Text(athlete ? 'profile.miInformacionCompartida'.tr : 'mySharedInfo.informacionCompartida'.tr,
             style: const TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.titleSm)),
         centerTitle: true,
       ),
@@ -103,7 +104,7 @@ class _MySharedInfoScreenState extends State<MySharedInfoScreen> {
               backgroundColor: AppColors.primaryFill,
               foregroundColor: AppColors.white,
               icon: const Icon(Icons.add_rounded),
-              label: const Text('Compartir con un entrenador'),
+              label: Text('mySharedInfo.compartirConEntrenador'.tr),
             )
           : null,
       body: RefreshIndicator(
@@ -118,19 +119,19 @@ class _MySharedInfoScreenState extends State<MySharedInfoScreen> {
               Text(_error!, style: TextStyle(color: AppColors.textSecondary))
             else ...[
               if (athlete) ...[
-                _section('Por aprobar', d.pending.length, Icons.pending_actions_rounded),
-                if (d.pending.isEmpty) _empty('No tienes solicitudes pendientes.'),
+                _section('mySharedInfo.porAprobar'.tr, d.pending.length, Icons.pending_actions_rounded),
+                if (d.pending.isEmpty) _empty('mySharedInfo.noTienesSolicitudesPendientes'.tr),
                 for (final s in d.pending) _card(s, athlete: true),
               ],
               if (d.sent.isNotEmpty) ...[
-                _section(athlete ? 'Enviadas por ti' : 'Esperando al atleta', d.sent.length, Icons.outbox_outlined),
+                _section(athlete ? 'mySharedInfo.enviadasPorTi'.tr : 'mySharedInfo.esperandoAtleta'.tr, d.sent.length, Icons.outbox_outlined),
                 for (final s in d.sent) _card(s, athlete: athlete),
               ],
               _section('Activos', d.active.length, Icons.lock_open_rounded),
               if (d.active.isEmpty)
                 _empty(athlete
-                    ? 'Nadie más ve tu información. Tus entrenadores solo ven lo de sus equipos.'
-                    : 'No has compartido información de tus atletas.'),
+                    ? 'mySharedInfo.nadieMasVeTu'.tr
+                    : 'mySharedInfo.noHasCompartidoInformacion'.tr),
               for (final s in d.active) _card(s, athlete: athlete),
               if (d.history.isNotEmpty) ...[
                 _section('Historial', d.history.length, Icons.history_rounded),
@@ -153,8 +154,8 @@ class _MySharedInfoScreenState extends State<MySharedInfoScreen> {
           Expanded(
             child: Text(
               athlete
-                  ? 'Tú decides quién ve tu información. Un entrenador de otro equipo solo la ve si la apruebas, siempre en solo lectura, y puedes quitar el acceso cuando quieras.'
-                  : 'Lo que compartes de tus atletas solo se ve cuando ellos lo aprueban.',
+                  ? 'mySharedInfo.tuDecidesQuienVe'.tr
+                  : 'mySharedInfo.loCompartesTusAtletas'.tr,
               style: TextStyle(fontSize: AppType.bodySm, height: 1.35, color: AppColors.textPrimary),
             ),
           ),
@@ -198,7 +199,7 @@ class _MySharedInfoScreenState extends State<MySharedInfoScreen> {
     final busy = _busy.contains(s.id);
     final (fg, bg) = _statusColors(s.status);
     final head = athlete
-        ? (s.initiator == 'athlete' ? 'Con ${s.recipient.name}' : s.requestLine)
+        ? (s.initiator == 'athlete' ? 'mySharedInfo.con'.trParams({'a': '${s.recipient.name}'}) : s.requestLine)
         : '${s.athlete.name} → ${s.recipient.name}';
     final person = athlete ? s.recipient : s.athlete;
     return Container(
@@ -230,7 +231,7 @@ class _MySharedInfoScreenState extends State<MySharedInfoScreen> {
         Wrap(spacing: AppSpace.s6, runSpacing: AppSpace.s6, children: [
           _pill(Icons.folder_shared_outlined, s.what),
           _pill(Icons.schedule_rounded,
-              s.active && s.expiresAt != null ? 'Hasta el ${shareDate(s.expiresAt!)}' : s.durationLabel),
+              s.active && s.expiresAt != null ? 'mySharedInfo.hasta'.trParams({'a': '${shareDate(s.expiresAt!)}'}) : s.durationLabel),
           _pill(Icons.visibility_outlined, 'Solo lectura'),
         ]),
         if (s.message != null) ...[
@@ -254,12 +255,12 @@ class _MySharedInfoScreenState extends State<MySharedInfoScreen> {
             TextButton(
               onPressed: () => _act(s, _service.reject, 'Solicitud rechazada.'),
               style: TextButton.styleFrom(foregroundColor: AppColors.error),
-              child: const Text('Rechazar'),
+              child: Text('myOrganizations.rechazar'.tr),
             ),
             const SizedBox(width: AppSpace.s6),
-            AppButton.primary(onPressed: () => _act(s, _service.approve, 'Aprobado. ${s.recipient.name} ya puede verlo.'), color: AppColors.successFill, child: const Text('Aprobar')),
+            AppButton.primary(onPressed: () => _act(s, _service.approve, 'mySharedInfo.aprobadoYaPuedeVerlo'.trParams({'a': '${s.recipient.name}'})), color: AppColors.successFill, child: Text('mySharedInfo.aprobar'.tr)),
           ] else if (s.canRevoke)
-            AppButton.secondary(onPressed: () => _revoke(s, athlete), color: AppColors.error, child: Text(s.pending ? 'Cancelar' : 'Quitar')),
+            AppButton.secondary(onPressed: () => _revoke(s, athlete), color: AppColors.error, child: Text(s.pending ? 'comun.cancelar'.tr : 'eq.quitar'.tr)),
         ]),
       ]),
     );

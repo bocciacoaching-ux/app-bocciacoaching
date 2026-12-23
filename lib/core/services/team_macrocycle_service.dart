@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
@@ -24,13 +25,13 @@ class TeamMacrocycleService {
   Future<TeamMacroResult<List<TeamMacrocycleSummary>>> list(String teamId) => _call(
         () => HttpLogger.get(Uri.parse(_base).replace(queryParameters: {'teamId': teamId}), showErrorNotices: false),
         (d) => (d as List).whereType<Map<String, dynamic>>().map(TeamMacrocycleSummary.fromJson).toList(),
-        'No se pudieron cargar los macrociclos generales.',
+        'teamMacrocycle.noPudieronCargarMacrociclos'.tr,
       );
 
   Future<TeamMacroResult<TeamMacrocycle>> get(String id) => _call(
         () => HttpLogger.get(Uri.parse('$_base/$id'), showErrorNotices: false),
         (d) => TeamMacrocycle.fromJson(d as Map<String, dynamic>),
-        'No se pudo cargar el macrociclo general.',
+        'teamMacrocycle.noPudoCargarMacrociclo'.tr,
       );
 
   Future<TeamMacroResult<TeamMacrocycle>> save(TeamMacrocycle macro, List<String> athleteIds) {
@@ -40,20 +41,20 @@ class TeamMacrocycleService {
           ? HttpLogger.post(Uri.parse(_base), headers: _json, body: body, showErrorNotices: false)
           : HttpLogger.put(Uri.parse('$_base/${macro.id}'), headers: _json, body: body, showErrorNotices: false),
       (d) => TeamMacrocycle.fromJson(d as Map<String, dynamic>),
-      'No se pudo guardar el macrociclo general.',
+      'teamMacrocycle.noPudoGuardarMacrociclo'.tr,
     );
   }
 
   Future<TeamMacroResult<bool>> delete(String id) => _call(
         () => HttpLogger.delete(Uri.parse('$_base/$id'), showErrorNotices: false),
         (_) => true,
-        'No se pudo eliminar el macrociclo general.',
+        'teamMacrocycle.noPudoEliminarMacrociclo'.tr,
       );
 
   Future<TeamMacroResult<TeamMacroGenerateResult>> generate(String id) => _call(
         () => HttpLogger.post(Uri.parse('$_base/$id/generate'), headers: _json, body: '{}', showErrorNotices: false),
         (d) => TeamMacroGenerateResult.fromJson(d as Map<String, dynamic>),
-        'No se pudieron generar los macrociclos.',
+        'teamMacrocycle.noPudieronGenerarMacrociclos'.tr,
       );
 
   Future<TeamMacroResult<T>> _call<T>(
@@ -69,11 +70,11 @@ class TeamMacrocycleService {
         return TeamMacroResult(data: parse(body['data']), message: message);
       }
       if (res.statusCode == 404 && message == null || res.statusCode == 405) {
-        return const TeamMacroResult(error: 'El servidor aún no tiene el macrociclo general. Despliega la API.');
+        return TeamMacroResult(error: 'teamMacrocycle.servidorAunNoTiene'.tr);
       }
       return TeamMacroResult(error: message ?? fallback);
     } catch (_) {
-      return const TeamMacroResult(error: 'No se pudo conectar con el servidor. Revisa tu conexión.');
+      return TeamMacroResult(error: 'teamHome.noPudoConectarCon'.tr);
     }
   }
 }

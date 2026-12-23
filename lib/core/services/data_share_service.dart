@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -62,11 +63,11 @@ class DataShareService {
   Future<ShareResult<List<SharePerson>>> coaches(String athleteId, {String? search}) {
     final q = (search ?? '').trim();
     final query = 'athleteId=$athleteId${q.length >= 3 ? '&search=${Uri.encodeQueryComponent(q)}' : ''}';
-    return _get('/coaches?$query', (d) => _list(d).map(SharePerson.fromJson).toList(), 'No se pudieron cargar los entrenadores.');
+    return _get('/coaches?$query', (d) => _list(d).map(SharePerson.fromJson).toList(), 'teamInvitation.noPudieronCargarEntrenadores'.tr);
   }
 
   Future<ShareResult<List<ShareEvaluation>>> evaluations(String athleteId) => _get('/evaluations?athleteId=$athleteId',
-      (d) => _list(d).map(ShareEvaluation.fromJson).toList(), 'No se pudieron cargar las evaluaciones.');
+      (d) => _list(d).map(ShareEvaluation.fromJson).toList(), 'dataShare.noPudieronCargarEvaluaciones'.tr);
 
   /// Compartir (entrenador o atleta). Con [request] el entrenador pide ver la información.
   Future<ShareResult<DataShare>> create({
@@ -91,21 +92,21 @@ class DataShareService {
           if (byItems) 'items': [for (final i in items) i.toRef()],
           if ((message ?? '').trim().isNotEmpty) 'message': message!.trim(),
         },
-        request ? 'No se pudo enviar la solicitud.' : 'No se pudo compartir.',
+        request ? 'dataShare.noPudoEnviarSolicitud'.tr : 'dataShare.noPudoCompartir'.tr,
       );
 
   Future<ShareResult<MyDataShares>> mine() =>
-      _get('/mine', (d) => MyDataShares.fromJson(d as Map<String, dynamic>), 'No se pudo cargar la información compartida.');
+      _get('/mine', (d) => MyDataShares.fromJson(d as Map<String, dynamic>), 'dataShare.noPudoCargarInformacion'.tr);
 
-  Future<ShareResult<DataShare>> approve(String id) => _post('/$id/approve', null, 'No se pudo aprobar.');
-  Future<ShareResult<DataShare>> reject(String id) => _post('/$id/reject', null, 'No se pudo rechazar.');
-  Future<ShareResult<DataShare>> revoke(String id) => _post('/$id/revoke', null, 'No se pudo quitar el acceso.');
+  Future<ShareResult<DataShare>> approve(String id) => _post('/$id/approve', null, 'dataShare.noPudoAprobar'.tr);
+  Future<ShareResult<DataShare>> reject(String id) => _post('/$id/reject', null, 'dataShare.noPudoRechazar'.tr);
+  Future<ShareResult<DataShare>> revoke(String id) => _post('/$id/revoke', null, 'dataShare.noPudoQuitarAcceso'.tr);
 
   Future<ShareResult<List<SharedAthlete>>> sharedWithMe() => _get('/shared-with-me',
-      (d) => _list(d).map(SharedAthlete.fromJson).toList(), 'No se pudo cargar lo compartido contigo.');
+      (d) => _list(d).map(SharedAthlete.fromJson).toList(), 'dataShare.noPudoCargarLo'.tr);
 
   Future<ShareResult<SharedAthlete>> sharedAthlete(String athleteId) => _get('/shared-with-me/$athleteId',
-      (d) => SharedAthlete.fromJson(d as Map<String, dynamic>), 'No se pudo cargar la información del atleta.');
+      (d) => SharedAthlete.fromJson(d as Map<String, dynamic>), 'dataShare.noPudoCargarInformacion2'.tr);
 
   Future<ShareResult<(ShareEvaluation, List<ShareThrow>)>> sharedEvaluation(String athleteId, ShareEvaluation e) => _get(
         '/shared-with-me/$athleteId/evaluations/${e.kind}/${e.id}',
@@ -116,6 +117,6 @@ class DataShareService {
             _list(m['throws']).map(ShareThrow.fromJson).toList(),
           );
         },
-        'No se pudo cargar la evaluación.',
+        'teamMembership.noPudoCargarEvaluacion'.tr,
       );
 }
