@@ -7,6 +7,8 @@
 /// componente entre sus ejercicios.
 library;
 
+import 'package:get/get.dart';
+
 import 'double_load.dart';
 import 'section_setup.dart';
 
@@ -78,10 +80,10 @@ List<int> splitSets(int throws, int size, {int unit = 1}) {
 
 /// "5 tandas de 10", "4 tandas de 12–13" o "1 tanda".
 String setsLabel(List<int> sets) {
-  if (sets.length <= 1) return 'Sin dividir';
+  if (sets.length <= 1) return 'teamTrainingSettings.sinDividir'.tr;
   final sorted = [...sets]..sort();
   final lo = sorted.first, hi = sorted.last;
-  return '${sets.length} tandas de ${lo == hi ? '$lo' : '$lo–$hi'}';
+  return 'mm.tandasDe'.trParams({'a': '${sets.length}', 'b': lo == hi ? '$lo' : '$lo–$hi'});
 }
 
 class MicroPlanSection {
@@ -285,9 +287,9 @@ class MicroPlanDay {
 
   /// "Festivo", "Partido simulado", "Evaluación" o null.
   String? get markLabel => switch (mark) {
-        'festivo' => 'Festivo',
-        'partido_simulado' => 'Partido simulado',
-        'evaluacion' => 'Evaluación',
+        'festivo' => 'mp.festivo'.tr,
+        'partido_simulado' => 'microPlanner.partidoSimulado'.tr,
+        'evaluacion' => 'tablero.evaluacion'.tr,
         _ => null,
       };
 
@@ -709,15 +711,15 @@ class AthleteVpmInfo {
 }
 
 /// Tipos de microciclo con plantilla (clave de la API → nombre).
-const microTemplateTypes = <String, String>{
-  'ordinario': 'Ordinario',
-  'choque': 'Choque (volumen)',
-  'activacion': 'Activación',
-  'competitivo': 'Competitivo',
-  'recuperacion': 'Recuperación',
-  'descarga': 'Descarga',
-  'evaluacion': 'Evaluación',
-};
+Map<String, String> get microTemplateTypes => {
+      'ordinario': 'mm.ordinario'.tr,
+      'choque': 'mm.choque'.tr,
+      'activacion': 'mm.activacion'.tr,
+      'competitivo': 'mm.competitivo'.tr,
+      'recuperacion': 'mm.recuperacion'.tr,
+      'descarga': 'mm.descarga'.tr,
+      'evaluacion': 'tablero.evaluacion'.tr,
+    };
 
 // ── Cargas del macrociclo ────────────────────────────────────────────
 
