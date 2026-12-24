@@ -142,7 +142,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
         _ => Icons.person_outline,
       };
 
-  static final _months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
   static String? _memberSince(String? createdAt) {
     final d = createdAt == null ? null : DateTime.tryParse(createdAt);
