@@ -23,6 +23,7 @@ import '../../../shared/widgets/date_range_pick.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../core/i18n/i18n_dates.dart';
+import '../../../core/services/competition_service.dart';
 /// Pantalla para construir un macrociclo nuevo.
 ///
 /// Flujo:
@@ -49,6 +50,13 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
   String? _selectedAthleteId;
   String _selectedAthleteName = '';
   final List<MacrocycleEvent> _events = [];
+
+  /// Convocatorias del atleta: se traen al pasar al paso de eventos y entran
+  /// como competencias (su id empieza por [_convocationPrefix]).
+  static const _convocationPrefix = 'comp-';
+  String? _convocationKey;
+  int _convocationsAdded = 0;
+  List<Competition> _convocationsOutside = const [];
 
   int _currentStep = 0;
   bool _isCalculating = false;
@@ -610,6 +618,10 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
           ),
         ),
         const SizedBox(height: AppSpace.s16),
+        if (_convocationsAdded > 0 || _convocationsOutside.isNotEmpty) ...[
+          _buildConvocationsNotice(),
+          const SizedBox(height: AppSpace.s12),
+        ],
 
         // Botón agregar evento
         AppButton.secondary(onPressed: _showAddEventDialog, icon: const Icon(Icons.add), size: AppButtonSize.sm, expand: true, child: Text('macrocycleDetail.agregarEvento'.tr)),
@@ -648,6 +660,46 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
     );
   }
 
+  Widget _buildConvocationsNotice() {
+    final n = _convocationsAdded + _convocationsOutside.length;
+    final who = _selectedAthleteName.trim().isEmpty ? 'bc.atleta'.tr : _selectedAthleteName.trim();
+    final outside = _convocationsOutside
+        .map((c) => '${c.name} (${_formatDate(c.startDate!)})')
+        .join(', ');
+    return Container(
+      padding: const EdgeInsets.all(AppSpace.s12),
+      decoration: BoxDecoration(
+        color: AppColors.warningBg,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        border: Border.all(color: AppColors.warning.withValues(alpha: 0.3)),
+      ),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Icon(Icons.emoji_events_outlined, color: AppColors.warning, size: 20),
+        const SizedBox(width: AppSpace.s8),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(
+              n == 1
+                  ? 'macrocycleBuilder.convocadoA1'.trParams({'a': who})
+                  : 'macrocycleBuilder.convocadoA'.trParams({'a': who, 'n': '$n'}),
+              style: AppTextStyles.bodyMedium.copyWith(fontWeight: FontWeight.w700, color: AppColors.textStrong),
+            ),
+            if (_convocationsAdded > 0) ...[
+              const SizedBox(height: AppSpace.s2),
+              Text('macrocycleBuilder.convocatoriasAgregadas'.tr,
+                  style: AppTextStyles.bodySmall.copyWith(color: AppColors.textPrimary)),
+            ],
+            if (outside.isNotEmpty) ...[
+              const SizedBox(height: AppSpace.s2),
+              Text('macrocycleBuilder.convocatoriasFuera'.trParams({'a': outside}),
+                  style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary)),
+            ],
+          ]),
+        ),
+      ]),
+    );
+  }
+
   Widget _buildEventCard(MacrocycleEvent event, int index) {
     final color = _colorForEventType(event.type);
     return GestureDetector(
@@ -675,7 +727,9 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
+                Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  runSpacing: AppSpace.s4,
                   children: [
                     Container(
                       padding: const EdgeInsets.symmetric(
@@ -696,6 +750,20 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
                     if (event.level != null) ...[
                       const SizedBox(width: AppSpace.s6),
                       EventLevelTag(event.level),
+                    ],
+                    if (event.id.startsWith(_convocationPrefix)) ...[
+                      const SizedBox(width: AppSpace.s6),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s2),
+                        decoration: BoxDecoration(
+                          color: AppColors.warningBg,
+                          borderRadius: BorderRadius.circular(AppRadius.sm),
+                        ),
+                        child: Text(
+                          'macrocycleBuilder.convocatoria'.tr,
+                          style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.bold, color: AppColors.warning),
+                        ),
+                      ),
                     ],
                     if (event.location != null &&
                         event.location!.isNotEmpty) ...[
@@ -1211,6 +1279,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
           return;
         }
         setState(() => _currentStep = 2);
+        _loadConvocations();
         break;
 
       case 2:
@@ -1222,6 +1291,56 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
         _calculateMacrocycle();
         break;
     }
+  }
+
+  /// Trae las competencias a las que está convocado el atleta y agrega como
+  /// eventos las que caen dentro de las fechas del macro. Si cambian el atleta
+  /// o las fechas, se vuelven a traer (las que se quitaron a mano no regresan
+  /// mientras no cambien).
+  Future<void> _loadConvocations() async {
+    final athleteId = _selectedAthleteId;
+    final start = _startDate;
+    final end = _endDate;
+    if (athleteId == null || start == null || end == null) return;
+    final key = '$athleteId|${start.toIso8601String()}|${end.toIso8601String()}';
+    if (key == _convocationKey) return;
+    _convocationKey = key;
+    final r = await CompetitionService.instance.convocations(athleteId, from: start, to: end);
+    if (!mounted || key != _convocationKey) return;
+    final list = r.data ?? const <Competition>[];
+    final first = DateUtils.dateOnly(start);
+    final last = DateUtils.dateOnly(end);
+    final inside = <Competition>[];
+    final outside = <Competition>[];
+    for (final c in list) {
+      final s = c.startDate;
+      if (s == null) continue;
+      final e = c.endDate ?? s;
+      (!DateUtils.dateOnly(s).isBefore(first) && !DateUtils.dateOnly(e).isAfter(last) ? inside : outside).add(c);
+    }
+    _invalidatePreview();
+    setState(() {
+      // Las de una carga anterior (otro atleta u otras fechas) se reemplazan.
+      _events.removeWhere((e) => e.id.startsWith(_convocationPrefix));
+      for (final c in inside) {
+        final s = DateUtils.dateOnly(c.startDate!);
+        final duplicate = _events.any((e) =>
+            DateUtils.isSameDay(e.startDate, s) && e.name.trim().toLowerCase() == c.name.trim().toLowerCase());
+        if (duplicate) continue;
+        _events.add(MacrocycleEvent(
+          id: '$_convocationPrefix${c.id}',
+          name: c.name,
+          type: EventType.competencia,
+          level: EventLevel.parse(c.level),
+          startDate: s,
+          endDate: DateUtils.dateOnly(c.endDate ?? c.startDate!),
+          location: c.location,
+        ));
+      }
+      _events.sort((a, b) => a.startDate.compareTo(b.startDate));
+      _convocationsAdded = inside.length;
+      _convocationsOutside = outside;
+    });
   }
 
   void _onStepCancel() {

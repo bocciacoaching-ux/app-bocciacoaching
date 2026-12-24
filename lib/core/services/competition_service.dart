@@ -12,6 +12,29 @@ int? _intOrNull(Object? v) => v == null ? null : (v is num ? v.toInt() : int.try
 /// Niveles de competencia (los mismos del palmarés).
 const competitionLevels = ['local', 'regional', 'nacional', 'internacional'];
 
+/// Clasificaciones de boccia; una competencia puede ser de una, de varias o de todas.
+const competitionClasses = ['BC1', 'BC2', 'BC3', 'BC4'];
+
+/// Categorías guardadas ("BC1,BC3") como lista; vacía si no se indicó o es texto libre.
+List<String> competitionCategoryList(String? raw) {
+  final parts = (raw ?? '')
+      .split(RegExp(r'[,;/·\s]+'))
+      .map((p) => p.trim().toUpperCase())
+      .where((p) => p.isNotEmpty)
+      .toList();
+  if (parts.isEmpty || parts.any((p) => !competitionClasses.contains(p))) return const [];
+  return competitionClasses.where(parts.contains).toList();
+}
+
+/// Texto de las categorías: «Todas las categorías», «BC1 · BC2» o el texto libre anterior.
+String? competitionCategoryLabel(String? raw) {
+  final list = competitionCategoryList(raw);
+  if (list.length == competitionClasses.length) return 'comp.todasCategorias'.tr;
+  if (list.isNotEmpty) return list.join(' · ');
+  final v = raw?.trim();
+  return (v == null || v.isEmpty) ? null : v;
+}
+
 /// Resultados posibles de un atleta en una competencia.
 const competitionMedals = ['oro', 'plata', 'bronce', 'participacion'];
 
@@ -233,6 +256,20 @@ class CompetitionService {
         (d) => Competition.fromJson(d as Map<String, dynamic>),
         'competition.noPudieronRegistrarResultados'.tr,
       );
+
+  /// Competencias programadas a las que está convocado el atleta (de su
+  /// entrenador o de su entidad) entre [from] y [to], para su macrociclo.
+  Future<CompetitionResult<List<Competition>>> convocations(String athleteId, {DateTime? from, DateTime? to}) {
+    String d(DateTime x) =>
+        '${x.year.toString().padLeft(4, '0')}-${x.month.toString().padLeft(2, '0')}-${x.day.toString().padLeft(2, '0')}';
+    final q = [if (from != null) 'from=${d(from)}', if (to != null) 'to=${d(to)}'].join('&');
+    return _call(
+      () => HttpLogger.get(Uri.parse('$_base/athletes/$athleteId/convocations${q.isEmpty ? '' : '?$q'}'),
+          showErrorNotices: false),
+      (d) => [for (final e in (d as List?) ?? const []) Competition.fromJson(e as Map<String, dynamic>)],
+      'competition.noPudieronCargarConvocatorias'.tr,
+    );
+  }
 
   Future<CompetitionResult<List<MyCompetition>>> mine() => _call(
         () => HttpLogger.get(Uri.parse('${AppConfig.baseUrl}/v1/me/competitions'), showErrorNotices: false),
