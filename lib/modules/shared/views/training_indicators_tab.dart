@@ -174,7 +174,7 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
 
   void _saved(String name, String? path, String mime) {
     if (reportDownloadsDirectly || path == null) {
-      showMacroSnack(context, 'Informe descargado: $name', success: true);
+      showMacroSnack(context, 'tit.descargado'.trParams({'a': name}), success: true);
       return;
     }
     showAppModal<void>(

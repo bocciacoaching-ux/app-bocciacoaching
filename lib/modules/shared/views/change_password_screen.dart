@@ -564,7 +564,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
                                 runSpacing: AppSpace.s6,
                                 children: [
                                   _requirementChip(
-                                      '8 caracteres', hasMinLength),
+                                      'cp.ocho'.tr, hasMinLength),
                                   _requirementChip('changePassword.mayuscula'.tr, hasUppercase),
                                   _requirementChip('pf.numero'.tr, hasNumber),
                                   _requirementChip('changePassword.simbolo'.tr, hasSpecial),

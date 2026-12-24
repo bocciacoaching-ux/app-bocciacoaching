@@ -196,12 +196,12 @@ class NotificationMessage {
   String get timeAgo {
     if (createdAt == null) return '';
     final diff = DateTime.now().difference(createdAt!);
-    if (diff.inMinutes < 1) return 'Ahora mismo';
-    if (diff.inMinutes < 60) return 'Hace ${diff.inMinutes} min';
-    if (diff.inHours < 24) return 'Hace ${diff.inHours} h';
+    if (diff.inMinutes < 1) return 'nm.ahora'.tr;
+    if (diff.inMinutes < 60) return 'nm.haceMin'.trParams({'a': '${diff.inMinutes}'});
+    if (diff.inHours < 24) return 'nm.haceH'.trParams({'a': '${diff.inHours}'});
     if (diff.inDays == 1) return 'notificationMessage.hace1Dia'.tr;
     if (diff.inDays < 7) return 'notificationMessage.haceDias'.trParams({'a': '${diff.inDays}'});
-    return 'Hace ${(diff.inDays / 7).floor()} semana(s)';
+    return 'nm.haceSem'.trParams({'a': '${(diff.inDays / 7).floor()}'});
   }
 
   /// Si fue creada hoy.

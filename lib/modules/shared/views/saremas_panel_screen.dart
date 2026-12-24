@@ -1012,7 +1012,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                               runSpacing: AppSpace.s4,
                               children: [
                                 _headerChip(Icons.circle, provider.currentDiagonal == 'Roja' ? 'sx.diagonalRoja'.tr : 'sx.diagonalAzul'.tr, dot: teamColor),
-                                _headerChip(Icons.grid_view_rounded, 'Box $launchBox'),
+                                _headerChip(Icons.grid_view_rounded, 'sx.boxN'.trParams({'a': '$launchBox'})),
                                 _headerChip(Icons.tag_rounded,
                                     'sx.lanzamientoDe'.trParams({'a': '${provider.zoneThrowNumber}', 'b': '${provider.planLength}'})),
                               ],

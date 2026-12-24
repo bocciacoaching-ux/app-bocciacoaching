@@ -233,9 +233,9 @@ class _CareerExportDialogState extends State<_CareerExportDialog> {
     return MacroCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
-          Expanded(child: _stat('${s.tournaments}', s.tournaments == 1 ? 'Torneo' : 'Torneos')),
-          Expanded(child: _stat('${s.podiums}', s.podiums == 1 ? 'Podio' : 'Podios')),
-          Expanded(child: _stat('${s.seasons}', s.seasons == 1 ? 'Temporada' : 'Temporadas')),
+          Expanded(child: _stat('${s.tournaments}', (s.tournaments == 1 ? 'ach.torneo' : 'ca.torneos').tr)),
+          Expanded(child: _stat('${s.podiums}', (s.podiums == 1 ? 'ace.podio' : 'ace.podios').tr)),
+          Expanded(child: _stat('${s.seasons}', (s.seasons == 1 ? 'ace.temporada' : 'ace.temporadas').tr)),
           Expanded(
               child: _stat(p.yearsInSport == null ? '-' : '${p.yearsInSport}', 'athleteCareerExport.anosBoccia'.tr)),
         ]),

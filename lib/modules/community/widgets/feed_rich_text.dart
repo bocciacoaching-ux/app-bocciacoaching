@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'dart:async';
 
 import 'package:flutter/gestures.dart';
@@ -277,7 +278,7 @@ class MentionSuggestions extends StatelessWidget {
                               Text(
                                 [
                                   list[i].person.subtitle,
-                                  if (list[i].isFollowing) 'Siguiendo',
+                                  if (list[i].isFollowing) 'publicProfile.siguiendo'.tr,
                                 ].join(' · '),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,

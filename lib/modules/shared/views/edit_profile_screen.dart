@@ -954,7 +954,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                             ], [
                               _label('editProfile.sexoRamaCompetencia'.tr, required: false),
                               _choices(
-                                options: const {'femenino': 'Femenino', 'masculino': 'Masculino'},
+                                options: {'femenino': 'epf.femenino'.tr, 'masculino': 'epf.masculino'.tr},
                                 value: _gender,
                                 onChanged: (v) => setState(() => _gender = v),
                               ),
@@ -1218,7 +1218,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                               const SizedBox(height: AppSpace.s16),
                               _label('editProfile.manoConLanza'.tr, required: false),
                               _choices(
-                                options: const {'derecha': 'Derecha', 'izquierda': 'Izquierda', 'ambas': 'Ambas'},
+                                options: {'derecha': 'eh.derecha'.tr, 'izquierda': 'eh.izquierda'.tr, 'ambas': 'eh.ambas'.tr},
                                 value: _hand,
                                 onChanged: (v) => setState(() => _hand = v),
                               ),

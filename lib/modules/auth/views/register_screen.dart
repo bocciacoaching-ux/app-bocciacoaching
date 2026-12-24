@@ -1168,7 +1168,7 @@ class _RegisterScreenState extends State<RegisterScreen>
           _buildRequirement('register.menosNumero'.tr, _pwHasNumber),
           const SizedBox(height: AppSpace.s6),
           Text(
-            'Puedes usar símbolos como ! @ # \$ para hacerla más segura.',
+            'register.simbolos'.tr,
             style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
           ),
           const SizedBox(height: AppSpace.s16),

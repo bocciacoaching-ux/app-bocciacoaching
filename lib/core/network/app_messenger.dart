@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 
 import '../../shared/widgets/app_notice.dart';
@@ -9,9 +10,8 @@ abstract final class AppMessenger {
   static final GlobalKey<ScaffoldMessengerState> key =
       GlobalKey<ScaffoldMessengerState>();
 
-  static const String forbiddenMessage = 'No tienes permisos';
-  static const String tooManyRequestsMessage =
-      'Espera un minuto e inténtalo de nuevo';
+  static String get forbiddenMessage => 'am.sinPermisos'.tr;
+  static String get tooManyRequestsMessage => 'wellness.esperaMinutoEIntentalo'.tr;
 
   static String? _lastMessage;
   static DateTime? _lastShownAt;
@@ -27,8 +27,7 @@ abstract final class AppMessenger {
       show(tooManyRequestsMessage, isError: false);
 
   /// Mensaje de sesion vencida (guards, arranque y refresh rechazado).
-  static const String sessionExpiredMessage =
-      'Tu sesión expiró. Inicia sesión de nuevo.';
+  static String get sessionExpiredMessage => 'wellness.tuSesionExpiroInicia'.tr;
 
   /// Muestra el aviso despues del frame actual. Sirve cuando se llama
   /// durante una navegacion (guards) o al arrancar, cuando el

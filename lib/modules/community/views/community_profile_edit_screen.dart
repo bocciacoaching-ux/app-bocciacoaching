@@ -240,8 +240,8 @@ class _CommunityProfileEditScreenState extends State<CommunityProfileEditScreen>
               _field(_years, 'communityProfileEdit.anosExperiencia'.tr,
                   maxLength: 2, keyboard: TextInputType.number, formatters: [FilteringTextInputFormatter.digitsOnly]),
               _field(_education, 'communityProfileEdit.formacion'.tr),
-              _field(_languages, 'Idiomas'),
-              _field(_roles, 'Otros roles (ej. clasificador)'),
+              _field(_languages, 'cpe.idiomas'.tr),
+              _field(_roles, 'cpe.otrosRoles'.tr),
             ];
             if (!two) return Column(children: fields);
             return Column(children: [
@@ -459,7 +459,7 @@ class _ItemFormState extends State<_ItemForm> {
       padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s8, AppSpace.s16, AppSpace.s16),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
         Text(
-          _achievement ? (editing ? 'Editar logro' : 'Nuevo logro') : (editing ? 'Editar experiencia' : 'Nueva experiencia'),
+          (_achievement ? (editing ? 'achievements.editarLogro' : 'achievements.nuevoLogro') : (editing ? 'cpe.editarExp' : 'cpe.nuevaExp')).tr,
           style: const TextStyle(fontSize: AppType.titleSm, fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: AppSpace.s12),
@@ -475,10 +475,10 @@ class _ItemFormState extends State<_ItemForm> {
           const SizedBox(height: AppSpace.s12),
           _f(_title, 'communityProfileEdit.logroEjCampeonNacional'.tr),
           pair(_f(_org, 'communityProfileEdit.eventoUOrganizacion'.tr), _f(_start, 'communityProfileEdit.ano'.tr, max: 4, number: true)),
-          pair(_f(_place, 'Lugar', max: 120), _f(_desc, 'communityProfileEdit.deportistaDetalleOpcional'.tr, max: 500)),
+          pair(_f(_place, 'tmx.lugar'.tr, max: 120), _f(_desc, 'communityProfileEdit.deportistaDetalleOpcional'.tr, max: 500)),
         ] else ...[
-          _f(_title, 'Cargo (ej. Entrenador principal)'),
-          pair(_f(_org, 'communityProfileEdit.equipoClubUOrganizacion'.tr), _f(_place, 'Lugar', max: 120)),
+          _f(_title, 'cpe.cargo'.tr),
+          pair(_f(_org, 'communityProfileEdit.equipoClubUOrganizacion'.tr), _f(_place, 'tmx.lugar'.tr, max: 120)),
           pair(
             _f(_start, 'communityProfileEdit.anoInicio'.tr, max: 4, number: true),
             _current

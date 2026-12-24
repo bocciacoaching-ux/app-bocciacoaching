@@ -198,7 +198,7 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
       _isSaving = false;
       _dirty = false;
     });
-    showMacroSnack(context, _isEditing ? 'Equipo actualizado' : 'Equipo creado', success: true);
+    showMacroSnack(context, (_isEditing ? 'tf.actualizado' : 'tf.creado').tr, success: true);
     Navigator.of(context).pop(true);
   }
 
@@ -250,7 +250,7 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
               final wide = c.maxWidth >= 860;
               final left = [
                 _section('teamForm.informacionGeneral'.tr, Icons.info_outline_rounded, _generalCard()),
-                _section('Nivel', Icons.account_tree_outlined, _levelCard(),
+                _section('comp.nivel'.tr, Icons.account_tree_outlined, _levelCard(),
                     subtitle: 'teamForm.clubLocalLigaRegional'.tr),
                 _section('editProfile.ubicacion'.tr, Icons.place_outlined, _locationCard(),
                     subtitle: 'teamForm.paisDepartamentoEstadoMunicipio'.tr),
@@ -258,7 +258,7 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
               final right = [
                 _section('eq.categorias'.tr, Icons.workspace_premium_outlined, _categoriesCard(),
                     subtitle: 'teamForm.clasificacionesEntrenaraEquipo'.tr),
-                _section('Modalidades', Icons.groups_outlined, _modalitiesCard()),
+                _section('tf.modalidades'.tr, Icons.groups_outlined, _modalitiesCard()),
               ];
               return ListView(
                 padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s16, AppSpace.s16, AppSpace.s32),
@@ -307,7 +307,7 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
         : _location.shortDisplay;
     return MacroHeader(
       icon: _isEditing ? Icons.edit_outlined : Icons.group_add_outlined,
-      title: name.isEmpty ? (_isEditing ? 'Editar equipo' : 'Nuevo equipo') : name,
+      title: name.isEmpty ? (_isEditing ? 'eq.editarTitulo' : 'teamForm.nuevoEquipo').tr : name,
       subtitle: _isEditing
           ? 'teamForm.actualizaFotoDatosUbicacion'.tr
           : 'teamForm.registraTuEquipoBoccia'.tr,

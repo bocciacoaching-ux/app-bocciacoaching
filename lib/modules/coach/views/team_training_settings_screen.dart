@@ -125,7 +125,7 @@ class _TeamTrainingSettingsScreenState extends State<TeamTrainingSettingsScreen>
       if (r.ok) _updatedAt = r.data?.updatedAt;
     });
     if (r.ok) {
-      showMacroSnack(context, 'Reglas guardadas', success: true);
+      showMacroSnack(context, 'tts.guardadas'.tr, success: true);
     } else {
       showMacroSnack(context, r.error!, error: true);
     }

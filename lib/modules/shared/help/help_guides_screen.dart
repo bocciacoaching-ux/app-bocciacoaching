@@ -62,7 +62,7 @@ class _HelpGuidesScreenState extends State<HelpGuidesScreen> {
             return _Message(
               icon: Icons.cloud_off_rounded,
               text: 'helpGuides.noPudimosAbrirGuias'.tr,
-              action: 'Reintentar',
+              action: 'ic.reintentar'.tr,
               onAction: () => setState(() => _content = HelpGuidesRepository.instance.load()),
             );
           }

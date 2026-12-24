@@ -9,8 +9,8 @@ import '../../../data/providers/session_provider.dart';
 import '../../../data/providers/team_provider.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../coach/widgets/macrocycle_style.dart';
+import '../../../core/i18n/i18n_dates.dart';
 
-const _months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
 /// Deportista: los equipos de los que hace parte y salir de uno. Sus
 /// evaluaciones no se borran al salir: siguen siendo suyas.
@@ -148,7 +148,7 @@ class _MyTeamsScreenState extends State<MyTeamsScreen> {
 
   Widget _row(MyTeam t) {
     final initials = t.name.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty).take(2).map((w) => w[0]).join();
-    final since = t.since == null ? '' : ' · desde ${_months[t.since!.month - 1]} ${t.since!.year}';
+    final since = t.since == null ? '' : ' · ${'mt.desde'.trParams({'a': '${mesCorto(t.since!.month)} ${t.since!.year}'})}';
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s12),
       child: Row(children: [

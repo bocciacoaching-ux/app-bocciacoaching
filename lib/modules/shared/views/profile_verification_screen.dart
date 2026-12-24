@@ -404,7 +404,7 @@ class _ProfileVerificationScreenState extends State<ProfileVerificationScreen> {
     final proofs = v.isCoach ? coachProofs : athleteProofs;
     return [
       _section('profileVerification.n1TusDatos'.tr, subtitle: 'profileVerification.comoAparecenTuDocumento'.tr),
-      TextField(controller: _name, textCapitalization: TextCapitalization.words, decoration: _deco('Nombre completo')),
+      TextField(controller: _name, textCapitalization: TextCapitalization.words, decoration: _deco('pf.nombreCompleto'.tr)),
       const SizedBox(height: AppSpace.s8),
       Row(children: [
         Expanded(

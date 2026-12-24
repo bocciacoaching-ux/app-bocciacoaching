@@ -310,7 +310,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
         icon: Icons.picture_as_pdf_outlined,
         iconColor: AppColors.chart2,
         title: 'helpSupport.manualUsuarioCompletoPdf'.tr,
-        duration: 'Abrir',
+        duration: 'hx.abrir'.tr,
         onTap: _openManual,
       ),
     ];
