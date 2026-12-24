@@ -154,7 +154,7 @@ class _ErrorView extends StatelessWidget {
         SizedBox(
           width: double.infinity,
           height: 52,
-          child: AppButton.primary(onPressed: onRetry, icon: const Icon(Icons.refresh_rounded), child: const Text('Reintentar')),
+          child: AppButton.primary(onPressed: onRetry, icon: const Icon(Icons.refresh_rounded), child: Text('ic.reintentar'.tr)),
         ),
         const SizedBox(height: AppSpace.s8),
         TextButton.icon(

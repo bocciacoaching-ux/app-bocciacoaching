@@ -351,7 +351,7 @@ class _SharedAthleteScreenState extends State<SharedAthleteScreen> {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text('${e.kindLabel} · ${shareDate(e.date)}', style: const TextStyle(fontWeight: FontWeight.w700)),
                   Text(
-                    [if (e.teamName != null) e.teamName!, '${e.throws} lanzamientos', '${e.points} pts'].join(' · '),
+                    [if (e.teamName != null) e.teamName!, 'swm.lanz'.trParams({'a': '${e.throws}'}), 'swm.pts'.trParams({'a': '${e.points}'})].join(' · '),
                     style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
                   ),
                 ]),
@@ -514,7 +514,7 @@ class _SharedAthleteScreenState extends State<SharedAthleteScreen> {
               for (final (label, value) in [
                 ('comp.clasificacion'.tr, p.category),
                 ('Club', p.club),
-                ('Mano dominante', p.dominantHand),
+                ('swm.mano'.tr, p.dominantHand),
                 ('register.pais'.tr, p.country),
               ])
                 if (value != null)

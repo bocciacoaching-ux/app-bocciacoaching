@@ -800,7 +800,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
     final weeks = m.weekCount;
     return MacroHeader(
       title: m.name,
-      subtitle: '${m.athleteName.isEmpty ? 'Sin atleta' : m.athleteName} · ${MacroStyle.range(m.startDate, m.endDate)}',
+      subtitle: '${m.athleteName.isEmpty ? 'macrocycleList.sinAtleta'.tr : m.athleteName} · ${MacroStyle.range(m.startDate, m.endDate)}',
       icon: Icons.calendar_month_rounded,
       chips: [
         MacroHeaderChip(icon: status.icon, label: status.label, highlight: status == MacroStatus.active),

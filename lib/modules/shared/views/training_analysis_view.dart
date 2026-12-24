@@ -92,10 +92,10 @@ class TrainingAnalysisView extends StatelessWidget {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             _PctBars(
               groups: [
-                TrainingGroup('atleta', 'Atleta',
+                TrainingGroup('atleta', 'bc.atleta'.tr,
                     TrainingVolume(scored: a.validatedThrows, hits: a.validatedAthleteHits,
                         effectiveness: a.validatedAthleteHits * 100 / a.validatedThrows)),
-                TrainingGroup('entrenador', 'Entrenador',
+                TrainingGroup('entrenador', 'nav.entrenador'.tr,
                     TrainingVolume(scored: a.validatedThrows, hits: a.validatedCoachHits,
                         effectiveness: a.validatedCoachHits * 100 / a.validatedThrows)),
               ],
@@ -119,7 +119,7 @@ class TrainingAnalysisView extends StatelessWidget {
             ],
             colorOf: (g) => switch (g.key) { 'meta' => AppColors.success, 'minimo' => _yellow, _ => _red },
             labelOf: (g) => g.label,
-            tooltipOf: (g) => '${g.label}\n${g.v.hits} series',
+            tooltipOf: (g) => '${g.label}\n${'ta.nSeries'.trParams({'a': '${g.v.hits}'})}',
             height: 170,
           ),
         )),
@@ -255,7 +255,7 @@ class _PctBars extends StatelessWidget {
                   final g = groups[group.x];
                   final text = tooltipOf?.call(g) ??
                       '${g.label}\n${(g.v.effectiveness ?? 0).toStringAsFixed(1).replaceAll('.', ',')} % · '
-                          '${g.v.hits} de ${g.v.scored} aciertos';
+                          'ta.deAciertos'.trParams({'a': '${g.v.hits}', 'b': '${g.v.scored}'});
                   return BarTooltipItem(text, const TextStyle(fontFamily: AppType.fontFamily, color: Colors.white, fontSize: AppType.caption));
                 },
               ),
@@ -402,7 +402,7 @@ class _Court extends StatelessWidget {
                     ),
                   ),
                   FittedBox(
-                    child: Text(byKey['$i'] == null ? '' : '${byKey['$i']!.v.done} lanz.',
+                    child: Text(byKey['$i'] == null ? '' : 'ta.lanz'.trParams({'a': '${byKey['$i']!.v.done}'}),
                         style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
                   ),
                 ]),
@@ -490,10 +490,10 @@ class _Comparatives extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final blocks = [
-      if (a.byHand.isNotEmpty) _group('Mano', a.byHand),
+      if (a.byHand.isNotEmpty) _group('ae.mano'.tr, a.byHand),
       if (a.byColor.isNotEmpty) _group('trainingAnalysis.colorBola'.tr, a.byColor),
-      if (a.byModality.isNotEmpty) _group('Modalidad', a.byModality),
-      if (a.byDiagonal.isNotEmpty) _group('Diagonal', a.byDiagonal),
+      if (a.byModality.isNotEmpty) _group('comp.modalidad'.tr, a.byModality),
+      if (a.byDiagonal.isNotEmpty) _group('ta.diagonal'.tr, a.byDiagonal),
     ];
     return LayoutBuilder(builder: (context, c) {
       if (c.maxWidth < 560) return Column(crossAxisAlignment: CrossAxisAlignment.start, children: blocks);
@@ -517,8 +517,8 @@ class _RpeLines extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final series = <(String, Color, List<double?>, bool)>[
-      ('RPE planificado', AppColors.iconMuted, [for (final w in weeks) w.plannedRpe], true),
-      ('RPE percibido', AppColors.warning, [for (final w in weeks) w.reportedRpe], false),
+      ('ta.rpePlan'.tr, AppColors.iconMuted, [for (final w in weeks) w.plannedRpe], true),
+      ('ta.rpePerc'.tr, AppColors.warning, [for (final w in weeks) w.reportedRpe], false),
       ('trainingAnalysis.fatigaIniciar'.tr, AppColors.chart2, [for (final w in weeks) w.startFatigue], false),
       ('trainingAnalysis.fatigaTerminar'.tr, AppColors.teamRed, [for (final w in weeks) w.endFatigue], false),
     ].where((s) => s.$3.any((v) => v != null)).toList();

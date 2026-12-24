@@ -418,7 +418,7 @@ class _AddAthleteDialogState extends State<_AddAthleteDialog> {
               const SizedBox(height: AppSpace.s16),
               if (_error != null) _ErrorBanner(_error!),
               _section(
-                'Datos personales',
+                'editProfile.datosPersonales'.tr,
                 Icons.badge_outlined,
                 null,
                 Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -428,14 +428,14 @@ class _AddAthleteDialogState extends State<_AddAthleteDialog> {
                       controller: _firstName,
                       textCapitalization: TextCapitalization.words,
                       textInputAction: TextInputAction.next,
-                      decoration: _dec('Nombres *', Icons.person_outline),
+                      decoration: _dec('aad.nombres'.tr, Icons.person_outline),
                       validator: (v) => (v ?? '').trim().isEmpty ? 'athleteAddDialogs.escribeNombre'.tr : null,
                     ),
                     TextFormField(
                       controller: _lastName,
                       textCapitalization: TextCapitalization.words,
                       textInputAction: TextInputAction.next,
-                      decoration: _dec('Apellidos *', Icons.person_outline),
+                      decoration: _dec('aad.apellidos'.tr, Icons.person_outline),
                       validator: (v) => (v ?? '').trim().isEmpty ? 'athleteAddDialogs.escribeApellido'.tr : null,
                     ),
                   ),
@@ -445,7 +445,7 @@ class _AddAthleteDialogState extends State<_AddAthleteDialog> {
                     TextFormField(
                       controller: _dni,
                       textInputAction: TextInputAction.next,
-                      decoration: _dec('Documento', Icons.credit_card_outlined),
+                      decoration: _dec('aad.documento'.tr, Icons.credit_card_outlined),
                     ),
                     TextFormField(
                       controller: _address,
@@ -504,7 +504,7 @@ class _AddAthleteDialogState extends State<_AddAthleteDialog> {
                 ]),
               ),
               _section(
-                'Trayectoria',
+                'dx.trayectoria'.tr,
                 Icons.sports_handball_outlined,
                 null,
                 Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -838,7 +838,7 @@ class _InviteAthleteDialogState extends State<_InviteAthleteDialog> {
                       textInputAction: TextInputAction.next,
                       decoration: _dec(widget.asCoach ? 'athleteAddDialogs.correoEntrenador'.tr : 'athleteAddDialogs.correoDeportista'.tr,
                           Icons.alternate_email_rounded,
-                          hint: 'nombre@correo.com'),
+                          hint: 'aad.correoHint'.tr),
                       validator: (v) {
                         final s = (v ?? '').trim();
                         if (s.isEmpty) return 'athleteAddDialogs.escribeCorreo'.tr;
@@ -851,7 +851,7 @@ class _InviteAthleteDialogState extends State<_InviteAthleteDialog> {
                       textCapitalization: TextCapitalization.words,
                       textInputAction: TextInputAction.next,
                       maxLength: 100,
-                      decoration: _dec('Nombre (opcional)', Icons.person_outline_rounded,
+                      decoration: _dec('aad.nombreOpc'.tr, Icons.person_outline_rounded,
                           helper: 'athleteAddDialogs.paraSaludarloCorreoSi'.tr),
                     ),
                   ),
@@ -862,7 +862,7 @@ class _InviteAthleteDialogState extends State<_InviteAthleteDialog> {
                     maxLines: 5,
                     maxLength: 300,
                     textCapitalization: TextCapitalization.sentences,
-                    decoration: _dec('Mensaje (opcional)', Icons.chat_bubble_outline_rounded,
+                    decoration: _dec('dataShare.mensajeOpcional'.tr, Icons.chat_bubble_outline_rounded,
                         hint: widget.asCoach
                             ? 'athleteAddDialogs.holaTeInvitoEntrenar'.tr
                             : 'athleteAddDialogs.holaTeInvitoEntrenar2'.tr),
@@ -874,7 +874,7 @@ class _InviteAthleteDialogState extends State<_InviteAthleteDialog> {
               if (widget.teamId != null && (pending.isNotEmpty || _pendingError != null)) ...[
                 const SizedBox(height: AppSpace.s16),
                 _section(
-                  'Invitaciones pendientes',
+                  'aad.invPendientes'.tr,
                   Icons.schedule_send_outlined,
                   pending.isEmpty ? null : 'athleteAddDialogs.sinResponder'.trParams({'a': '${pending.length}'}),
                   _pendingError != null && pending.isEmpty

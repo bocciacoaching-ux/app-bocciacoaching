@@ -73,7 +73,7 @@ class _MySharedInfoScreenState extends State<MySharedInfoScreen> {
         ],
       ),
     );
-    if (ok == true) await _act(s, _service.revoke, s.pending ? 'Solicitud cancelada.' : 'Acceso quitado.');
+    if (ok == true) await _act(s, _service.revoke, (s.pending ? 'msi.cancelada' : 'msi.quitado').tr);
   }
 
   Future<void> _shareNew() async {
@@ -127,14 +127,14 @@ class _MySharedInfoScreenState extends State<MySharedInfoScreen> {
                 _section(athlete ? 'mySharedInfo.enviadasPorTi'.tr : 'mySharedInfo.esperandoAtleta'.tr, d.sent.length, Icons.outbox_outlined),
                 for (final s in d.sent) _card(s, athlete: athlete),
               ],
-              _section('Activos', d.active.length, Icons.lock_open_rounded),
+              _section('as.activos'.tr, d.active.length, Icons.lock_open_rounded),
               if (d.active.isEmpty)
                 _empty(athlete
                     ? 'mySharedInfo.nadieMasVeTu'.tr
                     : 'mySharedInfo.noHasCompartidoInformacion'.tr),
               for (final s in d.active) _card(s, athlete: athlete),
               if (d.history.isNotEmpty) ...[
-                _section('Historial', d.history.length, Icons.history_rounded),
+                _section('ae.historial'.tr, d.history.length, Icons.history_rounded),
                 for (final s in d.history) _card(s, athlete: athlete),
               ],
             ],
@@ -232,7 +232,7 @@ class _MySharedInfoScreenState extends State<MySharedInfoScreen> {
           _pill(Icons.folder_shared_outlined, s.what),
           _pill(Icons.schedule_rounded,
               s.active && s.expiresAt != null ? 'mySharedInfo.hasta'.trParams({'a': '${shareDate(s.expiresAt!)}'}) : s.durationLabel),
-          _pill(Icons.visibility_outlined, 'Solo lectura'),
+          _pill(Icons.visibility_outlined, 'msi.lectura'.tr),
         ]),
         if (s.message != null) ...[
           const SizedBox(height: AppSpace.s8),
@@ -253,7 +253,7 @@ class _MySharedInfoScreenState extends State<MySharedInfoScreen> {
             const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
           else if (s.canDecide) ...[
             TextButton(
-              onPressed: () => _act(s, _service.reject, 'Solicitud rechazada.'),
+              onPressed: () => _act(s, _service.reject, 'mcs.rechazada'.tr),
               style: TextButton.styleFrom(foregroundColor: AppColors.error),
               child: Text('myOrganizations.rechazar'.tr),
             ),

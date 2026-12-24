@@ -36,7 +36,7 @@ class ApiClient {
           'wellness.sinConexionInternetComprueba'.tr);
     } catch (e) {
       if (e is AppException) rethrow;
-      throw AppException('Error inesperado: $e');
+      throw AppException('api.inesperado'.trParams({'a': '$e'}));
     }
   }
 
@@ -55,7 +55,7 @@ class ApiClient {
           'wellness.sinConexionInternetComprueba'.tr);
     } catch (e) {
       if (e is AppException) rethrow;
-      throw AppException('Error inesperado: $e');
+      throw AppException('api.inesperado'.trParams({'a': '$e'}));
     }
   }
 
@@ -74,7 +74,7 @@ class ApiClient {
           'wellness.sinConexionInternetComprueba'.tr);
     } catch (e) {
       if (e is AppException) rethrow;
-      throw AppException('Error inesperado: $e');
+      throw AppException('api.inesperado'.trParams({'a': '$e'}));
     }
   }
 
@@ -91,7 +91,7 @@ class ApiClient {
           'wellness.sinConexionInternetComprueba'.tr);
     } catch (e) {
       if (e is AppException) rethrow;
-      throw AppException('Error inesperado: $e');
+      throw AppException('api.inesperado'.trParams({'a': '$e'}));
     }
   }
 
@@ -109,9 +109,9 @@ class ApiClient {
       401 => 'apiClient.noAutorizadoIniciaSesion'.tr,
       403 => 'apiClient.noTienesPermisoPara'.tr,
       404 => 'apiClient.recursoNoEncontrado'.tr,
-      429 => 'Demasiados intentos. Espera unos minutos.',
+      429 => 'api.demasiados'.tr,
       >= 500 => 'wellness.errorServidorIntentaloMas'.tr,
-      _ => body['message'] ?? 'Error desconocido (${response.statusCode}).',
+      _ => body['message'] ?? 'api.desconocido'.trParams({'a': '${response.statusCode}'}),
     };
 
     if (response.statusCode == 401) {

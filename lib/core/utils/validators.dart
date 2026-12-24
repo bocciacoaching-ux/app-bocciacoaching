@@ -23,7 +23,7 @@ abstract final class Validators {
     final v = value?.trim() ?? '';
     if (v.isEmpty) return 'validators.introduceTuCorreoElectronico'.tr;
     if (v.contains(' ')) return 'validators.correoNoPuedeTener'.tr;
-    if (!isEmail(v)) return 'Revisa el correo: debe ser como nombre@dominio.com';
+    if (!isEmail(v)) return 'validators.formato'.tr;
     return null;
   }
 

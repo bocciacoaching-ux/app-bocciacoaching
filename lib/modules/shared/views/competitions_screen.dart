@@ -260,7 +260,7 @@ class _CompetitionsScreenState extends State<CompetitionsScreen> {
     if (sure != true) return;
     final r = await CompetitionService.instance.cancel(c.id);
     if (!mounted) return;
-    AppMessenger.show(r.ok ? (r.message ?? 'Competencia cancelada.') : r.error!, isError: !r.ok);
+    AppMessenger.show(r.ok ? (r.message ?? 'comp.cancelada'.tr) : r.error!, isError: !r.ok);
     if (r.ok) _load();
   }
 

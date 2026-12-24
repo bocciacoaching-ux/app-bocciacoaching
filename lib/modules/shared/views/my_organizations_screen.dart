@@ -102,7 +102,7 @@ class _MyOrganizationsScreenState extends State<MyOrganizationsScreen> {
                   style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary),
                 ),
                 if (d.invitations.isNotEmpty) ...[
-                  const EntitySectionTitle('Invitaciones'),
+                  EntitySectionTitle('nkind.invitation'.tr),
                   for (final m in d.invitations) _invitation(m),
                 ],
                 EntitySectionTitle('perfil.misEntidades'.tr),

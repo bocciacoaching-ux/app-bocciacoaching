@@ -190,7 +190,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> with TickerPr
     if (!mounted) return;
     setState(() => _busy = false);
     if (!r.ok) return feedSnack(context, r.error!, error: true);
-    feedSnack(context, r.message ?? 'Usuario desbloqueado.');
+    feedSnack(context, r.message ?? 'pp2.desbloqueado'.tr);
     await _load();
   }
 
@@ -364,11 +364,11 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> with TickerPr
             ),
           const SizedBox(height: AppSpace.s8),
           Row(mainAxisSize: MainAxisSize.min, children: [
-            _stat(p.posts, 'Publicaciones', 0),
+            _stat(p.posts, 'publicProfile.publicaciones'.tr, 0),
             const SizedBox(width: AppSpace.s12),
-            _stat(p.followers, 'Seguidores', 1),
+            _stat(p.followers, 'publicProfile.seguidores'.tr, 1),
             const SizedBox(width: AppSpace.s12),
-            _stat(p.following, 'Siguiendo', 2),
+            _stat(p.following, 'publicProfile.siguiendo'.tr, 2),
           ]),
         ]);
         if (wide) {

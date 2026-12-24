@@ -172,7 +172,7 @@ class _VerificationEndorsementsScreenState extends State<VerificationEndorsement
         const SizedBox(height: AppSpace.s8),
         Wrap(spacing: AppSpace.s12, runSpacing: AppSpace.s4, children: [
           if (r.memberSince != null) _fact('tablero.kpiEnTuEquipo'.tr, 'desde ${_date(r.memberSince!)}'),
-          _fact('Sesiones', '${r.sessions} registradas'),
+          _fact('tablero.kpiSesiones'.tr, 've.registradas'.trParams({'a': '${r.sessions}'})),
           if (r.club != null) _fact('Club', r.club!),
         ]),
         const SizedBox(height: AppSpace.s12),

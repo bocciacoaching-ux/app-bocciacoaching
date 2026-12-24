@@ -315,7 +315,7 @@ class _TeamWellnessSummaryScreenState extends State<TeamWellnessSummaryScreen> {
             ),
           if (summary.pendingAthletes.isNotEmpty) ...[
             const SizedBox(height: AppSpace.s4),
-            _SectionTitle('Pendientes (${summary.pendingAthletes.length})'),
+            _SectionTitle('tws.pendientes'.trParams({'a': '${summary.pendingAthletes.length}'})),
             for (final p in summary.pendingAthletes) ...[
               _PendingTile(athlete: p, onRegister: () => _registerFor(p)),
               const SizedBox(height: AppSpace.s8),
@@ -557,10 +557,10 @@ class _AttentionFilter extends StatelessWidget {
     int count(AthleteAttention a) =>
         assessments.where((x) => attentionFor(x) == a).length;
     final options = <(AthleteAttention?, String, IconData)>[
-      (null, 'Todos (${assessments.length})', Icons.groups_rounded),
+      (null, 'tws.todos'.trParams({'a': '${assessments.length}'}), Icons.groups_rounded),
       (
         AthleteAttention.redFlag,
-        'Banderas rojas (${count(AthleteAttention.redFlag)})',
+        'tws.banderas'.trParams({'a': '${count(AthleteAttention.redFlag)}'}),
         Icons.report_rounded
       ),
       (

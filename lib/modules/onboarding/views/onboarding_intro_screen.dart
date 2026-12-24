@@ -75,7 +75,7 @@ class _OnboardingIntroScreenState extends State<OnboardingIntroScreen> {
       body:
           'onboardingIntro.utilizaEscalasProfesionalesPara'.tr,
       bullets: [
-        _IntroBullet(Icons.fact_check_outlined, 'Evaluaciones estandarizadas'),
+        _IntroBullet(Icons.fact_check_outlined, 'oi.estandarizadas'.tr),
         _IntroBullet(Icons.show_chart_rounded, 'onboardingIntro.seguimientoProgreso'.tr),
         _IntroBullet(Icons.public_rounded, 'onboardingIntro.comparacionInternacional'.tr),
       ],
@@ -1128,7 +1128,7 @@ class _SlideVisual extends StatelessWidget {
           _ball(s, 0.58, 0.30, 0.11, _blue),
           _ball(s, 0.62, 0.55, 0.11, _red),
           _ball(s, 0.30, 0.30, 0.11, _blue),
-          _chip(s, 0.08, 0.78, Icons.emoji_events_outlined, 'Rendimiento real'),
+          _chip(s, 0.08, 0.78, Icons.emoji_events_outlined, 'oi.rendimiento'.tr),
         ];
       case _VisualKind.uncertainty:
         return [
@@ -1144,7 +1144,7 @@ class _SlideVisual extends StatelessWidget {
           _ball(s, 0.50, 0.36, 0.07, _jack),
           _ball(s, 0.43, 0.43, 0.11, _red),
           _ball(s, 0.57, 0.27, 0.11, _blue),
-          _metric(s, 0.06, 0.55, 'Fuerza', 0.76),
+          _metric(s, 0.06, 0.55, 'tablero.fuerza'.tr, 0.76),
           _metric(s, 0.52, 0.55, 'tablero.direccion'.tr, 0.70),
           _metric(s, 0.29, 0.73, 'SAREMAS+', 0.72),
         ];

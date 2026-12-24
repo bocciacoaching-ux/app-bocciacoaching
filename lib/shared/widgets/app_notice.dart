@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
@@ -5,14 +6,15 @@ import '../../core/theme/app_dimens.dart';
 
 /// Tipo de aviso: define el color, el ícono y el título.
 enum NoticeType {
-  success(Icons.check_circle_rounded, '¡Listo!'),
-  error(Icons.error_rounded, 'Algo salió mal'),
-  warning(Icons.warning_amber_rounded, 'Atención'),
-  info(Icons.info_rounded, 'Aviso');
+  success(Icons.check_circle_rounded, 'throwTime.listo'),
+  error(Icons.error_rounded, 'an.mal'),
+  warning(Icons.warning_amber_rounded, 'an.atencion'),
+  info(Icons.info_rounded, 'an.aviso');
 
   final IconData icon;
-  final String title;
-  const NoticeType(this.icon, this.title);
+  final String _titleKey;
+  String get title => _titleKey.tr;
+  const NoticeType(this.icon, this._titleKey);
 
   Color get color => switch (this) {
         NoticeType.success => AppColors.success,

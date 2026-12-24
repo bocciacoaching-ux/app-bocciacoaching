@@ -407,7 +407,7 @@ class _PlanPaymentScreenState extends State<PlanPaymentScreen> {
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(color: AppColors.surfaceVariant, borderRadius: BorderRadius.circular(AppRadius.md)),
       child: Row(children: [
-        seg('monthly', 'Mensual'),
+        seg('monthly', 'pp.mensual'.tr),
         seg('annual', free > 0 ? (free == 1 ? 'pp.anualMesGratis' : 'pp.anualMesesGratis').trParams({'a': '$free'}) : 'pp.anual'.tr),
       ]),
     );
@@ -488,7 +488,7 @@ class _PlanPaymentScreenState extends State<PlanPaymentScreen> {
             TextButton.icon(
               onPressed: () {
                 Clipboard.setData(ClipboardData(text: m.details));
-                _snack('Datos copiados.');
+                _snack('pp.copiados'.tr);
               },
               icon: const Icon(Icons.copy_rounded, size: 16),
               label: Text('planPayment.copiar'.tr),
@@ -539,7 +539,7 @@ class _PlanPaymentScreenState extends State<PlanPaymentScreen> {
             child: DropdownButtonFormField<String>(
               key: ValueKey(_currency),
               initialValue: _currency,
-              decoration: _input('Moneda'),
+              decoration: _input('pp.moneda'.tr),
               items: const [
                 DropdownMenuItem(value: 'COP', child: Text('COP')),
                 DropdownMenuItem(value: 'USD', child: Text('USD')),

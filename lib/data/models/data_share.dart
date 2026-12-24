@@ -397,6 +397,6 @@ class SharedAthlete {
   }
 
   String get scopesLine => onlyItems && scopes.length == 1
-      ? 'Evaluaciones elegidas'
+      ? 'ds.elegidas'.tr
       : scopes.map((s) => s.label).join(' · ');
 }

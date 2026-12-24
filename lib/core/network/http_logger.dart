@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'dart:convert';
 import 'dart:developer' as developer;
 import 'package:flutter/foundation.dart';
@@ -190,7 +191,7 @@ class HttpLogger {
           onFeatureLocked?.call(lockedFeature);
           if (showErrorNotices) {
             AppMessenger.show(_serverMessage(response) ??
-                'Esta funcionalidad no está incluida en tu plan.');
+                'hl.noPlan'.tr);
           }
         } else if (showErrorNotices) {
           AppMessenger.showForbidden();

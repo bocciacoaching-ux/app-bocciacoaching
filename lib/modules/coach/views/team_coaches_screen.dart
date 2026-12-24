@@ -174,10 +174,10 @@ class _TeamCoachesScreenState extends State<TeamCoachesScreen> {
                 child: Text(_error!, textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
               )
             else ...[
-              _section('Entrenadores', d.coaches.length),
+              _section('av.entrenadores'.tr, d.coaches.length),
               _card([for (final c in d.coaches) _coachRow(c, me: me, canManage: canManage)]),
               if (canManage && _pending.isNotEmpty) ...[
-                _section('Invitaciones pendientes', _pending.length),
+                _section('aad.invPendientes'.tr, _pending.length),
                 _card([for (final p in _pending) _pendingRow(p)]),
               ],
               const SizedBox(height: AppSpace.s4),
@@ -305,8 +305,8 @@ class _TeamCoachesScreenState extends State<TeamCoachesScreen> {
     final subtitle = c.isOwner
         ? 'teamCoaches.responsableEquipo'.tr
         : c.since != null
-            ? 'Entrenador · desde ${_date(c.since!)}'
-            : 'Entrenador';
+            ? 'tc.desde'.trParams({'a': _date(c.since!)})
+            : 'nav.entrenador'.tr;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s12),
       child: Row(children: [

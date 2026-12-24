@@ -46,7 +46,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     final p = context.read<NotificationProvider>();
     final count = p.unreadCount;
     await p.markAllAsRead();
-    if (mounted) AppNotice.success(context, '$count ${count == 1 ? 'notificación marcada' : 'notificaciones marcadas'} como leídas.');
+    if (mounted) AppNotice.success(context, (count == 1 ? 'ns.marcada1' : 'ns.marcadas').trParams({'a': '$count'}));
   }
 
   @override
@@ -119,7 +119,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             Text(provider.errorMessage ?? 'notif.errorCargar'.tr,
                 textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
             const SizedBox(height: AppSpace.s16),
-            AppButton.primary(onPressed: _load, icon: const Icon(Icons.refresh_rounded), child: const Text('Reintentar')),
+            AppButton.primary(onPressed: _load, icon: const Icon(Icons.refresh_rounded), child: Text('ic.reintentar'.tr)),
           ]),
         ),
       );

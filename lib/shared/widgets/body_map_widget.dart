@@ -103,8 +103,8 @@ class HumanBodyMap extends StatelessWidget {
                       fit: BoxFit.fill,
                       filterQuality: FilterQuality.high,
                       semanticLabel: view == BodyView.front
-                          ? 'Silueta del cuerpo, vista de frente'
-                          : 'Silueta del cuerpo, vista de espalda',
+                          ? 'bm.frente'.tr
+                          : 'bm.espalda'.tr,
                       errorBuilder: (_, __, ___) => const MissingBodyAsset(),
                     ),
 

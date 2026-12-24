@@ -200,7 +200,7 @@ class _WellnessHistoryScreenState extends State<WellnessHistoryScreen> {
           Text(_error ?? 'bn.sinDatos'.tr, textAlign: TextAlign.center),
           SizedBox(height: AppSpace.s16),
           Center(
-            child: AppButton.primary(onPressed: _load, icon: Icon(Icons.refresh_rounded), child: Text('Reintentar')),
+            child: AppButton.primary(onPressed: _load, icon: Icon(Icons.refresh_rounded), child: Text('ic.reintentar'.tr)),
           ),
         ],
       );
