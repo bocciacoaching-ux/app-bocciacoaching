@@ -84,6 +84,9 @@ class UserSession {
   /// rolId de administrador de entidad (federación, liga, club)
   bool get isEntity => rolId == AppConstants.roleEntityId;
 
+  /// rolId del equipo biomédico (fisioterapeuta, médico, preparador físico, psicólogo)
+  bool get isBiomedical => rolId == AppConstants.roleBiomedicalId;
+
   String get fullName => '$firstName $lastName';
 
   static DateTime? _date(String? iso) => iso == null ? null : DateTime.tryParse(iso);

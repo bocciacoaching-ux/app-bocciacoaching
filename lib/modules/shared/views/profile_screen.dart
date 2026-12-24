@@ -49,6 +49,7 @@ import '../../coach/views/shared_with_me_screen.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../core/i18n/i18n_dates.dart';
+import 'my_biomed_consents_screen.dart';
 /// "Mi perfil": la misma pantalla para entrenador y deportista, con el
 /// encabezado de marca, el plan, el rol activo y la configuración de la
 /// cuenta agrupada por secciones.
@@ -124,6 +125,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         AppConstants.roleCoachId => 'nav.entrenador'.tr,
         AppConstants.roleAthleteId => 'nav.deportista'.tr,
         AppConstants.roleEntityId => 'ent.entidad'.tr,
+        AppConstants.roleBiomedicalId => 'bio.equipoBiomedico'.tr,
         AppConstants.roleAdminId => 'ent.rolAdminM'.tr,
         _ => 'nav.usuario'.tr,
       };
@@ -132,6 +134,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         AppConstants.roleCoachId => 'profile.equiposEvaluacionesPlanificacion'.tr,
         AppConstants.roleAthleteId => 'profile.tuCalendarioBienestarEstadistica'.tr,
         AppConstants.roleEntityId => 'profile.miembrosEquiposRendimientoTu'.tr,
+        AppConstants.roleBiomedicalId => 'bio.rolDescripcion'.tr,
         _ => 'profile.rolAsignadoTuCuenta'.tr,
       };
 
@@ -139,6 +142,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         AppConstants.roleCoachId => Icons.sports_outlined,
         AppConstants.roleAthleteId => Icons.directions_run_rounded,
         AppConstants.roleEntityId => Icons.account_balance_outlined,
+        AppConstants.roleBiomedicalId => Icons.health_and_safety_outlined,
         _ => Icons.person_outline,
       };
 
@@ -232,6 +236,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         Get.toNamed(AppRoutes.achievements);
                       }
                     },
+                  ),
+                if (session?.isAthlete ?? false)
+                  _Tile(
+                    icon: Icons.health_and_safety_outlined,
+                    title: 'bio.cons.titulo'.tr,
+                    subtitle: 'bio.cons.tileSub'.tr,
+                    onTap: () => Navigator.of(context)
+                        .push(MaterialPageRoute(builder: (_) => const MyBiomedConsentsScreen())),
                   ),
                 if (!(session?.isEntity ?? false))
                   _Tile(

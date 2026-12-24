@@ -73,6 +73,7 @@ import '../../modules/athlete/views/boccia_calibration_screen.dart';
 import '../../modules/athlete/views/availability_screen.dart';
 import '../../modules/community/views/community_screen.dart';
 import '../../modules/entity/views/entity_shell_screen.dart';
+import '../../modules/biomed/views/biomed_shell_screen.dart';
 /// Páginas de la aplicación registradas con GetX.
 /// Usa las pantallas originales (*_screen.dart) para mantener la funcionalidad.
 abstract final class AppPages {
@@ -133,6 +134,13 @@ abstract final class AppPages {
       transitionDuration: Duration.zero,
       middlewares: _gated,
       page: () => const EntityShellScreen(),
+    ),
+    GetPage(
+      name: AppRoutes.biomedHome,
+      transition: Transition.noTransition,
+      transitionDuration: Duration.zero,
+      middlewares: _gated,
+      page: () => const BiomedShellScreen(),
     ),
     GetPage(
       name: AppRoutes.dashboard,
