@@ -84,6 +84,9 @@ class Competition {
   final String? category;
   final String? modality;
   final String? location;
+
+  /// Sede en el catálogo de división política (municipio, departamento o país).
+  final String? placeCode;
   final DateTime? startDate;
   final DateTime? endDate;
   final String? notes;
@@ -100,6 +103,7 @@ class Competition {
     this.category,
     this.modality,
     this.location,
+    this.placeCode,
     this.startDate,
     this.endDate,
     this.notes,
@@ -115,6 +119,7 @@ class Competition {
         category: j['category'] as String?,
         modality: j['modality'] as String?,
         location: j['location'] as String?,
+        placeCode: j['placeCode'] as String?,
         startDate: _date(j['startDate']),
         endDate: _date(j['endDate']),
         notes: j['notes'] as String?,
@@ -197,6 +202,7 @@ class CompetitionService {
     String? category,
     String? modality,
     String? location,
+    String? placeCode,
     required DateTime startDate,
     DateTime? endDate,
     String? notes,
@@ -208,6 +214,7 @@ class CompetitionService {
       'category': category,
       'modality': modality,
       'location': location,
+      'placeCode': placeCode,
       'startDate': startDate.toUtc().toIso8601String(),
       'endDate': endDate?.toUtc().toIso8601String(),
       'notes': notes,
