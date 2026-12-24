@@ -117,14 +117,18 @@ class RankingRowTile extends StatelessWidget {
       ),
       child: Row(children: [
         ConstrainedBox(
-          constraints: const BoxConstraints(minWidth: 36),
-          child: Text('$position',
+          constraints: const BoxConstraints(minWidth: 36, maxWidth: 64),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text('$position',
               style: TextStyle(
                 fontSize: AppType.titleSm,
                 fontWeight: FontWeight.w700,
                 color: medal == null ? AppColors.textPrimary : AppColors.onTint(medal, 0.2),
                 fontFeatures: const [FontFeature.tabularFigures()],
               )),
+          ),
         ),
         const SizedBox(width: AppSpace.s8),
         Expanded(
@@ -148,7 +152,13 @@ class RankingRowTile extends StatelessWidget {
           ]),
         ),
         const SizedBox(width: AppSpace.s8),
-        Column(crossAxisAlignment: CrossAxisAlignment.end, mainAxisSize: MainAxisSize.min, children: [
+        // Con letra muy grande, las cifras se ajustan para no quitarle el espacio al nombre.
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 110),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerRight,
+            child: Column(crossAxisAlignment: CrossAxisAlignment.end, mainAxisSize: MainAxisSize.min, children: [
           if (points != null)
             Text(points!,
                 style: TextStyle(
@@ -158,7 +168,9 @@ class RankingRowTile extends StatelessWidget {
                   fontFeatures: const [FontFeature.tabularFigures()],
                 )),
           RankingMovement(movement: movement, isNew: isNew),
-        ]),
+            ]),
+          ),
+        ),
       ]),
     );
     return onTap == null ? row : InkWell(onTap: onTap, child: row);
