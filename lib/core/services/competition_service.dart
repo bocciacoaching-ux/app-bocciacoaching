@@ -76,6 +76,85 @@ class CompetitionAthlete {
       );
 }
 
+/// Atleta convocado que todavía no tiene cuenta. Con correo se une solo al
+/// registrarse; si no, por nombre, cuando quien gestiona lo confirma.
+class CompetitionGuest {
+  final String id;
+  final String firstName;
+  final String lastName;
+  final String? category;
+  final String? email;
+
+  const CompetitionGuest({required this.id, required this.firstName, required this.lastName, this.category, this.email});
+
+  String get name => '$firstName $lastName'.trim();
+
+  factory CompetitionGuest.fromJson(Map<String, dynamic> j) => CompetitionGuest(
+        id: '${j['guestId']}',
+        firstName: '${j['firstName'] ?? ''}',
+        lastName: '${j['lastName'] ?? ''}',
+        category: j['category'] as String?,
+        email: j['email'] as String?,
+      );
+}
+
+/// Persona sin cuenta de la competencia y la cuenta que podría ser suya.
+class CompetitionMatch {
+  final String id;
+
+  /// guest (convocado sin cuenta) | member (participante de la tabla)
+  final String sourceKind;
+  final String firstName;
+  final String lastName;
+  final String? category;
+  final String? event;
+  final String? delegation;
+  final int? position;
+  final String candidateId;
+  final String candidateFirstName;
+  final String candidateLastName;
+  final String? candidateCategory;
+  final String? candidateTeam;
+  final DateTime? candidateSince;
+  final bool sameCategory;
+
+  const CompetitionMatch({
+    required this.id,
+    required this.sourceKind,
+    required this.firstName,
+    required this.lastName,
+    this.category,
+    this.event,
+    this.delegation,
+    this.position,
+    required this.candidateId,
+    required this.candidateFirstName,
+    required this.candidateLastName,
+    this.candidateCategory,
+    this.candidateTeam,
+    this.candidateSince,
+    this.sameCategory = false,
+  });
+
+  factory CompetitionMatch.fromJson(Map<String, dynamic> j) => CompetitionMatch(
+        id: '${j['matchId']}',
+        sourceKind: '${j['sourceKind'] ?? 'guest'}',
+        firstName: '${j['firstName'] ?? ''}',
+        lastName: '${j['lastName'] ?? ''}',
+        category: j['category'] as String?,
+        event: j['event'] as String?,
+        delegation: j['delegation'] as String?,
+        position: _intOrNull(j['position']),
+        candidateId: '${j['candidateId']}',
+        candidateFirstName: '${j['candidateFirstName'] ?? ''}',
+        candidateLastName: '${j['candidateLastName'] ?? ''}',
+        candidateCategory: j['candidateCategory'] as String?,
+        candidateTeam: j['candidateTeam'] as String?,
+        candidateSince: _date(j['candidateSince']),
+        sameCategory: j['sameCategory'] == true,
+      );
+}
+
 /// Competencia (torneo) del entrenador o de la entidad.
 class Competition {
   final String id;
@@ -99,6 +178,12 @@ class Competition {
   final bool resultsPending;
   final List<CompetitionAthlete> athletes;
 
+  /// Convocados que aún no tienen cuenta.
+  final List<CompetitionGuest> guests;
+
+  /// Posibles cuentas por revisar (por el nombre).
+  final int pendingMatches;
+
   const Competition({
     required this.id,
     required this.name,
@@ -114,6 +199,8 @@ class Competition {
     this.orgId,
     this.resultsPending = false,
     this.athletes = const [],
+    this.guests = const [],
+    this.pendingMatches = 0,
   });
 
   factory Competition.fromJson(Map<String, dynamic> j) => Competition(
@@ -133,6 +220,10 @@ class Competition {
         athletes: [
           for (final e in (j['athletes'] as List?) ?? const []) CompetitionAthlete.fromJson(e as Map<String, dynamic>)
         ],
+        guests: [
+          for (final e in (j['guests'] as List?) ?? const []) CompetitionGuest.fromJson(e as Map<String, dynamic>)
+        ],
+        pendingMatches: _intOrNull(j['pendingMatches']) ?? 0,
       );
 }
 
@@ -371,6 +462,52 @@ class CompetitionService {
         (d) => Competition.fromJson(d as Map<String, dynamic>),
         'competition.noPudoQuitarAtleta'.tr,
       );
+
+  /// Convoca a alguien que todavía no tiene cuenta.
+  Future<CompetitionResult<Competition>> addGuest(
+    String id, {
+    required String firstName,
+    required String lastName,
+    String? category,
+    String? email,
+  }) =>
+      _call(
+        () => HttpLogger.post(Uri.parse('$_base/$id/guests'),
+            headers: _json,
+            showErrorNotices: false,
+            body: jsonEncode({
+              'firstName': firstName.trim(),
+              'lastName': lastName.trim(),
+              'category': category,
+              'email': (email ?? '').trim().isEmpty ? null : email!.trim(),
+            })),
+        (d) => Competition.fromJson(d as Map<String, dynamic>),
+        'competition.noPudoConvocar'.tr,
+      );
+
+  Future<CompetitionResult<Competition>> removeGuest(String id, String guestId) => _call(
+        () => HttpLogger.delete(Uri.parse('$_base/$id/guests/$guestId'), showErrorNotices: false),
+        (d) => Competition.fromJson(d as Map<String, dynamic>),
+        'competition.noPudoQuitarAtleta'.tr,
+      );
+
+  /// Posibles cuentas (por el nombre) de quienes no tenían cuenta.
+  Future<CompetitionResult<List<CompetitionMatch>>> matches(String id) => _call(
+        () => HttpLogger.get(Uri.parse('$_base/$id/matches'), showErrorNotices: false),
+        _matches,
+        'comp.vin.noCargo'.tr,
+      );
+
+  /// [same]: «Es la misma persona» (une) o «No es» (descarta la sugerencia).
+  Future<CompetitionResult<List<CompetitionMatch>>> decideMatch(String id, String matchId, {required bool same}) => _call(
+        () => HttpLogger.post(Uri.parse('$_base/$id/matches/$matchId/${same ? 'link' : 'dismiss'}'),
+            headers: _json, showErrorNotices: false, body: '{}'),
+        _matches,
+        'comp.vin.noGuardo'.tr,
+      );
+
+  static List<CompetitionMatch> _matches(dynamic d) =>
+      [for (final e in (d as List?) ?? const []) CompetitionMatch.fromJson(e as Map<String, dynamic>)];
 
   /// Participantes por categoría con sus puestos.
   Future<CompetitionResult<CompetitionBoard>> board(String id) => _call(
