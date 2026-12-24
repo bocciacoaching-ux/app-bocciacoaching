@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../../data/providers/session_provider.dart';
 import '../routes/app_routes.dart';
 import '../services/auth_service.dart';
+import '../../modules/shared/views/my_biomed_consents_screen.dart';
 import '../../modules/shared/views/my_organizations_screen.dart';
 
 /// Utilidades de navegación centralizada.
@@ -18,6 +19,9 @@ abstract final class NavigationHelper {
     }
     if (session != null && session.isEntity) {
       return AppRoutes.entityHome;
+    }
+    if (session != null && session.isBiomedical) {
+      return AppRoutes.biomedHome;
     }
     return AppRoutes.dashboard;
   }
@@ -38,8 +42,12 @@ abstract final class NavigationHelper {
       route == AppRoutes.athleteDashboard ? AppRoutes.wellnessGate : route,
     );
     // Invitaciones de entidades por responder (entrenador o atleta): se avisan una vez.
-    if (session != null && !session.isEntity) {
+    if (session != null && !session.isEntity && !session.isBiomedical) {
       Future.delayed(const Duration(seconds: 2), () => OrgInvitationPrompt.check(session.userId));
+    }
+    // Profesionales del equipo biomédico que esperan la autorización del atleta.
+    if (session != null && session.isAthlete) {
+      Future.delayed(const Duration(seconds: 4), () => BiomedConsentPrompt.check(session.userId));
     }
   }
 

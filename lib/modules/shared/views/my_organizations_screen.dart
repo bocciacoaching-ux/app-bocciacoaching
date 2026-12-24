@@ -9,6 +9,11 @@ import '../../../data/providers/feature_provider.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_dialog.dart';
 import '../../entity/views/entity_widgets.dart';
+import '../../../core/services/auth_service.dart';
+import '../../../core/constants/app_constants.dart';
+import '../../../core/utils/navigation_helper.dart';
+import '../../../data/providers/session_provider.dart';
+import '../../../core/services/biomed_service.dart' show specialtyLabel;
 
 /// Entidades del entrenador o atleta: invitaciones por responder y entidades a las que pertenece.
 class MyOrganizationsScreen extends StatefulWidget {
@@ -53,6 +58,7 @@ class _MyOrganizationsScreenState extends State<MyOrganizationsScreen> {
   }
 
   Future<void> _accept(MyOrgMembership m) async {
+    if (m.role == 'biomed') return _acceptBiomed(m);
     final ok = await AppDialog.confirm(
       context,
       title: 'myOrganizations.unirte'.trParams({'a': '${m.organizationName}'}),
@@ -65,6 +71,40 @@ class _MyOrganizationsScreenState extends State<MyOrganizationsScreen> {
       icon: Icons.verified_user_outlined,
     );
     if (ok) await _apply(_service.accept(m.memberId), m.memberId, 'myOrganizations.yaEresParte'.trParams({'a': '${m.organizationName}'}));
+  }
+
+  /// Equipo biomédico: al aceptar recibe el rol con su propia interfaz; se
+  /// renueva la sesión para tenerlo y se ofrece abrirla.
+  Future<void> _acceptBiomed(MyOrgMembership m) async {
+    final ok = await AppDialog.confirm(
+      context,
+      title: 'myOrganizations.unirte'.trParams({'a': m.organizationName}),
+      message: 'bio.mo.aceptarMsj'.trParams({'a': specialtyLabel(m.specialty).toLowerCase(), 'b': m.organizationName}),
+      confirmLabel: 'myOrganizations.aceptar'.tr,
+      icon: Icons.health_and_safety_outlined,
+    );
+    if (!ok || !mounted) return;
+    await _apply(_service.accept(m.memberId), m.memberId, 'myOrganizations.yaEresParte'.trParams({'a': m.organizationName}));
+    if (!mounted || _data?.memberships.any((x) => x.memberId == m.memberId) != true) return;
+    final auth = AuthService.instance;
+    try {
+      await auth.refresh(failedAccessToken: auth.accessToken, redirectOnFailure: false);
+    } catch (_) {}
+    if (!mounted) return;
+    final session = context.read<SessionProvider>();
+    if (!session.availableRoleIds.contains(AppConstants.roleBiomedicalId)) return;
+    final open = await AppDialog.confirm(
+      context,
+      title: 'bio.mo.abrirTitulo'.tr,
+      message: 'bio.mo.abrirMsj'.tr,
+      confirmLabel: 'bio.mo.abrir'.tr,
+      cancelLabel: 'myOrganizations.masTarde'.tr,
+      icon: Icons.health_and_safety_outlined,
+    );
+    if (!open || !mounted) return;
+    if (await session.switchRole(AppConstants.roleBiomedicalId) && mounted) {
+      NavigationHelper.restartAtDashboard(context);
+    }
   }
 
   Future<void> _leave(MyOrgMembership m) async {
@@ -120,7 +160,7 @@ class _MyOrganizationsScreenState extends State<MyOrganizationsScreen> {
                       child: EntityListTile(
                         leading: EntityAvatar(text: m.organizationName, image: m.organizationLogo),
                         title: m.organizationName,
-                        subtitle: '${orgKindLabel(m.kind)} · ${orgRoleLabel(m.role)}'
+                        subtitle: '${orgKindLabel(m.kind)} · ${m.role == 'biomed' ? specialtyLabel(m.specialty) : orgRoleLabel(m.role)}'
                             '${m.planName == null ? '' : ' · plan ${m.planName}'}'
                             '${m.joinedAt == null ? '' : ' · desde ${entityDate(m.joinedAt!)}'}',
                         trailing: TextButton(
@@ -143,7 +183,7 @@ class _MyOrganizationsScreenState extends State<MyOrganizationsScreen> {
             EntityListTile(
               leading: EntityAvatar(text: m.organizationName, image: m.organizationLogo),
               title: m.organizationName,
-              subtitle: '${orgKindLabel(m.kind)} · ${'mo.teInvitaComo'.trParams({'a': orgRoleLabel(m.role).toLowerCase()})}'
+              subtitle: '${orgKindLabel(m.kind)} · ${'mo.teInvitaComo'.trParams({'a': (m.role == 'biomed' ? specialtyLabel(m.specialty) : orgRoleLabel(m.role)).toLowerCase()})}'
                   '${m.invitedBy == null || m.invitedBy!.isEmpty ? '' : ' · ${m.invitedBy}'}'
                   '${m.teamName == null ? '' : ' · ${'mo.equipoN'.trParams({'a': '${m.teamName}'})}'}',
             ),
@@ -157,7 +197,9 @@ class _MyOrganizationsScreenState extends State<MyOrganizationsScreen> {
             EntityNotice(
               tone: m.cannotAcceptReason == null ? EntityTone.info : EntityTone.warning,
               text: m.cannotAcceptReason ??
-                  (m.planName == null ? 'mo.alAceptar' : 'mo.alAceptarPlan').trParams({'a': m.planName ?? ''}),
+                  (m.role == 'biomed'
+                      ? 'bio.mo.alAceptar'.tr
+                      : (m.planName == null ? 'mo.alAceptar' : 'mo.alAceptarPlan').trParams({'a': m.planName ?? ''})),
             ),
             Row(children: [
               Expanded(

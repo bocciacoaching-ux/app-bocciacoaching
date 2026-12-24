@@ -65,4 +65,5 @@ abstract final class AppRoutes {
 
   /// Inicio del administrador de una entidad (federación, liga, club).
   static const String entityHome = '/entity';
+  static const String biomedHome = '/biomed';
 }

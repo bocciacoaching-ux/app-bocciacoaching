@@ -30,6 +30,7 @@ import '../../shared/widgets/data_share_sheet.dart';
 import '../../athlete/views/availability_screen.dart' show AvailabilityWeekStrip;
 import '../widgets/athlete_availability_dialog.dart' show availabilityTotals;
 import '../../../core/theme/app_dimens.dart';
+import '../widgets/athlete_health_restrictions.dart';
 
 // ---------------------------------------------------------------------------
 // Perfil de un atleta: encabezado con la marca, información, rendimiento
@@ -163,6 +164,8 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      // Restricciones del equipo biomédico (si las hay).
+                      AthleteHealthRestrictionsCard(athleteId: athlete.id),
                       _sectionTitle('athleteProfile.informacion'.tr),
                       _buildInfoCard(),
                       const SizedBox(height: AppSpace.s12),

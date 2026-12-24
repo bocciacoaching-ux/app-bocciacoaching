@@ -15,6 +15,7 @@ String entityDate(DateTime d) => fechaCorta(d);
 String orgRoleTr(String role) => switch (role) {
       'coach' => 'ent.rolCoachM'.tr,
       'admin' => 'ent.rolAdminM'.tr,
+      'biomed' => 'bio.equipoBiomedico'.tr,
       _ => 'ent.rolAtletaM'.tr,
     };
 

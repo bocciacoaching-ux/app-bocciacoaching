@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../../core/services/biomed_service.dart' show BiomedCatalog, specialtyLabel;
 import '../../../core/services/organization_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimens.dart';
@@ -34,6 +35,11 @@ class _InviteDialogState extends State<_InviteDialog> {
   final _email = TextEditingController();
   String _role = 'athlete';
   String? _teamId;
+  String _specialty = 'physio';
+
+  /// Equipo biomédico: equipos que atiende (vacío = todos los atletas).
+  final Set<String> _scopeTeams = {};
+  bool _allAthletes = true;
   bool _sending = false;
   String? _error;
 
@@ -59,7 +65,19 @@ class _InviteDialogState extends State<_InviteDialog> {
       _sending = true;
       _error = null;
     });
-    final r = await OrganizationService.instance.invite(widget.org.id, email: email, role: _role, teamId: _teamId);
+    final biomed = _role == 'biomed';
+    if (biomed && !_allAthletes && _scopeTeams.isEmpty) {
+      setState(() => _error = 'bio.inv.eligeEquipos'.tr);
+      return;
+    }
+    final r = await OrganizationService.instance.invite(
+      widget.org.id,
+      email: email,
+      role: _role,
+      teamId: biomed ? null : _teamId,
+      specialty: biomed ? _specialty : null,
+      teamIds: biomed && !_allAthletes ? _scopeTeams.toList() : null,
+    );
     if (!mounted) return;
     if (!r.ok) {
       setState(() {
@@ -74,7 +92,17 @@ class _InviteDialogState extends State<_InviteDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final left = _role == 'coach' ? widget.org.coachesLeft : widget.org.athletesLeft;
+    final biomed = _role == 'biomed';
+    final left = switch (_role) {
+      'coach' => widget.org.coachesLeft,
+      'biomed' => widget.org.biomedLeft,
+      _ => widget.org.athletesLeft,
+    };
+    final roleText = switch (_role) {
+      'coach' => 'mi.rolEntrenador'.tr,
+      'biomed' => 'bio.inv.rolCupo'.tr,
+      _ => 'mi.rolAtleta'.tr,
+    };
     return AlertDialog(
       title: Text('mi.invitarTitulo'.tr),
       content: SizedBox(
@@ -85,12 +113,14 @@ class _InviteDialogState extends State<_InviteDialog> {
               segments: [
                 ButtonSegment(value: 'athlete', label: Text('ent.rolAtletaM'.tr), icon: const Icon(Icons.directions_run_rounded)),
                 ButtonSegment(value: 'coach', label: Text('ent.rolCoachM'.tr), icon: const Icon(Icons.sports_outlined)),
+                ButtonSegment(
+                    value: 'biomed', label: Text('bio.inv.biomedico'.tr), icon: const Icon(Icons.health_and_safety_outlined)),
               ],
               selected: {_role},
               onSelectionChanged: (s) => setState(() => _role = s.first),
             ),
             const SizedBox(height: AppSpace.s8),
-            Text('mi.quedan'.trParams({'n': '$left', 'cupos': left == 1 ? 'mi.cupo'.tr : 'mi.cupos'.tr, 'rol': _role == 'coach' ? 'mi.rolEntrenador'.tr : 'mi.rolAtleta'.tr}),
+            Text('mi.quedan'.trParams({'n': '$left', 'cupos': left == 1 ? 'mi.cupo'.tr : 'mi.cupos'.tr, 'rol': roleText}),
                 style: TextStyle(fontSize: AppType.label, color: left == 0 ? AppColors.error : AppColors.textSecondary)),
             const SizedBox(height: AppSpace.s12),
             TextField(
@@ -99,7 +129,44 @@ class _InviteDialogState extends State<_InviteDialog> {
               autofocus: true,
               decoration: InputDecoration(labelText: 'mi.correo'.tr, hintText: 'nombre@correo.com', border: const OutlineInputBorder()),
             ),
-            if (widget.teams.isNotEmpty) ...[
+            if (biomed) ...[
+              const SizedBox(height: AppSpace.s12),
+              Text('bio.inv.especialidad'.tr,
+                  style: TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w600, color: AppColors.textStrong)),
+              const SizedBox(height: AppSpace.s6),
+              Wrap(spacing: AppSpace.s8, runSpacing: AppSpace.s8, children: [
+                for (final s in BiomedCatalog.specialties)
+                  ChoiceChip(
+                    label: Text(specialtyLabel(s)),
+                    selected: _specialty == s,
+                    onSelected: (_) => setState(() => _specialty = s),
+                  ),
+              ]),
+              const SizedBox(height: AppSpace.s12),
+              Text('bio.inv.atiende'.tr,
+                  style: TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w600, color: AppColors.textStrong)),
+              const SizedBox(height: AppSpace.s6),
+              SegmentedButton<bool>(
+                segments: [
+                  ButtonSegment(value: true, label: Text('bio.inv.todos'.tr)),
+                  ButtonSegment(value: false, label: Text('bio.inv.algunos'.tr), enabled: widget.teams.isNotEmpty),
+                ],
+                selected: {_allAthletes},
+                showSelectedIcon: false,
+                onSelectionChanged: (v) => setState(() => _allAthletes = v.first),
+              ),
+              const SizedBox(height: AppSpace.s8),
+              if (!_allAthletes)
+                Wrap(spacing: AppSpace.s8, runSpacing: AppSpace.s8, children: [
+                  for (final t in widget.teams)
+                    FilterChip(
+                      label: Text(t.name),
+                      selected: _scopeTeams.contains(t.id),
+                      onSelected: (on) => setState(() => on ? _scopeTeams.add(t.id) : _scopeTeams.remove(t.id)),
+                    ),
+                ]),
+            ],
+            if (!biomed && widget.teams.isNotEmpty) ...[
               const SizedBox(height: AppSpace.s12),
               DropdownButtonFormField<String?>(
                 initialValue: _teamId,
@@ -113,7 +180,7 @@ class _InviteDialogState extends State<_InviteDialog> {
             ],
             const SizedBox(height: AppSpace.s12),
             EntityNotice(
-              text: 'mi.invitarInfo'.tr,
+              text: biomed ? 'bio.inv.info'.tr : 'mi.invitarInfo'.tr,
             ),
             if (_error != null)
               Text(_error!, style: TextStyle(color: AppColors.error, fontSize: AppType.bodySm)),
@@ -173,6 +240,7 @@ class _EntityMembersTabState extends State<EntityMembersTab> {
       'former' => _former,
       'invited' => all.where((m) => m.isPending).toList(),
       'coach' => all.where((m) => !m.isPending && m.role == 'coach').toList(),
+      'biomed' => all.where((m) => !m.isPending && m.role == 'biomed').toList(),
       _ => all.where((m) => !m.isPending && m.role == 'athlete').toList(),
     };
   }
@@ -213,23 +281,34 @@ class _EntityMembersTabState extends State<EntityMembersTab> {
     }
     final athletes = all.where((m) => !m.isPending && m.role == 'athlete').length;
     final coaches = all.where((m) => !m.isPending && m.role == 'coach').length;
+    final biomed = all.where((m) => !m.isPending && m.role == 'biomed').length;
     final pending = all.where((m) => m.isPending).length;
     final org = widget.org;
     return RefreshIndicator(
       onRefresh: _load,
       child: EntityPage(maxWidth: 760, children: [
-        SegmentedButton<String>(
+        // Con muchas secciones se desplaza de lado en el celular.
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: SegmentedButton<String>(
           segments: [
             ButtonSegment(value: 'athlete', label: Text('${'av.atletas'.tr} $athletes')),
             ButtonSegment(value: 'coach', label: Text('${'av.entrenadores'.tr} $coaches')),
+            if (biomed > 0 || org.biomedSeats > 0) ButtonSegment(value: 'biomed', label: Text('${'bio.inv.biomedico'.tr} $biomed')),
             ButtonSegment(value: 'invited', label: Text('${'mi.invitacionesSeg'.tr} $pending')),
             if (_former.isNotEmpty) ButtonSegment(value: 'former', label: Text('${'mi.retirados'.tr} ${_former.length}')),
           ],
           selected: {_filter},
           showSelectedIcon: false,
           onSelectionChanged: (s) => setState(() => _filter = s.first),
+          ),
         ),
         const SizedBox(height: AppSpace.s12),
+        if (_filter == 'biomed')
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpace.s12),
+            child: EntityNotice(text: 'bio.inv.miembrosInfo'.tr),
+          ),
         if (_filter == 'former')
           Padding(
             padding: const EdgeInsets.only(bottom: AppSpace.s12),
@@ -267,14 +346,23 @@ class _EntityMembersTabState extends State<EntityMembersTab> {
                   leading: EntityAvatar(text: m.name),
                   title: m.name,
                   subtitle: m.isPending
-                      ? '${orgRoleTr(m.role)} · ${m.invitedAt == null ? 'mi.invitado'.tr : 'mi.invitadoEl'.trParams({'fecha': entityDate(m.invitedAt!)})}'
-                      : [
+                      ? '${m.role == 'biomed' ? specialtyLabel(m.specialty) : orgRoleTr(m.role)} · ${m.invitedAt == null ? 'mi.invitado'.tr : 'mi.invitadoEl'.trParams({'fecha': entityDate(m.invitedAt!)})}'
+                      : m.role == 'biomed'
+                          ? [
+                              specialtyLabel(m.specialty),
+                              m.teams.isEmpty ? 'bio.inv.todosCorto'.tr : m.teams.join(', '),
+                              if (m.athletesInScope != null)
+                                'bio.inv.autorizaron'.trParams({'a': '${m.athletesAuthorized ?? 0}', 'b': '${m.athletesInScope}'}),
+                            ].join(' · ')
+                          : [
                           if (m.category != null && m.category!.isNotEmpty) m.category!,
                           m.teams.isEmpty ? 'mi.sinEquipoMin'.tr : m.teams.join(', '),
                         ].join(' · '),
                   trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                     if (m.isPending)
                       EntityTag(text: 'mi.pendiente'.tr)
+                    else if (m.role == 'biomed')
+                      EntityTag(text: specialtyLabel(m.specialty), tone: EntityTone.success)
                     else if (m.teams.isEmpty)
                       EntityTag(text: 'tablero.sinEquipo'.tr, tone: EntityTone.warning),
                     PopupMenuButton<String>(
@@ -300,11 +388,13 @@ class _EntityMembersTabState extends State<EntityMembersTab> {
           ),
         const SizedBox(height: AppSpace.s12),
         EntityNotice(
-          text: 'mi.quedanPie'.trParams({
-            'a': '${org.athletesLeft}',
-            'cupos': org.athletesLeft == 1 ? 'mi.cupo'.tr : 'mi.cupos'.tr,
-            'entrenadores': '${org.coachesLeft}',
-          }),
+          text: _filter == 'biomed'
+              ? 'bio.inv.quedan'.trParams({'n': '${org.biomedLeft}', 'total': '${org.biomedSeats}'})
+              : 'mi.quedanPie'.trParams({
+                  'a': '${org.athletesLeft}',
+                  'cupos': org.athletesLeft == 1 ? 'mi.cupo'.tr : 'mi.cupos'.tr,
+                  'entrenadores': '${org.coachesLeft}',
+                }),
         ),
         AppButton.primary(
           onPressed: org.isCurrent ? () => showInviteMemberDialog(context, org, onDone: widget.onChanged) : null,

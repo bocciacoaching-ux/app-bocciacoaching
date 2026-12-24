@@ -34,6 +34,8 @@ import '../../modules/coach/widgets/athlete_availability_dialog.dart';
 import 'app_button.dart';
 import 'app_filter_chip.dart';
 import 'notifications_bottom_sheet.dart';
+import '../../modules/shared/views/my_biomed_consents_screen.dart';
+import '../../modules/coach/widgets/athlete_health_restrictions.dart';
 
 // ════════════════════════════════════════════════════════════════════
 // ESTILO POR TIPO
@@ -581,6 +583,16 @@ _NotificationGo? _notificationRoute(NotificationMessage n, UserSession? s) {
       return (c) => _pushPage(c, const ProfileVerificationScreen());
     case 'org-invitation':
       return (c) => _pushPage(c, const MyOrganizationsScreen());
+    case 'biomed-consent':
+      return (c) => _pushPage(c, const MyBiomedConsentsScreen());
+    case 'biomed':
+      if (s?.isBiomedical ?? false) return (c) => _push(c, AppRoutes.biomedHome);
+      return (c) => _pushPage(c, const MyOrganizationsScreen());
+    case 'athlete-health':
+      final athleteId = (n.referenceId ?? '').trim();
+      if (coach && athleteId.isNotEmpty) {
+        return (c) => unawaited(showAthleteRestrictionsDialog(c, athleteId: athleteId, athleteName: n.title));
+      }
     case 'organization':
       if (s?.isEntity ?? false) return (c) => _push(c, AppRoutes.entityHome);
       return (c) => _pushPage(c, const MyOrganizationsScreen());

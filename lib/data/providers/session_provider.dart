@@ -124,6 +124,7 @@ class SessionProvider extends ChangeNotifier {
     AppConstants.roleCoachId,
     AppConstants.roleAthleteId,
     AppConstants.roleEntityId,
+    AppConstants.roleBiomedicalId,
   ];
 
   /// GUID del rol a partir del nombre que viaja en el token (`role`).
@@ -133,6 +134,7 @@ class SessionProvider extends ChangeNotifier {
         'coach' => AppConstants.roleCoachId,
         'athlete' => AppConstants.roleAthleteId,
         'entity' => AppConstants.roleEntityId,
+        'biomedical' => AppConstants.roleBiomedicalId,
         _ => null,
       };
 

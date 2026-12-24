@@ -22,6 +22,7 @@ String orgKindLabel(String kind) => switch (kind) {
 String orgRoleLabel(String role) => switch (role) {
       'coach' => 'nav.entrenador'.tr,
       'admin' => 'ent.rolAdminM'.tr,
+      'biomed' => 'bio.equipoBiomedico'.tr,
       _ => 'bc.atleta'.tr,
     };
 
@@ -36,6 +37,10 @@ class OrgSummary {
   final int athleteSeats;
   final int coachesUsed;
   final int athletesUsed;
+
+  /// Cupos del equipo biomédico y cuántos están ocupados.
+  final int biomedSeats;
+  final int biomedUsed;
   final DateTime? endsAt;
   final bool isCurrent;
   final String? shortName;
@@ -53,6 +58,8 @@ class OrgSummary {
     required this.athleteSeats,
     required this.coachesUsed,
     required this.athletesUsed,
+    this.biomedSeats = 0,
+    this.biomedUsed = 0,
     this.endsAt,
     required this.isCurrent,
     this.shortName,
@@ -61,6 +68,7 @@ class OrgSummary {
 
   int get coachesLeft => (coachSeats - coachesUsed).clamp(0, 1 << 30);
   int get athletesLeft => (athleteSeats - athletesUsed).clamp(0, 1 << 30);
+  int get biomedLeft => (biomedSeats - biomedUsed).clamp(0, 1 << 30);
 
   factory OrgSummary.fromJson(Map<String, dynamic> j) => OrgSummary(
         id: '${j['organizationId']}',
@@ -72,6 +80,8 @@ class OrgSummary {
         athleteSeats: _int(j['athleteSeats']),
         coachesUsed: _int(j['coachesUsed']),
         athletesUsed: _int(j['athletesUsed']),
+        biomedSeats: _int(j['biomedSeats']),
+        biomedUsed: _int(j['biomedUsed']),
         endsAt: _date(j['endsAt']),
         isCurrent: j['isCurrent'] == true,
         shortName: j['shortName'] as String?,
@@ -199,6 +209,12 @@ class OrgMember {
   /// Antiguos atletas: cuándo salieron. La entidad ve su historial hasta esta fecha.
   final DateTime? endedAt;
 
+  /// Equipo biomédico: especialidad, si atiende a todos los atletas y cuántos lo autorizaron.
+  final String? specialty;
+  final bool scopeAllAthletes;
+  final int? athletesInScope;
+  final int? athletesAuthorized;
+
   const OrgMember({
     required this.memberId,
     this.userId,
@@ -210,6 +226,10 @@ class OrgMember {
     this.teams = const [],
     this.invitedAt,
     this.endedAt,
+    this.specialty,
+    this.scopeAllAthletes = true,
+    this.athletesInScope,
+    this.athletesAuthorized,
   });
 
   bool get isPending => status == 'invited';
@@ -228,6 +248,10 @@ class OrgMember {
         teams: _strings(j['teams']),
         invitedAt: _date(j['invitedAt']),
         endedAt: _date(j['endedAt']),
+        specialty: j['specialty'] as String?,
+        scopeAllAthletes: j['scopeAllAthletes'] != false,
+        athletesInScope: j['athletesInScope'] is num ? _int(j['athletesInScope']) : null,
+        athletesAuthorized: j['athletesAuthorized'] is num ? _int(j['athletesAuthorized']) : null,
       );
 }
 
@@ -306,6 +330,9 @@ class MyOrgMembership {
   final String? organizationLogo;
   final String? organizationDescription;
 
+  /// Equipo biomédico: physio | doctor | trainer | psych.
+  final String? specialty;
+
   const MyOrgMembership({
     required this.memberId,
     required this.organizationId,
@@ -321,6 +348,7 @@ class MyOrgMembership {
     this.cannotAcceptReason,
     this.organizationLogo,
     this.organizationDescription,
+    this.specialty,
   });
 
   factory MyOrgMembership.fromJson(Map<String, dynamic> j) => MyOrgMembership(
@@ -338,6 +366,7 @@ class MyOrgMembership {
         cannotAcceptReason: j['cannotAcceptReason'] as String?,
         organizationLogo: j['organizationLogo'] as String?,
         organizationDescription: j['organizationDescription'] as String?,
+        specialty: j['specialty'] as String?,
       );
 }
 
@@ -575,11 +604,19 @@ class OrganizationService {
         'organization.noPudieronCargarMiembros'.tr,
       );
 
-  Future<OrgResult<OrgMember>> invite(String orgId, {required String email, required String role, String? teamId}) => _call(
+  Future<OrgResult<OrgMember>> invite(String orgId,
+          {required String email, required String role, String? teamId, String? specialty, List<String>? teamIds}) =>
+      _call(
         () => HttpLogger.post(Uri.parse('$_base/$orgId/invitations'),
             headers: _json,
             showErrorNotices: false,
-            body: jsonEncode({'email': email, 'role': role, 'teamId': teamId})),
+            body: jsonEncode({
+              'email': email,
+              'role': role,
+              'teamId': teamId,
+              if (specialty != null) 'specialty': specialty,
+              if (teamIds != null) 'teamIds': teamIds,
+            })),
         (d) => OrgMember.fromJson(d as Map<String, dynamic>),
         'athleteAddDialogs.noPudoEnviarInvitacion'.tr,
       );

@@ -132,6 +132,7 @@ class AppDrawer extends StatelessWidget {
                   final session = ctx.watch<SessionProvider>().session;
                   final isAthlete = session?.isAthlete ?? false;
                   if (session?.isEntity ?? false) return _entityMenu(context);
+                  if (session?.isBiomedical ?? false) return _biomedMenu(context);
 
                   return SingleChildScrollView(
                     padding: EdgeInsets.only(top: AppSpace.s16, bottom: AppSpace.s16),
@@ -647,6 +648,37 @@ class AppDrawer extends StatelessWidget {
       ]),
     );
   }
+
+  /// Menú del equipo biomédico: sus atletas y la comunidad.
+  Widget _biomedMenu(BuildContext context) => SingleChildScrollView(
+        padding: EdgeInsets.only(top: AppSpace.s16, bottom: AppSpace.s16),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          _sectionLabel('bio.secMenu'.tr),
+          _item(
+            context,
+            icon: Icons.health_and_safety_outlined,
+            activeIcon: Icons.health_and_safety,
+            label: 'bio.misAtletas'.tr,
+            active: activeRoute == AppDrawerRoute.inicio,
+            onTap: () {
+              _close(context);
+              if (activeRoute != AppDrawerRoute.inicio) MenuNavigation.go(context, AppRoutes.biomedHome);
+            },
+          ),
+          _sectionLabel('menu.secComunidad'.tr),
+          _item(
+            context,
+            icon: Icons.forum_outlined,
+            activeIcon: Icons.forum,
+            label: 'menu.comunidad'.tr,
+            active: activeRoute == AppDrawerRoute.comunidad,
+            onTap: () {
+              _close(context);
+              if (activeRoute != AppDrawerRoute.comunidad) MenuNavigation.go(context, AppRoutes.community);
+            },
+          ),
+        ]),
+      );
 
   static Widget _sectionLabel(String label) {
     return Padding(
