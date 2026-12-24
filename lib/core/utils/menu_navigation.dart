@@ -44,6 +44,7 @@ abstract final class MenuNavigation {
     AppRoutes.achievements,
     AppRoutes.competitions,
     AppRoutes.myCompetitions,
+    AppRoutes.ranking,
     AppRoutes.macrocycles,
     AppRoutes.microcycleOverview,
     AppRoutes.liveTrainings,

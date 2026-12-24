@@ -40,6 +40,7 @@ enum AppDrawerRoute {
   logros,
   competencias,
   misCompetencias,
+  ranking,
   entidadMiembros,
   entidadEquipos,
   entidadRendimiento,
@@ -387,6 +388,22 @@ class AppDrawer extends StatelessWidget {
                               }
                             },
                           ),
+
+                        // Ranking mundial y del país: mi puesto o los de mis atletas.
+                        _item(
+                          context,
+                          icon: Icons.leaderboard_outlined,
+                          activeIcon: Icons.leaderboard,
+                          label: 'menu.ranking'.tr,
+                          featureKey: FeatureKeys.ranking(isAthlete: isAthlete),
+                          active: activeRoute == AppDrawerRoute.ranking,
+                          onTap: () {
+                            _close(context);
+                            if (activeRoute != AppDrawerRoute.ranking) {
+                              MenuNavigation.go(context, AppRoutes.ranking);
+                            }
+                          },
+                        ),
 
                         // Atleta: días y franjas en que puede entrenar (guía para el entrenador).
                         if (isAthlete)

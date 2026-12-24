@@ -63,6 +63,9 @@ abstract final class AppRoutes {
   /// Atleta: a cuáles me convocaron y mi resultado.
   static const String myCompetitions = '/my-competitions';
 
+  /// Ranking mundial y del país del usuario (atleta y entrenador).
+  static const String ranking = '/ranking';
+
   /// Inicio del administrador de una entidad (federación, liga, club).
   static const String entityHome = '/entity';
   static const String biomedHome = '/biomed';
