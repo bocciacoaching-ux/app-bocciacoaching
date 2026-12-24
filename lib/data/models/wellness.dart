@@ -1,4 +1,3 @@
-import 'package:get/get.dart';
 import '../../core/i18n/server_texts.dart';
 // Modelos del cuestionario diario de bienestar (escala McLean 2010).
 //
