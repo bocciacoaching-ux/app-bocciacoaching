@@ -37,6 +37,7 @@ import '../../modules/athlete/views/athlete_dashboard_screen.dart';
 import '../../modules/athlete/views/achievements_screen.dart';
 import '../../modules/athlete/views/my_competitions_screen.dart';
 import '../../modules/shared/views/competitions_screen.dart';
+import '../../modules/shared/views/ranking_screen.dart';
 import '../../modules/athlete/views/athlete_session_calendar_screen.dart';
 import '../../modules/athlete/views/athlete_evaluations_screen.dart';
 
@@ -476,6 +477,14 @@ abstract final class AppPages {
       transitionDuration: Duration.zero,
       middlewares: _gated,
       page: () => const MyCompetitionsScreen(),
+    ),
+    GetPage(
+      name: AppRoutes.ranking,
+      // Opción del menú: cambia sin animación (ver MenuNavigation).
+      transition: Transition.noTransition,
+      transitionDuration: Duration.zero,
+      middlewares: [..._gated, FeatureGuard((a) => FeatureKeys.ranking(isAthlete: a))],
+      page: () => const RankingScreen(),
     ),
     GetPage(
       name: AppRoutes.achievements,

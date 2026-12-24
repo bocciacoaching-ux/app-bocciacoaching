@@ -24,6 +24,7 @@ import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/feature_tour.dart';
 import '../../../shared/widgets/home_tour.dart';
 import '../widgets/athlete_home_summary.dart';
+import '../widgets/my_ranking_card.dart';
 
 import '../../../shared/widgets/notification_ui.dart';
 import '../../../core/theme/app_dimens.dart';
@@ -282,6 +283,8 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
         const SizedBox(height: AppSpace.s20),
         // Competencias a las que me convocaron (toca para verlas).
         const UpcomingCompetitionsCard(athlete: true),
+        // Mi puesto mundial y nacional.
+        const MyRankingCard(),
 
         // ── Hoy, racha, indicadores, semana, bienestar, progreso, perfil de fuerza,
         //    próximas sesiones, logros y consejo ──
@@ -495,7 +498,10 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
       firstName: session?.firstName ?? '',
       setupCard: _buildSetupCard(),
       // Competencias a las que me convocaron (toca para verlas).
-      belowGreeting: const UpcomingCompetitionsCard(athlete: true),
+      belowGreeting: const Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [UpcomingCompetitionsCard(athlete: true), MyRankingCard()],
+      ),
       tip: 'tablero.tipAtleta'.tr,
       previewKpis: [
         CoachKpi(Icons.event_available_outlined, AppColors.primary, 'tablero.sesionesDelMes'.tr, '0', 'tablero.sinSesionesTodavia'.tr),

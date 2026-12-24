@@ -577,6 +577,8 @@ _NotificationGo? _notificationRoute(NotificationMessage n, UserSession? s) {
     case 'competitions':
       if (athlete) return (c) => _push(c, AppRoutes.myCompetitions);
       if (coach) return (c) => _push(c, AppRoutes.competitions);
+    case 'ranking':
+      if (athlete || coach) return (c) => _push(c, AppRoutes.ranking);
     case 'wellness':
       if (athlete) return (c) => _push(c, AppRoutes.wellnessGate);
     case 'verification':
