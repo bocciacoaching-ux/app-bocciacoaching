@@ -12,6 +12,8 @@ import '../../coach/widgets/macrocycle_style.dart';
 import '../../../shared/widgets/app_modal.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../shared/widgets/app_button.dart';
+import '../../../shared/widgets/notification_ui.dart';
+import '../../../shared/widgets/profile_menu_button.dart';
 
 /// Argumentos para ver los logros de un atleta (entrenador, solo lectura).
 class AchievementsArgs {
@@ -98,6 +100,9 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
           _isOwn ? 'menu.misLogros'.tr : 'ach.logrosDe'.trParams({'a': name ?? ''}),
           style: const TextStyle(fontWeight: FontWeight.w600),
         ),
+        actions: _isOwn
+            ? [NotificationBell(), const ProfileMenuButton(), const SizedBox(width: AppSpace.s8)]
+            : null,
       ),
       floatingActionButton: _isOwn && _data != null
           ? FloatingActionButton.extended(

@@ -22,6 +22,8 @@ import '../../shared/widgets/stats_layout.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/feature_tour.dart';
+import '../../../shared/widgets/notification_ui.dart';
+import '../../../shared/widgets/profile_menu_button.dart';
 
 /// Resumen diario del bienestar del equipo (entrenador):
 /// `GET /teams/{teamId}/wellness/summary?date=`.
@@ -197,6 +199,9 @@ class _TeamWellnessSummaryScreenState extends State<TeamWellnessSummaryScreen> {
             style: TextStyle(fontWeight: FontWeight.w600)),
         actions: [
           if (_summary != null) FeatureTourButton(onPressed: _startTour),
+          NotificationBell(),
+          const ProfileMenuButton(),
+          const SizedBox(width: AppSpace.s8),
         ],
       ),
       body: SafeArea(

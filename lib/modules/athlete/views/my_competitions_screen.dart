@@ -8,6 +8,8 @@ import '../../../core/theme/app_dimens.dart';
 import '../../../shared/widgets/app_drawer.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../shared/views/competition_results_screen.dart';
+import '../../../shared/widgets/notification_ui.dart';
+import '../../../shared/widgets/profile_menu_button.dart';
 
 /// "Mis competencias": a cuáles me convocaron, cuándo son y mi resultado.
 class MyCompetitionsScreen extends StatefulWidget {
@@ -46,6 +48,7 @@ class _MyCompetitionsScreenState extends State<MyCompetitionsScreen> {
         backgroundColor: AppColors.surface,
         elevation: AppElevation.none,
         title: Text('comp.misTitulo'.tr, style: const TextStyle(fontWeight: FontWeight.w600)),
+        actions: [NotificationBell(), const ProfileMenuButton(), const SizedBox(width: AppSpace.s8)],
       ),
       body: SafeArea(child: RefreshIndicator(onRefresh: _load, child: _body())),
     );
