@@ -126,10 +126,7 @@ class _PendingSyncDialog extends StatelessWidget {
           actions: [
             TextButton(onPressed: () => Navigator.pop(context), child: Text('comun.cerrar'.tr)),
             if (pending.isNotEmpty)
-              FilledButton(
-                onPressed: outbox.syncing ? null : () => outbox.sync(),
-                child: Text(outbox.syncing ? 'ps.sincronizando'.tr : 'ps.sincronizarAhora'.tr),
-              ),
+              AppButton.primary(onPressed: outbox.syncing ? null : () => outbox.sync(), child: Text(outbox.syncing ? 'ps.sincronizando'.tr : 'ps.sincronizarAhora'.tr)),
           ],
         );
       },

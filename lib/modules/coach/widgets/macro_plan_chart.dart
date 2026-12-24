@@ -59,11 +59,11 @@ class _MacroPlanChartState extends State<MacroPlanChart> {
   static const _hDist = 24.0;
 
   static List<(String, bool Function(EventType), String, Color)> get _eventRows => [
-        ('ch.concentraciones'.tr, _isCamp, 'L', const Color(0xFF6366F1)),
+        ('ch.concentraciones'.tr, _isCamp, 'L', AppColors.chart3),
         ('menu.competencias'.tr, _isComp, 'CN', const Color(0xFFC0392B)),
-        ('menu.evaluaciones'.tr, _isEval, 'X', const Color(0xFF0EA5E9)),
+        ('menu.evaluaciones'.tr, _isEval, 'X', AppColors.chart6),
         ('ch.controles'.tr, _isControl, 'X', const Color(0xFF477D9E)),
-        ('ch.intercambios'.tr, _isExchange, 'X', const Color(0xFF14B8A6)),
+        ('ch.intercambios'.tr, _isExchange, 'X', AppColors.chart2),
         ('ih.diaDescanso'.tr, _isRest, 'D', const Color(0xFF1B9337)),
       ];
   static bool _isCamp(EventType t) => t == EventType.concentracion || t == EventType.campus;

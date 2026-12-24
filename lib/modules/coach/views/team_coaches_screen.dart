@@ -87,11 +87,7 @@ class _TeamCoachesScreenState extends State<TeamCoachesScreen> {
           content: Text(body),
           actions: [
             TextButton(onPressed: () => Navigator.of(c).pop(false), child: Text('bn.volver'.tr)),
-            FilledButton(
-              style: FilledButton.styleFrom(backgroundColor: AppColors.error),
-              onPressed: () => Navigator.of(c).pop(true),
-              child: Text(action),
-            ),
+            AppButton.primary(onPressed: () => Navigator.of(c).pop(true), color: AppColors.error, child: Text(action)),
           ],
         ),
       ) ==
@@ -185,30 +181,18 @@ class _TeamCoachesScreenState extends State<TeamCoachesScreen> {
               _info(canManage),
               if (canManage && !_team.isOrganizationTeam) ...[
                 const SizedBox(height: AppSpace.s16),
-                FilledButton.icon(
-                  onPressed: _invite,
-                  icon: const Icon(Icons.person_add_alt_1_rounded, size: 20),
-                  label: Text('athleteAddDialogs.invitarEntrenador'.tr),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
-                  ),
-                ),
+                AppButton.primary(onPressed: _invite, expand: true, icon: const Icon(Icons.person_add_alt_1_rounded, size: 20), child: Text('athleteAddDialogs.invitarEntrenador'.tr)),
               ],
               if (iAmInvited) ...[
                 const SizedBox(height: AppSpace.s16),
-                AppButton.secondary(onPressed: _busy.contains(me)
+                AppButton.secondary(
+                  onPressed: _busy.contains(me)
                       ? null
                       : () => _remove(d.coaches.firstWhere((c) => c.userId == me), leaving: true),
+                  color: AppColors.error,
+                  expand: true,
                   icon: const Icon(Icons.logout_rounded, size: 18),
-                  label: Text('teamCoaches.salirEquipo2'.tr),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.error,
-                    side: BorderSide(color: AppColors.error.withValues(alpha: 0.4)),
-                    padding: const EdgeInsets.symmetric(vertical: 13),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
-                  ),
+                  child: Text('teamCoaches.salirEquipo2'.tr),
                 ),
               ],
             ],

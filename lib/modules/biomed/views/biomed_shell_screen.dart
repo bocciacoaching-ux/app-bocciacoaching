@@ -381,10 +381,10 @@ class _AthleteRow extends StatelessWidget {
                         style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w700, color: readinessColor(a.readinessLevel))),
                   if (!a.granted) Icon(Icons.lock_outline_rounded, size: 16, color: AppColors.iconMuted),
                 ]),
-                const SizedBox(height: 2),
+                const SizedBox(height: AppSpace.s2),
                 Text(meta, style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
                 if (alert != null) ...[
-                  const SizedBox(height: 2),
+                  const SizedBox(height: AppSpace.s2),
                   Text(alert, maxLines: 2, overflow: TextOverflow.ellipsis,
                       style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textPrimary)),
                 ],

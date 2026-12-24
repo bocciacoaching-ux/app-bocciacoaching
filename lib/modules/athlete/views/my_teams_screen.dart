@@ -10,6 +10,7 @@ import '../../../data/providers/team_provider.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../coach/widgets/macrocycle_style.dart';
 import '../../../core/i18n/i18n_dates.dart';
+import '../../../shared/widgets/app_button.dart';
 
 
 /// Deportista: los equipos de los que hace parte y salir de uno. Sus
@@ -52,11 +53,7 @@ class _MyTeamsScreenState extends State<MyTeamsScreen> {
         ),
         actions: [
           TextButton(onPressed: () => Navigator.of(c).pop(false), child: Text('bn.volver'.tr)),
-          FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: AppColors.error),
-            onPressed: () => Navigator.of(c).pop(true),
-            child: Text('teamCoaches.salirEquipo2'.tr),
-          ),
+          AppButton.danger(onPressed: () => Navigator.of(c).pop(true), child: Text('teamCoaches.salirEquipo2'.tr)),
         ],
       ),
     );
@@ -82,8 +79,8 @@ class _MyTeamsScreenState extends State<MyTeamsScreen> {
       maxContentWidth: AppContentWidth.compact,
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: AppColors.white,
-        elevation: 0,
+        backgroundColor: AppColors.surface,
+        elevation: AppElevation.none,
         title: Text('perfil.misEquipos'.tr,
             style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: AppType.titleSm)),
       ),
