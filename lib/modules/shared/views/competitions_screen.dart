@@ -16,6 +16,8 @@ import '../../../shared/widgets/app_drawer.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/date_range_pick.dart';
 import '../../../shared/widgets/location_picker.dart';
+import '../../../core/services/team_invitation_service.dart';
+import '../widgets/competition_matches_dialog.dart';
 import 'competition_results_screen.dart';
 import '../../../shared/widgets/notification_ui.dart';
 import '../../../shared/widgets/profile_menu_button.dart';
@@ -330,7 +332,8 @@ class _CompetitionsScreenState extends State<CompetitionsScreen> {
     return '$rel · ${competitionDaysText(s, c.endDate)}';
   }
 
-  Widget _avatars(List<CompetitionAthlete> list) {
+  /// Iniciales de los convocados; los que no tienen cuenta van con borde gris.
+  Widget _avatars(List<({String name, bool guest})> list) {
     const shown = 4;
     final colors = [AppColors.primaryContainer, AppColors.successContainer, AppColors.warningBg, AppColors.surfaceVariant];
     String initials(String name) {
@@ -353,12 +356,17 @@ class _CompetitionsScreenState extends State<CompetitionsScreen> {
                 height: 26,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: colors[i % colors.length],
+                  color: take[i].guest ? AppColors.surfaceVariant : colors[i % colors.length],
                   shape: BoxShape.circle,
-                  border: Border.all(color: AppColors.surface, width: 2),
+                  border: take[i].guest
+                      ? Border.all(color: AppColors.iconMuted, width: 1.5)
+                      : Border.all(color: AppColors.surface, width: 2),
                 ),
                 child: Text(initials(take[i].name),
-                    style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.w700, color: AppColors.primaryStrong)),
+                    style: TextStyle(
+                        fontSize: 9.5,
+                        fontWeight: FontWeight.w700,
+                        color: take[i].guest ? AppColors.textSecondary : AppColors.primaryStrong)),
               ),
             ),
         ]),
@@ -381,11 +389,16 @@ class _CompetitionsScreenState extends State<CompetitionsScreen> {
       _ => null,
     };
     final medals = c.athletes.where((a) => a.medal != null && a.medal != 'participacion').length;
-    final peopleText = c.athletes.isEmpty
+    final people = [
+      for (final a in c.athletes) (name: a.name, guest: false),
+      for (final g in c.guests) (name: g.name, guest: true),
+    ];
+    final noAccount = c.guests.isEmpty ? '' : ' · ${'comp.sc.nSinCuenta'.trParams({'n': '${c.guests.length}'})}';
+    final peopleText = people.isEmpty
         ? 'comp.sinConvocados'.tr
         : c.status == 'done'
             ? '${c.athletes.length} ${c.athletes.length == 1 ? 'comp.atleta'.tr : 'comp.atletas'.tr} · $medals ${medals == 1 ? 'comp.medalla1'.tr : 'comp.medallas'.tr}'
-            : '${c.athletes.length} ${c.athletes.length == 1 ? 'comp.convocado'.tr : 'comp.convocados'.tr}';
+            : '${people.length} ${people.length == 1 ? 'comp.convocado'.tr : 'comp.convocados'.tr}$noAccount';
     final where = [
       if ((c.location ?? '').isNotEmpty) c.location!,
       if (_whenText(c).isNotEmpty) _whenText(c),
@@ -451,15 +464,19 @@ class _CompetitionsScreenState extends State<CompetitionsScreen> {
         const Divider(height: 1),
         const SizedBox(height: AppSpace.s8),
         Row(children: [
-          if (c.athletes.isNotEmpty) ...[_avatars(c.athletes), const SizedBox(width: AppSpace.s8)],
+          if (people.isNotEmpty) ...[_avatars(people), const SizedBox(width: AppSpace.s8)],
           Expanded(
             child: Text(peopleText,
                 style: TextStyle(
                     fontSize: AppType.label,
                     fontWeight: FontWeight.w600,
-                    color: c.athletes.isEmpty ? AppColors.textSecondary : AppColors.textPrimary)),
+                    color: people.isEmpty ? AppColors.textSecondary : AppColors.textPrimary)),
           ),
         ]),
+        if (c.pendingMatches > 0 && c.status != 'cancelled') ...[
+          const SizedBox(height: AppSpace.s8),
+          _matchesBanner(c),
+        ],
         if (c.status != 'cancelled') ...[
           const SizedBox(height: AppSpace.s8),
           // «Convocar» ocupa lo que necesita y «Registrar resultados» el resto,
@@ -502,6 +519,43 @@ class _CompetitionsScreenState extends State<CompetitionsScreen> {
         ],
       ]),
     );
+  }
+
+  /// Aviso: alguien sin cuenta podría tener una ya (coincide el nombre).
+  Widget _matchesBanner(Competition c) => Material(
+        color: AppColors.warningBg,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          side: BorderSide(color: AppColors.warning.withValues(alpha: 0.35)),
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          onTap: () => _reviewMatches(c),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 44),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
+              child: Row(children: [
+                Icon(Icons.link_rounded, size: 18, color: AppColors.warning),
+                const SizedBox(width: AppSpace.s8),
+                Expanded(
+                  child: Text(
+                    c.pendingMatches == 1 ? 'comp.vin.aviso1'.tr : 'comp.vin.avisoN'.trParams({'n': '${c.pendingMatches}'}),
+                    style: TextStyle(fontSize: AppType.label, color: AppColors.textPrimary, height: 1.35),
+                  ),
+                ),
+                const SizedBox(width: AppSpace.s8),
+                Text('comp.vin.revisar'.tr,
+                    style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w700, color: AppColors.warning)),
+              ]),
+            ),
+          ),
+        ),
+      );
+
+  Future<void> _reviewMatches(Competition c) async {
+    await showCompetitionMatches(context, c);
+    if (mounted) _load();
   }
 
   // ── Crear / editar ────────────────────────────────────────────────
@@ -960,18 +1014,40 @@ class _ConvokeDialog extends StatefulWidget {
   State<_ConvokeDialog> createState() => _ConvokeDialogState();
 }
 
+/// Convocar: los atletas propios (con cuenta) y quienes todavía no tienen
+/// cuenta. En celular van en dos pestañas; en tablet y escritorio, lado a lado.
 class _ConvokeDialogState extends State<_ConvokeDialog> {
   List<({String id, String name})>? _candidates;
   final Set<String> _picked = {};
   late final Set<String> _convoked = widget.competition.athletes.map((a) => a.athleteId).toSet();
+  late List<CompetitionGuest> _guests = widget.competition.guests;
   bool _sending = false;
   bool _changed = false;
   String? _error;
+  int _tab = 0;
+
+  // Formulario de quien no tiene cuenta.
+  final _first = TextEditingController();
+  final _last = TextEditingController();
+  final _email = TextEditingController();
+  String? _category;
+  bool _inviteToTeam = false;
+  bool _adding = false;
+  String? _guestError;
 
   @override
   void initState() {
     super.initState();
     _loadCandidates();
+    _email.addListener(() => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _first.dispose();
+    _last.dispose();
+    _email.dispose();
+    super.dispose();
   }
 
   Future<void> _loadCandidates() async {
@@ -1032,72 +1108,363 @@ class _ConvokeDialogState extends State<_ConvokeDialog> {
       _convoked.remove(athleteId);
       _changed = true;
     });
-    AppMessenger.show('competitions.yaNoEstaConvocatoria'.trParams({'a': '$name'}));
+    AppMessenger.show('competitions.yaNoEstaConvocatoria'.trParams({'a': name}));
+  }
+
+  /// Equipo al que se invita a quien no tiene cuenta: el elegido arriba.
+  String? get _teamId => widget.orgId == null ? context.read<TeamProvider>().selectedTeam?.teamId : null;
+
+  Future<void> _addGuest() async {
+    final first = _first.text.trim();
+    final last = _last.text.trim();
+    final email = _email.text.trim();
+    if (first.isEmpty || last.isEmpty) {
+      setState(() => _guestError = 'comp.sc.escribeNombre'.tr);
+      return;
+    }
+    setState(() {
+      _adding = true;
+      _guestError = null;
+    });
+    final r = await CompetitionService.instance.addGuest(
+      widget.competition.id,
+      firstName: first,
+      lastName: last,
+      category: _category,
+      email: email,
+    );
+    if (!mounted) return;
+    if (!r.ok) {
+      setState(() {
+        _adding = false;
+        _guestError = r.error;
+      });
+      return;
+    }
+    // La invitación al equipo va aparte: si falla, la convocatoria ya quedó.
+    var invited = false;
+    final teamId = _teamId;
+    if (_inviteToTeam && email.isNotEmpty && teamId != null) {
+      final inv = await TeamInvitationService.instance.invite(teamId: teamId, email: email, name: '$first $last');
+      invited = inv.ok;
+      if (!inv.ok && mounted) AppMessenger.show(inv.error ?? 'comp.sc.noInvito'.tr, isError: true);
+    }
+    if (!mounted) return;
+    setState(() {
+      _guests = r.data?.guests ?? _guests;
+      _changed = true;
+      _adding = false;
+      _first.clear();
+      _last.clear();
+      _email.clear();
+      _category = null;
+      _inviteToTeam = false;
+    });
+    AppMessenger.show(invited ? 'comp.sc.agregadoInvitado'.tr : 'comp.sc.agregado'.tr);
+  }
+
+  Future<void> _removeGuest(CompetitionGuest g) async {
+    final r = await CompetitionService.instance.removeGuest(widget.competition.id, g.id);
+    if (!mounted) return;
+    if (!r.ok) {
+      setState(() => _guestError = r.error);
+      return;
+    }
+    setState(() {
+      _guests = r.data?.guests ?? _guests.where((x) => x.id != g.id).toList();
+      _changed = true;
+    });
+    AppMessenger.show('competitions.yaNoEstaConvocatoria'.trParams({'a': g.name}));
+  }
+
+  // ── Mis atletas ────────────────────────────────────────────────────
+
+  Widget _athletes() {
+    final candidates = _candidates;
+    if (candidates == null) {
+      return const Padding(padding: EdgeInsets.all(AppSpace.s24), child: Center(child: CircularProgressIndicator()));
+    }
+    if (candidates.isEmpty) {
+      return Text('comp.sinCandidatos'.tr, style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary));
+    }
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Text('comp.convocarInfo'.tr, style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
+      const SizedBox(height: AppSpace.s8),
+      for (final a in candidates)
+        _convoked.contains(a.id)
+            ? ListTile(
+                dense: true,
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(Icons.check_circle, color: AppColors.success, size: 22),
+                title: Text(a.name, style: TextStyle(fontSize: AppType.bodySm)),
+                subtitle: Text('comp.convocadoLabel'.tr, style: TextStyle(fontSize: AppType.caption)),
+                trailing: IconButton(
+                  icon: Icon(Icons.close, size: 18, color: AppColors.iconMuted),
+                  tooltip: 'comp.quitarConv'.tr,
+                  onPressed: _sending ? null : () => _remove(a.id, a.name),
+                ),
+              )
+            : CheckboxListTile(
+                dense: true,
+                contentPadding: EdgeInsets.zero,
+                controlAffinity: ListTileControlAffinity.leading,
+                value: _picked.contains(a.id),
+                title: Text(a.name, style: TextStyle(fontSize: AppType.bodySm)),
+                onChanged: _sending ? null : (v) => setState(() => v == true ? _picked.add(a.id) : _picked.remove(a.id)),
+              ),
+    ]);
+  }
+
+  // ── Sin cuenta ─────────────────────────────────────────────────────
+
+  Widget _guestForm({required bool tinted}) {
+    final hasEmail = _email.text.trim().isNotEmpty;
+    final canInvite = _teamId != null;
+    InputDecoration deco(String label, {String? hint, IconData? icon}) => InputDecoration(
+          labelText: label,
+          hintText: hint,
+          border: const OutlineInputBorder(),
+          filled: true,
+          fillColor: AppColors.surface,
+          prefixIcon: icon == null ? null : Icon(icon),
+          isDense: true,
+        );
+    return Container(
+      padding: tinted ? const EdgeInsets.all(AppSpace.s16) : EdgeInsets.zero,
+      decoration: tinted
+          ? BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(AppRadius.lg))
+          : null,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text('comp.sc.agregarTitulo'.tr,
+            style: TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w700, color: AppColors.textStrong)),
+        const SizedBox(height: AppSpace.s12),
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Expanded(
+            child: TextField(
+              controller: _first,
+              textCapitalization: TextCapitalization.words,
+              maxLength: 100,
+              decoration: deco('comp.sc.nombre'.tr).copyWith(counterText: ''),
+            ),
+          ),
+          const SizedBox(width: AppSpace.s8),
+          Expanded(
+            child: TextField(
+              controller: _last,
+              textCapitalization: TextCapitalization.words,
+              maxLength: 100,
+              decoration: deco('comp.sc.apellido'.tr).copyWith(counterText: ''),
+            ),
+          ),
+        ]),
+        const SizedBox(height: AppSpace.s12),
+        Text('comp.sc.categoria'.tr,
+            style: TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w600, color: AppColors.textStrong)),
+        const SizedBox(height: AppSpace.s6),
+        Wrap(spacing: AppSpace.s8, runSpacing: AppSpace.s8, children: [
+          for (final cat in competitionClasses)
+            ChoiceChip(
+              label: Text(cat),
+              selected: _category == cat,
+              selectedColor: AppColors.primaryContainer,
+              labelStyle: TextStyle(
+                fontWeight: _category == cat ? FontWeight.w600 : FontWeight.w500,
+                color: _category == cat ? AppColors.primaryStrong : AppColors.textPrimary,
+              ),
+              onSelected: _adding ? null : (on) => setState(() => _category = on ? cat : null),
+            ),
+        ]),
+        const SizedBox(height: AppSpace.s12),
+        TextField(
+          controller: _email,
+          keyboardType: TextInputType.emailAddress,
+          autocorrect: false,
+          maxLength: 256,
+          decoration: deco('comp.sc.correo'.tr, icon: Icons.mail_outline)
+              .copyWith(counterText: '', helperText: 'comp.sc.correoAyuda'.tr, helperMaxLines: 3),
+        ),
+        if (canInvite) ...[
+          const SizedBox(height: AppSpace.s4),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            value: _inviteToTeam && hasEmail,
+            onChanged: _adding || !hasEmail ? null : (v) => setState(() => _inviteToTeam = v),
+            title: Text('comp.sc.invitar'.tr, style: TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w600)),
+            subtitle: Text(hasEmail ? 'comp.sc.invitarAyuda'.tr : 'comp.sc.invitarSinCorreo'.tr,
+                style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
+          ),
+        ],
+        if (_guestError != null) ...[
+          const SizedBox(height: AppSpace.s4),
+          Text(_guestError!, style: TextStyle(color: AppColors.error, fontSize: AppType.bodySm)),
+        ],
+        const SizedBox(height: AppSpace.s8),
+        AppButton.secondary(
+          onPressed: _adding ? null : _addGuest,
+          loading: _adding,
+          expand: true,
+          color: AppColors.primaryStrong,
+          icon: const Icon(Icons.person_add_alt_1_outlined, size: 18),
+          child: Text('comp.sc.agregar'.tr),
+        ),
+      ]),
+    );
+  }
+
+  Widget _guestList() {
+    if (_guests.isEmpty) return const SizedBox.shrink();
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Padding(
+        padding: const EdgeInsets.only(top: AppSpace.s16, bottom: AppSpace.s4),
+        child: Text('comp.sc.listaTitulo'.trParams({'n': '${_guests.length}'}),
+            style: TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w700, color: AppColors.textStrong)),
+      ),
+      for (final g in _guests)
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          dense: true,
+          leading: CircleAvatar(
+            radius: 18,
+            backgroundColor: AppColors.surfaceVariant,
+            child: Icon(Icons.person_outline, size: 18, color: AppColors.textSecondary),
+          ),
+          title: Text(g.name, style: TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w600)),
+          subtitle: Text(
+            [
+              if (g.category != null) g.category!,
+              (g.email ?? '').isEmpty ? 'comp.sc.sinCorreo'.tr : 'comp.sc.esperandoCuenta'.tr,
+            ].join(' · '),
+            style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
+          ),
+          trailing: IconButton(
+            icon: Icon(Icons.close, size: 18, color: AppColors.iconMuted),
+            tooltip: 'comp.quitarConv'.tr,
+            onPressed: _adding ? null : () => _removeGuest(g),
+          ),
+        ),
+    ]);
   }
 
   @override
   Widget build(BuildContext context) {
-    final candidates = _candidates;
-    return AlertDialog(
-      title: Text('comp.convocarTitulo'.trParams({'nombre': widget.competition.name})),
-      content: SizedBox(
-        width: 440,
-        child: candidates == null
-            ? const Padding(padding: EdgeInsets.all(AppSpace.s24), child: Center(child: CircularProgressIndicator()))
-            : candidates.isEmpty
-                ? Text('comp.sinCandidatos'.tr,
-                    style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary))
-                : SizedBox(
-                    height: 380,
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                      Text('comp.convocarInfo'.tr,
-                          style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
-                      const SizedBox(height: AppSpace.s8),
-                      Expanded(
-                        child: ListView(children: [
-                          for (final a in candidates)
-                            _convoked.contains(a.id)
-                                ? ListTile(
-                                    dense: true,
-                                    contentPadding: EdgeInsets.zero,
-                                    leading: Icon(Icons.check_circle, color: AppColors.success, size: 22),
-                                    title: Text(a.name, style: TextStyle(fontSize: AppType.bodySm)),
-                                    subtitle: Text('comp.convocadoLabel'.tr, style: TextStyle(fontSize: AppType.caption)),
-                                    trailing: IconButton(
-                                      icon: Icon(Icons.close, size: 18, color: AppColors.iconMuted),
-                                      tooltip: 'comp.quitarConv'.tr,
-                                      onPressed: _sending ? null : () => _remove(a.id, a.name),
-                                    ),
-                                  )
-                                : CheckboxListTile(
-                                    dense: true,
-                                    contentPadding: EdgeInsets.zero,
-                                    controlAffinity: ListTileControlAffinity.leading,
-                                    value: _picked.contains(a.id),
-                                    title: Text(a.name, style: TextStyle(fontSize: AppType.bodySm)),
-                                    onChanged: _sending
-                                        ? null
-                                        : (v) => setState(() => v == true ? _picked.add(a.id) : _picked.remove(a.id)),
-                                  ),
-                        ]),
-                      ),
-                      if (_error != null)
-                        Padding(
-                          padding: const EdgeInsets.only(top: AppSpace.s8),
-                          child: Text(_error!, style: TextStyle(color: AppColors.error, fontSize: AppType.bodySm)),
-                        ),
-                    ]),
+    final size = MediaQuery.sizeOf(context);
+    final wide = size.width >= 760;
+    final title = 'comp.convocarTitulo'.trParams({'nombre': widget.competition.name});
+    final error = _error == null
+        ? null
+        : Padding(
+            padding: const EdgeInsets.only(top: AppSpace.s8),
+            child: Text(_error!, style: TextStyle(color: AppColors.error, fontSize: AppType.bodySm)),
+          );
+    final convokeButton = AppButton.primary(
+      onPressed: _sending || _picked.isEmpty ? null : _send,
+      loading: _sending,
+      child: Text(_picked.isEmpty ? 'comp.convocar'.tr : 'comp.convocarN'.trParams({'n': '${_picked.length}'})),
+    );
+
+    if (!wide) {
+      // Celular: pestañas «Mis atletas» y «Sin cuenta», a pantalla completa.
+      return Dialog.fullscreen(
+        child: Scaffold(
+          backgroundColor: AppColors.background,
+          appBar: AppBar(
+            backgroundColor: AppColors.surface,
+            elevation: AppElevation.none,
+            leading: IconButton(
+              tooltip: 'comun.cerrar'.tr,
+              icon: const Icon(Icons.close),
+              onPressed: _sending ? null : () => Navigator.pop(context, _changed),
+            ),
+            title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600)),
+          ),
+          body: SafeArea(
+            child: ListView(padding: const EdgeInsets.all(AppSpace.s16), children: [
+              SegmentedButton<int>(
+                showSelectedIcon: false,
+                segments: [
+                  ButtonSegment(value: 0, label: Text('comp.sc.misAtletas'.tr)),
+                  ButtonSegment(
+                    value: 1,
+                    label: Text(_guests.isEmpty
+                        ? 'comp.sc.sinCuenta'.tr
+                        : '${'comp.sc.sinCuenta'.tr} ${_guests.length}'),
                   ),
-      ),
-      actions: [
-        TextButton(
-            onPressed: _sending ? null : () => Navigator.pop(context, _changed), child: Text('comun.cerrar'.tr)),
-        AppButton.primary(
-          onPressed: _sending || _picked.isEmpty ? null : _send,
-          loading: _sending,
-          child: Text(_picked.isEmpty ? 'comp.convocar'.tr : 'comp.convocarN'.trParams({'n': '${_picked.length}'})),
+                ],
+                selected: {_tab},
+                onSelectionChanged: (v) => setState(() => _tab = v.first),
+              ),
+              const SizedBox(height: AppSpace.s16),
+              if (_tab == 0) ...[
+                _athletes(),
+                if (error != null) error,
+              ] else ...[
+                _guestForm(tinted: false),
+                _guestList(),
+              ],
+            ]),
+          ),
+          bottomNavigationBar: _tab == 0
+              ? SafeArea(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s8, AppSpace.s16, AppSpace.s12),
+                    child: convokeButton,
+                  ),
+                )
+              : null,
         ),
-      ],
+      );
+    }
+
+    return Dialog(
+      insetPadding: const EdgeInsets.all(AppSpace.s24),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: 920, maxHeight: size.height - 48),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(AppSpace.s24, AppSpace.s16, AppSpace.s12, AppSpace.s8),
+            child: Row(children: [
+              Expanded(
+                child: Text(title, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.textStrong)),
+              ),
+              IconButton(
+                tooltip: 'comun.cerrar'.tr,
+                icon: const Icon(Icons.close),
+                onPressed: _sending ? null : () => Navigator.pop(context, _changed),
+              ),
+            ]),
+          ),
+          Flexible(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(AppSpace.s24, AppSpace.s8, AppSpace.s24, AppSpace.s16),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    Text('comp.sc.misAtletas'.tr,
+                        style: TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w700, color: AppColors.textStrong)),
+                    const SizedBox(height: AppSpace.s8),
+                    _athletes(),
+                    if (error != null) error,
+                    _guestList(),
+                  ]),
+                ),
+                const SizedBox(width: AppSpace.s24),
+                Expanded(child: _guestForm(tinted: true)),
+              ]),
+            ),
+          ),
+          const Divider(height: 1),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(AppSpace.s24, AppSpace.s12, AppSpace.s24, AppSpace.s16),
+            child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+              TextButton(
+                  onPressed: _sending ? null : () => Navigator.pop(context, _changed), child: Text('comun.cerrar'.tr)),
+              const SizedBox(width: AppSpace.s8),
+              convokeButton,
+            ]),
+          ),
+        ]),
+      ),
     );
   }
 }
