@@ -50,6 +50,10 @@ class UserService {
       case 'deportista':
       case AppConstants.roleAthleteId:
         roleValue = AppConstants.roleAthleteId;
+      // Solo se acepta si una entidad invitó ese correo a su equipo biomédico.
+      case 'biomedico':
+      case AppConstants.roleBiomedicalId:
+        roleValue = AppConstants.roleBiomedicalId;
       default:
         return {
           'success': false,

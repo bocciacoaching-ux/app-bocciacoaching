@@ -42,7 +42,7 @@ abstract final class NavigationHelper {
       route == AppRoutes.athleteDashboard ? AppRoutes.wellnessGate : route,
     );
     // Invitaciones de entidades por responder (entrenador o atleta): se avisan una vez.
-    if (session != null && !session.isEntity && !session.isBiomedical) {
+    if (session != null && !session.isEntity) {
       Future.delayed(const Duration(seconds: 2), () => OrgInvitationPrompt.check(session.userId));
     }
     // Profesionales del equipo biomédico que esperan la autorización del atleta.
