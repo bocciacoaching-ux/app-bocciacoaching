@@ -7,7 +7,6 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../data/models/wellness.dart';
 import '../../../shared/widgets/body_map_widget.dart';
-import '../../../shared/widgets/body_muscle_shapes.dart';
 import '../../wellness/wellness_followup.dart';
 
 /// Colores de la disponibilidad para entrenar.
