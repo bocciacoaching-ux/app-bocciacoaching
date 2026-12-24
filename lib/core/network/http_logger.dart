@@ -142,6 +142,10 @@ class HttpLogger {
   }) async {
     final auth = AuthService.instance;
     final requestHeaders = <String, String>{...?headers};
+    // La API traduce sus mensajes al idioma de la app (sin la cabecera responde en español).
+    if (ApiAuthPolicy.isOurApi(url)) {
+      requestHeaders['X-App-Language'] = Get.locale?.languageCode ?? 'es';
+    }
     String? usedToken;
 
     if (ApiAuthPolicy.shouldAttachToken(url) &&

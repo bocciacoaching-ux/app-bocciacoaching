@@ -62,12 +62,30 @@ const _textosServidor = <String, String>{
   'Molesto': 'srv.o20',
   'Buen humor': 'srv.o21',
   'Muy positivo': 'srv.o22',
+  'Tienes una sesión en curso. ¡Termínala para sumar a tu racha!': 'srv.rCurso',
+  'Tu sesión de hoy te espera. ¡Empieza tu racha!': 'srv.rHoy',
+  'Buen comienzo. Cada sesión cuenta.': 'srv.rComienzo',
+  'Retoma tu ritmo: la próxima sesión inicia una nueva racha.': 'srv.rRetoma',
+  'Completa tu primera sesión para empezar tu racha.': 'srv.rPrimera',
 };
+
+/// Textos del servidor con un valor (el primer grupo de la expresión pasa como @a).
+final _plantillasServidor = <(RegExp, String)>[
+  (RegExp(r'^¡No pierdas tu racha de (\d+)! Completa la sesión de hoy\.$'), 'srv.rRiesgo'),
+  (RegExp(r'^¡Imparable! (\d+) sesiones seguidas\.$'), 'srv.rImparable'),
+  (RegExp(r'^¡Vas en racha! (\d+) sesiones seguidas\.$'), 'srv.rRacha'),
+];
 
 /// Traduce un texto fijo del servidor al idioma de la app.
 String textoServidor(String s) {
-  final k = _textosServidor[s.trim()];
-  return k == null ? s : k.tr;
+  final t = s.trim();
+  final k = _textosServidor[t];
+  if (k != null) return k.tr;
+  for (final (re, key) in _plantillasServidor) {
+    final m = re.firstMatch(t);
+    if (m != null) return key.trParams({'a': m.group(1) ?? ''});
+  }
+  return s;
 }
 
 /// Igual que [textoServidor], para listas.

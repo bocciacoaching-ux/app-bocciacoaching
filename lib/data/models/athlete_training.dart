@@ -4,6 +4,7 @@ library;
 
 import 'package:get/get.dart';
 import 'section_setup.dart';
+import '../../core/i18n/server_texts.dart';
 
 int _i(Object? v) => v is num ? v.toInt() : int.tryParse('$v') ?? 0;
 String _s(Object? v) => v?.toString() ?? '';
@@ -209,7 +210,7 @@ class TrainingStreak {
         recent: _list(j['recent']).map(TrainingSessionCard.fromJson).toList(),
         today: _list(j['today']).map(TrainingSessionCard.fromJson).toList(),
         streakAtRisk: j['streakAtRisk'] == true,
-        message: _s(j['message']),
+        message: textoServidor(_s(j['message'])),
       );
 }
 

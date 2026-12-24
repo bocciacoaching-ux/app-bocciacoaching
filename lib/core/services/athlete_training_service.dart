@@ -153,6 +153,7 @@ class AthleteTrainingService {
           final token = await AuthService.instance.validAccessToken();
           if (token != null) req.headers['Authorization'] = 'Bearer $token';
           req.headers['X-Time-Zone'] = TimeZoneService.instance.timeZone;
+          req.headers['X-App-Language'] = Get.locale?.languageCode ?? 'es';
           req.files.add(http.MultipartFile.fromBytes('file', bytes, filename: fileName.isEmpty ? 'evidencia.jpg' : fileName));
           return http.Response.fromStream(await req.send());
         },
@@ -180,6 +181,7 @@ class AthleteTrainingService {
           final token = await AuthService.instance.validAccessToken();
           if (token != null) req.headers['Authorization'] = 'Bearer $token';
           req.headers['X-Time-Zone'] = TimeZoneService.instance.timeZone;
+          req.headers['X-App-Language'] = Get.locale?.languageCode ?? 'es';
           req.files.add(http.MultipartFile.fromBytes('file', bytes, filename: fileName.isEmpty ? 'bloque.jpg' : fileName));
           return http.Response.fromStream(await req.send());
         },
