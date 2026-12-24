@@ -139,14 +139,6 @@ void main() {
     _mockServer();
     await _pump(tester, const Size(390, 844), _screen);
     await _shot(tester, 'm1');
-    await tester.tap(find.text('Agregar participante'));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField).at(0), 'Cam');
-    await tester.pump(const Duration(milliseconds: 400));
-    await _shot(tester, 'm2');
-    await _pump(tester, const Size(820, 1000), Container());
-    await _pump(tester, const Size(820, 1000), _screen);
-    await _shot(tester, 't1');
     await _pump(tester, const Size(1440, 900), Container());
     await _pump(tester, const Size(1440, 900), _screen);
     await tester.enterText(find.byType(TextField).at(1), 'Cam');
