@@ -70,6 +70,8 @@ class _Option extends StatelessWidget {
                 const SizedBox(height: AppSpace.s2),
                 Text(
                   themeModeLabel(mode),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: AppType.caption,
                     fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
