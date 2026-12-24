@@ -51,7 +51,7 @@ class _Option extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      label: mode == AppThemeMode.system ? 'theme.autoSemantica'.tr : _label(mode),
+      label: mode == AppThemeMode.system ? 'theme.autoSemantica'.tr : themeModeLabel(mode),
       excludeSemantics: true,
       child: Material(
         color: selected ? AppColors.surface : Colors.transparent,
@@ -69,7 +69,9 @@ class _Option extends StatelessWidget {
                 Icon(mode.icon, size: 18, color: fg),
                 const SizedBox(height: AppSpace.s2),
                 Text(
-                  _label(mode),
+                  themeModeLabel(mode),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: AppType.caption,
                     fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
@@ -86,7 +88,7 @@ class _Option extends StatelessWidget {
 }
 
 /// Nombre del tema en el idioma de la app.
-String _label(AppThemeMode mode) => switch (mode) {
+String themeModeLabel(AppThemeMode mode) => switch (mode) {
       AppThemeMode.system => 'theme.auto'.tr,
       AppThemeMode.light => 'theme.claro'.tr,
       AppThemeMode.dark => 'theme.oscuro'.tr,

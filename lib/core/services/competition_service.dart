@@ -94,6 +94,9 @@ class Competition {
   /// scheduled | done | cancelled
   final String status;
   final String? orgId;
+
+  /// Participantes agregados o corregidos sin pasar todavía al palmarés.
+  final bool resultsPending;
   final List<CompetitionAthlete> athletes;
 
   const Competition({
@@ -109,6 +112,7 @@ class Competition {
     this.notes,
     required this.status,
     this.orgId,
+    this.resultsPending = false,
     this.athletes = const [],
   });
 
@@ -125,6 +129,7 @@ class Competition {
         notes: j['notes'] as String?,
         status: '${j['status'] ?? 'scheduled'}',
         orgId: j['organizationId'] as String?,
+        resultsPending: j['resultsPending'] == true,
         athletes: [
           for (final e in (j['athletes'] as List?) ?? const []) CompetitionAthlete.fromJson(e as Map<String, dynamic>)
         ],
@@ -168,6 +173,125 @@ class MyCompetition {
         byName: '${j['byName'] ?? '—'}',
         medal: j['medal'] as String?,
         position: _intOrNull(j['position']),
+      );
+}
+
+/// Eventos de una competencia, en el orden en que se muestran.
+const competitionEvents = ['bc1', 'bc2', 'bc3', 'bc4', 'parejas_bc3', 'parejas_bc4', 'equipos'];
+
+/// Ramas de los eventos individuales; «unica» si el torneo no separa.
+const competitionBranches = ['femenina', 'masculina', 'unica'];
+
+/// Personas por participante: 1 en individual, 2 en parejas y 3 en equipos.
+int competitionEventSize(String event) => event == 'equipos' ? 3 : (event.startsWith('parejas') ? 2 : 1);
+
+/// «BC2», «Parejas BC3» o «Equipos».
+String competitionEventLabel(String event) => switch (event) {
+      'parejas_bc3' => '${'comp.parejas'.tr} BC3',
+      'parejas_bc4' => '${'comp.parejas'.tr} BC4',
+      'equipos' => 'comp.equipos'.tr,
+      _ => event.toUpperCase(),
+    };
+
+/// Persona de un participante, tenga o no cuenta en Boccia Coaching.
+class EntryMember {
+  final String? userId;
+  final String firstName;
+  final String lastName;
+  final bool registered;
+  final bool mine;
+
+  const EntryMember({this.userId, required this.firstName, required this.lastName, this.registered = false, this.mine = false});
+
+  String get fullName => '$firstName $lastName'.trim();
+
+  factory EntryMember.fromJson(Map<String, dynamic> j) => EntryMember(
+        userId: j['userId'] as String?,
+        firstName: '${j['firstName'] ?? ''}',
+        lastName: '${j['lastName'] ?? ''}',
+        registered: j['registered'] == true,
+        mine: j['mine'] == true,
+      );
+}
+
+/// Participante de una categoría: un atleta, una pareja o un equipo.
+class CompetitionEntry {
+  final String id;
+  final String event;
+  final String branch;
+  final String delegation;
+  final int? position;
+  final bool mine;
+  final List<EntryMember> members;
+
+  const CompetitionEntry({
+    required this.id,
+    required this.event,
+    required this.branch,
+    required this.delegation,
+    this.position,
+    this.mine = false,
+    this.members = const [],
+  });
+
+  String get names => members.map((m) => m.fullName).join(' · ');
+
+  factory CompetitionEntry.fromJson(Map<String, dynamic> j) => CompetitionEntry(
+        id: '${j['entryId']}',
+        event: '${j['event'] ?? ''}',
+        branch: '${j['branch'] ?? 'unica'}',
+        delegation: '${j['delegation'] ?? ''}',
+        position: _intOrNull(j['position']),
+        mine: j['mine'] == true,
+        members: [for (final e in (j['members'] as List?) ?? const []) EntryMember.fromJson(e as Map<String, dynamic>)],
+      );
+}
+
+/// Tabla de la competencia: participantes de todas las delegaciones y sus puestos.
+class CompetitionBoard {
+  final Competition competition;
+  final bool canEdit;
+  final List<CompetitionEntry> entries;
+
+  const CompetitionBoard({required this.competition, this.canEdit = false, this.entries = const []});
+
+  factory CompetitionBoard.fromJson(Map<String, dynamic> j) => CompetitionBoard(
+        competition: Competition.fromJson(j['competition'] as Map<String, dynamic>),
+        canEdit: j['canEdit'] == true,
+        entries: [for (final e in (j['entries'] as List?) ?? const []) CompetitionEntry.fromJson(e as Map<String, dynamic>)],
+      );
+
+  List<CompetitionEntry> of(String event, String branch) =>
+      entries.where((e) => e.event == event && e.branch == branch).toList();
+}
+
+/// Persona registrada que coincide con lo que se escribe.
+class ParticipantSuggestion {
+  final String userId;
+  final String firstName;
+  final String lastName;
+  final String? category;
+  final String? delegation;
+  final bool mine;
+
+  const ParticipantSuggestion({
+    required this.userId,
+    required this.firstName,
+    required this.lastName,
+    this.category,
+    this.delegation,
+    this.mine = false,
+  });
+
+  String get fullName => '$firstName $lastName'.trim();
+
+  factory ParticipantSuggestion.fromJson(Map<String, dynamic> j) => ParticipantSuggestion(
+        userId: '${j['userId']}',
+        firstName: '${j['firstName'] ?? ''}',
+        lastName: '${j['lastName'] ?? ''}',
+        category: j['category'] as String?,
+        delegation: j['delegation'] as String?,
+        mine: j['mine'] == true,
       );
 }
 
@@ -248,21 +372,69 @@ class CompetitionService {
         'competition.noPudoQuitarAtleta'.tr,
       );
 
-  Future<CompetitionResult<Competition>> saveResults(
-          String id, List<({String athleteId, String medal, int? position})> results) =>
-      _call(
-        () => HttpLogger.post(Uri.parse('$_base/$id/results'),
-            headers: _json,
-            showErrorNotices: false,
-            body: jsonEncode({
-              'results': [
-                for (final r in results)
-                  {'athleteId': r.athleteId, 'medal': r.medal, 'position': r.position},
-              ],
-            })),
-        (d) => Competition.fromJson(d as Map<String, dynamic>),
+  /// Participantes por categoría con sus puestos.
+  Future<CompetitionResult<CompetitionBoard>> board(String id) => _call(
+        () => HttpLogger.get(Uri.parse('$_base/$id/board'), showErrorNotices: false),
+        _board,
+        'comp.res.noCargo'.tr,
+      );
+
+  /// Personas registradas que coinciden con [query]; sin texto, los propios
+  /// atletas que faltan en esa categoría.
+  Future<List<ParticipantSuggestion>> suggest(String id, String query, String event) async {
+    final r = await _call(
+      () => HttpLogger.get(
+          Uri.parse('$_base/$id/participant-suggestions').replace(queryParameters: {'q': query, 'event': event}),
+          showErrorNotices: false),
+      (d) => [for (final e in (d as List?) ?? const []) ParticipantSuggestion.fromJson(e as Map<String, dynamic>)],
+      '',
+    );
+    // Sin sugerencias se puede seguir escribiendo a mano: no se muestra error.
+    return r.data ?? const [];
+  }
+
+  /// Agrega un participante, o corrige el de [entryId].
+  Future<CompetitionResult<CompetitionBoard>> saveEntry(
+    String id, {
+    String? entryId,
+    required String event,
+    required String branch,
+    required String delegation,
+    int? position,
+    required List<({String? userId, String firstName, String lastName})> members,
+  }) {
+    final body = jsonEncode({
+      'event': event,
+      'branch': branch,
+      'delegation': delegation,
+      'position': position,
+      'members': [
+        for (final m in members) {'userId': m.userId, 'firstName': m.firstName, 'lastName': m.lastName},
+      ],
+    });
+    return _call(
+      () => entryId == null
+          ? HttpLogger.post(Uri.parse('$_base/$id/entries'), headers: _json, showErrorNotices: false, body: body)
+          : HttpLogger.put(Uri.parse('$_base/$id/entries/$entryId'), headers: _json, showErrorNotices: false, body: body),
+      _board,
+      'comp.res.noGuardo'.tr,
+    );
+  }
+
+  Future<CompetitionResult<CompetitionBoard>> removeEntry(String id, String entryId) => _call(
+        () => HttpLogger.delete(Uri.parse('$_base/$id/entries/$entryId'), showErrorNotices: false),
+        _board,
+        'comp.res.noQuito'.tr,
+      );
+
+  /// Pasa los puestos al palmarés de los propios atletas y les avisa.
+  Future<CompetitionResult<CompetitionBoard>> publishEntries(String id) => _call(
+        () => HttpLogger.post(Uri.parse('$_base/$id/entries/publish'), headers: _json, showErrorNotices: false),
+        _board,
         'competition.noPudieronRegistrarResultados'.tr,
       );
+
+  static CompetitionBoard _board(Object? d) => CompetitionBoard.fromJson(d as Map<String, dynamic>);
 
   /// Competencias programadas a las que está convocado el atleta (de su
   /// entrenador o de su entidad) entre [from] y [to], para su macrociclo.

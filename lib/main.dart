@@ -6,6 +6,7 @@ import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 import 'app.dart';
 import 'core/theme/theme_controller.dart';
+import 'core/utils/menu_collapse.dart';
 import 'core/i18n/language_controller.dart';
 import 'firebase_options.dart';
 import 'core/network/api_client.dart';
@@ -65,6 +66,8 @@ void main() async {
   await ThemeController.instance.init();
   // Idioma guardado (o el del dispositivo) antes de la primera pantalla.
   await LanguageController.instance.init();
+  // Menú lateral contraído o expandido, como lo dejó la persona.
+  await MenuCollapse.instance.init();
 
   runApp(
     MultiProvider(

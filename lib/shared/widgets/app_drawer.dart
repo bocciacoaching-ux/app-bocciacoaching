@@ -5,6 +5,8 @@ import 'package:provider/provider.dart';
 import '../../data/providers/session_provider.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/features/feature_keys.dart';
+import '../../core/theme/theme_controller.dart';
+import '../../core/utils/menu_collapse.dart';
 import '../../core/utils/menu_navigation.dart';
 import '../../data/providers/feature_provider.dart';
 import 'feature_lock.dart';
@@ -85,6 +87,7 @@ class AppDrawer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final embedded = AppDrawerScope.isEmbedded(context);
+    final collapsed = AppDrawerScope.isCollapsed(context);
     return Drawer(
       backgroundColor: AppColors.surface,
       width: embedded ? double.infinity : null,
@@ -94,7 +97,18 @@ class AppDrawer extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // ── Header con logo y botón de cierre ──────────────────────
+            // ── Header con logo y botón de cierre (o de contraer) ───────
+            if (collapsed)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: AppSpace.s12),
+                child: Column(children: [
+                  SvgPicture.asset('assets/images/isotipo-azul.svg',
+                      semanticsLabel: 'Boccia Coaching', height: 32, fit: BoxFit.contain),
+                  const SizedBox(height: AppSpace.s4),
+                  const _CollapseButton(collapsed: true),
+                ]),
+              )
+            else
             Container(
               padding: EdgeInsets.fromLTRB(AppSpace.s20, AppSpace.s20, AppSpace.s12, AppSpace.s20),
               color: AppColors.surface,
@@ -118,7 +132,9 @@ class AppDrawer extends StatelessWidget {
                       icon: Icon(Icons.close,
                           color: AppColors.iconMuted, size: 22),
                       tooltip: 'nav.cerrarMenu'.tr,
-                    ),
+                    )
+                  else
+                    const _CollapseButton(collapsed: false),
                 ],
               ),
             ),
@@ -325,7 +341,9 @@ class AppDrawer extends StatelessWidget {
                             active: activeRoute == AppDrawerRoute.competencias,
                             onTap: () {
                               _close(context);
-                              if (activeRoute != AppDrawerRoute.competencias) {
+                              // Desde la tabla de resultados, vuelve a la lista.
+                              if (activeRoute != AppDrawerRoute.competencias ||
+                                  Navigator.of(context).canPop()) {
                                 MenuNavigation.go(
                                     context, AppRoutes.competitions);
                               }
@@ -360,7 +378,9 @@ class AppDrawer extends StatelessWidget {
                             active: activeRoute == AppDrawerRoute.misCompetencias,
                             onTap: () {
                               _close(context);
-                              if (activeRoute != AppDrawerRoute.misCompetencias) {
+                              // Desde la tabla de resultados, vuelve a la lista.
+                              if (activeRoute != AppDrawerRoute.misCompetencias ||
+                                  Navigator.of(context).canPop()) {
                                 MenuNavigation.go(
                                     context, AppRoutes.myCompetitions);
                               }
@@ -518,8 +538,8 @@ class AppDrawer extends StatelessWidget {
                       color: AppColors.surface,
                       border: Border(top: BorderSide(color: AppColors.border)),
                     ),
-                    padding: EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s12),
-                    child: ThemeModeSelector(),
+                    padding: EdgeInsets.symmetric(horizontal: collapsed ? AppSpace.s12 : AppSpace.s16, vertical: AppSpace.s12),
+                    child: collapsed ? const _CollapsedThemeButton() : ThemeModeSelector(),
                   );
                 }
                 final session = ctx.watch<SessionProvider>().session;
@@ -680,20 +700,7 @@ class AppDrawer extends StatelessWidget {
         ]),
       );
 
-  static Widget _sectionLabel(String label) {
-    return Padding(
-      padding: EdgeInsets.fromLTRB(AppSpace.s20, AppSpace.s8, AppSpace.s16, AppSpace.s6),
-      child: Text(
-        label,
-        style: TextStyle(
-          fontWeight: FontWeight.bold,
-          fontSize: AppType.caption,
-          color: AppColors.textSecondary,
-          letterSpacing: 1.2,
-        ),
-      ),
-    );
-  }
+  static Widget _sectionLabel(String label) => _SectionLabel(label);
 
   static Widget _item(
     BuildContext context, {
@@ -719,6 +726,38 @@ class AppDrawer extends StatelessWidget {
     final Color textColor = active ? AppColors.primary : AppColors.textPrimary;
     final IconData displayIcon =
         active && activeIcon != null ? activeIcon : icon;
+
+    // Menú contraído: solo el ícono, con el nombre al pasar el cursor y para
+    // los lectores de pantalla.
+    if (AppDrawerScope.isCollapsed(context)) {
+      return Tooltip(
+        message: label,
+        excludeFromSemantics: true,
+        child: Semantics(
+          button: true,
+          selected: active,
+          label: label,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s2),
+            child: Material(
+              color: active ? AppColors.primary20 : Colors.transparent,
+              borderRadius: BorderRadius.circular(AppRadius.md),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(AppRadius.md),
+                onTap: onTap ?? () => _close(context),
+                child: SizedBox(
+                  height: 46,
+                  child: Stack(alignment: Alignment.center, children: [
+                    Icon(displayIcon, color: iconColor, size: 22),
+                    if (locked) Positioned(right: 4, bottom: 4, child: ExcludeSemantics(child: FeatureLockIcon(size: 12))),
+                  ]),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
 
     return InkWell(
       onTap: onTap ?? () => _close(context),
@@ -805,6 +844,77 @@ class AppDrawer extends StatelessWidget {
       ),
     );
   }
+}
+
+class _SectionLabel extends StatelessWidget {
+  final String label;
+  const _SectionLabel(this.label);
+
+  @override
+  Widget build(BuildContext context) {
+    // Contraído no cabe el título: una línea separa las secciones.
+    if (AppDrawerScope.isCollapsed(context)) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s20, vertical: AppSpace.s6),
+        child: Divider(height: 1, color: AppColors.border),
+      );
+    }
+    return Padding(
+      padding: EdgeInsets.fromLTRB(AppSpace.s20, AppSpace.s8, AppSpace.s16, AppSpace.s6),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontWeight: FontWeight.bold,
+          fontSize: AppType.caption,
+          color: AppColors.textSecondary,
+          letterSpacing: 1.2,
+        ),
+      ),
+    );
+  }
+}
+
+/// Contrae o expande el menú fijo. Vale para todas las pantallas de la app.
+class _CollapseButton extends StatelessWidget {
+  final bool collapsed;
+  const _CollapseButton({required this.collapsed});
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+        onPressed: MenuCollapse.instance.toggle,
+        icon: Icon(collapsed ? Icons.menu : Icons.menu_open, color: AppColors.textSecondary, size: 22),
+        tooltip: collapsed ? 'nav.expandirMenu'.tr : 'nav.contraerMenu'.tr,
+      );
+}
+
+/// Tema con el menú contraído: un botón que abre las tres opciones.
+class _CollapsedThemeButton extends StatelessWidget {
+  const _CollapsedThemeButton();
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+        listenable: ThemeController.instance,
+        builder: (context, _) {
+          final mode = ThemeController.instance.mode;
+          return PopupMenuButton<AppThemeMode>(
+            tooltip: 'theme.semantica'.tr,
+            icon: Icon(mode.icon, color: AppColors.textSecondary, size: 22),
+            initialValue: mode,
+            onSelected: ThemeController.instance.setMode,
+            itemBuilder: (_) => [
+              for (final m in AppThemeMode.values)
+                PopupMenuItem(
+                  value: m,
+                  child: Row(children: [
+                    Icon(m.icon, size: 18, color: AppColors.textSecondary),
+                    const SizedBox(width: AppSpace.s12),
+                    Text(themeModeLabel(m)),
+                  ]),
+                ),
+            ],
+          );
+        },
+      );
 }
 
 /// Refresca el plan del usuario cada vez que se muestra el menu (si los

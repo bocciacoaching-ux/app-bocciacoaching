@@ -16,6 +16,7 @@ import '../../../shared/widgets/app_drawer.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/date_range_pick.dart';
 import '../../../shared/widgets/location_picker.dart';
+import 'competition_results_screen.dart';
 
 // Etiquetas de nivel, estado y medalla en el idioma de la app.
 String _nivelTr(String level) => 'comp.nivel.$level'.tr;
@@ -388,6 +389,8 @@ class _CompetitionsScreenState extends State<CompetitionsScreen> {
                 _chip(_nivelTr(c.level), levelBg, levelFg),
                 if (cats != null) _chip(cats, AppColors.surfaceVariant, AppColors.textSecondary),
                 if (modality != null) _chip(modality, AppColors.surfaceVariant, AppColors.textSecondary),
+                if (c.resultsPending && c.status != 'cancelled')
+                  _chip('comp.res.sinGuardar'.tr, AppColors.warningBg, AppColors.warning),
                 if (c.status == 'cancelled') _chip('comp.estado.cancelled'.tr, AppColors.errorContainer, AppColors.error),
               ]),
               if (where.isNotEmpty) ...[
@@ -448,7 +451,8 @@ class _CompetitionsScreenState extends State<CompetitionsScreen> {
                   )
                 : null;
             final results = AppButton.secondary(
-              onPressed: c.athletes.isEmpty ? null : () => _results(c),
+              // Se puede registrar la tabla aunque no se haya convocado a nadie.
+              onPressed: () => _results(c),
               size: AppButtonSize.sm,
               color: AppColors.primaryStrong,
               expand: true,
@@ -524,11 +528,10 @@ class _CompetitionsScreenState extends State<CompetitionsScreen> {
   // ── Resultados ────────────────────────────────────────────────────
 
   Future<void> _results(Competition c) async {
-    final saved = await showDialog<bool>(
-      context: context,
-      builder: (_) => _ResultsDialog(competition: c),
-    );
-    if (saved == true) _load();
+    await Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => CompetitionResultsScreen(competitionId: c.id, name: c.name, orgId: _orgId),
+    ));
+    if (mounted) _load();
   }
 }
 
@@ -1068,136 +1071,6 @@ class _ConvokeDialogState extends State<_ConvokeDialog> {
           onPressed: _sending || _picked.isEmpty ? null : _send,
           loading: _sending,
           child: Text(_picked.isEmpty ? 'comp.convocar'.tr : 'comp.convocarN'.trParams({'n': '${_picked.length}'})),
-        ),
-      ],
-    );
-  }
-}
-
-// ════════════════════════════════════════════════════════════════════
-// Diálogo: registrar resultados
-// ════════════════════════════════════════════════════════════════════
-
-class _ResultsDialog extends StatefulWidget {
-  final Competition competition;
-  const _ResultsDialog({required this.competition});
-
-  @override
-  State<_ResultsDialog> createState() => _ResultsDialogState();
-}
-
-class _ResultsDialogState extends State<_ResultsDialog> {
-  late final Map<String, String> _medal = {
-    for (final a in widget.competition.athletes) a.athleteId: a.medal ?? 'participacion',
-  };
-  late final Map<String, TextEditingController> _position = {
-    for (final a in widget.competition.athletes)
-      a.athleteId: TextEditingController(text: a.position?.toString() ?? ''),
-  };
-  bool _saving = false;
-  String? _error;
-
-  @override
-  void dispose() {
-    for (final c in _position.values) {
-      c.dispose();
-    }
-    super.dispose();
-  }
-
-  Future<void> _save() async {
-    setState(() {
-      _saving = true;
-      _error = null;
-    });
-    final r = await CompetitionService.instance.saveResults(widget.competition.id, [
-      for (final a in widget.competition.athletes)
-        (
-          athleteId: a.athleteId,
-          medal: _medal[a.athleteId] ?? 'participacion',
-          position: int.tryParse(_position[a.athleteId]?.text.trim() ?? ''),
-        ),
-    ]);
-    if (!mounted) return;
-    if (!r.ok) {
-      setState(() {
-        _saving = false;
-        _error = r.error;
-      });
-      return;
-    }
-    AppMessenger.show(r.message ?? 'competitions.resultadosRegistradosPalmares'.tr);
-    Navigator.pop(context, true);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Text('comp.resultadosTitulo'.trParams({'nombre': widget.competition.name})),
-      content: SizedBox(
-        width: 460,
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-          Text('comp.resultadosInfo'.tr,
-              style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
-          const SizedBox(height: AppSpace.s8),
-          Flexible(
-            child: SingleChildScrollView(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                for (final a in widget.competition.athletes)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: AppSpace.s8),
-                    child: Row(children: [
-                      Expanded(
-                        flex: 5,
-                        child: Text(a.name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textPrimary)),
-                      ),
-                      const SizedBox(width: AppSpace.s8),
-                      Expanded(
-                        flex: 5,
-                        child: DropdownButtonFormField<String>(
-                          initialValue: _medal[a.athleteId],
-                          isDense: true,
-                          decoration: const InputDecoration(border: OutlineInputBorder(), isDense: true),
-                          items: [
-                            DropdownMenuItem(value: 'oro', child: Text('comp.medalla.oro'.tr)),
-                            DropdownMenuItem(value: 'plata', child: Text('comp.medalla.plata'.tr)),
-                            DropdownMenuItem(value: 'bronce', child: Text('comp.medalla.bronce'.tr)),
-                            DropdownMenuItem(value: 'participacion', child: Text('comp.participacion'.tr)),
-                          ],
-                          onChanged: (v) => setState(() => _medal[a.athleteId] = v ?? 'participacion'),
-                        ),
-                      ),
-                      const SizedBox(width: AppSpace.s8),
-                      SizedBox(
-                        width: 72,
-                        child: TextField(
-                          controller: _position[a.athleteId],
-                          keyboardType: TextInputType.number,
-                          decoration: InputDecoration(
-                              labelText: 'comp.puestoLabel'.tr, border: const OutlineInputBorder(), isDense: true),
-                        ),
-                      ),
-                    ]),
-                  ),
-              ]),
-            ),
-          ),
-          if (_error != null)
-            Padding(
-              padding: const EdgeInsets.only(top: AppSpace.s4),
-              child: Text(_error!, style: TextStyle(color: AppColors.error, fontSize: AppType.bodySm)),
-            ),
-        ]),
-      ),
-      actions: [
-        TextButton(onPressed: _saving ? null : () => Navigator.pop(context), child: Text('comun.cancelar'.tr)),
-        AppButton.primary(
-          onPressed: _saving ? null : _save,
-          loading: _saving,
-          child: Text('comp.guardarResultados'.tr),
         ),
       ],
     );
