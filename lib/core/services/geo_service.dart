@@ -12,11 +12,11 @@ class GeoService {
   static final GeoService instance = GeoService._();
 
   /// Código de municipio del catálogo: DIVIPOLA (5 dígitos), IBGE (7), INDEC (8)
-  /// o prefijo ISO del país + código oficial de 3 a 6 dígitos (CL13101,
-  /// PE150122, VE0101, MX19039 y los países que se agreguen).
+  /// o prefijo ISO del país + código oficial de 3 a 7 dígitos (CL13101,
+  /// PE150122, VE0101, MX19039, CA2466023 y los países que se agreguen).
   /// Debe coincidir con tools/geo/geo_catalog.py de la API.
   static final RegExp municipalityCodePattern =
-      RegExp(r'^(\d{5}(\d{2,3})?|[A-Z]{2}\d{3,6})$');
+      RegExp(r'^(\d{5}(\d{2,3})?|[A-Z]{2}\d{3,7})$');
 
   String get _base => '${AppConfig.baseUrl}/v1/geo';
 

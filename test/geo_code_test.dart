@@ -14,13 +14,16 @@ void main() {
       'VE0101', // Venezuela
       'MX19039', // México
       'EC170', // Prefijo + 3 dígitos (países nuevos)
+      'CA2466023', // Canadá, CSDUID de 7 dígitos
+      'GB108012', // Reino Unido, GSS en 6 dígitos
+      'CH6621', // Suiza, número BFS
     ]) {
       expect(pattern.hasMatch(code), isTrue, reason: code);
     }
   });
 
   test('no confunde países ni subdivisiones con municipios', () {
-    for (final code in ['CO', 'COL', 'CO-COR', 'MX-CMX', '1234', 'CL12', 'PE1501220', '123456']) {
+    for (final code in ['CO', 'COL', 'CO-COR', 'MX-CMX', '1234', 'CL12', 'PE15012201', '123456']) {
       expect(pattern.hasMatch(code), isFalse, reason: code);
     }
   });
