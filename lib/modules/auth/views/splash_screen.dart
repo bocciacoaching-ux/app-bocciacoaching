@@ -12,6 +12,7 @@ import '../../../core/network/app_messenger.dart';
 import '../../../core/services/team_invitation_service.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../shared/brand/brand_art.dart';
+import '../../../core/services/biomed_service.dart' show BiomedLaunch;
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -26,6 +27,8 @@ class _SplashScreenState extends State<SplashScreen> {
     super.initState();
     // Web: enlace del correo de invitación a un equipo (?invite=...).
     TeamInvitationService.readLaunchToken();
+    // Web: enlace del correo de invitación al equipo biomédico (?equipo=biomedico).
+    BiomedLaunch.read();
     _navigateToNext();
   }
 
@@ -79,7 +82,7 @@ class _SplashScreenState extends State<SplashScreen> {
     nav.pushReplacementNamed(AppRoutes.login);
     // Llegó con el enlace de invitación y no tiene sesión: directo a crear la cuenta
     // (con "Atrás" vuelve al inicio de sesión, por si ya tiene una).
-    if (!hadSession && TeamInvitationService.launchToken != null) {
+    if (!hadSession && (TeamInvitationService.launchToken != null || BiomedLaunch.pending)) {
       nav.pushNamed(AppRoutes.register);
       return;
     }

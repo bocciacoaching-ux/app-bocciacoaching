@@ -23,6 +23,8 @@ import '../../../shared/widgets/location_picker.dart';
 import '../../../shared/widgets/app_modal.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../shared/widgets/app_button.dart';
+import '../../../core/constants/app_constants.dart';
+import '../../../core/services/biomed_service.dart' show BiomedLaunch;
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
 
@@ -81,6 +83,9 @@ class _RegisterScreenState extends State<RegisterScreen>
   TeamInviteInfo? _invite;
   String? _inviteNotice;
 
+  /// Se muestra la opción de profesional de la salud (equipo biomédico).
+  bool _showBiomed = false;
+
   late AnimationController _animController;
   late Animation<double> _fadeIn;
   late Animation<Offset> _slideUp;
@@ -99,7 +104,7 @@ class _RegisterScreenState extends State<RegisterScreen>
       end: Offset.zero,
     ).animate(CurvedAnimation(parent: _animController, curve: Curves.easeOut));
     _animController.forward();
-    _restoreDraft().then((_) => _loadInvite());
+    _restoreDraft().then((_) => _loadInvite()).then((_) => _loadBiomedLaunch());
 
     // Verificación automática al completar los 6 dígitos (una vez por código).
     _codeCtrl.addListener(() {
@@ -175,6 +180,23 @@ class _RegisterScreenState extends State<RegisterScreen>
     });
   }
 
+  // ── Invitación al equipo biomédico ───────────────────────────────
+
+  /// Abrió el enlace del correo del equipo biomédico: prellena el correo y
+  /// deja elegido el rol de profesional de la salud.
+  void _loadBiomedLaunch() {
+    if (!BiomedLaunch.pending || !mounted || _invite != null) return;
+    setState(() {
+      _showBiomed = true;
+      _selectedRole = 'Biomedico';
+      _selectedCategory = null;
+      final email = BiomedLaunch.email;
+      if (email != null && _emailCtrl.text.trim().isEmpty) _emailCtrl.text = email;
+    });
+  }
+
+  bool get _isBiomed => _selectedRole == 'Biomedico';
+
   Widget _buildInviteBanner() {
     final invite = _invite;
     final text = invite != null
@@ -227,6 +249,7 @@ class _RegisterScreenState extends State<RegisterScreen>
       Validators.newPassword(_passwordCtrl.text) == null && _pwMatches;
 
   bool get _isAthlete => (_selectedRole ?? 'Deportista') == 'Deportista';
+
   String? get _nameError => Validators.fullName(_nameCtrl.text);
   bool get _profileValid =>
       _nameError == null &&
@@ -456,6 +479,7 @@ class _RegisterScreenState extends State<RegisterScreen>
       if (result != null && result['success'] == true) {
         // La invitación ya quedó en sus notificaciones: no volver a abrir el registro.
         TeamInvitationService.launchToken = null;
+        BiomedLaunch.clear();
         final email = _emailCtrl.text.trim();
         final password = _passwordCtrl.text;
         await _enterAfterRegister(
@@ -488,6 +512,8 @@ class _RegisterScreenState extends State<RegisterScreen>
         return '00000000-0000-0000-0000-000000000002';
       case 'deportista':
         return '00000000-0000-0000-0000-000000000003';
+      case 'biomedico':
+        return AppConstants.roleBiomedicalId;
       default:
         return rol;
     }
@@ -556,6 +582,7 @@ class _RegisterScreenState extends State<RegisterScreen>
 
     if (result['success'] == true) {
       TeamInvitationService.launchToken = null;
+      BiomedLaunch.clear();
       await _enterAfterRegister(
           () => AuthService.instance.loginWithGoogle(idToken));
       if (mounted) setState(() => _loading = false);
@@ -1300,7 +1327,12 @@ class _RegisterScreenState extends State<RegisterScreen>
                     ],
                   ),
                   const SizedBox(height: AppSpace.s8),
-                  Text(role == 'Entrenador' ? 'nav.entrenador'.tr : 'nav.deportista'.tr,
+                  Text(
+                      switch (role) {
+                        'Entrenador' => 'nav.entrenador'.tr,
+                        'Biomedico' => 'register.bio.titulo'.tr,
+                        _ => 'nav.deportista'.tr,
+                      },
                       style: TextStyle(
                           fontSize: AppType.body,
                           fontWeight: FontWeight.w700,
@@ -1448,6 +1480,34 @@ class _RegisterScreenState extends State<RegisterScreen>
                 'register.dirijoDeportistas'.tr),
           ],
         ),
+        // Equipo biomédico: solo con invitación de una entidad.
+        if (_invite == null) ...[
+          const SizedBox(height: AppSpace.s12),
+          if (_showBiomed || _isBiomed)
+            Row(children: [
+              _roleCard('Biomedico', Icons.health_and_safety_outlined,
+                  'register.bio.sub'.tr),
+            ])
+          else
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: () => setState(() {
+                  _showBiomed = true;
+                  _selectedRole = 'Biomedico';
+                  _selectedCategory = null;
+                }),
+                icon: const Icon(Icons.health_and_safety_outlined, size: 18),
+                label: Text('register.bio.pregunta'.tr),
+              ),
+            ),
+          if (_isBiomed)
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpace.s8),
+              child: Text('register.bio.ayuda'.tr,
+                  style: TextStyle(fontSize: AppType.bodySm, height: 1.4, color: AppColors.textSecondary)),
+            ),
+        ],
         if (_isAthlete) ...[
           const SizedBox(height: AppSpace.s16),
           _label('register.categoriaCompites'.tr),

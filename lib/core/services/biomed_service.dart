@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
+
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 
@@ -739,5 +741,27 @@ class BiomedService {
     } catch (_) {
       return OrgResult(error: 'profileVerification.sinConexionConServidor'.tr);
     }
+  }
+}
+
+/// Enlace del correo de invitación al equipo biomédico para quien aún no tiene
+/// cuenta (web: `?equipo=biomedico&email=...`): abre el registro con el correo
+/// y el rol de profesional de la salud ya elegidos.
+abstract final class BiomedLaunch {
+  static bool pending = false;
+  static String? email;
+
+  static void read() {
+    if (!kIsWeb || pending) return;
+    final q = Uri.base.queryParameters;
+    if (q['equipo'] != 'biomedico') return;
+    pending = true;
+    final e = q['email']?.trim();
+    email = e == null || e.isEmpty || e.length > 200 ? null : e;
+  }
+
+  static void clear() {
+    pending = false;
+    email = null;
   }
 }
