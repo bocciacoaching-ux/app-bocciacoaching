@@ -102,8 +102,9 @@ class AppDrawer extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: AppSpace.s12),
                 child: Column(children: [
-                  SvgPicture.asset('assets/images/isotipo-azul.svg',
-                      semanticsLabel: 'Boccia Coaching', height: 32, fit: BoxFit.contain),
+                  // Isotipo a color (fondo, rayo y ave), como en el logo del menú abierto.
+                  Image.asset('assets/images/isotipo-color.png',
+                      semanticLabel: 'Boccia Coaching', height: 36, width: 36, fit: BoxFit.contain),
                   const SizedBox(height: AppSpace.s4),
                   const _CollapseButton(collapsed: true),
                 ]),
