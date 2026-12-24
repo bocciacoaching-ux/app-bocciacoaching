@@ -190,6 +190,7 @@ void main() {
     expect(find.text('Agregar participante'), findsNothing);
     expect(find.text('Guardar'), findsNothing);
     expect(find.text('Tú'), findsOneWidget);
+    expect(find.text('Mis resultados'), findsWidgets);
   });
 
   group('menú lateral', () {

@@ -237,6 +237,10 @@ class _CompetitionResultsScreenState extends State<CompetitionResultsScreen> wit
               padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s12, AppSpace.s16, 0),
               child: table,
             ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s16, AppSpace.s16, 0),
+              child: _summary(b),
+            ),
           ] else if (panel)
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Expanded(child: table),
