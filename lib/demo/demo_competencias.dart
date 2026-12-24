@@ -75,6 +75,22 @@ extension _DemoCompetencias on _DemoStore {
                 {'key': 'nequi', 'name': 'Nequi', 'details': '300 000 0000', 'currency': 'COP'},
               ],
             },
+        // Equipo biomédico: una restricción de ejemplo (Santiago Morales).
+        'GET /v1/athletes/([^/]+)/health-restrictions': (req, body, m) => [
+              if (m.group(1) == athletes[4].id)
+                {
+                  'athleteId': athletes[4].id,
+                  'athleteName': '${athletes[4].firstName} ${athletes[4].lastName}',
+                  'kind': 'injury',
+                  'region': 'shoulder',
+                  'side': 'right',
+                  'availability': 'restricted',
+                  'restriction': 'Sin lanzamientos largos; solo precisión corta.',
+                  'startDate': _iso(_now.subtract(const Duration(days: 6))),
+                  'expectedReturn': _iso(_now.add(const Duration(days: 10))),
+                  'specialty': 'physio',
+                },
+            ],
         'GET /v1/me/reminders': (req, body, m) => {'sessionReminders': true, 'wellnessReminders': true, 'wellnessHour': 7},
       };
 }
