@@ -29,8 +29,8 @@ class RankingScreen extends StatefulWidget {
 }
 
 class _RankingScreenState extends State<RankingScreen> {
-  /// Filas que se dibujan al abrir; el resto, con «Ver toda la lista».
-  static const _firstRows = 100;
+  /// Filas por página: la lista mundial pasa de cien y no debe obligar a bajar tanto.
+  static const _pageRows = 20;
 
   bool _athlete = false;
   RankingScope _scope = RankingScope.world;
@@ -41,7 +41,8 @@ class _RankingScreenState extends State<RankingScreen> {
   String? _error;
   final Map<RankingScope, RankingResult<RankingBoard>> _boards = {};
   final Map<RankingScope, List<AthleteRanking>> _athletes = {};
-  final Set<RankingScope> _expanded = {};
+  final Map<RankingScope, int> _page = {};
+  final Map<RankingScope, GlobalKey> _listTop = {for (final s in RankingScope.values) s: GlobalKey()};
   final Map<RankingScope, GlobalKey> _myRow = {for (final s in RankingScope.values) s: GlobalKey()};
 
   /// Cambia con cada carga: una respuesta de la lista anterior no pisa la nueva.
@@ -97,14 +98,40 @@ class _RankingScreenState extends State<RankingScreen> {
     }
   }
 
-  void _select(RankingList list) {
+  Future<void> _select(RankingList list) async {
     if (list == _list) return;
     setState(() {
       _list = list;
       _boards.clear();
-      _expanded.clear();
+      _page.clear();
     });
-    _loadBoards();
+    await _loadBoards();
+  }
+
+  /// Abre la lista del atleta en la página donde está su fila.
+  Future<void> _openAthlete(RankingScope scope, AthleteRanking a) async {
+    await _select(a.list);
+    if (!mounted || _list != a.list) return;
+    final rows = _boards[scope]?.data?.rows ?? const <RankingRow>[];
+    // Dos de mis atletas pueden compartir puesto: cualquiera de las filas sirve, están juntas.
+    final i = rows.indexWhere((r) => r.myAthlete && r.position == a.spot.position);
+    if (i >= 0) _goToPage(scope, i ~/ _pageRows);
+  }
+
+  void _goToPage(RankingScope scope, int page) {
+    setState(() => _page[scope] = page);
+    _reveal(_listTop[scope]!, 0);
+  }
+
+  void _reveal(GlobalKey key, double alignment) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final target = key.currentContext;
+      if (target == null || !target.mounted) return;
+      Scrollable.ensureVisible(target,
+          alignment: alignment,
+          duration: MediaQuery.disableAnimationsOf(target) ? Duration.zero : const Duration(milliseconds: 350),
+          curve: Curves.easeOut);
+    });
   }
 
   String get _countryLabel => _me?.countryName ?? 'rk.miPais'.tr;
@@ -264,7 +291,7 @@ class _RankingScreenState extends State<RankingScreen> {
                 subtitle: '${rankingListLabel(a.list)} · ${'rk.deTotal'.trParams({'n': '${a.spot.total}'})}',
                 movement: a.spot.movement,
                 isNew: a.spot.isNew,
-                onTap: () => _select(a.list),
+                onTap: () => _openAthlete(scope, a),
                 last: i == athletes.length - 1,
               ),
           ]))
@@ -295,8 +322,11 @@ class _RankingScreenState extends State<RankingScreen> {
     final individual = rankingIsIndividual(_list);
     final myList = _me?.list;
     final forMe = _athlete && individual && (myList == null || myList == _list);
-    final all = _expanded.contains(scope) || board.rows.length <= _firstRows;
-    final rows = all ? board.rows : board.rows.take(_firstRows).toList();
+    final total = board.rows.length;
+    final page = (_page[scope] ?? 0).clamp(0, (total - 1) ~/ _pageRows);
+    final rows = board.rows.skip(page * _pageRows).take(_pageRows).toList();
+    final compact = MediaQuery.sizeOf(context).width < ResponsiveUtils.tabletBreakpoint;
+    final myRowElsewhere = _athlete && board.mine != null && !rows.any((r) => r.mine);
     return [
       Text(
         [board.source ?? '', fechaCorta(board.date!)].where((s) => s.isNotEmpty).join(', '),
@@ -311,10 +341,11 @@ class _RankingScreenState extends State<RankingScreen> {
       const SizedBox(height: AppSpace.s8),
       if (forMe && board.claimPending) ...[_info('rk.avisoPendiente'.tr), const SizedBox(height: AppSpace.s12)],
       if (forMe && board.canClaim) ...[_claimCard(board), const SizedBox(height: AppSpace.s12)],
-      RankingCard(children: [
+      RankingCard(key: _listTop[scope], children: [
         for (final (i, r) in rows.indexed)
           RankingRowTile(
-            key: r.mine ? _myRow[scope] : null,
+            // En parejas y equipos puede haber varias filas mías: la clave va solo en la primera.
+            key: identical(r, board.mine) ? _myRow[scope] : null,
             position: r.position,
             name: r.name,
             subtitle: country ? (r.region ?? '') : (r.country == r.name ? '' : r.country),
@@ -325,13 +356,22 @@ class _RankingScreenState extends State<RankingScreen> {
             last: i == rows.length - 1,
           ),
       ]),
-      if (!all)
+      if (total > _pageRows)
+        Padding(
+          padding: const EdgeInsets.only(top: AppSpace.s12),
+          child: RankingPager(
+            from: page * _pageRows + 1,
+            to: page * _pageRows + rows.length,
+            total: total,
+            onPrevious: page == 0 ? null : () => _goToPage(scope, page - 1),
+            onNext: (page + 1) * _pageRows >= total ? null : () => _goToPage(scope, page + 1),
+          ),
+        ),
+      // En el teléfono este botón ya está en la barra fija de abajo.
+      if (!compact && myRowElsewhere)
         Padding(
           padding: const EdgeInsets.only(top: AppSpace.s8),
-          child: AppButton.tertiary(
-            onPressed: () => setState(() => _expanded.add(scope)),
-            child: Text('rk.verTodos'.trParams({'n': '${board.rows.length}'})),
-          ),
+          child: AppButton.tertiary(onPressed: () => _goToMyRow(scope), child: Text('rk.irAMiPuesto'.tr)),
         ),
     ];
   }
@@ -380,7 +420,7 @@ class _RankingScreenState extends State<RankingScreen> {
               ]),
             ),
             OutlinedButton(
-              onPressed: _goToMyRow,
+              onPressed: () => _goToMyRow(_scope),
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.onColor,
                 minimumSize: const Size(0, 44),
@@ -395,17 +435,11 @@ class _RankingScreenState extends State<RankingScreen> {
     );
   }
 
-  void _goToMyRow() {
-    final scope = _scope;
-    setState(() => _expanded.add(scope));
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final row = _myRow[scope]?.currentContext;
-      if (row == null || !row.mounted) return;
-      Scrollable.ensureVisible(row,
-          alignment: 0.4,
-          duration: MediaQuery.disableAnimationsOf(row) ? Duration.zero : const Duration(milliseconds: 350),
-          curve: Curves.easeOut);
-    });
+  void _goToMyRow(RankingScope scope) {
+    final i = _boards[scope]?.data?.rows.indexWhere((r) => r.mine) ?? -1;
+    if (i < 0) return;
+    setState(() => _page[scope] = i ~/ _pageRows);
+    _reveal(_myRow[scope]!, 0.4);
   }
 
   /// Falta el país (y quizá la categoría o la rama) para saber qué mostrar.

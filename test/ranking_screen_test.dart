@@ -29,7 +29,7 @@ const _names = [
 Map<String, dynamic> _spot(int position, int total, int movement) =>
     {'position': position, 'total': total, 'movement': movement, 'rankingDate': '2026-11-30T00:00:00'};
 
-http.Client _api({bool athlete = true, String? country = 'CO', bool linked = true}) => MockClient((req) async {
+http.Client _api({bool athlete = true, String? country = 'CO', bool linked = true, int before = 0}) => MockClient((req) async {
       Object? data;
       final path = req.url.path;
       final world = req.url.queryParameters['scope'] != 'country';
@@ -40,14 +40,14 @@ http.Client _api({bool athlete = true, String? country = 'CO', bool linked = tru
           if (athlete) ...{'category': 'BC3', 'event': 'bc3', 'branch': 'femenina'},
           'missing': [if (country == null) 'country'],
           'hasRankings': true,
-          if (athlete && linked) ...{'world': _spot(12, 12, 3), if (country != null) 'country': _spot(2, 3, 0)},
+          if (athlete && linked) ...{'world': _spot(before + 12, before + 12, 3), if (country != null) 'country': _spot(2, 3, 0)},
         };
       } else if (path.endsWith('/rankings/my-athletes')) {
         data = [
-          {'athleteId': 'a', 'name': 'Mariana Ríos', 'event': 'bc3', 'branch': 'femenina', 'spot': _spot(world ? 12 : 2, 12, 3)},
+          {'athleteId': 'a', 'name': 'Mariana Ríos', 'event': 'bc3', 'branch': 'femenina', 'spot': _spot(world ? before + 12 : 2, before + 12, 3)},
         ];
       } else if (path.endsWith('/rankings')) {
-        final rows = world ? _names : [_names[8], _names[11], ['Paola Mejía', 'Bogotá']];
+        final rows = world ? [for (var i = 0; i < before; i++) ['Rival ${i + 1}', 'Perú'], ..._names] : [_names[8], _names[11], ['Paola Mejía', 'Bogotá']];
         data = {
           'countryName': world ? null : 'Colombia',
           'rankingDate': '2026-11-30T00:00:00',
@@ -154,5 +154,44 @@ void main() {
     expect(find.text('Mis atletas'), findsOneWidget);
     expect(find.text('Tu atleta'), findsOneWidget);
     expect(find.text('Estoy en la lista'), findsNothing);
+  });
+
+  testWidgets('La lista larga va por páginas y «Ir a mi puesto» abre la mía', (tester) async {
+    await pumpRanking(tester, const Size(390, 844), _api(before: 40)); // 52 filas; la mía es la 52
+    expect(find.text('Rival 20'), findsOneWidget);
+    expect(find.text('Rival 21'), findsNothing);
+    expect(find.text('1–20 de 52'), findsOneWidget);
+
+    await tester.ensureVisible(find.byTooltip('Siguiente'));
+    await tester.pump();
+    await tester.tap(find.byTooltip('Siguiente'));
+    await tester.pumpAndSettle();
+    expect(find.text('21–40 de 52'), findsOneWidget);
+    // Al cambiar de página se vuelve al comienzo de la lista.
+    expect(tester.getTopLeft(find.text('Rival 21')).dy, lessThan(300));
+
+    await tester.tap(find.text('Ir a mi puesto'));
+    await tester.pumpAndSettle();
+    expect(find.text('41–52 de 52'), findsOneWidget);
+    expect(find.text('Tú').hitTestable(), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('En pantalla ancha también puede ir a su puesto', (tester) async {
+    await pumpRanking(tester, const Size(1360, 1000), _api(before: 40));
+    await tester.ensureVisible(find.text('Ir a mi puesto'));
+    await tester.pump();
+    await tester.tap(find.text('Ir a mi puesto'));
+    await tester.pumpAndSettle();
+    expect(find.text('41–52 de 52'), findsOneWidget);
+    expect(find.text('Ir a mi puesto'), findsNothing);
+  });
+
+  testWidgets('El entrenador toca a su atleta y la lista abre en su página', (tester) async {
+    await pumpRanking(tester, const Size(390, 844), _api(athlete: false, before: 40), athlete: false);
+    expect(find.text('Tu atleta'), findsNothing);
+    await tester.tap(find.text('Mariana Ríos').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Tu atleta'), findsOneWidget);
   });
 }
