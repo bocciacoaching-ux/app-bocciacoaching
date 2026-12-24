@@ -3,7 +3,7 @@ name: Seguridad y pruebas
 on:
   push:
     # i18n/validar: rama para revisar cada lote de traducciones antes de fusionarlo.
-    branches: [main, "i18n/validar"]
+    branches: [main, "i18n/validar", "ci/competencias-participantes"]
   pull_request:
   schedule:
     - cron: "17 11 * * 1"
