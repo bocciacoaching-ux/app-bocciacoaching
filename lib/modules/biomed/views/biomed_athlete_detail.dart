@@ -6,6 +6,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../entity/views/entity_widgets.dart' show EntityAvatar, EntityEmpty, EntityError;
+import '../../wellness/wellness_followup.dart';
 import '../widgets/biomed_forms.dart';
 import '../widgets/biomed_widgets.dart';
 import 'biomed_problem_view.dart';
@@ -238,7 +239,10 @@ class _BiomedAthleteDetailViewState extends State<BiomedAthleteDetailView> with 
     );
     final painCard = BioCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text('bio.zonasDolor'.tr, style: TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.w700, color: AppColors.textStrong)),
+        Text('bio.loQueReporto'.tr, style: TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.w700, color: AppColors.textStrong)),
+        if (last != null)
+          Text(DateUtils.isSameDay(last.date, today) ? 'bio.enElCuestionarioHoy'.tr : 'bio.enElCuestionarioDel'.trParams({'a': bioDate(last.date)}),
+              style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
         const SizedBox(height: AppSpace.s8),
         PainAreasView(followUp: last?.followUp),
       ]),
@@ -256,6 +260,47 @@ class _BiomedAthleteDetailViewState extends State<BiomedAthleteDetailView> with 
         WellnessTrend(days: d.wellness),
       ]),
     );
+    // Días anteriores en que reportó algo (dolor, fatiga, estrés), del más reciente al más antiguo.
+    final previous = [
+      for (final w in d.wellness.reversed.skip(1))
+        if (w.followUp != null) w,
+    ];
+    final previousCard = previous.isEmpty
+        ? null
+        : BioCard(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpace.s4, vertical: AppSpace.s4),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(AppSpace.s12, AppSpace.s8, AppSpace.s12, 0),
+                child: Text('bio.reportesAnteriores'.tr,
+                    style: TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.w700, color: AppColors.textStrong)),
+              ),
+              for (final w in previous)
+                Theme(
+                  data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+                  child: ExpansionTile(
+                    tilePadding: const EdgeInsets.symmetric(horizontal: AppSpace.s12),
+                    childrenPadding: const EdgeInsets.fromLTRB(AppSpace.s12, 0, AppSpace.s12, AppSpace.s12),
+                    leading: Container(
+                      width: 10,
+                      height: 10,
+                      decoration: BoxDecoration(color: readinessColor(w.readinessLevel), shape: BoxShape.circle),
+                    ),
+                    title: Text(bioDate(w.date), style: TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w600)),
+                    subtitle: Text(
+                      [
+                        '${w.totalScore}/25 · ${readinessLabel(w.readinessLevel)}',
+                        if (w.followUp!.painAreas.isNotEmpty) painAreasText(w.followUp!.painAreas),
+                      ].join(' · '),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
+                    ),
+                    children: [PainAreasView(followUp: w.followUp, compact: true)],
+                  ),
+                ),
+            ]),
+          );
     final active = d.activeProblems;
     final problemsCard = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       BioSectionTitle('bio.lesionesActivas'.tr,
@@ -276,7 +321,14 @@ class _BiomedAthleteDetailViewState extends State<BiomedAthleteDetailView> with 
     return ListView(padding: const EdgeInsets.all(AppSpace.s16), children: [
       if (wide)
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [todayCard, gap, trendCard])),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              todayCard,
+              gap,
+              trendCard,
+              if (previousCard != null) ...[gap, previousCard],
+            ]),
+          ),
           const SizedBox(width: AppSpace.s12),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [painCard, gap, problemsCard])),
         ])
@@ -286,6 +338,7 @@ class _BiomedAthleteDetailViewState extends State<BiomedAthleteDetailView> with 
         painCard,
         gap,
         trendCard,
+        if (previousCard != null) ...[gap, previousCard],
         gap,
         problemsCard,
         gap,

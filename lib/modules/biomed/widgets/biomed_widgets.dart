@@ -8,6 +8,7 @@ import '../../../core/theme/app_dimens.dart';
 import '../../../data/models/wellness.dart';
 import '../../../shared/widgets/body_map_widget.dart';
 import '../../wellness/wellness_followup.dart';
+import '../../wellness/widgets/follow_up_widgets.dart';
 
 /// Colores de la disponibilidad para entrenar.
 (Color, Color) availabilityColors(String availability) => switch (availability) {
@@ -186,7 +187,10 @@ class WellnessItemsBars extends StatelessWidget {
   }
 }
 
-/// Zonas de dolor del último cuestionario sobre el mapa corporal (solo lectura).
+/// Todo lo que el atleta reportó en las preguntas de seguimiento de un
+/// cuestionario: zonas de dolor en el mapa corporal, intensidad, dónde lo
+/// siente más, cómo es y cuándo molesta, tipo de fatiga y fuentes de estrés,
+/// con las alertas clínicas que se calculan de esas respuestas.
 class PainAreasView extends StatelessWidget {
   final WellnessFollowUp? followUp;
   final bool compact;
@@ -195,8 +199,8 @@ class PainAreasView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final f = followUp;
-    if (f == null || !f.hasPain) {
-      return Text('bio.sinDolorReportado'.tr, style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary));
+    if (f == null || f.isEmpty) {
+      return Text('bio.sinDetalleReportado'.tr, style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary));
     }
     final muscles = {for (final a in f.painAreas) ...a.muscleIds};
     final height = compact ? 150.0 : 190.0;
@@ -206,31 +210,53 @@ class PainAreasView extends StatelessWidget {
             child: HumanBodyMap(view: view, selectedMuscles: muscles, onMuscleTap: (_) {}, showHints: false),
           ),
         );
-    return Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-      if (muscles.isNotEmpty) ...[
+    final rows = <(String, String)>[
+      if (f.painAreas.isNotEmpty) ('bodyMap.zonasConDolor'.tr, painAreasText(f.painAreas)),
+      if (f.painIntensity != null)
+        ('teamOverview.intensidad'.tr, '${f.painIntensity}/10 · ${painIntensityLabel(f.painIntensity!)}'),
+      if (f.trimmedPainNote != null) ('followUp.dondeSienteMas'.tr, '«${f.trimmedPainNote}»'),
+      if (f.painNature.isNotEmpty) ('followUp.sensacion'.tr, f.painNature.map((n) => n.label).join(' · ')),
+      if (f.painBehavior != null) ('followUp.cuandoMolesta'.tr, f.painBehavior!.label),
+      if (f.fatigueType != null) ('followUp.tipoFatiga'.tr, f.fatigueType!.label),
+      if (f.stressSources.isNotEmpty)
+        ('followUp.fuenteTension'.tr, f.stressSources.map((s) => s.label).join(' · ')),
+    ];
+    final alerts = followUpAlerts(f).where((a) => a.flag != FollowUpFlag.none).toList();
+    final details = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      for (final (label, value) in rows)
+        Padding(
+          padding: const EdgeInsets.only(bottom: AppSpace.s6),
+          child: Semantics(
+            label: '$label: $value',
+            excludeSemantics: true,
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(label, style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
+              Text(value, style: TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w600, color: AppColors.textStrong)),
+            ]),
+          ),
+        ),
+      for (final a in alerts) FollowUpAlertLine(alert: a),
+    ]);
+    if (muscles.isEmpty) return details;
+    return LayoutBuilder(builder: (context, c) {
+      final maps = Row(mainAxisSize: MainAxisSize.min, children: [
         SizedBox(width: compact ? 70 : 90, child: map(BodyView.front)),
         SizedBox(width: compact ? 70 : 90, child: map(BodyView.back)),
+      ]);
+      // En pantallas angostas el mapa va arriba y el detalle debajo.
+      if (c.maxWidth < 380) {
+        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Center(child: maps),
+          const SizedBox(height: AppSpace.s8),
+          details,
+        ]);
+      }
+      return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        maps,
         const SizedBox(width: AppSpace.s12),
-      ],
-      Expanded(
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          for (final a in f.painAreas)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 4),
-              child: Text(a.chipLabel,
-                  style: TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w600, color: AppColors.error)),
-            ),
-          if (f.painIntensity != null)
-            Text('bio.intensidad'.trParams({'n': '${f.painIntensity}'}),
-                style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textPrimary)),
-          if (f.trimmedPainNote != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Text(f.trimmedPainNote!, style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary)),
-            ),
-        ]),
-      ),
-    ]);
+        Expanded(child: details),
+      ]);
+    });
   }
 }
 
