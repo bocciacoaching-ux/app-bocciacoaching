@@ -193,3 +193,38 @@ class RankingCard extends StatelessWidget {
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
       );
 }
+
+/// "21–40 de 78" con los botones para cambiar de página.
+class RankingPager extends StatelessWidget {
+  final int from;
+  final int to;
+  final int total;
+  final VoidCallback? onPrevious;
+  final VoidCallback? onNext;
+  const RankingPager({super.key, required this.from, required this.to, required this.total, this.onPrevious, this.onNext});
+
+  @override
+  Widget build(BuildContext context) {
+    Widget button(IconData icon, String tooltip, VoidCallback? onPressed) => IconButton.outlined(
+          onPressed: onPressed,
+          tooltip: tooltip,
+          icon: Icon(icon),
+          style: IconButton.styleFrom(
+            minimumSize: const Size(48, 48),
+            backgroundColor: AppColors.surface,
+            foregroundColor: AppColors.textPrimary,
+            side: BorderSide(color: AppColors.border),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
+          ),
+        );
+    return Row(children: [
+      button(Icons.chevron_left_rounded, 'ag.anterior'.tr, onPrevious),
+      Expanded(
+        child: Text('$from–$to ${'rk.deTotal'.trParams({'n': '$total'})}',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w500, color: AppColors.textPrimary)),
+      ),
+      button(Icons.chevron_right_rounded, 'ag.siguiente'.tr, onNext),
+    ]);
+  }
+}
