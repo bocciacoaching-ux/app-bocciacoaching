@@ -10,6 +10,8 @@ import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/body_map_widget.dart';
 import '../../../shared/widgets/app_modal.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/notification_ui.dart';
+import '../../../shared/widgets/profile_menu_button.dart';
 import '../../../shared/widgets/body_muscle_shapes.dart'
     show findMuscleDef, kBackMuscles, kBodyBackAsset, kBodyFrontAsset, kFrontMuscles, viewOfMuscle;
 
@@ -265,6 +267,10 @@ class _BodyMapScreenState extends State<BodyMapScreen> {
             onPressed: _flip,
             icon: const Icon(Icons.flip_camera_android_outlined),
           ),
+          if (!picker) ...[
+            NotificationBell(),
+            const ProfileMenuButton(),
+          ],
           const SizedBox(width: AppSpace.s4),
         ],
       ),

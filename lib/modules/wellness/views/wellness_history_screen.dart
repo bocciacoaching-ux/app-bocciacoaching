@@ -17,6 +17,8 @@ import '../../athlete/widgets/wellness_panel.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/feature_tour.dart';
+import '../../../shared/widgets/notification_ui.dart';
+import '../../../shared/widgets/profile_menu_button.dart';
 
 /// Historial de bienestar de un atleta (`GET /athletes/{id}/wellness`).
 /// Sin argumentos muestra el del usuario actual (claim `sub` o perfil).
@@ -133,6 +135,11 @@ class _WellnessHistoryScreenState extends State<WellnessHistoryScreen> {
         ),
         actions: [
           if (_isOwn && _history != null) FeatureTourButton(onPressed: _startTour),
+          if (_isOwn) ...[
+            NotificationBell(),
+            const ProfileMenuButton(),
+            const SizedBox(width: AppSpace.s8),
+          ],
         ],
       ),
       body: SafeArea(

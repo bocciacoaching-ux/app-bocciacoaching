@@ -17,6 +17,11 @@ import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/date_range_pick.dart';
 import '../../../shared/widgets/location_picker.dart';
 import 'competition_results_screen.dart';
+import '../../../shared/widgets/notification_ui.dart';
+import '../../../shared/widgets/profile_menu_button.dart';
+import '../../../shared/widgets/team_end_drawer.dart';
+import '../../../shared/widgets/team_selector_chip.dart';
+import '../../../data/providers/team_provider.dart';
 
 // Etiquetas de nivel, estado y medalla en el idioma de la app.
 String _nivelTr(String level) => 'comp.nivel.$level'.tr;
@@ -59,6 +64,7 @@ class _CompetitionsScreenState extends State<CompetitionsScreen> {
   List<Competition>? _items;
   String? _error;
   String _tab = 'scheduled';
+  final _scaffoldKey = GlobalKey<ScaffoldState>();
 
   String? get _orgId => widget.args?.orgId;
 
@@ -81,18 +87,37 @@ class _CompetitionsScreenState extends State<CompetitionsScreen> {
   Widget build(BuildContext context) {
     final fromEntity = widget.args != null;
     final wide = MediaQuery.sizeOf(context).width >= 700;
+    final selectedTeam = fromEntity ? null : context.watch<TeamProvider>().selectedTeam;
     return AppScaffold(
+      key: _scaffoldKey,
       maxContentWidth: AppContentWidth.wide,
       backgroundColor: AppColors.background,
       drawer: fromEntity ? null : const AppDrawer(activeRoute: AppDrawerRoute.competencias),
       appBar: AppBar(
         backgroundColor: AppColors.surface,
         elevation: AppElevation.none,
-        title: Text(
-          fromEntity ? '${'comp.titulo'.tr} · ${widget.args!.orgName}' : 'comp.titulo'.tr,
-          style: const TextStyle(fontWeight: FontWeight.w600),
-        ),
+        // Desde el menú lleva la misma barra que las demás secciones: equipo,
+        // notificaciones y perfil. Desde una entidad, el título con su nombre.
+        title: fromEntity
+            ? Text('${'comp.titulo'.tr} · ${widget.args!.orgName}', style: const TextStyle(fontWeight: FontWeight.w600))
+            : TeamSelectorChip(
+                teamName: selectedTeam?.nameTeam ?? 'tablero.sinEquipo'.tr,
+                teamFlag: selectedTeam?.flag ?? '',
+                teamSubtitle: selectedTeam?.country ?? '',
+                teamImageUrl: selectedTeam?.image,
+                onTap: () => _scaffoldKey.currentState?.openEndDrawer(),
+              ),
+        actions: fromEntity
+            ? null
+            : [
+                NotificationBell(),
+                const ProfileMenuButton(),
+                const SizedBox(width: AppSpace.s8),
+              ],
       ),
+      endDrawer: fromEntity
+          ? null
+          : TeamEndDrawer(onTeamSelected: (team) => context.read<TeamProvider>().selectTeam(team)),
       // En tablet y escritorio el botón va en el encabezado de la página.
       floatingActionButton: wide
           ? null
