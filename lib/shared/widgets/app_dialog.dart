@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
@@ -271,37 +272,37 @@ class AppDialog extends StatelessWidget {
             accent: AppColors.primary,
             background: AppColors.infoBg,
             icon: Icons.help_outline_rounded,
-            defaultConfirmLabel: 'Confirmar',
+            defaultConfirmLabel: 'dlg.confirmar'.tr,
           ),
         AppDialogType.alert => _DialogStyle(
             accent: AppColors.info,
             background: AppColors.infoBg,
             icon: Icons.info_outline_rounded,
-            defaultConfirmLabel: 'Aceptar',
+            defaultConfirmLabel: 'myOrganizations.aceptar'.tr,
           ),
         AppDialogType.warning => _DialogStyle(
             accent: AppColors.warning,
             background: AppColors.warningBg,
             icon: Icons.warning_amber_rounded,
-            defaultConfirmLabel: 'Continuar',
+            defaultConfirmLabel: 'rc.continuar'.tr,
           ),
         AppDialogType.error => _DialogStyle(
             accent: AppColors.error,
             background: AppColors.errorBg,
             icon: Icons.error_outline_rounded,
-            defaultConfirmLabel: 'Aceptar',
+            defaultConfirmLabel: 'myOrganizations.aceptar'.tr,
           ),
         AppDialogType.success => _DialogStyle(
             accent: AppColors.success,
             background: AppColors.successBg,
             icon: Icons.check_circle_outline_rounded,
-            defaultConfirmLabel: 'Aceptar',
+            defaultConfirmLabel: 'myOrganizations.aceptar'.tr,
           ),
         AppDialogType.destructive => _DialogStyle(
             accent: AppColors.error,
             background: AppColors.errorBg,
             icon: Icons.delete_outline_rounded,
-            defaultConfirmLabel: 'Eliminar',
+            defaultConfirmLabel: 'privacySecurity.eliminar'.tr,
           ),
       };
 
@@ -310,7 +311,7 @@ class AppDialog extends StatelessWidget {
     final style = _style;
     final effectiveIcon = icon ?? style.icon;
     final effectiveConfirmLabel = confirmLabel ?? style.defaultConfirmLabel;
-    final effectiveCancelLabel = cancelLabel ?? 'Cancelar';
+    final effectiveCancelLabel = cancelLabel ?? 'comun.cancelar'.tr;
     final isSingle = singleAction ||
         type == AppDialogType.alert ||
         type == AppDialogType.error ||

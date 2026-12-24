@@ -446,7 +446,7 @@ List<StatsKpi> teamWellnessKpis({
   final respondedPct = total == 0 ? 0 : (completed * 100 / total).round();
   final answered = math.max(1, completed);
   return [
-    StatsKpi('Respondieron', 'teamOverview.de'.trParams({'a': '$completed', 'b': '$total'}),
+    StatsKpi('twi.respondieron'.tr, 'teamOverview.de'.trParams({'a': '$completed', 'b': '$total'}),
         note: pendingNames.isEmpty ? 'teamWellnessInsights.equipo'.trParams({'a': '$respondedPct'}) : 'teamWellnessInsights.faltan'.trParams({'a': '${firstNames(pendingNames)}'}),
         tone: pendingNames.isEmpty ? 1 : -1),
     StatsKpi('teamWellnessInsights.promedioEquipo'.tr, avg == null ? '-' : '${TeamWellnessStyle.n(avg)} / 5',
@@ -456,8 +456,8 @@ List<StatsKpi> teamWellnessKpis({
         tone: diff == null || diff.abs() < 0.05 ? 0 : (diff > 0 ? 1 : -1)),
     StatsKpi('ih.optimo'.tr, '$green', note: 'teamWellnessInsights.respondieron'.trParams({'a': '${(green * 100 / answered).round()}'})),
     StatsKpi('ih.precaucion'.tr, '$yellow', note: 'teamWellnessInsights.respondieron'.trParams({'a': '${(yellow * 100 / answered).round()}'})),
-    StatsKpi('Riesgo', '$red', note: red == 0 ? 'teamWellnessInsights.nadieRiesgo'.tr : 'teamWellnessInsights.revisaSuDetalle'.tr, tone: red == 0 ? 1 : -1),
-    StatsKpi('Banderas rojas', '$redFlags',
+    StatsKpi('ih.riesgo'.tr, '$red', note: red == 0 ? 'teamWellnessInsights.nadieRiesgo'.tr : 'teamWellnessInsights.revisaSuDetalle'.tr, tone: red == 0 ? 1 : -1),
+    StatsKpi('twi.banderas'.tr, '$redFlags',
         note: redFlags == 0 ? 'teamWellnessInsights.sinDolorRequieraAtencion'.tr : 'teamWellnessInsights.seguimientoDolor'.tr, tone: redFlags == 0 ? 1 : -1),
   ];
 }

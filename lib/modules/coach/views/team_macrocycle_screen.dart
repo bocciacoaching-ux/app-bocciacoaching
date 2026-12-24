@@ -220,7 +220,7 @@ class _TeamMacrocycleEditorScreenState extends State<TeamMacrocycleEditorScreen>
     for (final m in _members) {
       if (m.userId == id) return m.fullName.trim();
     }
-    return _generated[id]?.name ?? 'Atleta';
+    return _generated[id]?.name ?? 'bc.atleta'.tr;
   }
 
   Future<void> _load() async {
@@ -232,7 +232,7 @@ class _TeamMacrocycleEditorScreenState extends State<TeamMacrocycleEditorScreen>
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _nameCtrl.text = 'Temporada ${DateTime.now().year}';
+        _nameCtrl.text = 'tm.temporada'.trParams({'a': '${DateTime.now().year}'});
         _athletes.addAll(teams.members.map((m) => m.userId));
         _dirty = true;
       });
@@ -293,7 +293,7 @@ class _TeamMacrocycleEditorScreenState extends State<TeamMacrocycleEditorScreen>
       _saving = false;
       if (r.data != null) _apply(r.data!);
     });
-    if (r.error != null || !quiet) showMacroSnack(context, r.error ?? r.message ?? 'Guardado', error: r.error != null);
+    if (r.error != null || !quiet) showMacroSnack(context, r.error ?? r.message ?? 'tm.guardado'.tr, error: r.error != null);
     return r.error == null;
   }
 
@@ -338,9 +338,9 @@ class _TeamMacrocycleEditorScreenState extends State<TeamMacrocycleEditorScreen>
           _ => AppColors.iconMuted,
         };
     String labelOf(String a) => switch (a) {
-          'creado' => 'Creado',
-          'actualizado' => 'Actualizado',
-          'omitido' => 'Omitido',
+          'creado' => 'tm.creado'.tr,
+          'actualizado' => 'tm.actualizado'.tr,
+          'omitido' => 'tm.omitido'.tr,
           _ => 'teamMacrocycle.sinCambios'.tr,
         };
     return showAppModal<void>(
@@ -513,7 +513,7 @@ class _TeamMacrocycleEditorScreenState extends State<TeamMacrocycleEditorScreen>
     if (!mounted) return;
     setState(() => _saving = false);
     if (result.downloadedInBrowser) {
-      showMacroSnack(context, 'Descargando ${result.fileName}', success: true);
+      showMacroSnack(context, 'mea.descargando'.trParams({'a': result.fileName}), success: true);
       return;
     }
     final path = result.filePath!;
@@ -552,7 +552,7 @@ class _TeamMacrocycleEditorScreenState extends State<TeamMacrocycleEditorScreen>
                     await shareReportFile(
                       path,
                       mimeType: TeamMacrocycleExcelExport.xlsxMimeType,
-                      subject: 'Macrociclo general: ${macro.name}',
+                      subject: 'tm.asunto'.trParams({'a': macro.name}),
                       text: 'teamMacrocycle.calendarioGeneral'.trParams({'a': '${MacroStyle.range(macro.startDate, macro.endDate)}'}),
                     );
                   }, icon: const Icon(Icons.share_outlined, size: 18), child: Text('hx.compartir'.tr)),
@@ -582,7 +582,7 @@ class _TeamMacrocycleEditorScreenState extends State<TeamMacrocycleEditorScreen>
     if (ok != true) return;
     final r = await _service.delete(_id!);
     if (!mounted) return;
-    showMacroSnack(context, r.error ?? r.message ?? 'Eliminado', error: r.error != null);
+    showMacroSnack(context, r.error ?? r.message ?? 'tm.eliminado'.tr, error: r.error != null);
     if (r.error == null) {
       _dirty = false;
       Navigator.of(context).pop();
@@ -619,9 +619,9 @@ class _TeamMacrocycleEditorScreenState extends State<TeamMacrocycleEditorScreen>
         ),
         const SizedBox(height: AppSpace.s12),
         Row(children: [
-          Expanded(child: _dateTile('Inicio (lunes)', _start, () => pick(true))),
+          Expanded(child: _dateTile('tm.inicioLunes'.tr, _start, () => pick(true))),
           const SizedBox(width: AppSpace.s8),
-          Expanded(child: _dateTile('Fin', _end, () => pick(false))),
+          Expanded(child: _dateTile('tmx.fin'.tr, _end, () => pick(false))),
         ]),
         const SizedBox(height: AppSpace.s8),
         TextField(
@@ -1062,11 +1062,11 @@ class _TeamMacrocycleEditorScreenState extends State<TeamMacrocycleEditorScreen>
                 const SizedBox(height: AppSpace.s12),
                 Row(children: [
                   Expanded(
-                    child: _dateTile('Inicio', start ?? _start, pickEventRange),
+                    child: _dateTile('tmx.inicio'.tr, start ?? _start, pickEventRange),
                   ),
                   const SizedBox(width: AppSpace.s8),
                   Expanded(
-                    child: _dateTile('Fin', end ?? start ?? _start, pickEventRange),
+                    child: _dateTile('tmx.fin'.tr, end ?? start ?? _start, pickEventRange),
                   ),
                 ]),
                 const SizedBox(height: AppSpace.s12),

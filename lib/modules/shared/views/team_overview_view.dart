@@ -133,9 +133,9 @@ class _TeamOverviewViewState extends State<TeamOverviewView> {
         );
     return Wrap(spacing: AppSpace.s8, runSpacing: AppSpace.s8, children: [
       chip('teamOverview.n30Dias'.tr, 30),
-      chip('3 meses', 90),
-      chip('6 meses', 180),
-      chip('12 meses', 365),
+      chip('to.nMeses'.trParams({'a': '3'}), 90),
+      chip('to.nMeses'.trParams({'a': '6'}), 180),
+      chip('to.nMeses'.trParams({'a': '12'}), 365),
       DateRangeChip(
         from: _range?.start,
         to: _range?.end,
@@ -178,17 +178,17 @@ class _TeamOverviewViewState extends State<TeamOverviewView> {
     final d = _delta(k.direction, k.directionPrevious);
     final r = _delta(k.saremas, k.saremasPrevious);
     return [
-      StatsKpi('Atletas activos', 'teamOverview.de'.trParams({'a': '${k.activeAthletes}', 'b': '${k.athletes}'}), note: 'teamOverview.conActividad30Dias'.tr),
-      StatsKpi('Cumplimiento', _pct(k.compliance, 0),
+      StatsKpi('to.atletasActivos'.tr, 'teamOverview.de'.trParams({'a': '${k.activeAthletes}', 'b': '${k.athletes}'}), note: 'teamOverview.conActividad30Dias'.tr),
+      StatsKpi('ic.colCumplimiento'.tr, _pct(k.compliance, 0),
           note: c.$1 ?? 'teamOverview.sesiones'.trParams({'a': '${k.sessionsDone}', 'b': '${k.sessionsDone + k.sessionsMissed}'}), tone: c.$2),
-      StatsKpi('Horas entrenadas', '${_n(k.hours, k.hours >= 10 ? 0 : 1)} h',
+      StatsKpi('to.horas'.tr, '${_n(k.hours, k.hours >= 10 ? 0 : 1)} h',
           note: 'teamOverview.sesionesRealizadas'.trParams({'a': '${k.sessionsDone}'})),
-      StatsKpi('Carga semanal', k.weeklyLoad == null ? '–' : '${_thousands(k.weeklyLoad!)} UA',
+      StatsKpi('trainingIndicators.cargaSemanal'.tr, k.weeklyLoad == null ? '–' : '${_thousands(k.weeklyLoad!)} UA',
           note: 'teamOverview.porAtletaRpeMin'.tr),
-      StatsKpi('Bienestar', k.wellness == null ? '–' : '${_n(k.wellness!)} / 5',
+      StatsKpi('tablero.bienestar'.tr, k.wellness == null ? '–' : '${_n(k.wellness!)} / 5',
           note: k.wellnessResponse == null ? null : 'teamOverview.responde'.trParams({'a': '${_n(k.wellnessResponse!, 0)}'}),
           tone: (k.wellnessResponse ?? 100) < 60 ? -1 : 0),
-      StatsKpi('Fuerza', _pct(k.strength), note: s.$1 ?? 'ae.efectividadProm'.tr, tone: s.$2),
+      StatsKpi('react.strength'.tr, _pct(k.strength), note: s.$1 ?? 'ae.efectividadProm'.tr, tone: s.$2),
       StatsKpi('tablero.direccion'.tr, _pct(k.direction), note: d.$1 ?? 'ae.efectividadProm'.tr, tone: d.$2),
       StatsKpi('SAREMAS+', _pct(k.saremas), note: r.$1 ?? 'teamOverview.notaPromedioSobre5'.tr, tone: r.$2),
     ];
@@ -197,7 +197,7 @@ class _TeamOverviewViewState extends State<TeamOverviewView> {
   // ── Secciones ──────────────────────────────────────────────────────
 
   List<StatsCell> _cells(TeamOverview d) {
-    final unit = d.bucketUnit == 'semana' ? 'semana' : 'mes';
+    final unit = (d.bucketUnit == 'semana' ? 'to.semana' : 'to.mes').tr;
     return [
       StatsCell(3, StatsCard(
         key: widget.tourKeys?.alerts,
@@ -216,7 +216,7 @@ class _TeamOverviewViewState extends State<TeamOverviewView> {
                 maxY: 100,
                 suffix: '%',
                 series: [
-                  _Series('Fuerza', _strengthColor, [for (final m in d.months) m.strength]),
+                  _Series('react.strength'.tr, _strengthColor, [for (final m in d.months) m.strength]),
                   _Series('tablero.direccion'.tr, _directionColor, [for (final m in d.months) m.direction]),
                   _Series('SAREMAS+', _saremasColor, [for (final m in d.months) m.saremas]),
                 ],
@@ -236,7 +236,7 @@ class _TeamOverviewViewState extends State<TeamOverviewView> {
             ? _Stacked(
                 labels: [for (final b in d.buckets) b.label],
                 stacks: [
-                  _Stack('Realizadas', _green, [for (final b in d.buckets) b.sessionsDone.toDouble()]),
+                  _Stack('comp.realizadas'.tr, _green, [for (final b in d.buckets) b.sessionsDone.toDouble()]),
                   _Stack('teamOverview.noRealizadas'.tr, const Color(0xFFF2B8B8), [for (final b in d.buckets) b.sessionsMissed.toDouble()]),
                 ],
               )
@@ -251,7 +251,7 @@ class _TeamOverviewViewState extends State<TeamOverviewView> {
                 maxY: _niceMax([for (final b in d.buckets) b.loadPerAthlete ?? 0]),
                 suffix: '',
                 area: true,
-                series: [_Series('Carga', _saremasColor, [for (final b in d.buckets) b.loadPerAthlete])],
+                series: [_Series('to.carga'.tr, _saremasColor, [for (final b in d.buckets) b.loadPerAthlete])],
               )
             : _empty('teamOverview.aunNoHaySesiones'.tr),
       )),
@@ -263,12 +263,12 @@ class _TeamOverviewViewState extends State<TeamOverviewView> {
                 labels: [for (final b in d.buckets) b.label],
                 extra: [
                   for (final b in d.buckets)
-                    b.wellnessResponse == null ? null : 'Respuesta ${_n(b.wellnessResponse!, 0)} %',
+                    b.wellnessResponse == null ? null : 'to.respuesta'.trParams({'a': _n(b.wellnessResponse!, 0)}),
                 ],
                 stacks: [
                   _Stack('ih.optimo'.tr, _green, [for (final b in d.buckets) b.wellnessGreen.toDouble()]),
                   _Stack('ih.precaucion'.tr, _yellow, [for (final b in d.buckets) b.wellnessYellow.toDouble()]),
-                  _Stack('Riesgo', _red, [for (final b in d.buckets) b.wellnessRed.toDouble()]),
+                  _Stack('ih.riesgo'.tr, _red, [for (final b in d.buckets) b.wellnessRed.toDouble()]),
                 ],
               )
             : _empty('teamOverview.nadieRespondioCuestionarioBienes'.tr),
@@ -282,8 +282,8 @@ class _TeamOverviewViewState extends State<TeamOverviewView> {
                 maxY: 10,
                 suffix: '',
                 series: [
-                  _Series('Planificado', AppColors.iconMuted, [for (final b in d.buckets) b.rpePlanned], dashed: true),
-                  _Series('Percibido', AppColors.warning, [for (final b in d.buckets) b.rpeReported]),
+                  _Series('twb.planificado'.tr, AppColors.iconMuted, [for (final b in d.buckets) b.rpePlanned], dashed: true),
+                  _Series('to.percibido'.tr, AppColors.warning, [for (final b in d.buckets) b.rpeReported]),
                 ],
               )
             : _empty('teamOverview.sinRpeRegistradoPeriodo'.tr),
@@ -297,7 +297,7 @@ class _TeamOverviewViewState extends State<TeamOverviewView> {
                 maxY: 100,
                 suffix: '%',
                 area: true,
-                series: [_Series('Aciertos', _green, [for (final b in d.buckets) b.trainingHits])],
+                series: [_Series('sa.aciertos'.tr, _green, [for (final b in d.buckets) b.trainingHits])],
               )
             : _empty('teamOverview.aunNoHayAciertos'.tr),
       )),
@@ -308,7 +308,7 @@ class _TeamOverviewViewState extends State<TeamOverviewView> {
             ? _Stacked(
                 labels: [for (final m in d.months) m.label],
                 stacks: [
-                  _Stack('Fuerza', _strengthColor, [for (final m in d.months) m.strengthCount.toDouble()]),
+                  _Stack('react.strength'.tr, _strengthColor, [for (final m in d.months) m.strengthCount.toDouble()]),
                   _Stack('tablero.direccion'.tr, _directionColor, [for (final m in d.months) m.directionCount.toDouble()]),
                   _Stack('SAREMAS+', _saremasColor, [for (final m in d.months) m.saremasCount.toDouble()]),
                 ],
@@ -404,12 +404,12 @@ class _TeamOverviewViewState extends State<TeamOverviewView> {
           width: math.max(c.maxWidth, 1000),
           child: StatsTable(
             headers: [
-              'Atleta',
-              'Cumplimiento',
-              'Sesiones',
+              'bc.atleta'.tr,
+              'ic.colCumplimiento'.tr,
+              'tablero.kpiSesiones'.tr,
               'teamOverview.cargaAgudaCronica'.tr,
               'ic.colBienestar7'.tr,
-              'Fuerza',
+              'react.strength'.tr,
               'tablero.direccion'.tr,
               'SAREMAS+',
               'rp.colUltimaEval'.tr,
@@ -450,7 +450,7 @@ class _TeamOverviewViewState extends State<TeamOverviewView> {
     }
 
     return StatsTable(
-      headers: ['Atleta', 'Fuerza', 'tablero.direccion'.tr, 'SAREMAS+'],
+      headers: ['bc.atleta'.tr, 'react.strength'.tr, 'tablero.direccion'.tr, 'SAREMAS+'],
       onTap: [for (final x in list) () => widget.onAthleteTap(x.athleteId, x.name)],
       rows: [
         for (final x in list.take(8))
@@ -468,7 +468,7 @@ class _TeamOverviewViewState extends State<TeamOverviewView> {
     final today = DateTime.now();
     const s = TextStyle(fontSize: AppType.label);
     return StatsTable(
-      headers: const ['Fecha', 'Atleta', 'Prueba', 'Resultado'],
+      headers: ['ae.fecha'.tr, 'bc.atleta'.tr, 'to.prueba'.tr, 'achievements.resultado'.tr],
       onTap: [for (final r in list) () => widget.onAthleteTap(r.athleteId, r.athleteName)],
       rows: [
         for (final r in list)

@@ -423,7 +423,7 @@ class _AthletesScreenState extends State<AthletesScreen> {
       final (name, path) = await TeamSizesExcelExport.export(tp.members, teamName: team.nameTeam);
       if (!mounted) return;
       if (!reportDownloadsDirectly && path != null) {
-        await shareReportFile(path, mimeType: TrainingExcelExport.xlsxMimeType, subject: 'Tallas · ${team.nameTeam}');
+        await shareReportFile(path, mimeType: TrainingExcelExport.xlsxMimeType, subject: 'as.tallas'.trParams({'a': team.nameTeam}));
       }
       if (!mounted) return;
       showMacroSnack(
@@ -560,11 +560,11 @@ class _AthletesScreenState extends State<AthletesScreen> {
                   ],
                 ),
               ),
-              _summaryTile(Icons.groups_rounded, '${members.length}', 'Deportistas', AppColors.primary),
+              _summaryTile(Icons.groups_rounded, '${members.length}', 'as.deportistas'.tr, AppColors.primary),
               const SizedBox(width: AppSpace.s8),
-              _summaryTile(Icons.check_circle_outline_rounded, '$active', 'Activos', AppColors.success),
+              _summaryTile(Icons.check_circle_outline_rounded, '$active', 'as.activos'.tr, AppColors.success),
               const SizedBox(width: AppSpace.s8),
-              _summaryTile(Icons.pause_circle_outline_rounded, '${members.length - active}', 'Inactivos', AppColors.iconMuted),
+              _summaryTile(Icons.pause_circle_outline_rounded, '${members.length - active}', 'as.inactivos'.tr, AppColors.iconMuted),
               // Por clasificación solo si hay espacio.
               for (final c in classes.take(width >= 1100 ? 4 : 0)) ...[
                 const SizedBox(width: AppSpace.s8),
@@ -579,9 +579,9 @@ class _AthletesScreenState extends State<AthletesScreen> {
               const SizedBox(width: AppSpace.s16),
               Expanded(
                 child: Wrap(spacing: AppSpace.s8, runSpacing: AppSpace.s8, children: [
-                  _filterChip(null, 'Todos'),
-                  _filterChip('Activo', 'Activos'),
-                  _filterChip('Inactivo', 'Inactivos'),
+                  _filterChip(null, 'tk.filTodos'.tr),
+                  _filterChip('Activo', 'as.activos'.tr),
+                  _filterChip('Inactivo', 'as.inactivos'.tr),
                 ]),
               ),
               const SizedBox(width: AppSpace.s12),
@@ -688,13 +688,13 @@ class _AthletesScreenState extends State<AthletesScreen> {
             scrollDirection: Axis.horizontal,
             child: Row(
               children: [
-                _filterChip(null, 'Todos'),
+                _filterChip(null, 'tk.filTodos'.tr),
                 const SizedBox(width: AppSpace.s8),
-                _filterChip('Activo', 'Activos'),
+                _filterChip('Activo', 'as.activos'.tr),
                 const SizedBox(width: AppSpace.s8),
-                _filterChip('Lesionado', 'Lesionados'),
+                _filterChip('Lesionado', 'as.lesionados'.tr),
                 const SizedBox(width: AppSpace.s8),
-                _filterChip('Inactivo', 'Inactivos'),
+                _filterChip('Inactivo', 'as.inactivos'.tr),
               ],
             ),
           ),
@@ -1105,12 +1105,12 @@ class _AthleteTableHeader extends StatelessWidget {
         ),
       ),
       child: Row(children: [
-        h('Deportista', _colAthlete),
-        h('Medallas', _colMedals),
+        h('bc.atleta'.tr, _colAthlete),
+        h('as.medallas'.tr, _colMedals),
         h('register.pais'.tr, _colCountry),
         h('comp.clasificacion'.tr, _colClass),
-        h('Promedio', _colScore),
-        h('Estado', _colStatus),
+        h('ep.promedio'.tr, _colScore),
+        h('se.estado'.tr, _colStatus),
         const SizedBox(width: 78),
       ]),
     );
@@ -1306,7 +1306,7 @@ class _StatusChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.sm),
       ),
       child: Text(
-        status,
+        athleteStatusText(status),
         style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.bold, color: _statusColor(status)),
       ),
     );
@@ -1396,3 +1396,11 @@ class _SpeedDialOption extends StatelessWidget {
     );
   }
 }
+
+/// Estado del atleta en el idioma de la app (la API manda "Activo", "Inactivo", "Lesionado").
+String athleteStatusText(String status) => switch (status) {
+      'Activo' => 'profile.activo'.tr,
+      'Inactivo' => 'as.inactivo'.tr,
+      'Lesionado' => 'as.lesionado'.tr,
+      _ => status,
+    };

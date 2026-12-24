@@ -48,6 +48,7 @@ import '../../athlete/views/my_teams_screen.dart';
 import '../../coach/views/shared_with_me_screen.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../shared/widgets/app_button.dart';
+import '../../../core/i18n/i18n_dates.dart';
 /// "Mi perfil": la misma pantalla para entrenador y deportista, con el
 /// encabezado de marca, el plan, el rol activo y la configuración de la
 /// cuenta agrupada por secciones.
@@ -105,7 +106,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     await _biometricService.setBiometricEnabled(value);
     if (mounted) {
       setState(() => _biometricEnabled = value);
-      _snack(value ? '$_biometricLabel activado correctamente' : '$_biometricLabel desactivado',
+      _snack((value ? 'pr.activado' : 'pr.desactivado').trParams({'a': _biometricLabel}),
           success: value);
     }
   }
@@ -120,11 +121,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   static String _roleLabel(String rolId) => switch (rolId) {
-        AppConstants.roleCoachId => 'Entrenador',
-        AppConstants.roleAthleteId => 'Deportista',
-        AppConstants.roleEntityId => 'Entidad',
-        AppConstants.roleAdminId => 'Administrador',
-        _ => 'Usuario',
+        AppConstants.roleCoachId => 'nav.entrenador'.tr,
+        AppConstants.roleAthleteId => 'nav.deportista'.tr,
+        AppConstants.roleEntityId => 'ent.entidad'.tr,
+        AppConstants.roleAdminId => 'ent.rolAdminM'.tr,
+        _ => 'nav.usuario'.tr,
       };
 
   static String _roleDescription(String rolId) => switch (rolId) {
@@ -146,7 +147,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   static String? _memberSince(String? createdAt) {
     final d = createdAt == null ? null : DateTime.tryParse(createdAt);
     if (d == null || d.year < 2000) return null;
-    return 'Desde ${_months[d.month - 1]} ${d.year}';
+    return 'pr.desde'.trParams({'a': '${mesCorto(d.month)} ${d.year}'});
   }
 
   // ══════════════════════════════════════════════════════════════════
@@ -591,7 +592,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      plan?.name ?? (features.loaded ? 'profile.sinPlan'.tr : 'Cargando…'),
+                      plan?.name ?? (features.loaded ? 'profile.sinPlan'.tr : 'nav.cargando'.tr),
                       style: TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.body),
                     ),
                     SizedBox(height: AppSpace.s2),

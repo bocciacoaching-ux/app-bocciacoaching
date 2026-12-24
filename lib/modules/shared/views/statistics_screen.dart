@@ -770,11 +770,11 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
               Icons.check_circle_outline,
               color: AppColors.chart3),
           _Kpi('ep.precision'.tr, pct(avg.accuracy), Icons.gps_fixed),
-          _Kpi('Desv. izquierda', '${d.deviatedLeft}', Icons.west,
+          _Kpi('st.desvIzq2'.tr, '${d.deviatedLeft}', Icons.west,
               color: AppColors.chart1),
-          _Kpi('Desv. derecha', '${d.deviatedRight}', Icons.east,
+          _Kpi('st.desvDer2'.tr, '${d.deviatedRight}', Icons.east,
               color: AppColors.distanceLong),
-          _Kpi('Atletas', '${d.athletes.length}', Icons.groups_outlined),
+          _Kpi('menu.atletas'.tr, '${d.athletes.length}', Icons.groups_outlined),
         ]),
         _SectionCard(
           title: 'st.tendenciaDesv'.tr,
@@ -846,12 +846,12 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
     final s = _saremas;
     return [
       _KpiGrid(children: [
-        _Kpi('Evaluaciones', '${t.totalEvaluations}', Icons.assignment_outlined),
-        _Kpi('Completadas', '${t.completedEvaluations}', Icons.task_alt,
+        _Kpi('nkind.evaluation'.tr, '${t.totalEvaluations}', Icons.assignment_outlined),
+        _Kpi('trainingHub.completadas'.tr, '${t.completedEvaluations}', Icons.task_alt,
             color: AppColors.chart3),
-        _Kpi('Promedio equipo', num1(t.averageTeamScore), Icons.insights,
+        _Kpi('st.promEquipo'.tr, num1(t.averageTeamScore), Icons.insights,
             color: AppColors.distanceMedium),
-        _Kpi('Atletas', '${t.athletes.length}', Icons.groups_outlined),
+        _Kpi('menu.atletas'.tr, '${t.athletes.length}', Icons.groups_outlined),
       ]),
       if (t.athletes.isNotEmpty) ...[
         _SectionCard(
@@ -909,7 +909,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                 '${num1(s.totalScore, decimals: 0)}/'
                     '${num1(s.maxPossibleScore, decimals: 0)}',
                 Icons.emoji_events_outlined),
-            _Kpi('Logro', pct(s.scorePct), Icons.percent,
+            _Kpi('ae.logro'.tr, pct(s.scorePct), Icons.percent,
                 color: AppColors.chart3),
             _Kpi('st.promPorLanz'.tr, num1(s.averageScore, decimals: 2),
                 Icons.analytics_outlined),
