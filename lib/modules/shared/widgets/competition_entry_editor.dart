@@ -365,7 +365,7 @@ class CompetitionEntryEditorState extends State<CompetitionEntryEditor> {
       final m = _members.first;
       return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
-          SizedBox(width: 84, child: _positionField()),
+          SizedBox(width: 112, child: _positionField()),
           const SizedBox(width: AppSpace.s8),
           Expanded(child: _firstName(m)),
           const SizedBox(width: AppSpace.s8),
