@@ -34,3 +34,7 @@ jobs:
       # los errores y advertencias sí.
       - run: flutter analyze --no-fatal-infos
       - run: flutter test
+      - name: Capturas
+        if: always()
+        run: |
+          for f in shots/*.png; do echo "SHOT $f"; base64 -w 4000 "$f"; echo "ENDSHOT"; done
