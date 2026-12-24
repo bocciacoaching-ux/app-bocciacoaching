@@ -11,6 +11,7 @@ import 'package:get/get.dart';
 
 import 'double_load.dart';
 import 'section_setup.dart';
+import '../../core/i18n/i18n_dates.dart';
 
 double _d(Object? v) => v is num ? v.toDouble() : double.tryParse('$v') ?? 0;
 int _i(Object? v) => v is num ? v.toInt() : int.tryParse('$v') ?? 0;
@@ -813,7 +814,12 @@ class PlanningAlert {
     this.componentKey,
   });
 
-  factory PlanningAlert.fromJson(Map<String, dynamic> j) => PlanningAlert(
+  factory PlanningAlert.fromJson(Map<String, dynamic> j) {
+    final texts = _planningAlertTexts(_s(j['code']), {
+      if (j['args'] is Map)
+        for (final e in (j['args'] as Map).entries) '${e.key}': '${e.value}',
+    });
+    return PlanningAlert(
         severity: switch (_s(j['severity']).toLowerCase()) {
           'critical' => AlertSeverity.critical,
           'warning' => AlertSeverity.warning,
@@ -821,12 +827,52 @@ class PlanningAlert {
           _ => AlertSeverity.info,
         },
         category: _s(j['category']),
-        title: _s(j['title']),
-        message: _s(j['message']),
-        suggestion: j['suggestion']?.toString(),
+        title: texts?.$1 ?? _s(j['title']),
+        message: texts?.$2 ?? _s(j['message']),
+        suggestion: texts?.$3 ?? j['suggestion']?.toString(),
         componentKey: j['componentKey']?.toString(),
       );
+  }
 }
+
+/// Textos de una alerta de planificación en el idioma de la app, armados con su código y valores.
+/// Devuelve null si el código no se conoce (servidor viejo): se usan los textos del servidor.
+(String, String, String)? _planningAlertTexts(String code, Map<String, String> a) {
+  String v(String k) => a[k] ?? '';
+  String n(String k) => (Get.locale?.languageCode ?? 'es') == 'en' ? v(k) : v(k).replaceAll('.', ',');
+  String fecha(String k, {bool year = false}) {
+    final d = DateTime.tryParse(v(k));
+    return d == null ? v(k) : fechaCorta(d, year: year);
+  }
+
+  String cuando() {
+    final d = int.tryParse(v('days')) ?? 0;
+    return d == 0 ? 'twb.hoy'.tr : (d == 1 ? 'fd.ayer'.tr : 'pa.haceDias'.trParams({'a': '$d'}));
+  }
+
+  String dist() => switch (v('dist')) { 'short' => 'pa.dCorta'.tr, 'medium' => 'pa.dMedia'.tr, _ => 'pa.dLarga'.tr };
+  String prueba() => (v('test') == 'strength' ? 'ev.cortoFuerza' : 'ev.cortoDireccion').tr;
+  (String, String, String) t(String c, [Map<String, String> m = const {}, Map<String, String> tt = const {}, Map<String, String> s = const {}]) =>
+      ('pa.$c.t'.trParams(tt), 'pa.$c.m'.trParams(m), 'pa.$c.s'.trParams(s));
+
+  return switch (code) {
+    'wellnessNone' || 'noEvaluations' => t(code),
+    'wellnessOld' => t(code, {'a': fecha('date')}),
+    'staleEvaluations' => t(code, {'a': fecha('date', year: true)}),
+    'wellnessRed' || 'wellnessYellow' => t(code, {'a': cuando(), 'b': v('score')}),
+    'itemMusclePain' || 'itemFatigue' || 'itemSleep' || 'itemStress' || 'itemMood' => t(code, {'a': v('value'), 'b': cuando()}),
+    'wellnessTrend' => t(code, {'a': n('recent'), 'b': n('before')}),
+    'strengthDistance' => t(code, {'a': fecha('date'), 'b': v('pct'), 'c': dist(), 'd': v('general')}, {'a': dist()}, {'a': dist()}),
+    'directionSide' => t(code, {'a': fecha('date'), 'b': v('pct'), 'c': (v('side') == 'right' ? 'st.derecha' : 'st.izquierda').tr},
+        {'a': (v('side') == 'right' ? 'st.derecha' : 'st.izquierda').tr}),
+    'directionDistance' => t(code, {'a': v('pct'), 'b': dist()}, {'a': dist()}, {'a': dist()}),
+    'saremasComponent' => t(code, {'a': n('avg'), 'b': v('throws')}, {'a': v('component')}, {'a': v('component')}),
+    'saremasDrop' => t(code, {'a': n('from'), 'b': n('to')}),
+    'trend' => t(code, {'a': prueba(), 'b': v('from'), 'c': v('to')}, {'a': prueba()}),
+    _ => null,
+  };
+}
+
 
 class PlanningReadiness {
   final DateTime? date;

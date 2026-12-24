@@ -1,3 +1,5 @@
+import 'package:get/get.dart';
+import '../../core/i18n/server_texts.dart';
 // Modelos del cuestionario diario de bienestar (escala McLean 2010).
 //
 // Todos son inmutables y tienen fromJson/toJson. Los textos del
@@ -211,7 +213,7 @@ class WellnessItemAlert {
       WellnessItemAlert(
         item: _str(json['item']) ?? '',
         score: _int(json['score']),
-        message: _str(json['message']) ?? '',
+        message: textoServidor(_str(json['message']) ?? ''),
       );
 
   Map<String, dynamic> toJson() =>
@@ -240,11 +242,11 @@ class WellnessFeedback {
   factory WellnessFeedback.fromJson(Map<String, dynamic> json) =>
       WellnessFeedback(
         level: ReadinessLevel.fromString(json['level']),
-        status: _str(json['status']) ?? '',
-        title: _str(json['title']) ?? '',
-        diagnosis: _str(json['diagnosis']) ?? '',
-        trainingActions: _strings(json['trainingActions']),
-        lifestyleActions: _strings(json['lifestyleActions']),
+        status: textoServidor(_str(json['status']) ?? ''),
+        title: textoServidor(_str(json['title']) ?? ''),
+        diagnosis: textoServidor(_str(json['diagnosis']) ?? ''),
+        trainingActions: textosServidor(_strings(json['trainingActions'])),
+        lifestyleActions: textosServidor(_strings(json['lifestyleActions'])),
         itemAlerts: _list(json['itemAlerts'], WellnessItemAlert.fromJson),
       );
 
