@@ -90,7 +90,7 @@ Future<void> pumpRanking(WidgetTester tester, Size size, http.Client client, {bo
     ],
     child: GetMaterialApp(
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.lightTheme,
+      theme: AppTheme.light,
       translations: AppTranslations(),
       locale: const Locale('es'),
       home: const RankingScreen(),
