@@ -3,13 +3,10 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:boccia_coaching_app/core/network/http_logger.dart';
-import 'package:boccia_coaching_app/core/services/competition_service.dart';
 import 'package:boccia_coaching_app/core/utils/menu_collapse.dart';
 import 'package:boccia_coaching_app/data/providers/feature_provider.dart';
 import 'package:boccia_coaching_app/data/providers/session_provider.dart';
 import 'package:boccia_coaching_app/modules/shared/views/competition_results_screen.dart';
-import 'package:boccia_coaching_app/shared/widgets/app_drawer.dart';
-import 'package:boccia_coaching_app/shared/widgets/app_scaffold.dart';
 import 'package:boccia_coaching_app/core/theme/app_theme.dart';
 import 'package:boccia_coaching_app/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
