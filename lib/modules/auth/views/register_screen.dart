@@ -270,7 +270,9 @@ class _RegisterScreenState extends State<RegisterScreen>
             emailCheck['available'] == false ||
             stateCode == 409 ||
             (message != null &&
-                message.toLowerCase().contains('existe un usuario'));
+                (message.toLowerCase().contains('existe un usuario') ||
+                    message.toLowerCase().contains('already exists') ||
+                    message.toLowerCase().contains('já existe')));
         if (exists) {
           if (!mounted) return;
           setState(() {
