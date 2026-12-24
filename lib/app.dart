@@ -9,6 +9,7 @@ import 'core/routes/app_pages.dart';
 import 'core/routes/app_routes.dart';
 import 'core/constants/app_constants.dart';
 import 'core/network/app_messenger.dart';
+import 'core/utils/menu_collapse.dart';
 import 'modules/wellness/wellness_gate.dart';
 import 'shared/widgets/session_bootstrap_gate.dart';
 
@@ -34,8 +35,10 @@ class App extends StatelessWidget {
       // bienestar del atleta.
       // Al recargar en cualquier página, espera la sesión y los equipos antes de
       // construir las pantallas (si no, abrían sin equipo ni datos).
-      builder: (context, child) => SessionBootstrapGate(
-        child: WellnessLifecycleWatcher(child: child ?? const SizedBox.shrink()),
+      builder: (context, child) => MenuCollapseScope(
+        child: SessionBootstrapGate(
+          child: WellnessLifecycleWatcher(child: child ?? const SizedBox.shrink()),
+        ),
       ),
       theme: AppTheme.light,
       initialRoute: AppRoutes.splash,

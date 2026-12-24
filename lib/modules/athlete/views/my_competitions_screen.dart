@@ -7,6 +7,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../shared/widgets/app_drawer.dart';
 import '../../../shared/widgets/app_scaffold.dart';
+import '../../shared/views/competition_results_screen.dart';
 
 /// "Mis competencias": a cuáles me convocaron, cuándo son y mi resultado.
 class MyCompetitionsScreen extends StatefulWidget {
@@ -113,11 +114,9 @@ class _MyCompetitionsScreenState extends State<MyCompetitionsScreen> {
           ? (AppColors.errorContainer, AppColors.error, 'comp.estado.cancelled'.tr)
           : (AppColors.primaryContainer, AppColors.primaryStrong, 'comp.nivel.${c.level}'.tr),
     };
-    return Container(
-      margin: const EdgeInsets.only(bottom: AppSpace.s8),
+    final card = Container(
       padding: const EdgeInsets.all(AppSpace.s12),
       decoration: BoxDecoration(
-        color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.lg),
         border: Border.all(color: AppColors.border),
       ),
@@ -141,7 +140,25 @@ class _MyCompetitionsScreenState extends State<MyCompetitionsScreen> {
           child: Text(resultText,
               style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w700, color: resultFg)),
         ),
+        if (c.status == 'done') Icon(Icons.chevron_right, size: 20, color: AppColors.iconMuted),
       ]),
+    );
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpace.s8),
+      child: Material(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        // Con los resultados ya guardados, se abre la tabla de todos los participantes.
+        child: c.status != 'done'
+            ? card
+            : InkWell(
+                borderRadius: BorderRadius.circular(AppRadius.lg),
+                onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                  builder: (_) => CompetitionResultsScreen(competitionId: c.id, name: c.name, athlete: true),
+                )),
+                child: card,
+              ),
+      ),
     );
   }
 }

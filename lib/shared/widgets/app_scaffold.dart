@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/utils/menu_collapse.dart';
 import '../../core/utils/menu_navigation.dart';
 import '../../core/utils/navigation_helper.dart';
 import '../../core/utils/responsive_utils.dart';
@@ -20,16 +21,27 @@ abstract final class AppContentWidth {
 /// Ancho del menu lateral cuando se muestra fijo (escritorio).
 const double kPersistentDrawerWidth = 280;
 
+/// Ancho del menu fijo contraido: solo los iconos.
+const double kCollapsedDrawerWidth = 72;
+
 /// Indica a [AppDrawer] que se esta mostrando fijo al lado del contenido
 /// (no como cajon modal), para que no intente cerrarse con `pop()`.
 class AppDrawerScope extends InheritedWidget {
   final bool embedded;
 
+  /// El menu fijo esta contraido: solo se ven los iconos.
+  final bool collapsed;
+
   const AppDrawerScope({
     super.key,
     required this.embedded,
+    this.collapsed = false,
     required super.child,
   });
+
+  static bool isCollapsed(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<AppDrawerScope>()?.collapsed ??
+      false;
 
   static bool isEmbedded(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<AppDrawerScope>()?.embedded ??
@@ -37,7 +49,7 @@ class AppDrawerScope extends InheritedWidget {
 
   @override
   bool updateShouldNotify(AppDrawerScope oldWidget) =>
-      oldWidget.embedded != embedded;
+      oldWidget.embedded != embedded || oldWidget.collapsed != collapsed;
 }
 
 /// Limita el ancho del contenido y lo centra cuando hay espacio de sobra.
@@ -128,7 +140,11 @@ class AppScaffold extends StatelessWidget {
   static double availableWidth(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
     return usesPersistentDrawer(context)
-        ? width - kPersistentDrawerWidth - 1
+        ? width -
+            (MenuCollapseScope.of(context)
+                ? kCollapsedDrawerWidth
+                : kPersistentDrawerWidth) -
+            1
         : width;
   }
 
@@ -166,10 +182,7 @@ class AppScaffold extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SizedBox(
-            width: kPersistentDrawerWidth,
-            child: AppDrawerScope(embedded: true, child: drawer!),
-          ),
+          _PersistentDrawer(child: drawer!),
           VerticalDivider(
               width: 1, thickness: 1, color: AppColors.border),
           Expanded(child: scaffold),
@@ -215,6 +228,42 @@ class _MenuBackHandler extends StatelessWidget {
         MenuNavigation.go(context, NavigationHelper.dashboardRoute(context));
       },
       child: child,
+    );
+  }
+}
+
+/// Menu fijo de escritorio. Se contrae a solo iconos con [MenuCollapse], que
+/// es la misma preferencia en todas las pantallas.
+class _PersistentDrawer extends StatelessWidget {
+  final Widget child;
+
+  const _PersistentDrawer({required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: MenuCollapse.instance,
+      child: child,
+      builder: (context, child) {
+        final collapsed = MenuCollapse.instance.collapsed;
+        final width = collapsed ? kCollapsedDrawerWidth : kPersistentDrawerWidth;
+        final reduceMotion = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+        return AnimatedContainer(
+          duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 180),
+          curve: Curves.easeOut,
+          width: width,
+          // El contenido se dibuja con su ancho final y se recorta mientras el
+          // menu cambia de tamano: los textos no saltan de linea.
+          child: ClipRect(
+            child: OverflowBox(
+              alignment: AlignmentDirectional.centerStart,
+              minWidth: width,
+              maxWidth: width,
+              child: AppDrawerScope(embedded: true, collapsed: collapsed, child: child!),
+            ),
+          ),
+        );
+      },
     );
   }
 }
