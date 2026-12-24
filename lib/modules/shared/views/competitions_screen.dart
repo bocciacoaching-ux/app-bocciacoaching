@@ -15,6 +15,7 @@ import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_drawer.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/date_range_pick.dart';
+import '../../../shared/widgets/location_picker.dart';
 
 // Etiquetas de nivel, estado y medalla en el idioma de la app.
 String _nivelTr(String level) => 'comp.nivel.$level'.tr;
@@ -549,7 +550,14 @@ class _EditDialog extends StatefulWidget {
 
 class _EditDialogState extends State<_EditDialog> {
   late final _name = TextEditingController(text: widget.competition?.name ?? '');
-  late final _location = TextEditingController(text: widget.competition?.location ?? '');
+  /// Sede del catálogo de división política.
+  late String? _placeCode = widget.competition?.placeCode;
+
+  /// Sede escrita a mano en competencias anteriores (sin código del catálogo).
+  late String? _legacyLocation =
+      (widget.competition?.placeCode ?? '').isEmpty && (widget.competition?.location ?? '').trim().isNotEmpty
+          ? widget.competition!.location!.trim()
+          : null;
   late final _notes = TextEditingController(text: widget.competition?.notes ?? '');
   late String _level = widget.competition?.level ?? 'local';
   late String? _modality = widget.competition?.modality;
@@ -576,7 +584,6 @@ class _EditDialogState extends State<_EditDialog> {
   @override
   void dispose() {
     _name.dispose();
-    _location.dispose();
     _notes.dispose();
     super.dispose();
   }
@@ -627,7 +634,9 @@ class _EditDialogState extends State<_EditDialog> {
       level: _level,
       category: _cats.isEmpty ? _legacyCategory : competitionClasses.where(_cats.contains).join(','),
       modality: _modality,
-      location: _location.text.trim().isEmpty ? null : _location.text.trim(),
+      // Con lugar del catálogo, el servidor guarda su nombre; si no, queda la sede de antes.
+      location: _placeCode == null ? _legacyLocation : null,
+      placeCode: _placeCode,
       startDate: _start!,
       endDate: _end != null && !DateUtils.isSameDay(_end, _start) ? _end : null,
       notes: _notes.text.trim().isEmpty ? null : _notes.text.trim(),
@@ -687,18 +696,28 @@ class _EditDialogState extends State<_EditDialog> {
     ]);
   }
 
-  Widget _locationField() => TextField(
-        controller: _location,
-        maxLength: 150,
-        textCapitalization: TextCapitalization.words,
-        decoration: InputDecoration(
-          labelText: 'comp.sede'.tr,
-          hintText: 'competitions.bogota'.tr,
-          border: const OutlineInputBorder(),
-          counterText: '',
-          prefixIcon: const Icon(Icons.place_outlined),
+  Widget _locationField() => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        PlaceSearchField(
+          initialCode: _placeCode,
+          label: 'comp.sede'.tr,
+          decoration: (label, icon, {hint}) => InputDecoration(
+            labelText: label,
+            hintText: hint,
+            border: const OutlineInputBorder(),
+            prefixIcon: Icon(icon),
+          ),
+          onChanged: (p) => setState(() {
+            _placeCode = p?.placeCode;
+            if (p != null) _legacyLocation = null;
+          }),
         ),
-      );
+        if (_legacyLocation != null)
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpace.s4, left: AppSpace.s4),
+            child: Text('comp.sedeAnterior'.trParams({'a': _legacyLocation ?? ''}),
+                style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
+          ),
+      ]);
 
   Widget _categories() {
     Widget chip(String label, bool on, VoidCallback onTap) => FilterChip(

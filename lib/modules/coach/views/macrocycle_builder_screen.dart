@@ -1335,6 +1335,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
           startDate: s,
           endDate: DateUtils.dateOnly(c.endDate ?? c.startDate!),
           location: c.location,
+          placeCode: c.placeCode,
         ));
       }
       _events.sort((a, b) => a.startDate.compareTo(b.startDate));
