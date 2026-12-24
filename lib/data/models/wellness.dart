@@ -1,8 +1,9 @@
-import '../../core/i18n/server_texts.dart';
 // Modelos del cuestionario diario de bienestar (escala McLean 2010).
 //
 // Todos son inmutables y tienen fromJson/toJson. Los textos del
 // cuestionario (dimensiones, preguntas y opciones) llegan del backend.
+
+import '../../core/i18n/server_texts.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Fechas
@@ -124,9 +125,9 @@ class WellnessQuestion {
   factory WellnessQuestion.fromJson(Map<String, dynamic> json) =>
       WellnessQuestion(
         field: _str(json['field']) ?? '',
-        dimension: _str(json['dimension']) ?? '',
-        question: _str(json['question']) ?? '',
-        options: _strings(json['options']),
+        dimension: textoServidor(_str(json['dimension']) ?? ''),
+        question: textoServidor(_str(json['question']) ?? ''),
+        options: textosServidor(_strings(json['options'])),
       );
 
   Map<String, dynamic> toJson() => {
@@ -164,7 +165,7 @@ class WellnessQuestionnaire {
   factory WellnessQuestionnaire.fromJson(Map<String, dynamic> json) =>
       WellnessQuestionnaire(
         scaleVersion: _int(json['scaleVersion'], 1),
-        name: _str(json['name']) ?? '',
+        name: textoServidor(_str(json['name']) ?? ''),
         source: _str(json['source']),
         minScore: _int(json['minScore'], 1),
         maxScore: _int(json['maxScore'], 5),

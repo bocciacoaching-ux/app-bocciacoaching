@@ -1,6 +1,6 @@
 import 'package:get/get.dart';
 
-/// Textos fijos que manda la API en español (bienestar…), con su clave de traducción.
+/// Textos fijos que manda la API en español (cuestionario y retroalimentación de bienestar), con su clave de traducción.
 /// Si llega un texto que no está aquí (o ya traducido), se muestra tal cual.
 const _textosServidor = <String, String>{
   'Atención: Reportaste dolor muscular agudo. Evita trabajar esa zona específica hoy para prevenir un desgarro o mayor lesión.': 'srv.wDolor',
@@ -29,6 +29,39 @@ const _textosServidor = <String, String>{
   'SI DECIDES ENTRENAR: Limita la sesión a 30 minutos y mantén la intensidad del entrenamiento baja.': 'srv.fRojoT2',
   'Prioridad absoluta al sueño hoy (siestas recomendadas).': 'srv.fRojoL1',
   'Realiza actividades de descompresión mental (lectura, meditación).': 'srv.fRojoL2',
+  'Cuestionario de Bienestar de McLean (2010)': 'srv.qNombre',
+  'Fatiga': 'srv.qFatiga',
+  '¿Qué tan fatigado te sientes hoy?': 'srv.qFatigaP',
+  'Siempre cansado': 'srv.o1',
+  'Muy cansado': 'srv.o2',
+  'Normal': 'srv.oNormal',
+  'Fresco': 'srv.o4',
+  'Muy fresco': 'srv.o5',
+  'Calidad de Sueño': 'srv.qSueno',
+  '¿Cómo dormiste anoche?': 'srv.qSuenoP',
+  'Insomnio / Pésimo': 'srv.o6',
+  'Sueño agitado': 'srv.o7',
+  'Dificultad media': 'srv.o8',
+  'Buen sueño': 'srv.o9',
+  'Muy reparador': 'srv.o10',
+  'Dolor Muscular': 'srv.qDolor',
+  '¿Sientes dolor muscular general?': 'srv.qDolorP',
+  'Muy adolorido': 'srv.o11',
+  'Adolorido': 'srv.o12',
+  'Poco dolor': 'srv.o13',
+  'Sin dolor / Genial': 'srv.o14',
+  'Niveles de Estrés': 'srv.qEstres',
+  '¿Qué tan estresado te sientes?': 'srv.qEstresP',
+  'Muy estresado': 'srv.o15',
+  'Estresado': 'srv.o16',
+  'Relajado': 'srv.o17',
+  'Muy relajado': 'srv.o18',
+  'Estado de Ánimo': 'srv.qAnimo',
+  '¿Cuál es tu estado de ánimo?': 'srv.qAnimoP',
+  'Muy molesto/Irritable': 'srv.o19',
+  'Molesto': 'srv.o20',
+  'Buen humor': 'srv.o21',
+  'Muy positivo': 'srv.o22',
 };
 
 /// Traduce un texto fijo del servidor al idioma de la app.
