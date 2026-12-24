@@ -234,7 +234,7 @@ class _TeamOverviewViewState extends State<TeamOverviewView> {
         subtitle: 'teamOverview.realizadasNoRealizadas'.tr,
         child: d.hasTraining
             ? _Stacked(
-                labels: [for (final b in d.buckets) b.label],
+                labels: [for (final b in d.buckets) b.labelFor(d.bucketUnit)],
                 stacks: [
                   _Stack('comp.realizadas'.tr, _green, [for (final b in d.buckets) b.sessionsDone.toDouble()]),
                   _Stack('teamOverview.noRealizadas'.tr, const Color(0xFFF2B8B8), [for (final b in d.buckets) b.sessionsMissed.toDouble()]),
@@ -247,7 +247,7 @@ class _TeamOverviewViewState extends State<TeamOverviewView> {
         subtitle: 'teamOverview.rpePercibidoMinutosUa'.tr,
         child: d.hasLoad
             ? _CatLines(
-                labels: [for (final b in d.buckets) b.label],
+                labels: [for (final b in d.buckets) b.labelFor(d.bucketUnit)],
                 maxY: _niceMax([for (final b in d.buckets) b.loadPerAthlete ?? 0]),
                 suffix: '',
                 area: true,
@@ -260,7 +260,7 @@ class _TeamOverviewViewState extends State<TeamOverviewView> {
         subtitle: 'teamOverview.respuestasCuestionarioDiario'.tr,
         child: d.hasWellness
             ? _Stacked(
-                labels: [for (final b in d.buckets) b.label],
+                labels: [for (final b in d.buckets) b.labelFor(d.bucketUnit)],
                 extra: [
                   for (final b in d.buckets)
                     b.wellnessResponse == null ? null : 'to.respuesta'.trParams({'a': _n(b.wellnessResponse!, 0)}),
@@ -278,7 +278,7 @@ class _TeamOverviewViewState extends State<TeamOverviewView> {
         subtitle: 'teamOverview.rpePlanificadoFrentePercibido'.tr,
         child: d.hasRpe
             ? _CatLines(
-                labels: [for (final b in d.buckets) b.label],
+                labels: [for (final b in d.buckets) b.labelFor(d.bucketUnit)],
                 maxY: 10,
                 suffix: '',
                 series: [
@@ -293,7 +293,7 @@ class _TeamOverviewViewState extends State<TeamOverviewView> {
         subtitle: 'teamOverview.aciertosEjerciciosSesiones'.tr,
         child: d.hasTrainingHits
             ? _CatLines(
-                labels: [for (final b in d.buckets) b.label],
+                labels: [for (final b in d.buckets) b.labelFor(d.bucketUnit)],
                 maxY: 100,
                 suffix: '%',
                 area: true,
@@ -362,7 +362,7 @@ class _TeamOverviewViewState extends State<TeamOverviewView> {
               child: Text.rich(
                 TextSpan(children: [
                   TextSpan(text: a.athleteName, style: const TextStyle(fontWeight: FontWeight.w700)),
-                  TextSpan(text: ' ${a.message}'),
+                  TextSpan(text: ' ${a.text}'),
                 ]),
                 style: TextStyle(fontSize: AppType.bodySm, height: 1.35, color: AppColors.textPrimary),
               ),
