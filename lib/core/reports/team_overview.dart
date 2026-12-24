@@ -2,6 +2,9 @@
 /// bienestar y pruebas en un período. Porcentajes en escala 0-100.
 library;
 
+import 'package:get/get.dart';
+import '../i18n/i18n_dates.dart';
+
 double? _d(dynamic v) => v is num ? v.toDouble() : null;
 int _i(dynamic v) => v is num ? v.toInt() : 0;
 DateTime? _date(dynamic v) {
@@ -62,10 +65,41 @@ class OverviewAlert {
   /// red | yellow | green
   final String level;
   final String athleteId, athleteName, message;
-  const OverviewAlert(this.level, this.athleteId, this.athleteName, this.message);
+
+  /// Código de la alerta (wellnessRisk, loadPeak…) y sus valores con punto decimal; vacíos en servidores viejos.
+  final String code;
+  final Map<String, String> args;
+  const OverviewAlert(this.level, this.athleteId, this.athleteName, this.message, {this.code = '', this.args = const {}});
 
   factory OverviewAlert.fromJson(Map<String, dynamic> j) => OverviewAlert(
-      '${j['level'] ?? 'yellow'}', '${j['athleteId'] ?? ''}', '${j['athleteName'] ?? ''}', '${j['message'] ?? ''}');
+        '${j['level'] ?? 'yellow'}',
+        '${j['athleteId'] ?? ''}',
+        '${j['athleteName'] ?? ''}',
+        '${j['message'] ?? ''}',
+        code: '${j['code'] ?? ''}',
+        args: {
+          if (j['args'] is Map)
+            for (final e in (j['args'] as Map).entries) '${e.key}': '${e.value}',
+        },
+      );
+
+  /// Texto de la alerta en el idioma de la app; si el código no se conoce, el texto del servidor.
+  String get text {
+    String num(String k) {
+      final v = args[k] ?? '';
+      return (Get.locale?.languageCode ?? 'es') == 'en' ? v : v.replaceAll('.', ',');
+    }
+
+    return switch (code) {
+      'wellnessRisk' => 'toa.wellnessRisk'.trParams({'a': num('n')}),
+      'loadPeak' => 'toa.loadPeak'.trParams({'a': num('x')}),
+      'lowCompliance' => 'toa.lowCompliance'.trParams({'a': num('p')}),
+      'noEvaluations' => 'toa.noEvaluations'.tr,
+      'staleEvaluation' => 'toa.staleEvaluation'.trParams({'a': num('d')}),
+      'improved' => 'toa.improved'.trParams({'a': num('pts'), 'b': (args['test'] == 'strength' ? 'ev.cortoFuerza' : 'ev.cortoDireccion').tr}),
+      _ => message,
+    };
+  }
 }
 
 class OverviewAthlete {
@@ -125,6 +159,18 @@ class OverviewBucket {
     this.rpeReported,
     this.trainingHits,
   });
+
+  /// Etiqueta del período en el idioma de la app ("22/12" o "Dic"); [unit] es 'semana' o 'mes'.
+  String labelFor(String unit) {
+    final s = start;
+    if (s == null) return label;
+    if (unit == 'semana') {
+      final d = s.day.toString().padLeft(2, '0'), m = s.month.toString().padLeft(2, '0');
+      return (Get.locale?.languageCode ?? 'es') == 'en' ? '$m/$d' : '$d/$m';
+    }
+    final m = mesCorto(s.month);
+    return m.isEmpty ? label : '${m[0].toUpperCase()}${m.substring(1)}';
+  }
 
   factory OverviewBucket.fromJson(Map<String, dynamic> j) => OverviewBucket(
         start: _date(j['start']),
