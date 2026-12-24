@@ -69,11 +69,11 @@ class RestrictionsList extends StatelessWidget {
                           style: TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w700, color: fg)),
                       if (r.restriction != null)
                         Padding(
-                          padding: const EdgeInsets.only(top: 2),
+                          padding: const EdgeInsets.only(top: AppSpace.s2),
                           child: Text(r.restriction!, style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textPrimary)),
                         ),
                       Padding(
-                        padding: const EdgeInsets.only(top: 2),
+                        padding: const EdgeInsets.only(top: AppSpace.s2),
                         child: Text(
                           r.expectedReturn == null
                               ? 'bio.coach.segun'.trParams({'a': specialtyLabel(r.specialty).toLowerCase()})

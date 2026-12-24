@@ -465,10 +465,10 @@ class ProblemCard extends StatelessWidget {
                   ),
                   BioPill.availability(p.availability),
                 ]),
-                const SizedBox(height: 2),
+                const SizedBox(height: AppSpace.s2),
                 Text(p.diagnosis, style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textPrimary)),
                 const SizedBox(height: AppSpace.s6),
-                Wrap(spacing: 6, runSpacing: 6, children: [
+                Wrap(spacing: AppSpace.s6, runSpacing: AppSpace.s6, children: [
                   if (p.tissue != null) BioTag(tissueLabel(p.tissue)),
                   BioTag(onsetLabel(p.onset)),
                   BioTag(contextLabel(p.context)),

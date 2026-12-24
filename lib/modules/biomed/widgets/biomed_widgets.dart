@@ -55,10 +55,10 @@ class BioPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: 3),
-        decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(999)),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s2),
+        decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(AppRadius.full)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          if (icon != null) ...[Icon(icon, size: 14, color: color), const SizedBox(width: 4)],
+          if (icon != null) ...[Icon(icon, size: 14, color: color), const SizedBox(width: AppSpace.s4)],
           Text(text, style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w600, color: color)),
         ]),
       );
@@ -71,7 +71,7 @@ class BioTag extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: 3),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s2),
         decoration: BoxDecoration(color: AppColors.surfaceVariant, borderRadius: BorderRadius.circular(AppRadius.xs + 2)),
         child: Text(text, style: TextStyle(fontSize: AppType.label, color: AppColors.textPrimary)),
       );
@@ -157,7 +157,7 @@ class WellnessItemsBars extends StatelessWidget {
     return Column(children: [
       for (final (label, v) in items)
         Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4),
+          padding: const EdgeInsets.symmetric(vertical: AppSpace.s4),
           child: Semantics(
             label: '$label: $v/5',
             excludeSemantics: true,
@@ -337,7 +337,7 @@ class BioKeyValue extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: AppSpace.s6),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(label, style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
-          const SizedBox(height: 2),
+          const SizedBox(height: AppSpace.s2),
           Text(value, style: TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w500, color: AppColors.textStrong)),
         ]),
       );

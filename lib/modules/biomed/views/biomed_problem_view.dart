@@ -106,7 +106,7 @@ class _BiomedProblemViewState extends State<BiomedProblemView> {
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(p.title, style: TextStyle(fontSize: AppType.titleSm, fontWeight: FontWeight.w700, color: AppColors.textStrong)),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: AppSpace.s2),
                   Text(
                     'bio.registroDe'.trParams({
                       'a': p.createdByName ?? '—',
@@ -226,7 +226,7 @@ class NoteTile extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: AppSpace.s8),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Padding(
-          padding: const EdgeInsets.only(top: 5, right: AppSpace.s12),
+          padding: const EdgeInsets.only(top: AppSpace.s4, right: AppSpace.s12),
           child: Container(width: 10, height: 10, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
         ),
         Expanded(
@@ -239,7 +239,7 @@ class NoteTile extends StatelessWidget {
               if (n.createdAt != null)
                 Text(bioDate(n.createdAt!), style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
             ]),
-            const SizedBox(height: 2),
+            const SizedBox(height: AppSpace.s2),
             Text(noteTypeLabel(n.type),
                 style: TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w600, color: AppColors.textStrong)),
             if (showProblem && problem != null)
@@ -253,7 +253,7 @@ class NoteTile extends StatelessWidget {
               padding: const EdgeInsets.only(top: AppSpace.s6),
               child: Row(children: [
                 Icon(n.isPrivate ? Icons.lock_outline_rounded : Icons.groups_2_outlined, size: 14, color: AppColors.textSecondary),
-                const SizedBox(width: 4),
+                const SizedBox(width: AppSpace.s4),
                 Expanded(
                   child: Text('bio.vis.${n.visibility}'.tr,
                       style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),

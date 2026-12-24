@@ -261,7 +261,7 @@ class _CompetitionsScreenState extends State<CompetitionsScreen> {
             label: '$label: $value',
             excludeSemantics: true,
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(value, style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: color)),
+              Text(value, style: TextStyle(fontSize: AppType.title, fontWeight: FontWeight.w700, color: color)),
               Text(label, style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
             ]),
           ),
@@ -274,8 +274,8 @@ class _CompetitionsScreenState extends State<CompetitionsScreen> {
   }
 
   Widget _chip(String text, Color bg, Color fg) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(999)),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s2),
+        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(AppRadius.full)),
         child: Text(text, style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w600, color: fg)),
       );
 
@@ -294,7 +294,7 @@ class _CompetitionsScreenState extends State<CompetitionsScreen> {
     }
     return Container(
       width: 62,
-      padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 2),
+      padding: const EdgeInsets.symmetric(vertical: AppSpace.s6, horizontal: AppSpace.s2),
       decoration: BoxDecoration(
         color: done ? AppColors.surfaceVariant : AppColors.primaryContainer,
         borderRadius: BorderRadius.circular(AppRadius.md),
@@ -310,7 +310,7 @@ class _CompetitionsScreenState extends State<CompetitionsScreen> {
                 color: done ? AppColors.textSecondary : AppColors.primaryStrong)),
         FittedBox(
           fit: BoxFit.scaleDown,
-          child: Text(days, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.textStrong)),
+          child: Text(days, style: TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w700, color: AppColors.textStrong)),
         ),
       ]),
     );
@@ -422,8 +422,8 @@ class _CompetitionsScreenState extends State<CompetitionsScreen> {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(c.name,
                   style: TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
-              const SizedBox(height: 6),
-              Wrap(spacing: 6, runSpacing: 4, children: [
+              const SizedBox(height: AppSpace.s6),
+              Wrap(spacing: AppSpace.s6, runSpacing: AppSpace.s4, children: [
                 _chip(_nivelTr(c.level), levelBg, levelFg),
                 if (cats != null) _chip(cats, AppColors.surfaceVariant, AppColors.textSecondary),
                 if (modality != null) _chip(modality, AppColors.surfaceVariant, AppColors.textSecondary),
@@ -432,13 +432,13 @@ class _CompetitionsScreenState extends State<CompetitionsScreen> {
                 if (c.status == 'cancelled') _chip('comp.estado.cancelled'.tr, AppColors.errorContainer, AppColors.error),
               ]),
               if (where.isNotEmpty) ...[
-                const SizedBox(height: 6),
+                const SizedBox(height: AppSpace.s6),
                 Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Padding(
                     padding: const EdgeInsets.only(top: 1),
                     child: Icon(Icons.place_outlined, size: 14, color: AppColors.textSecondary),
                   ),
-                  const SizedBox(width: 4),
+                  const SizedBox(width: AppSpace.s4),
                   Expanded(
                     child: Text(where, style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
                   ),
@@ -966,7 +966,7 @@ class _EditDialogState extends State<_EditDialog> {
             padding: const EdgeInsets.fromLTRB(AppSpace.s24, AppSpace.s16, AppSpace.s12, AppSpace.s8),
             child: Row(children: [
               Expanded(
-                child: Text(title, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.textStrong)),
+                child: Text(title, style: TextStyle(fontSize: AppType.title, fontWeight: FontWeight.w700, color: AppColors.textStrong)),
               ),
               IconButton(
                 tooltip: 'comun.cerrar'.tr,
