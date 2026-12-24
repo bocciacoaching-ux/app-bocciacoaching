@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:boccia_coaching_app/core/constants/app_constants.dart';
 import 'package:boccia_coaching_app/core/i18n/app_translations.dart';
 import 'package:boccia_coaching_app/core/network/http_logger.dart';
+import 'package:boccia_coaching_app/core/services/ranking_service.dart';
 import 'package:boccia_coaching_app/core/theme/app_theme.dart';
 import 'package:boccia_coaching_app/data/providers/feature_provider.dart';
 import 'package:boccia_coaching_app/data/providers/notification_provider.dart';
@@ -112,7 +113,10 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
 
-    await tester.tap(find.text('Colombia').first);
+    // La lista bajó hasta mi fila: se vuelve a las pestañas.
+    await tester.ensureVisible(find.byType(SegmentedButton<RankingScope>));
+    await tester.pump();
+    await tester.tap(find.descendant(of: find.byType(SegmentedButton<RankingScope>), matching: find.text('Colombia')));
     await tester.pump();
     expect(find.textContaining('no tiene lista propia'), findsOneWidget);
     expect(find.text('Paola Mejía'), findsOneWidget);
