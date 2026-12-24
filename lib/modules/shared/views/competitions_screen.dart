@@ -14,10 +14,25 @@ import '../../../data/providers/session_provider.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_drawer.dart';
 import '../../../shared/widgets/app_scaffold.dart';
+import '../../../shared/widgets/date_range_pick.dart';
 
 // Etiquetas de nivel, estado y medalla en el idioma de la app.
 String _nivelTr(String level) => 'comp.nivel.$level'.tr;
-String _estadoTr(String status) => 'comp.estado.$status'.tr;
+
+/// Rango de fechas corto: «12 – 16 mar 2027» o «28 mar – 2 abr 2027».
+String competitionRangeText(DateTime start, DateTime? end) {
+  final e = end ?? start;
+  if (DateUtils.isSameDay(start, e)) return fechaCorta(start);
+  if (start.year == e.year && start.month == e.month) return '${start.day} – ${fechaCorta(e)}';
+  if (start.year == e.year) return '${fechaCorta(start, year: false)} – ${fechaCorta(e)}';
+  return '${fechaCorta(start)} – ${fechaCorta(e)}';
+}
+
+/// Días que dura (inclusive): «1 día», «5 días».
+String competitionDaysText(DateTime start, DateTime? end) {
+  final n = DateUtils.dateOnly(end ?? start).difference(DateUtils.dateOnly(start)).inDays + 1;
+  return n == 1 ? 'comp.nDias1'.tr : 'comp.nDias'.trParams({'n': '$n'});
+}
 
 /// Para abrir las competencias de una entidad (desde su módulo).
 class CompetitionsArgs {
@@ -29,6 +44,7 @@ class CompetitionsArgs {
 /// Competencias (torneos): crear, convocar atletas (les llega notificación) y
 /// registrar resultados, que alimentan el palmarés de cada atleta.
 /// Sin [args] son las del entrenador; con [args], las de la entidad.
+/// En celular van en una columna; en tablet en dos y en escritorio en tres.
 class CompetitionsScreen extends StatefulWidget {
   final CompetitionsArgs? args;
   const CompetitionsScreen({super.key, this.args});
@@ -40,6 +56,7 @@ class CompetitionsScreen extends StatefulWidget {
 class _CompetitionsScreenState extends State<CompetitionsScreen> {
   List<Competition>? _items;
   String? _error;
+  String _tab = 'scheduled';
 
   String? get _orgId => widget.args?.orgId;
 
@@ -61,8 +78,9 @@ class _CompetitionsScreenState extends State<CompetitionsScreen> {
   @override
   Widget build(BuildContext context) {
     final fromEntity = widget.args != null;
+    final wide = MediaQuery.sizeOf(context).width >= 700;
     return AppScaffold(
-      maxContentWidth: AppContentWidth.medium,
+      maxContentWidth: AppContentWidth.wide,
       backgroundColor: AppColors.background,
       drawer: fromEntity ? null : const AppDrawer(activeRoute: AppDrawerRoute.competencias),
       appBar: AppBar(
@@ -73,27 +91,35 @@ class _CompetitionsScreenState extends State<CompetitionsScreen> {
           style: const TextStyle(fontWeight: FontWeight.w600),
         ),
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _edit(null),
-        backgroundColor: AppColors.primaryFill,
-        foregroundColor: Colors.white,
-        icon: const Icon(Icons.emoji_events_outlined),
-        label: Text('comp.nueva'.tr),
-      ),
-      body: SafeArea(child: RefreshIndicator(onRefresh: _load, child: _body())),
+      // En tablet y escritorio el botón va en el encabezado de la página.
+      floatingActionButton: wide
+          ? null
+          : FloatingActionButton.extended(
+              onPressed: () => _edit(null),
+              backgroundColor: AppColors.primaryFill,
+              foregroundColor: Colors.white,
+              icon: const Icon(Icons.add),
+              label: Text('comp.nueva'.tr),
+            ),
+      body: SafeArea(child: RefreshIndicator(onRefresh: _load, child: LayoutBuilder(builder: (context, c) => _body(c.maxWidth)))),
     );
   }
 
-  Widget _body() {
+  Widget _body(double width) {
+    final cols = width >= 1100 ? 3 : (width >= 700 ? 2 : 1);
+    final pad = cols == 1 ? AppSpace.s16 : AppSpace.s24;
+    final header = cols == 1 ? null : _header(cols == 3);
     if (_error != null) {
-      return ListView(padding: const EdgeInsets.all(AppSpace.s24), children: [
+      return ListView(padding: EdgeInsets.all(pad), children: [
+        if (header != null) header,
         Text(_error!, textAlign: TextAlign.center, style: TextStyle(color: AppColors.error, fontSize: AppType.bodySm)),
       ]);
     }
     final items = _items;
     if (items == null) return const Center(child: CircularProgressIndicator());
     if (items.isEmpty) {
-      return ListView(padding: const EdgeInsets.all(AppSpace.s24), children: [
+      return ListView(padding: EdgeInsets.all(pad), children: [
+        if (header != null) header,
         const SizedBox(height: AppSpace.s32),
         Icon(Icons.emoji_events_outlined, size: 56, color: AppColors.iconMuted),
         const SizedBox(height: AppSpace.s12),
@@ -104,56 +130,240 @@ class _CompetitionsScreenState extends State<CompetitionsScreen> {
         ),
       ]);
     }
-    final upcoming = items.where((c) => c.status == 'scheduled').toList();
-    final done = items.where((c) => c.status == 'done').toList();
-    final cancelled = items.where((c) => c.status == 'cancelled').toList();
+    final shown = items.where((c) => c.status == _tab).toList();
+    // Próximas: la más cercana primero; realizadas y canceladas: la más reciente primero.
+    shown.sort((a, b) {
+      final da = a.startDate ?? DateTime(2000), db = b.startDate ?? DateTime(2000);
+      return _tab == 'scheduled' ? da.compareTo(db) : db.compareTo(da);
+    });
+    // Columnas independientes (tipo mosaico) para que una tarjeta alta no deje huecos.
+    final columns = List.generate(cols, (_) => <Widget>[]);
+    for (var i = 0; i < shown.length; i++) {
+      columns[i % cols].add(Padding(padding: const EdgeInsets.only(bottom: AppSpace.s12), child: _card(shown[i])));
+    }
     return ListView(
-      padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s12, AppSpace.s16, 96),
+      padding: EdgeInsets.fromLTRB(pad, cols == 1 ? AppSpace.s12 : AppSpace.s20, pad, 96),
       children: [
-        if (upcoming.isNotEmpty) ...[_title('comp.programadas'.tr), for (final c in upcoming) _card(c)],
-        if (done.isNotEmpty) ...[_title('comp.realizadas'.tr), for (final c in done) _card(c)],
-        if (cancelled.isNotEmpty) ...[_title('comp.canceladas'.tr), for (final c in cancelled) _card(c)],
+        if (header != null) header,
+        if (cols == 1)
+          _tabs(items, expand: true)
+        else
+          Wrap(
+            spacing: AppSpace.s16,
+            runSpacing: AppSpace.s12,
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [_tabs(items, expand: false), if (cols == 3) _stats(items)],
+          ),
+        const SizedBox(height: AppSpace.s16),
+        if (shown.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppSpace.s32),
+            child: Text('comp.vacioTab'.tr,
+                textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary, fontSize: AppType.bodySm)),
+          )
+        else
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            for (var i = 0; i < cols; i++) ...[
+              if (i > 0) const SizedBox(width: AppSpace.s16),
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: columns[i])),
+            ],
+          ]),
       ],
     );
   }
 
-  Widget _title(String text) => Padding(
-        padding: const EdgeInsets.only(top: AppSpace.s12, bottom: AppSpace.s8),
-        child: Text(
-          text.toUpperCase(),
-          style: TextStyle(
-              fontSize: AppType.caption, fontWeight: FontWeight.w800, letterSpacing: 1.1, color: AppColors.primaryStrong),
-        ),
+  Widget _header(bool desktop) => Padding(
+        padding: const EdgeInsets.only(bottom: AppSpace.s16),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('comp.titulo'.tr,
+                  style: TextStyle(fontSize: desktop ? 26 : 24, fontWeight: FontWeight.w700, color: AppColors.textStrong)),
+              const SizedBox(height: AppSpace.s4),
+              Text('comp.subtitulo'.tr, style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary)),
+            ]),
+          ),
+          const SizedBox(width: AppSpace.s16),
+          AppButton.primary(
+            onPressed: () => _edit(null),
+            icon: const Icon(Icons.add, size: 18),
+            child: Text('comp.nueva'.tr),
+          ),
+        ]),
       );
+
+  Widget _tabs(List<Competition> items, {required bool expand}) {
+    int count(String s) => items.where((c) => c.status == s).length;
+    final seg = SegmentedButton<String>(
+      showSelectedIcon: false,
+      segments: [
+        for (final (s, label) in [
+          ('scheduled', 'comp.proximas'.tr),
+          ('done', 'comp.realizadas'.tr),
+          ('cancelled', 'comp.canceladas'.tr),
+        ])
+          ButtonSegment(value: s, label: Text('$label ${count(s)}', maxLines: 1, softWrap: false)),
+      ],
+      selected: {_tab},
+      onSelectionChanged: (v) => setState(() => _tab = v.first),
+    );
+    return expand ? SizedBox(width: double.infinity, child: seg) : seg;
+  }
+
+  Widget _stats(List<Competition> items) {
+    final now = DateTime.now();
+    final upcoming = items.where((c) => c.status == 'scheduled').toList();
+    final convoked = {for (final c in upcoming) ...c.athletes.map((a) => a.athleteId)}.length;
+    final medals = items
+        .where((c) => c.status == 'done' && c.startDate?.year == now.year)
+        .expand((c) => c.athletes)
+        .where((a) => a.medal != null && a.medal != 'participacion')
+        .length;
+    Widget tile(String value, String label, Color color) => Container(
+          constraints: const BoxConstraints(minWidth: 130),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s8),
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(AppRadius.md),
+            border: Border.all(color: AppColors.border),
+          ),
+          child: Semantics(
+            label: '$label: $value',
+            excludeSemantics: true,
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(value, style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: color)),
+              Text(label, style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
+            ]),
+          ),
+        );
+    return Wrap(spacing: AppSpace.s12, runSpacing: AppSpace.s8, children: [
+      tile('${upcoming.length}', 'comp.proximas'.tr, AppColors.primaryStrong),
+      tile('$convoked', 'comp.statConvocados'.tr, AppColors.textStrong),
+      tile('$medals', 'comp.statMedallas'.trParams({'a': '${now.year}'}), AppColors.warning),
+    ]);
+  }
 
   Widget _chip(String text, Color bg, Color fg) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
         decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(999)),
-        child: Text(text, style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w700, color: fg)),
+        child: Text(text, style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w600, color: fg)),
       );
 
+  /// Bloque de fecha: mes arriba y días abajo (MAR / 12–16).
+  Widget _dateBlock(Competition c) {
+    final s = c.startDate;
+    final done = c.status != 'scheduled';
+    final e = c.endDate ?? s;
+    String month = '';
+    String days = '—';
+    if (s != null && e != null) {
+      month = s.month == e.month || e.isBefore(s)
+          ? mesCorto(s.month)
+          : '${mesCorto(s.month)}–${mesCorto(e.month)}';
+      days = DateUtils.isSameDay(s, e) || e.isBefore(s) ? '${s.day}' : '${s.day}–${e.day}';
+    }
+    return Container(
+      width: 62,
+      padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 2),
+      decoration: BoxDecoration(
+        color: done ? AppColors.surfaceVariant : AppColors.primaryContainer,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+      ),
+      child: Column(children: [
+        Text(month.replaceAll('.', '').toUpperCase(),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+                fontSize: AppType.caption,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.6,
+                color: done ? AppColors.textSecondary : AppColors.primaryStrong)),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(days, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.textStrong)),
+        ),
+      ]),
+    );
+  }
+
+  String _whenText(Competition c) {
+    final s = c.startDate;
+    if (s == null) return '';
+    if (c.status != 'scheduled') return '${s.year}';
+    final today = DateUtils.dateOnly(DateTime.now());
+    final start = DateUtils.dateOnly(s);
+    final end = DateUtils.dateOnly(c.endDate ?? s);
+    final n = start.difference(today).inDays;
+    final rel = n > 1
+        ? 'comp.enNDias'.trParams({'n': '$n'})
+        : n == 1
+            ? 'comp.manana'.tr
+            : (!end.isBefore(today) ? (n == 0 ? 'comp.hoy'.tr : 'comp.enCurso'.tr) : fechaCorta(s));
+    return '$rel · ${competitionDaysText(s, c.endDate)}';
+  }
+
+  Widget _avatars(List<CompetitionAthlete> list) {
+    const shown = 4;
+    final colors = [AppColors.primaryContainer, AppColors.successContainer, AppColors.warningBg, AppColors.surfaceVariant];
+    String initials(String name) {
+      final parts = name.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
+      if (parts.isEmpty) return '?';
+      return (parts.first[0] + (parts.length > 1 ? parts[1][0] : '')).toUpperCase();
+    }
+
+    final take = list.take(shown).toList();
+    return ExcludeSemantics(
+      child: SizedBox(
+        width: 26.0 + (take.length - 1) * 18,
+        height: 26,
+        child: Stack(children: [
+          for (var i = 0; i < take.length; i++)
+            Positioned(
+              left: i * 18.0,
+              child: Container(
+                width: 26,
+                height: 26,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: colors[i % colors.length],
+                  shape: BoxShape.circle,
+                  border: Border.all(color: AppColors.surface, width: 2),
+                ),
+                child: Text(initials(take[i].name),
+                    style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.w700, color: AppColors.primaryStrong)),
+              ),
+            ),
+        ]),
+      ),
+    );
+  }
+
   Widget _card(Competition c) {
-    final when = c.startDate == null
-        ? ''
-        : c.endDate != null && c.endDate != c.startDate
-            ? '${fechaCorta(c.startDate!)} – ${fechaCorta(c.endDate!)}'
-            : fechaCorta(c.startDate!);
-    final (statusBg, statusFg) = switch (c.status) {
-      'done' => (AppColors.successContainer, AppColors.success),
-      'cancelled' => (AppColors.errorContainer, AppColors.error),
-      _ => (AppColors.primaryContainer, AppColors.primaryStrong),
+    final (levelBg, levelFg) = switch (c.level) {
+      'nacional' => (AppColors.primaryContainer, AppColors.primaryStrong),
+      'regional' => (AppColors.successContainer, AppColors.success),
+      'internacional' => (AppColors.warningBg, AppColors.warning),
+      _ => (AppColors.surfaceVariant, AppColors.textSecondary),
+    };
+    final cats = competitionCategoryLabel(c.category);
+    final modality = switch (c.modality) {
+      'individual' => 'comp.individual'.tr,
+      'parejas' => 'comp.parejas'.tr,
+      'equipos' => 'comp.equipos'.tr,
+      _ => null,
     };
     final medals = c.athletes.where((a) => a.medal != null && a.medal != 'participacion').length;
-    final subtitleParts = [
-      if (when.isNotEmpty) when,
-      if ((c.location ?? '').isNotEmpty) c.location!,
-      if (c.athletes.isNotEmpty)
-        c.status == 'done'
+    final peopleText = c.athletes.isEmpty
+        ? 'comp.sinConvocados'.tr
+        : c.status == 'done'
             ? '${c.athletes.length} ${c.athletes.length == 1 ? 'comp.atleta'.tr : 'comp.atletas'.tr} · $medals ${medals == 1 ? 'comp.medalla1'.tr : 'comp.medallas'.tr}'
-            : '${c.athletes.length} ${c.athletes.length == 1 ? 'comp.convocado'.tr : 'comp.convocados'.tr}',
-    ];
+            : '${c.athletes.length} ${c.athletes.length == 1 ? 'comp.convocado'.tr : 'comp.convocados'.tr}';
+    final where = [
+      if ((c.location ?? '').isNotEmpty) c.location!,
+      if (_whenText(c).isNotEmpty) _whenText(c),
+    ].join(' · ');
     return Container(
-      margin: const EdgeInsets.only(bottom: AppSpace.s8),
       padding: const EdgeInsets.all(AppSpace.s12),
       decoration: BoxDecoration(
         color: AppColors.surface,
@@ -162,41 +372,69 @@ class _CompetitionsScreenState extends State<CompetitionsScreen> {
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Semantics(
+            label: c.startDate == null ? null : competitionRangeText(c.startDate!, c.endDate),
+            excludeSemantics: true,
+            child: _dateBlock(c),
+          ),
+          const SizedBox(width: AppSpace.s12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(c.name,
                   style: TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
-              const SizedBox(height: 4),
+              const SizedBox(height: 6),
               Wrap(spacing: 6, runSpacing: 4, children: [
-                _chip(_nivelTr(c.level), AppColors.primaryContainer, AppColors.primaryStrong),
-                if ((c.category ?? '').isNotEmpty) _chip(c.category!, AppColors.surfaceVariant, AppColors.textSecondary),
-                _chip(_estadoTr(c.status), statusBg, statusFg),
+                _chip(_nivelTr(c.level), levelBg, levelFg),
+                if (cats != null) _chip(cats, AppColors.surfaceVariant, AppColors.textSecondary),
+                if (modality != null) _chip(modality, AppColors.surfaceVariant, AppColors.textSecondary),
+                if (c.status == 'cancelled') _chip('comp.estado.cancelled'.tr, AppColors.errorContainer, AppColors.error),
               ]),
-              if (subtitleParts.isNotEmpty) ...[
+              if (where.isNotEmpty) ...[
                 const SizedBox(height: 6),
-                Text(subtitleParts.join(' · '),
-                    style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
+                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Padding(
+                    padding: const EdgeInsets.only(top: 1),
+                    child: Icon(Icons.place_outlined, size: 14, color: AppColors.textSecondary),
+                  ),
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: Text(where, style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
+                  ),
+                ]),
               ],
             ]),
           ),
-          if (c.status != 'cancelled')
+          if (c.status == 'scheduled')
             PopupMenuButton<String>(
+              tooltip: 'comp.masOpciones'.tr,
               icon: Icon(Icons.more_vert, color: AppColors.iconMuted),
               onSelected: (v) {
                 if (v == 'edit') _edit(c);
                 if (v == 'cancel') _cancel(c);
               },
               itemBuilder: (_) => [
-                if (c.status == 'scheduled') PopupMenuItem(value: 'edit', child: Text('comp.editar'.tr)),
-                if (c.status == 'scheduled') PopupMenuItem(value: 'cancel', child: Text('comp.cancelarComp'.tr)),
+                PopupMenuItem(value: 'edit', child: Text('comp.editar'.tr)),
+                PopupMenuItem(value: 'cancel', child: Text('comp.cancelarComp'.tr)),
               ],
             ),
+        ]),
+        const SizedBox(height: AppSpace.s8),
+        const Divider(height: 1),
+        const SizedBox(height: AppSpace.s8),
+        Row(children: [
+          if (c.athletes.isNotEmpty) ...[_avatars(c.athletes), const SizedBox(width: AppSpace.s8)],
+          Expanded(
+            child: Text(peopleText,
+                style: TextStyle(
+                    fontSize: AppType.label,
+                    fontWeight: FontWeight.w600,
+                    color: c.athletes.isEmpty ? AppColors.textSecondary : AppColors.textPrimary)),
+          ),
         ]),
         if (c.status != 'cancelled') ...[
           const SizedBox(height: AppSpace.s8),
           // «Convocar» ocupa lo que necesita y «Registrar resultados» el resto,
-          // para que su texto entre en una línea; si no entran (pantallas
-          // angostas), los botones se apilan.
+          // para que su texto entre en una línea; si no entran, los botones se apilan.
           LayoutBuilder(builder: (context, box) {
             final convoke = c.status == 'scheduled'
                 ? AppButton.secondary(
@@ -214,7 +452,8 @@ class _CompetitionsScreenState extends State<CompetitionsScreen> {
               color: AppColors.primaryStrong,
               expand: true,
               icon: const Icon(Icons.military_tech_outlined, size: 18),
-              child: Text(c.status == 'done' ? 'comp.corregirResultados'.tr : 'comp.registrarResultados'.tr),
+              child: Text(c.status == 'done' ? 'comp.corregirResultados'.tr : 'comp.registrarResultados'.tr,
+                  maxLines: 1, overflow: TextOverflow.ellipsis),
             );
             if (convoke == null) return results;
             if (box.maxWidth < 330) {
@@ -242,7 +481,10 @@ class _CompetitionsScreenState extends State<CompetitionsScreen> {
       context: context,
       builder: (_) => _EditDialog(competition: c, orgId: _orgId),
     );
-    if (saved == true) _load();
+    if (saved == true) {
+      setState(() => _tab = 'scheduled');
+      _load();
+    }
   }
 
   Future<void> _cancel(Competition c) async {
@@ -293,6 +535,9 @@ class _CompetitionsScreenState extends State<CompetitionsScreen> {
 // Diálogo: crear / editar
 // ════════════════════════════════════════════════════════════════════
 
+/// En celular ocupa la pantalla; en tablet y escritorio es un modal centrado
+/// a dos columnas. Las fechas se eligen en un solo calendario y las
+/// categorías pueden ser una, varias o todas.
 class _EditDialog extends StatefulWidget {
   final Competition? competition;
   final String? orgId;
@@ -304,36 +549,59 @@ class _EditDialog extends StatefulWidget {
 
 class _EditDialogState extends State<_EditDialog> {
   late final _name = TextEditingController(text: widget.competition?.name ?? '');
-  late final _category = TextEditingController(text: widget.competition?.category ?? '');
   late final _location = TextEditingController(text: widget.competition?.location ?? '');
   late final _notes = TextEditingController(text: widget.competition?.notes ?? '');
   late String _level = widget.competition?.level ?? 'local';
   late String? _modality = widget.competition?.modality;
   late DateTime? _start = widget.competition?.startDate;
   late DateTime? _end = widget.competition?.endDate;
+
+  /// Una nueva empieza abierta a todas; una guardada, con las suyas.
+  late final Set<String> _cats = widget.competition == null
+      ? {...competitionClasses}
+      : {...competitionCategoryList(widget.competition!.category)};
+
+  /// Texto libre de competencias anteriores que no son clasificaciones.
+  late final String? _legacyCategory = widget.competition != null &&
+          competitionCategoryList(widget.competition!.category).isEmpty &&
+          (widget.competition!.category ?? '').trim().isNotEmpty
+      ? widget.competition!.category!.trim()
+      : null;
+
   bool _saving = false;
   String? _error;
+
+  bool get _all => _cats.length == competitionClasses.length;
 
   @override
   void dispose() {
     _name.dispose();
-    _category.dispose();
     _location.dispose();
     _notes.dispose();
     super.dispose();
   }
 
-  Future<void> _pickDate({required bool end}) async {
-    final base = (end ? _end ?? _start : _start) ?? DateTime.now();
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: base,
-      firstDate: DateTime.now().subtract(const Duration(days: 365 * 3)),
-      lastDate: DateTime.now().add(const Duration(days: 365 * 2)),
+  Future<void> _pickDates() async {
+    final now = DateTime.now();
+    final picked = await pickDateRange(
+      context,
+      start: _start,
+      end: _end ?? _start,
+      firstDate: DateTime(now.year - 3),
+      lastDate: DateTime(now.year + 3, 12, 31),
+      helpText: 'comp.fechasTitulo'.tr,
     );
     if (picked == null || !mounted) return;
-    setState(() => end ? _end = picked : _start = picked);
+    setState(() {
+      _start = picked.start;
+      _end = picked.end;
+      _error = null;
+    });
   }
+
+  void _toggleAll() => setState(() => _all ? _cats.clear() : _cats.addAll(competitionClasses));
+
+  void _toggle(String c) => setState(() => _cats.contains(c) ? _cats.remove(c) : _cats.add(c));
 
   Future<void> _save() async {
     final name = _name.text.trim();
@@ -345,6 +613,10 @@ class _EditDialogState extends State<_EditDialog> {
       setState(() => _error = 'competitions.eligeFechaCompetencia'.tr);
       return;
     }
+    if (_cats.isEmpty && _legacyCategory == null) {
+      setState(() => _error = 'comp.eligeCategoria'.tr);
+      return;
+    }
     setState(() {
       _saving = true;
       _error = null;
@@ -353,11 +625,11 @@ class _EditDialogState extends State<_EditDialog> {
       id: widget.competition?.id,
       name: name,
       level: _level,
-      category: _category.text.trim().isEmpty ? null : _category.text.trim(),
+      category: _cats.isEmpty ? _legacyCategory : competitionClasses.where(_cats.contains).join(','),
       modality: _modality,
       location: _location.text.trim().isEmpty ? null : _location.text.trim(),
       startDate: _start!,
-      endDate: _end,
+      endDate: _end != null && !DateUtils.isSameDay(_end, _start) ? _end : null,
       notes: _notes.text.trim().isEmpty ? null : _notes.text.trim(),
       orgId: widget.orgId,
     );
@@ -373,111 +645,256 @@ class _EditDialogState extends State<_EditDialog> {
     Navigator.pop(context, true);
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Text(widget.competition == null ? 'comp.nueva'.tr : 'comp.editarTitulo'.tr),
-      content: SizedBox(
-        width: 440,
-        child: SingleChildScrollView(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-            TextField(
-              controller: _name,
-              autofocus: widget.competition == null,
-              maxLength: 200,
-              decoration: InputDecoration(
-                  labelText: 'comp.nombre'.tr, hintText: 'comp.nombreHint'.tr, border: const OutlineInputBorder(), counterText: ''),
-            ),
-            const SizedBox(height: AppSpace.s12),
-            Row(children: [
-              Expanded(
-                child: DropdownButtonFormField<String>(
-                  initialValue: _level,
-                  decoration: InputDecoration(labelText: 'comp.nivel'.tr, border: const OutlineInputBorder()),
-                  items: [
-                    for (final l in competitionLevels)
-                      DropdownMenuItem(value: l, child: Text(_nivelTr(l))),
-                  ],
-                  onChanged: (v) => setState(() => _level = v ?? 'local'),
-                ),
-              ),
-              const SizedBox(width: AppSpace.s8),
-              Expanded(
-                child: DropdownButtonFormField<String?>(
-                  initialValue: _modality,
-                  decoration: InputDecoration(labelText: 'comp.modalidad'.tr, border: const OutlineInputBorder()),
-                  items: [
-                    const DropdownMenuItem<String?>(value: null, child: Text('—')),
-                    DropdownMenuItem<String?>(value: 'individual', child: Text('comp.individual'.tr)),
-                    DropdownMenuItem<String?>(value: 'parejas', child: Text('comp.parejas'.tr)),
-                    DropdownMenuItem<String?>(value: 'equipos', child: Text('comp.equipos'.tr)),
-                  ],
-                  onChanged: (v) => setState(() => _modality = v),
-                ),
-              ),
-            ]),
-            const SizedBox(height: AppSpace.s12),
-            Row(children: [
-              Expanded(
-                child: TextField(
-                  controller: _category,
-                  maxLength: 20,
-                  decoration: InputDecoration(
-                      labelText: 'comp.clasificacion'.tr, hintText: 'competitions.bc1Bc2'.tr, border: const OutlineInputBorder(), counterText: ''),
-                ),
-              ),
-              const SizedBox(width: AppSpace.s8),
-              Expanded(
-                child: TextField(
-                  controller: _location,
-                  maxLength: 150,
-                  decoration: InputDecoration(
-                      labelText: 'comp.sede'.tr, hintText: 'competitions.bogota'.tr, border: const OutlineInputBorder(), counterText: ''),
-                ),
-              ),
-            ]),
-            const SizedBox(height: AppSpace.s12),
-            Row(children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: () => _pickDate(end: false),
-                  icon: const Icon(Icons.event, size: 18),
-                  label: Text(_start == null ? 'comp.fecha'.tr : fechaCorta(_start!)),
-                ),
-              ),
-              const SizedBox(width: AppSpace.s8),
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: () => _pickDate(end: true),
-                  icon: const Icon(Icons.event_available, size: 18),
-                  label: Text(_end == null ? 'comp.termina'.tr : fechaCorta(_end!)),
-                ),
-              ),
-            ]),
-            const SizedBox(height: AppSpace.s12),
-            TextField(
-              controller: _notes,
-              minLines: 2,
-              maxLines: 4,
-              maxLength: 1000,
-              decoration: InputDecoration(
-                  labelText: 'comp.notas'.tr, border: const OutlineInputBorder(), alignLabelWithHint: true, counterText: ''),
-            ),
-            if (_error != null) ...[
-              const SizedBox(height: AppSpace.s8),
-              Text(_error!, style: TextStyle(color: AppColors.error, fontSize: AppType.bodySm)),
-            ],
-          ]),
+  Widget _label(String text) => Padding(
+        padding: const EdgeInsets.only(bottom: AppSpace.s6),
+        child: Text(text, style: TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w600, color: AppColors.textStrong)),
+      );
+
+  Widget _nameField() => TextField(
+        controller: _name,
+        autofocus: widget.competition == null,
+        maxLength: 200,
+        textCapitalization: TextCapitalization.sentences,
+        decoration: InputDecoration(
+            labelText: 'comp.nombre'.tr, hintText: 'comp.nombreHint'.tr, border: const OutlineInputBorder(), counterText: ''),
+      );
+
+  Widget _datesField() {
+    final has = _start != null;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      InkWell(
+        onTap: _saving ? null : _pickDates,
+        borderRadius: BorderRadius.circular(AppRadius.sm),
+        child: InputDecorator(
+          decoration: InputDecoration(
+            labelText: 'comp.fechas'.tr,
+            border: const OutlineInputBorder(),
+            prefixIcon: const Icon(Icons.date_range_outlined),
+          ),
+          child: Text(
+            has ? competitionRangeText(_start!, _end) : 'comp.fechasElegir'.tr,
+            style: TextStyle(fontSize: AppType.body, color: has ? AppColors.textStrong : AppColors.textSecondary),
+          ),
         ),
       ),
-      actions: [
-        TextButton(onPressed: _saving ? null : () => Navigator.pop(context), child: Text('comun.cancelar'.tr)),
-        AppButton.primary(
-          onPressed: _saving ? null : _save,
-          loading: _saving,
-          child: Text('comun.guardar'.tr),
+      Padding(
+        padding: const EdgeInsets.only(top: AppSpace.s4, left: AppSpace.s4),
+        child: Text(
+          has ? '${'comp.fechasAyuda'.tr} · ${competitionDaysText(_start!, _end)}' : 'comp.fechasAyuda'.tr,
+          style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
         ),
+      ),
+    ]);
+  }
+
+  Widget _locationField() => TextField(
+        controller: _location,
+        maxLength: 150,
+        textCapitalization: TextCapitalization.words,
+        decoration: InputDecoration(
+          labelText: 'comp.sede'.tr,
+          hintText: 'competitions.bogota'.tr,
+          border: const OutlineInputBorder(),
+          counterText: '',
+          prefixIcon: const Icon(Icons.place_outlined),
+        ),
+      );
+
+  Widget _categories() {
+    Widget chip(String label, bool on, VoidCallback onTap) => FilterChip(
+          label: Text(label),
+          selected: on,
+          onSelected: _saving ? null : (_) => onTap(),
+          showCheckmark: true,
+          selectedColor: AppColors.primaryContainer,
+          checkmarkColor: AppColors.primaryStrong,
+          labelStyle: TextStyle(
+            fontWeight: on ? FontWeight.w600 : FontWeight.w500,
+            color: on ? AppColors.primaryStrong : AppColors.textPrimary,
+          ),
+          side: BorderSide(color: on ? AppColors.primaryStrong : AppColors.border),
+        );
+    final help = _all
+        ? 'comp.categoriasTodasAyuda'.tr
+        : (_cats.isEmpty && _legacyCategory != null)
+            ? 'comp.categoriaAnterior'.trParams({'a': _legacyCategory ?? ''})
+            : 'comp.categoriasAyuda'.tr;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      _label('comp.categorias'.tr),
+      Wrap(spacing: AppSpace.s8, runSpacing: AppSpace.s8, children: [
+        chip('comp.todas'.tr, _all, _toggleAll),
+        for (final c in competitionClasses) chip(c, _cats.contains(c), () => _toggle(c)),
+      ]),
+      const SizedBox(height: AppSpace.s6),
+      Text(help, style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
+    ]);
+  }
+
+  Widget _levelField() => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        _label('comp.nivel'.tr),
+        LayoutBuilder(builder: (context, c) {
+          final short = c.maxWidth < 420;
+          return SegmentedButton<String>(
+            showSelectedIcon: false,
+            segments: [
+              for (final l in competitionLevels)
+                ButtonSegment(
+                  value: l,
+                  tooltip: _nivelTr(l),
+                  label: Text(short && l == 'internacional' ? 'comp.nivelCorto.internacional'.tr : _nivelTr(l),
+                      maxLines: 1, softWrap: false, overflow: TextOverflow.fade),
+                ),
+            ],
+            selected: {_level},
+            onSelectionChanged: _saving ? null : (v) => setState(() => _level = v.first),
+          );
+        }),
+      ]);
+
+  Widget _modalityField() => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        _label('comp.modalidad'.tr),
+        SegmentedButton<String>(
+          showSelectedIcon: false,
+          emptySelectionAllowed: true,
+          segments: [
+            ButtonSegment(value: 'individual', label: Text('comp.individual'.tr, maxLines: 1, softWrap: false)),
+            ButtonSegment(value: 'parejas', label: Text('comp.parejas'.tr, maxLines: 1, softWrap: false)),
+            ButtonSegment(value: 'equipos', label: Text('comp.equipos'.tr, maxLines: 1, softWrap: false)),
+          ],
+          selected: {if (_modality != null) _modality!},
+          onSelectionChanged: _saving ? null : (v) => setState(() => _modality = v.isEmpty ? null : v.first),
+        ),
+      ]);
+
+  Widget _notesField() => TextField(
+        controller: _notes,
+        minLines: 2,
+        maxLines: 4,
+        maxLength: 1000,
+        textCapitalization: TextCapitalization.sentences,
+        decoration: InputDecoration(
+          labelText: 'comp.notas'.tr,
+          hintText: 'comp.notasHint'.tr,
+          border: const OutlineInputBorder(),
+          alignLabelWithHint: true,
+          counterText: '',
+        ),
+      );
+
+  Widget _form(bool wide) {
+    const gap = SizedBox(height: AppSpace.s16);
+    const hgap = SizedBox(width: AppSpace.s16);
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+      _nameField(),
+      gap,
+      if (wide)
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Expanded(child: _datesField()),
+          hgap,
+          Expanded(child: _locationField()),
+        ])
+      else
+        _datesField(),
+      gap,
+      _categories(),
+      gap,
+      if (wide)
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Expanded(flex: 5, child: _levelField()),
+          hgap,
+          Expanded(flex: 4, child: _modalityField()),
+        ])
+      else ...[
+        _levelField(),
+        gap,
+        _modalityField(),
+        gap,
+        _locationField(),
       ],
+      gap,
+      _notesField(),
+      if (_error != null) ...[
+        const SizedBox(height: AppSpace.s8),
+        Text(_error!, style: TextStyle(color: AppColors.error, fontSize: AppType.bodySm)),
+      ],
+    ]);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final title = widget.competition == null ? 'comp.nueva'.tr : 'comp.editarTitulo'.tr;
+    final size = MediaQuery.sizeOf(context);
+    if (size.width < 600) {
+      return Dialog.fullscreen(
+        child: Scaffold(
+          backgroundColor: AppColors.background,
+          appBar: AppBar(
+            backgroundColor: AppColors.surface,
+            elevation: AppElevation.none,
+            leading: IconButton(
+              tooltip: 'comun.cancelar'.tr,
+              icon: const Icon(Icons.close),
+              onPressed: _saving ? null : () => Navigator.pop(context),
+            ),
+            title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
+            actions: [
+              Padding(
+                padding: const EdgeInsets.only(right: AppSpace.s12),
+                child: AppButton.primary(
+                  onPressed: _saving ? null : _save,
+                  loading: _saving,
+                  size: AppButtonSize.sm,
+                  child: Text('comun.guardar'.tr),
+                ),
+              ),
+            ],
+          ),
+          body: SafeArea(
+            child: SingleChildScrollView(padding: const EdgeInsets.all(AppSpace.s16), child: _form(false)),
+          ),
+        ),
+      );
+    }
+    return Dialog(
+      insetPadding: const EdgeInsets.all(AppSpace.s24),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: 760, maxHeight: size.height - 48),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(AppSpace.s24, AppSpace.s16, AppSpace.s12, AppSpace.s8),
+            child: Row(children: [
+              Expanded(
+                child: Text(title, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.textStrong)),
+              ),
+              IconButton(
+                tooltip: 'comun.cerrar'.tr,
+                icon: const Icon(Icons.close),
+                onPressed: _saving ? null : () => Navigator.pop(context),
+              ),
+            ]),
+          ),
+          Flexible(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(AppSpace.s24, AppSpace.s8, AppSpace.s24, AppSpace.s16),
+              child: _form(size.width >= 760),
+            ),
+          ),
+          const Divider(height: 1),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(AppSpace.s24, AppSpace.s12, AppSpace.s24, AppSpace.s16),
+            child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+              TextButton(onPressed: _saving ? null : () => Navigator.pop(context), child: Text('comun.cancelar'.tr)),
+              const SizedBox(width: AppSpace.s8),
+              AppButton.primary(
+                onPressed: _saving ? null : _save,
+                loading: _saving,
+                child: Text('comp.guardarCompetencia'.tr),
+              ),
+            ]),
+          ),
+        ]),
+      ),
     );
   }
 }
