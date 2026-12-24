@@ -49,7 +49,7 @@ abstract final class TicketLabels {
 
   static String category(String v) => categories[v] ?? v;
   static String status(String v) => statuses[v] ?? v;
-  static String priority(String v) => v == 'Urgente' ? 'Urgente' : (priorities[v] ?? v);
+  static String priority(String v) => v == 'Urgente' ? 'tk.urgente'.tr : (priorities[v] ?? v);
 
   static ({Color fg, Color bg}) statusColors(String status) => switch (status) {
         'Abierto' => (fg: AppColors.info, bg: AppColors.infoBg),
@@ -78,10 +78,10 @@ String formatTicketDate(DateTime? d, {bool withTime = true}) {
 String relativeTicketDate(DateTime? d) {
   if (d == null) return '';
   final diff = DateTime.now().difference(d);
-  if (diff.inMinutes < 1) return 'ahora';
-  if (diff.inMinutes < 60) return 'hace ${diff.inMinutes} min';
-  if (diff.inHours < 24) return 'hace ${diff.inHours} h';
-  if (diff.inDays == 1) return 'ayer';
+  if (diff.inMinutes < 1) return 'fd.ahora'.tr;
+  if (diff.inMinutes < 60) return 'fd.haceMin'.trParams({'a': '${diff.inMinutes}'});
+  if (diff.inHours < 24) return 'fd.haceH'.trParams({'a': '${diff.inHours}'});
+  if (diff.inDays == 1) return 'fd.ayer'.tr;
   if (diff.inDays < 7) return 'supportTicketUi.haceDias'.trParams({'a': '${diff.inDays}'});
   return formatTicketDate(d, withTime: false);
 }

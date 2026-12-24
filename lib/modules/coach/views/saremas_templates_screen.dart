@@ -85,7 +85,7 @@ class _SaremasTemplatesScreenState extends State<SaremasTemplatesScreen> {
     if (ok != true || t.id == null) return;
     final r = await SaremasTemplateService.instance.delete(t.id!);
     if (!mounted) return;
-    showMacroSnack(context, r.ok ? 'Prueba eliminada' : r.error!, error: !r.ok, success: r.ok);
+    showMacroSnack(context, r.ok ? 'stp.eliminada'.tr : r.error!, error: !r.ok, success: r.ok);
     if (r.ok) _load();
   }
 
@@ -363,7 +363,7 @@ class _SaremasTemplateEditorScreenState extends State<SaremasTemplateEditorScree
       return;
     }
     _dirty = false;
-    showMacroSnack(context, widget.template.id == null ? 'Prueba creada' : 'Prueba actualizada', success: true);
+    showMacroSnack(context, (widget.template.id == null ? 'stp.creada' : 'stp.actualizada').tr, success: true);
     Navigator.of(context).pop(true);
   }
 

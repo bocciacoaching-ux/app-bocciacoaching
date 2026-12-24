@@ -140,7 +140,7 @@ class _NotificationBellState extends State<NotificationBell> {
   @override
   Widget build(BuildContext context) {
     final count = context.watch<NotificationProvider>().unreadCount;
-    final tip = count > 0 ? 'notificationUi.notificacionesSinLeer'.trParams({'a': '$count'}) : 'Notificaciones';
+    final tip = count > 0 ? 'notificationUi.notificacionesSinLeer'.trParams({'a': '$count'}) : 'perfil.notificaciones'.tr;
     return Tooltip(
       message: tip,
       // El nombre lo lleva el botón; el globo solo se ve, no se lee dos veces.
@@ -395,7 +395,7 @@ class _NotificationCardState extends State<NotificationCard> {
         AppColors.errorBg,
         AppColors.error,
         Icons.delete_outline_rounded,
-        'Borrar',
+        'signatureEditor.borrar'.tr,
       ),
       secondaryBackground: _swipeBg(
         Alignment.centerRight,
@@ -563,7 +563,7 @@ _NotificationGo? _notificationRoute(NotificationMessage n, UserSession? s) {
       if (id.isNotEmpty && coach) return (c) => _pushPage(c, AttemptReviewScreen(attemptId: id));
     case 'quiz-results':
       if (id.isNotEmpty && coach) {
-        final title = (n.title ?? '').trim().isEmpty ? 'Resultados' : n.title!.trim();
+        final title = (n.title ?? '').trim().isEmpty ? 'quizEditor.resultados'.tr : n.title!.trim();
         return (c) => _pushPage(c, QuizResultsScreen(quizId: id, title: title));
       }
     case 'athlete-availability':
@@ -732,7 +732,7 @@ class NotificationFilters extends StatelessWidget {
       scrollDirection: Axis.horizontal,
       padding: EdgeInsets.symmetric(horizontal: AppSpace.s16),
       child: Row(children: [
-        chip('Todas', kind == null && !unreadOnly, () => onChanged(null, false)),
+        chip('ae.todas'.tr, kind == null && !unreadOnly, () => onChanged(null, false)),
         chip(unread > 0 ? 'notificationUi.noLeidas'.trParams({'a': '$unread'}) : 'notificationUi.noLeidas2'.tr, unreadOnly, () => onChanged(kind, !unreadOnly),
             icon: Icons.mark_email_unread_outlined),
         for (final k in kinds)

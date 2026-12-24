@@ -10,7 +10,7 @@ import '../../../data/providers/team_provider.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../shared/views/evaluations_screen.dart'
     show EvaluationAthlete, EvaluationPicker;
-import 'athletes_screen.dart' show Athlete;
+import 'athletes_screen.dart' show Athlete, athleteStatusText;
 import 'throw_time_screen.dart';
 import '../../../shared/widgets/athlete_medals.dart';
 import '../../athlete/views/achievements_screen.dart';
@@ -493,7 +493,7 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
                               icon: _statusIcon(athlete.status),
                               label: athlete.status.isEmpty
                                   ? 'profile.activo'.tr
-                                  : athlete.status,
+                                  : athleteStatusText(athlete.status),
                               dotColor: _statusColor(athlete.status),
                             ),
                             if (athlete.nationality.isNotEmpty)
@@ -539,7 +539,7 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
     final items = [
       _InfoItem(Icons.workspace_premium_outlined, 'comp.clasificacion'.tr,
           athlete.classification.isNotEmpty ? athlete.classification : '—'),
-      _InfoItem(Icons.cake_outlined, 'Edad',
+      _InfoItem(Icons.cake_outlined, 'ap.edad'.tr,
           athlete.age > 0 ? 'athleteProfile.anos'.trParams({'a': '${athlete.age}'}) : '—'),
       _InfoItem(Icons.flag_outlined, 'athleteProfile.boccia'.tr,
           switch (athlete.yearsInSport) {
@@ -550,14 +550,14 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
           }),
       _InfoItem(Icons.sports_handball_outlined, 'editProfile.manoConLanza'.tr,
           switch (athlete.dominantHand) {
-            'derecha' => 'Derecha',
-            'izquierda' => 'Izquierda',
-            'ambas' => 'Ambas',
+            'derecha' => 'eh.derecha'.tr,
+            'izquierda' => 'eh.izquierda'.tr,
+            'ambas' => 'eh.ambas'.tr,
             _ => '—',
           }),
       _InfoItem(Icons.shield_outlined, 'editProfile.clubLiga'.tr,
           (athlete.club ?? '').isNotEmpty ? athlete.club! : '—'),
-      _InfoItem(Icons.public_rounded, 'Nacionalidad',
+      _InfoItem(Icons.public_rounded, 'ap.nacionalidad'.tr,
           athlete.nationality.isNotEmpty ? athlete.nationality : '—'),
     ];
     final sizes = athlete.member?.sizes ?? AthleteSizes.empty;
@@ -648,7 +648,7 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
     }
 
     String pct(double? v) => v == null ? '—' : '${v.toStringAsFixed(0)}%';
-    String count(int n) => n == 1 ? 'athleteProfile.n1Evaluacion'.tr : '$n evaluaciones';
+    String count(int n) => n == 1 ? 'athleteProfile.n1Evaluacion'.tr : 'athleteEvaluations.evaluaciones'.trParams({'a': '$n'});
 
     final tiles = [
       _StatTile(
