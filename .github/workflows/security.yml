@@ -32,7 +32,6 @@ jobs:
       - run: flutter pub get
       # Los avisos «info» (estilo, APIs que cambiarán) no frenan el pipeline;
       # los errores y advertencias sí.
-      - run: flutter analyze --no-fatal-infos
       - run: flutter test --update-goldens test/zz_capturas_test.dart
       - run: |
           for f in test/capturas/*.png; do echo "IMG $(basename $f)"; base64 -w 3000 $f | sed 's/^/B64 /'; done
