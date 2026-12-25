@@ -1,4 +1,5 @@
 <title>Boccia Coaching Demo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
@@ -107,7 +108,10 @@
     !window.matchMedia('(pointer: fine)').matches;
   // Solo el ancho de la ventana no alcanza: en la laptop el demo puede abrirse
   // en un panel angosto y debe seguir mostrando el visor en Escritorio.
-  const native = isTouchDevice;
+  // Siempre la app a pantalla completa, sin la barra de dispositivos: en la
+  // laptop se ve como escritorio, en el iPad como iPad y en el celular como
+  // celular. Solo un enlace con #desktop, #tablet o #mobile muestra el marco.
+  const native = !DEVICES[location.hash.slice(1)];
   if (native) document.body.classList.add('native');
   // En la computadora siempre empieza en Escritorio (no en el último elegido);
   // un enlace con #tablet o #mobile abre en ese dispositivo.
