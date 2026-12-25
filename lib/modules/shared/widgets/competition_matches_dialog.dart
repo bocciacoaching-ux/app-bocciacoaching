@@ -97,17 +97,17 @@ class _MatchesDialogState extends State<_MatchesDialog> {
         border: Border.all(color: AppColors.border),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Wrap(spacing: AppSpace.s8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+        Wrap(spacing: AppSpace.s8, runSpacing: AppSpace.s4, crossAxisAlignment: WrapCrossAlignment.center, children: [
           Text('${m.firstName} ${m.lastName}',
               style: TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w700, color: AppColors.textStrong)),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-            decoration: BoxDecoration(color: AppColors.surfaceVariant, borderRadius: BorderRadius.circular(999)),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s2),
+            decoration: BoxDecoration(color: AppColors.surfaceVariant, borderRadius: BorderRadius.circular(AppRadius.full)),
             child: Text('comp.res.sinCuenta'.tr,
                 style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
           ),
         ]),
-        const SizedBox(height: 2),
+        const SizedBox(height: AppSpace.s2),
         Text(_origin(m), style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
         const SizedBox(height: AppSpace.s8),
         Row(children: [
@@ -218,7 +218,7 @@ class _MatchesDialogState extends State<_MatchesDialog> {
             padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s12, AppSpace.s8, 0),
             child: Row(children: [
               Expanded(
-                child: Text(title, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.textStrong)),
+                child: Text(title, style: TextStyle(fontSize: AppType.title, fontWeight: FontWeight.w700, color: AppColors.textStrong)),
               ),
               IconButton(
                 tooltip: 'comun.cerrar'.tr,
