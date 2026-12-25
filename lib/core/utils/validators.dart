@@ -89,6 +89,15 @@ abstract final class Validators {
     return null;
   }
 
+  static String? lastName(String? value) {
+    final v = value?.trim() ?? '';
+    if (v.isEmpty) return 'validators.escribeTuApellido'.tr;
+    if (v.length < 2) return 'validators.apellidoMuyCorto'.tr;
+    if (v.length > 100) return 'validators.apellidoMuyLargo'.tr;
+    if (_digit.hasMatch(v)) return 'validators.apellidoSinNumeros'.tr;
+    return null;
+  }
+
   static String? confirmPassword(String? value, String password) {
     if (value == null || value.isEmpty) {
       return 'register.confirmaTuContrasena'.tr;

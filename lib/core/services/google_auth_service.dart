@@ -229,6 +229,9 @@ class GoogleAuthService {
   Future<Map<String, dynamic>> registerWithGoogle({
     required String idToken,
     required String name,
+    // Nombres y apellidos por separado (la API arma la cuenta con ellos).
+    String? firstName,
+    String? lastName,
     required String rol,
     String? region,
     String? countryCode,
@@ -246,6 +249,8 @@ class GoogleAuthService {
         body: jsonEncode({
           'idToken': idToken,
           'name': name,
+          if (firstName != null) 'firstName': firstName,
+          if (lastName != null) 'lastName': lastName,
           if (region != null && region.isNotEmpty) 'region': region,
           if (countryCode != null) 'countryCode': countryCode,
           'rol': rol,
