@@ -73,8 +73,9 @@ class MacroCoachTile extends StatelessWidget {
       ]);
 }
 
-/// Tarjeta del macro compartido (arriba del detalle): quién lo edita, aviso de
-/// solo lectura y accesos al chat y a las solicitudes de cambio.
+/// Franja del macro compartido (arriba del detalle): quién lo edita, con
+/// cuántos entrenadores se comparte y accesos al chat y a las solicitudes.
+/// La explicación completa queda en el ícono de información.
 class MacroCollabCard extends StatelessWidget {
   final MacroCollab collab;
   final VoidCallback onOpenChat;
@@ -89,64 +90,154 @@ class MacroCollabCard extends StatelessWidget {
     this.onPropose,
   });
 
+  String _explain(MacroCoach? editor, int others) => collab.canEdit
+      ? (others == 0
+          ? 'macroCollab.eresUnicoEntrenadorPor'.trParams({'a': collab.athleteName})
+          : (others == 1 ? 'mcw.loVe1' : 'mcw.loVenN').trParams({'a': '$others', 'b': collab.athleteName}))
+      : 'mcw.puedesVerlo'.trParams({'a': collab.athleteName, 'b': editor?.name.split(' ').first ?? 'mcw.quienLoEdita'.tr});
+
   @override
   Widget build(BuildContext context) {
     final editor = collab.editor;
     final others = collab.coaches.where((c) => !c.isEditor).length;
+    final firstName = editor?.name.trim().split(' ').first ?? 'mcw.quienLoEdita'.tr;
+
+    final title = collab.canEdit
+        ? Text('macroCollab.tuEditas'.tr,
+            style: TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w800, color: AppColors.textStrong))
+        : VerifiedName('${'macroCollab.loEdita'.tr} ${editor?.name ?? ''}'.trim(),
+            verified: editor?.verified ?? false,
+            maxLines: 1,
+            sealSize: 14,
+            style: TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w800, color: AppColors.textStrong));
+    final subtitle = collab.canEdit
+        ? (others == 0
+            ? 'macroCollab.eresUnicoEntrenadorPor'.trParams({'a': collab.athleteName})
+            : (others == 1 ? 'mcw.compartido1' : 'mcw.compartidoN').trParams({'a': '$others'}))
+        : 'mcw.soloLectura'.trParams({'a': firstName});
+
+    final info = Tooltip(
+      message: _explain(editor, others),
+      triggerMode: TooltipTriggerMode.tap,
+      showDuration: const Duration(seconds: 6),
+      child: Semantics(
+        button: true,
+        label: 'mcw.comoFunciona'.tr,
+        child: SizedBox(
+          width: 32,
+          height: 32,
+          child: Icon(Icons.info_outline_rounded, size: 18, color: AppColors.iconMuted),
+        ),
+      ),
+    );
+
+    Widget action(IconData icon, String label, int count, VoidCallback onTap, {bool alert = false}) => Badge(
+          isLabelVisible: count > 0,
+          label: Text('$count'),
+          backgroundColor: alert ? AppColors.errorFill : AppColors.primaryFill,
+          child: AppButton.secondary(
+            onPressed: onTap,
+            size: AppButtonSize.sm,
+            icon: Icon(icon, size: 16),
+            child: Text(label),
+          ),
+        );
+
+    final actions = Wrap(spacing: AppSpace.s12, runSpacing: AppSpace.s8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+      if (!collab.canEdit && !collab.archived && onPropose != null)
+        AppButton.primary(
+            onPressed: onPropose,
+            size: AppButtonSize.sm,
+            icon: const Icon(Icons.edit_note_rounded, size: 16),
+            child: Text('macroCollab.proponerCambio'.tr)),
+      action(Icons.forum_outlined, 'macroCollab.chat'.tr, collab.comments, onOpenChat),
+      action(Icons.rule_rounded, 'macroCollab.solicitudes2'.tr, collab.pendingRequests, onOpenRequests,
+          alert: collab.canEdit && collab.pendingRequests > 0),
+    ]);
+
+    final who = Row(children: [
+      _Avatars(editor: editor, others: others),
+      const SizedBox(width: AppSpace.s12),
+      Expanded(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+          title,
+          const SizedBox(height: AppSpace.s2),
+          Text(subtitle,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary, height: 1.3)),
+        ]),
+      ),
+      info,
+    ]);
+
     return Container(
       margin: const EdgeInsets.only(bottom: AppSpace.s16),
-      padding: const EdgeInsets.all(AppSpace.s12),
+      padding: const EdgeInsets.fromLTRB(AppSpace.s12, AppSpace.s12, AppSpace.s12, AppSpace.s12),
       decoration: BoxDecoration(
-        color: collab.canEdit ? AppColors.primaryContainer : AppColors.surface,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: collab.canEdit ? AppColors.primary30 : AppColors.border),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         if (collab.archived)
-          Container(
-            margin: const EdgeInsets.only(bottom: AppSpace.s8),
-            padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s6),
-            decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(AppRadius.sm)),
-            child: Text('macroCollab.macroArchivadoFormaParte'.tr,
-                style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpace.s8),
+            child: MacroTag(icon: Icons.inventory_2_outlined, label: 'macroCollab.macroArchivadoFormaParte'.tr, color: AppColors.textSecondary),
           ),
-        if (editor != null)
-          MacroCoachTile(
-            editor,
-            trailing: Container(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s2),
-              decoration: BoxDecoration(color: AppColors.primaryFill, borderRadius: BorderRadius.circular(AppRadius.sm)),
-              child: Text(collab.canEdit ? 'macroCollab.tuEditas'.tr : 'macroCollab.loEdita'.tr,
-                  style: const TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w800, color: Colors.white)),
-            ),
-          ),
-        const SizedBox(height: AppSpace.s8),
-        Text(
-          collab.canEdit
-              ? (others == 0
-                  ? 'macroCollab.eresUnicoEntrenadorPor'.trParams({'a': '${collab.athleteName}'})
-                  : (others == 1 ? 'mcw.loVe1' : 'mcw.loVenN').trParams({'a': '$others', 'b': collab.athleteName}))
-              : 'mcw.puedesVerlo'.trParams({'a': collab.athleteName, 'b': editor?.name.split(' ').first ?? 'mcw.quienLoEdita'.tr}),
-          style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary, height: 1.4),
+        // Ancho: todo en una línea. Angosto: acciones debajo.
+        LayoutBuilder(
+          builder: (context, c) => c.maxWidth >= 620
+              ? Row(children: [Expanded(child: who), const SizedBox(width: AppSpace.s12), actions])
+              : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [who, const SizedBox(height: AppSpace.s12), actions]),
         ),
-        const SizedBox(height: AppSpace.s12),
-        Wrap(spacing: AppSpace.s8, runSpacing: AppSpace.s8, children: [
-          if (!collab.canEdit && !collab.archived && onPropose != null)
-            AppButton.primary(onPressed: onPropose, icon: const Icon(Icons.edit_note_rounded, size: 18), child: Text('macroCollab.proponerCambio'.tr)),
-          AppButton.secondary(onPressed: onOpenChat, icon: const Icon(Icons.forum_outlined, size: 18), child: Text('${'macroCollab.chat'.tr}${collab.comments > 0 ? ' (${collab.comments})' : ''}')),
-          AppButton.secondary(
-            onPressed: onOpenRequests,
-            color: collab.canEdit && collab.pendingRequests > 0 ? AppColors.teamBlue : null,
-            icon: const Icon(Icons.rule_rounded, size: 18),
-            child: Text('${'macroCollab.solicitudes2'.tr}${collab.pendingRequests > 0 ? ' (${collab.pendingRequests})' : ''}'),
-          ),
-        ]),
         if (collab.transferOfferedToMe)
           Padding(
             padding: const EdgeInsets.only(top: AppSpace.s8),
             child: Text('macroCollab.teOfrecieronEditarEste'.tr,
                 style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w700, color: AppColors.warning)),
           ),
+      ]),
+    );
+  }
+}
+
+/// Inicial de quien edita y, encimado, «+N» por los demás entrenadores.
+class _Avatars extends StatelessWidget {
+  final MacroCoach? editor;
+  final int others;
+  const _Avatars({required this.editor, required this.others});
+
+  @override
+  Widget build(BuildContext context) {
+    final name = editor?.name.trim() ?? '';
+    final main = CircleAvatar(
+      radius: 18,
+      backgroundColor: AppColors.primaryFill,
+      child: Text(name.isEmpty ? '?' : name[0].toUpperCase(),
+          style: const TextStyle(fontWeight: FontWeight.w800, color: Colors.white)),
+    );
+    if (others == 0) return main;
+    return SizedBox(
+      width: 36 + 26,
+      height: 36,
+      child: Stack(children: [
+        main,
+        Positioned(
+          left: 26,
+          child: Container(
+            width: 36,
+            height: 36,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: AppColors.primaryContainer,
+              shape: BoxShape.circle,
+              border: Border.all(color: AppColors.surface, width: 2),
+            ),
+            child: Text('+$others',
+                style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w800, color: AppColors.primaryStrong)),
+          ),
+        ),
       ]),
     );
   }
