@@ -416,8 +416,16 @@ class MacroCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: margin,
-      child: Material(
-        color: selected ? AppColors.primary10 : AppColors.surface,
+      // El fondo va en la decoración y no en el Material: la sombra se pinta
+      // debajo de la decoración y, sin fondo propio, teñía la tarjeta de gris.
+      child: Container(
+        decoration: BoxDecoration(
+          color: selected ? Color.alphaBlend(AppColors.primary10, AppColors.surface) : AppColors.surface,
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          boxShadow: MacroStyle.cardShadow,
+        ),
+        child: Material(
+        color: Colors.transparent,
         borderRadius: BorderRadius.circular(AppRadius.lg),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -426,7 +434,6 @@ class MacroCard extends StatelessWidget {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(AppRadius.lg),
               border: Border.all(color: selected ? AppColors.primary : AppColors.border, width: selected ? 1.6 : 1),
-              boxShadow: MacroStyle.cardShadow,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -438,6 +445,7 @@ class MacroCard extends StatelessWidget {
             ),
           ),
         ),
+      ),
       ),
     );
   }
