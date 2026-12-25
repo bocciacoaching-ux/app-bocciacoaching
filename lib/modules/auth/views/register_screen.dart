@@ -25,6 +25,7 @@ import '../../../core/theme/app_dimens.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/services/biomed_service.dart' show BiomedLaunch;
+import '../../../core/utils/person_name.dart';
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
 
@@ -39,10 +40,12 @@ class _RegisterScreenState extends State<RegisterScreen>
   final _passwordCtrl = TextEditingController();
   final _confirmCtrl = TextEditingController();
   final _nameCtrl = TextEditingController();
+  final _lastNameCtrl = TextEditingController();
   final _confirmFocus = FocusNode();
   bool _showPassword = false;
   bool _showConfirm = false;
   bool _nameTouched = false;
+  bool _lastNameTouched = false;
   bool _acceptTerms = false;
 
   /// El correo ya tiene cuenta: se ofrece iniciar sesión con él.
@@ -125,6 +128,7 @@ class _RegisterScreenState extends State<RegisterScreen>
     _confirmCtrl.dispose();
     _confirmFocus.dispose();
     _nameCtrl.dispose();
+    _lastNameCtrl.dispose();
     _codeCtrl.dispose();
     _codeFocus.dispose();
     _resendTimer?.cancel();
@@ -173,7 +177,7 @@ class _RegisterScreenState extends State<RegisterScreen>
     setState(() {
       _invite = info;
       if (_emailCtrl.text.trim().isEmpty) _emailCtrl.text = info.email;
-      if (_nameCtrl.text.trim().isEmpty && (info.name ?? '').trim().isNotEmpty) _nameCtrl.text = info.name!.trim();
+      if (_nameCtrl.text.trim().isEmpty && (info.name ?? '').trim().isNotEmpty) _fillName(info.name!);
       // El rol de la cuenta es el de la invitación (deportista o entrenador del equipo).
       _selectedRole = info.asCoach ? 'Entrenador' : 'Deportista';
       if (info.asCoach) _selectedCategory = null;
@@ -251,8 +255,22 @@ class _RegisterScreenState extends State<RegisterScreen>
   bool get _isAthlete => (_selectedRole ?? 'Deportista') == 'Deportista';
 
   String? get _nameError => Validators.fullName(_nameCtrl.text);
+  String? get _lastNameError => Validators.lastName(_lastNameCtrl.text);
+
+  /// Nombre completo (de Google o de la invitación) repartido en nombres y apellidos.
+  void _fillName(String full) {
+    final parts = splitPersonName(full);
+    _nameCtrl.text = parts.first;
+    _lastNameCtrl.text = parts.last;
+    // Si no se pudo sacar el apellido, se pide desde ya.
+    if (parts.last.isEmpty) _lastNameTouched = true;
+  }
+
+  String get _fullName => '${_nameCtrl.text.trim()} ${_lastNameCtrl.text.trim()}'.trim();
+
   bool get _profileValid =>
       _nameError == null &&
+      _lastNameError == null &&
       _selectedRole != null &&
       (!_isAthlete || _selectedCategory != null) &&
       _acceptTerms;
@@ -464,7 +482,9 @@ class _RegisterScreenState extends State<RegisterScreen>
 
     try {
       final result = await UserService().addInfoUser(
-        name: _nameCtrl.text.trim(),
+        name: _fullName,
+        firstName: _nameCtrl.text.trim(),
+        lastName: _lastNameCtrl.text.trim(),
         email: _emailCtrl.text.trim(),
         password: _passwordCtrl.text,
         rol: _selectedRole ?? 'Deportista',
@@ -540,7 +560,7 @@ class _RegisterScreenState extends State<RegisterScreen>
       _emailCtrl.text = (result['email'] as String?) ?? _emailCtrl.text;
       final displayName = result['displayName'] as String?;
       if (displayName != null && displayName.isNotEmpty) {
-        _nameCtrl.text = displayName;
+        _fillName(displayName);
       }
       // Avanzar al paso de perfil para seleccionar el rol.
       _goToStep(3);
@@ -570,7 +590,9 @@ class _RegisterScreenState extends State<RegisterScreen>
 
     final result = await _googleAuth.registerWithGoogle(
       idToken: idToken,
-      name: _nameCtrl.text.trim(),
+      name: _fullName,
+      firstName: _nameCtrl.text.trim(),
+      lastName: _lastNameCtrl.text.trim(),
       rol: _rolToUuid(_selectedRole ?? 'Deportista'),
       countryCode: _country.countryCode,
       inviteToken: TeamInvitationService.launchToken,
@@ -1450,24 +1472,58 @@ class _RegisterScreenState extends State<RegisterScreen>
 
   Widget _buildStep3Profile() {
     final nameError = _nameTouched ? _nameError : null;
+    final lastNameError = _lastNameTouched ? _lastNameError : null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _stepHeader(Icons.person_outline, 'register.ultimoPaso'.tr,
             'register.completaTuPerfilPara'.tr),
-        _label('pf.nombreCompleto'.tr),
-        TextFormField(
-          controller: _nameCtrl,
-          keyboardType: TextInputType.name,
-          textCapitalization: TextCapitalization.words,
-          autofillHints: const [AutofillHints.name],
-          textInputAction: TextInputAction.done,
-          onChanged: (_) => setState(() => _nameTouched = true),
-          decoration: _inputDecoration(
-            hint: 'register.ejAnaGonzalez'.tr,
-            prefixIcon: Icons.person_outline,
-          ).copyWith(errorText: nameError),
-        ),
+        // Nombres y apellidos por separado: así la cuenta queda bien escrita
+        // y se encuentra por apellido (convocatorias, resultados).
+        LayoutBuilder(builder: (context, box) {
+          final first = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            _label('register.nombres'.tr),
+            TextFormField(
+              controller: _nameCtrl,
+              keyboardType: TextInputType.name,
+              textCapitalization: TextCapitalization.words,
+              autofillHints: const [AutofillHints.givenName],
+              textInputAction: TextInputAction.next,
+              onChanged: (_) => setState(() => _nameTouched = true),
+              decoration: _inputDecoration(
+                hint: 'register.ejNombres'.tr,
+                prefixIcon: Icons.person_outline,
+              ).copyWith(errorText: nameError),
+            ),
+          ]);
+          final last = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            _label('register.apellidos'.tr),
+            TextFormField(
+              controller: _lastNameCtrl,
+              keyboardType: TextInputType.name,
+              textCapitalization: TextCapitalization.words,
+              autofillHints: const [AutofillHints.familyName],
+              textInputAction: TextInputAction.done,
+              onChanged: (_) => setState(() => _lastNameTouched = true),
+              decoration: _inputDecoration(
+                hint: 'register.ejApellidos'.tr,
+                prefixIcon: Icons.badge_outlined,
+              ).copyWith(errorText: lastNameError),
+            ),
+          ]);
+          if (box.maxWidth < 480) {
+            return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              first,
+              const SizedBox(height: AppSpace.s12),
+              last,
+            ]);
+          }
+          return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(child: first),
+            const SizedBox(width: AppSpace.s12),
+            Expanded(child: last),
+          ]);
+        }),
         const SizedBox(height: AppSpace.s16),
 
         _label('register.comoUsarasBocciaCoaching'.tr),

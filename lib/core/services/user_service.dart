@@ -30,6 +30,9 @@ class UserService {
   // POST /api/User/AddInfoUser
   Future<Map<String, dynamic>?> addInfoUser({
     String? name,
+    // Nombres y apellidos por separado (la API arma la cuenta con ellos).
+    String? firstName,
+    String? lastName,
     String? email,
     String? region,
     String? password,
@@ -67,6 +70,8 @@ class UserService {
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode({
           'name': name,
+          if (firstName != null) 'firstName': firstName,
+          if (lastName != null) 'lastName': lastName,
           'email': email,
           if (region != null && region.isNotEmpty) 'region': region,
           'password': password,
