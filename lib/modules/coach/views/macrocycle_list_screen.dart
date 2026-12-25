@@ -150,7 +150,7 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
             ),
       body: MasterDetailLayout(
         controller: _md,
-        masterWidth: 360,
+        masterWidth: 320,
         master: ResponsiveUtils.constrainedContainer(
         maxWidth: AppContentWidth.medium,
         child: RefreshIndicator(
@@ -306,17 +306,20 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
   Widget _filters(MacrocycleProvider provider) {
     int count(MacroStatus s) =>
         provider.macrocycles.where((m) => MacroStyle.status(m) == s).length;
-    final options = <(_Filter, String)>[
-      (_Filter.all, 'ovw.todos'.trParams({'a': '${provider.macrocycles.length}'})),
-      (_Filter.active, 'macrocycleList.curso2'.trParams({'a': '${count(MacroStatus.active)}'})),
-      (_Filter.upcoming, 'macrocycleList.proximos'.trParams({'a': '${count(MacroStatus.upcoming)}'})),
-      (_Filter.finished, 'ml.finalizados'.trParams({'a': '${count(MacroStatus.finished)}'})),
+    final active = count(MacroStatus.active), upcoming = count(MacroStatus.upcoming), finished = count(MacroStatus.finished);
+    final options = <(_Filter, String, int)>[
+      (_Filter.all, 'ovw.todos'.trParams({'a': '${provider.macrocycles.length}'}), provider.macrocycles.length),
+      (_Filter.active, 'macrocycleList.curso2'.trParams({'a': '$active'}), active),
+      (_Filter.upcoming, 'macrocycleList.proximos'.trParams({'a': '$upcoming'}), upcoming),
+      (_Filter.finished, 'ml.finalizados'.trParams({'a': '$finished'}), finished),
     ];
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
         children: [
-          for (final (value, label) in options)
+          for (final (value, label, n) in options)
+            // Un estado sin macrociclos no se ofrece (salvo que ya esté elegido).
+            if (n > 0 || value == _Filter.all || value == _filter)
             Padding(
               padding: const EdgeInsets.only(right: AppSpace.s8),
               child: ChoiceChip(
@@ -442,7 +445,7 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
                     const SizedBox(height: AppSpace.s6),
                     Text(
                       macro.name,
-                      maxLines: 2,
+                      maxLines: 3,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                           fontSize: AppType.bodyLg, fontWeight: FontWeight.bold, color: AppColors.textStrong),

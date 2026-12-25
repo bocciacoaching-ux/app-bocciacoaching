@@ -156,8 +156,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
         color: AppColors.surface,
         border: Border(bottom: BorderSide(color: AppColors.border)),
       ),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
+      child: _EdgeFadeScroll(
         padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
         child: Row(children: [
           for (var i = 0; i < _sectionsNav.length; i++)
@@ -1825,6 +1824,71 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
               ]),
             ),
         ],
+      ),
+    );
+  }
+}
+
+
+/// Fila deslizable que se desvanece en el borde donde queda contenido
+/// oculto, para que se note que hay más pestañas.
+class _EdgeFadeScroll extends StatefulWidget {
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+  const _EdgeFadeScroll({required this.child, required this.padding});
+
+  @override
+  State<_EdgeFadeScroll> createState() => _EdgeFadeScrollState();
+}
+
+class _EdgeFadeScrollState extends State<_EdgeFadeScroll> {
+  final _ctrl = ScrollController();
+  bool _left = false, _right = false;
+
+  void _update() {
+    if (!_ctrl.hasClients) return;
+    final p = _ctrl.position;
+    final l = p.pixels > 1, r = p.pixels < p.maxScrollExtent - 1;
+    if (l != _left || r != _right) setState(() { _left = l; _right = r; });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _ctrl.addListener(_update);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _update());
+  }
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return NotificationListener<ScrollMetricsNotification>(
+      onNotification: (_) {
+        WidgetsBinding.instance.addPostFrameCallback((_) => _update());
+        return false;
+      },
+      child: ShaderMask(
+        blendMode: BlendMode.dstIn,
+        shaderCallback: (r) => LinearGradient(
+          colors: [
+            _left ? Colors.transparent : Colors.black,
+            Colors.black,
+            Colors.black,
+            _right ? Colors.transparent : Colors.black,
+          ],
+          stops: [0, r.width == 0 ? 0 : 40 / r.width, r.width == 0 ? 1 : 1 - 40 / r.width, 1],
+        ).createShader(r),
+        child: SingleChildScrollView(
+          controller: _ctrl,
+          scrollDirection: Axis.horizontal,
+          padding: widget.padding,
+          child: widget.child,
+        ),
       ),
     );
   }
