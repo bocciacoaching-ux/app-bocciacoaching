@@ -1815,11 +1815,11 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
                 ),
                 const SizedBox(width: AppSpace.s8),
                 SizedBox(
-                  width: 74,
+                  width: 92,
                   child: Text(mi.type.label,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: AppType.caption, color: MacroStyle.micro(mi.type), fontWeight: FontWeight.w600)),
+                      style: TextStyle(fontSize: AppType.caption, color: AppColors.onTint(MacroStyle.micro(mi.type), 0.2), fontWeight: FontWeight.w600)),
                 ),
               ]),
             ),

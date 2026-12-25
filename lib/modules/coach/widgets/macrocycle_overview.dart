@@ -706,6 +706,10 @@ class MesoWeekStrip extends StatelessWidget {
         .toList()
       ..sort((a, b) => a.startDate.compareTo(b.startDate));
     if (weeks.isEmpty) return const SizedBox.shrink();
+    // Con poco espacio por semana va solo «S9»: el tipo se lee por el color
+    // y en el tooltip, en vez de cortarse a «S9 · A…».
+    return LayoutBuilder(builder: (context, c) {
+    final short = (c.maxWidth - AppSpace.s4 * (weeks.length - 1)) / weeks.length < 92;
     return Row(children: [
       for (var i = 0; i < weeks.length; i++) ...[
         if (i > 0) const SizedBox(width: AppSpace.s4),
@@ -731,13 +735,13 @@ class MesoWeekStrip extends StatelessWidget {
                   const SizedBox(width: AppSpace.s2),
                 ],
                 Flexible(
-                  child: Text('S${weeks[i].number} · ${weeks[i].type.label}',
+                  child: Text(short ? 'S${weeks[i].number}' : 'S${weeks[i].number} · ${weeks[i].type.label}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                           fontSize: AppType.caption,
                           fontWeight: FontWeight.w700,
-                          color: Color.lerp(MacroStyle.micro(weeks[i].type), Colors.black, 0.3))),
+                          color: AppColors.onTint(MacroStyle.micro(weeks[i].type)))),
                 ),
               ]),
             ),
@@ -745,5 +749,6 @@ class MesoWeekStrip extends StatelessWidget {
         ),
       ],
     ]);
+    });
   }
 }
