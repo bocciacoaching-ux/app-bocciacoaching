@@ -224,24 +224,14 @@ class _RankingScreenState extends State<RankingScreen> {
         onSelectionChanged: (s) => setState(() => _scope = s.first),
       );
 
-  Widget _listButton({bool expand = false}) => OutlinedButton(
-        onPressed: _pickList,
-        style: OutlinedButton.styleFrom(
-          minimumSize: const Size(0, 48),
-          backgroundColor: AppColors.surface,
-          foregroundColor: AppColors.textPrimary,
-          side: BorderSide(color: AppColors.borderStrong),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
-        ),
-        child: Row(mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min, children: [
+  Widget _listButton({bool expand = false}) => AppButton.secondary(onPressed: _pickList, color: AppColors.textPrimary, child: Row(mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min, children: [
           if (expand)
             Expanded(child: Text(rankingListLabel(_list), overflow: TextOverflow.ellipsis))
           else
             Text(rankingListLabel(_list)),
           const SizedBox(width: AppSpace.s8),
           Icon(Icons.expand_more, size: 20, color: AppColors.textSecondary),
-        ]),
-      );
+        ]));
 
   Future<void> _pickList() async {
     final picked = await showAppModal<RankingList>(
@@ -419,16 +409,7 @@ class _RankingScreenState extends State<RankingScreen> {
                   Text(points, style: const TextStyle(fontSize: AppType.label, color: AppColors.onColorMuted)),
               ]),
             ),
-            OutlinedButton(
-              onPressed: () => _goToMyRow(_scope),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.onColor,
-                minimumSize: const Size(0, 44),
-                side: const BorderSide(color: AppColors.onColorMuted),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
-              ),
-              child: Text('rk.irAMiPuesto'.tr),
-            ),
+            AppButton.secondary(onPressed: () => _goToMyRow(_scope), size: AppButtonSize.sm, color: AppColors.onColor, child: Text('rk.irAMiPuesto'.tr)),
           ]),
         ),
       ),

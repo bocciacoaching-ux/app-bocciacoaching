@@ -336,7 +336,7 @@ class _CompetitionResultsScreenState extends State<CompetitionResultsScreen> wit
           decoration: BoxDecoration(color: AppColors.headerGradientTop, borderRadius: BorderRadius.circular(AppRadius.lg)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Text(widget.athlete ? 'comp.res.misResultados'.tr : 'comp.res.miEquipoCategoria'.tr,
-                style: const TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w600, color: Colors.white70)),
+                style: TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w600, color: AppColors.onColorMuted)),
             for (final e in mine)
               Padding(
                 padding: const EdgeInsets.only(top: AppSpace.s8),
@@ -345,11 +345,11 @@ class _CompetitionResultsScreenState extends State<CompetitionResultsScreen> wit
                   const SizedBox(width: AppSpace.s12),
                   Expanded(
                     child: Text(e.names,
-                        style: const TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w600, color: Colors.white)),
+                        style: TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w600, color: AppColors.white)),
                   ),
                   const SizedBox(width: AppSpace.s8),
                   Text('comp.res.deN'.trParams({'n': '${entries.length}'}),
-                      style: const TextStyle(fontSize: AppType.label, color: Colors.white70)),
+                      style: TextStyle(fontSize: AppType.label, color: AppColors.onColorMuted)),
                 ]),
               ),
           ]),
@@ -380,7 +380,7 @@ class _CompetitionResultsScreenState extends State<CompetitionResultsScreen> wit
       child: InkWell(
         onTap: _canEdit ? () => _edit(e) : null,
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
           decoration: BoxDecoration(border: Border(top: BorderSide(color: AppColors.border))),
           child: Row(children: [
             CompetitionPlace(e.position),
@@ -392,7 +392,7 @@ class _CompetitionResultsScreenState extends State<CompetitionResultsScreen> wit
                         fontSize: AppType.body,
                         fontWeight: e.mine ? FontWeight.w700 : FontWeight.w600,
                         color: AppColors.textStrong)),
-                const SizedBox(height: 2),
+                const SizedBox(height: AppSpace.s2),
                 Text(group ? e.members.map((m) => m.fullName).join('\n') : e.delegation,
                     style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary, height: 1.4)),
               ]),
@@ -409,10 +409,10 @@ class _CompetitionResultsScreenState extends State<CompetitionResultsScreen> wit
   Widget _status(CompetitionEntry e, {bool compact = false}) {
     if (e.mine) {
       return Container(
-        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s2),
         decoration: BoxDecoration(color: AppColors.primaryFill, borderRadius: BorderRadius.circular(AppRadius.full)),
         child: Text(widget.athlete ? 'comp.res.tu'.tr : 'comp.res.miEquipo'.tr,
-            style: const TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w600, color: Colors.white)),
+            style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w600, color: AppColors.white)),
       );
     }
     if (e.members.any((m) => m.registered)) {
@@ -421,7 +421,7 @@ class _CompetitionResultsScreenState extends State<CompetitionResultsScreen> wit
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(Icons.check, size: 16, color: AppColors.success),
           if (!compact) ...[
-            const SizedBox(width: 3),
+            const SizedBox(width: AppSpace.s2),
             Flexible(
               child: Text('comp.res.registrado'.tr,
                   overflow: TextOverflow.ellipsis,
@@ -441,8 +441,8 @@ class _CompetitionResultsScreenState extends State<CompetitionResultsScreen> wit
   Widget _cells({required Widget place, required List<Widget> names, required Widget delegation, required Widget status, Widget? action}) =>
       Row(children: [
         SizedBox(width: 58, child: Align(alignment: Alignment.centerLeft, child: place)),
-        for (final n in names) Expanded(flex: names.length == 1 ? 6 : 3, child: Padding(padding: const EdgeInsets.only(right: 8), child: n)),
-        Expanded(flex: 3, child: Padding(padding: const EdgeInsets.only(right: 8), child: delegation)),
+        for (final n in names) Expanded(flex: names.length == 1 ? 6 : 3, child: Padding(padding: const EdgeInsets.only(right: AppSpace.s8), child: n)),
+        Expanded(flex: 3, child: Padding(padding: const EdgeInsets.only(right: AppSpace.s8), child: delegation)),
         SizedBox(width: 150, child: Align(alignment: Alignment.centerLeft, child: status)),
         SizedBox(width: 44, child: action),
       ]);
@@ -548,7 +548,7 @@ class _CompetitionResultsScreenState extends State<CompetitionResultsScreen> wit
     final placed = {for (final e in mine) ...e.members.map((m) => m.userId).whereType<String>()};
     final missing = widget.athlete ? const <CompetitionAthlete>[] : b.competition.athletes.where((a) => !placed.contains(a.athleteId)).toList();
     Widget line(Widget child) => Container(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s8),
           decoration: BoxDecoration(border: Border(top: BorderSide(color: AppColors.border))),
           child: child,
         );
@@ -559,7 +559,7 @@ class _CompetitionResultsScreenState extends State<CompetitionResultsScreen> wit
         Padding(
           padding: const EdgeInsets.all(AppSpace.s16),
           child: Text(widget.athlete ? 'comp.res.misResultados'.tr : 'comp.res.miEquipoCompetencia'.tr,
-              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.textStrong)),
+              style: TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w700, color: AppColors.textStrong)),
         ),
         if (mine.isEmpty)
           line(Text('comp.res.sinMios'.tr, style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary))),
@@ -585,7 +585,7 @@ class _CompetitionResultsScreenState extends State<CompetitionResultsScreen> wit
           line(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('comp.res.faltan'.tr,
                 style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
-            const SizedBox(height: 4),
+            const SizedBox(height: AppSpace.s4),
             Text(missing.map((a) => a.name).join(', '),
                 style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textPrimary, height: 1.4)),
           ])),
@@ -603,9 +603,9 @@ class CompetitionPlace extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (bg, fg) = switch (position) {
-      1 => (const Color(0xFFF6D778), const Color(0xFF5A3E00)),
-      2 => (const Color(0xFFD5DBE1), const Color(0xFF2C3A4B)),
-      3 => (const Color(0xFFE9BE98), const Color(0xFF5B2E0B)),
+      1 => (AppColors.tint(AppColors.medalGold), AppColors.onTint(AppColors.medalGold)),
+      2 => (AppColors.tint(AppColors.medalSilver), AppColors.onTint(AppColors.medalSilver)),
+      3 => (AppColors.tint(AppColors.medalBronze), AppColors.onTint(AppColors.medalBronze)),
       _ => (AppColors.surfaceVariant, AppColors.textPrimary),
     };
     return Semantics(
@@ -614,9 +614,9 @@ class CompetitionPlace extends StatelessWidget {
       child: Container(
         width: size,
         height: size,
-        padding: const EdgeInsets.all(4),
+        padding: const EdgeInsets.all(AppSpace.s4),
         alignment: Alignment.center,
-        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(10)),
+        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(AppRadius.md)),
         child: FittedBox(
           child: Text(position == null ? '—' : 'comp.res.puestoN'.trParams({'n': '$position'}),
               style: TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w700, color: fg)),

@@ -336,7 +336,7 @@ class CompetitionEntryEditorState extends State<CompetitionEntryEditor> {
 
   Widget _linkedBadge(_MemberFields m) => Row(children: [
         Icon(Icons.check, size: 16, color: AppColors.success),
-        const SizedBox(width: 4),
+        const SizedBox(width: AppSpace.s4),
         Flexible(
           child: Text('comp.res.registrado'.tr,
               style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w600, color: AppColors.success)),
@@ -429,9 +429,9 @@ class _OptionsBox extends StatelessWidget {
   Widget build(BuildContext context) => Align(
         alignment: Alignment.topLeft,
         child: Padding(
-          padding: const EdgeInsets.only(top: 4),
+          padding: const EdgeInsets.only(top: AppSpace.s4),
           child: Material(
-            elevation: 6,
+            elevation: AppElevation.lg,
             color: AppColors.surface,
             clipBehavior: Clip.antiAlias,
             shape: RoundedRectangleBorder(

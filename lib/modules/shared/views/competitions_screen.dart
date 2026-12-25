@@ -364,7 +364,7 @@ class _CompetitionsScreenState extends State<CompetitionsScreen> {
                 ),
                 child: Text(initials(take[i].name),
                     style: TextStyle(
-                        fontSize: 9.5,
+                        fontSize: AppType.caption,
                         fontWeight: FontWeight.w700,
                         color: take[i].guest ? AppColors.textSecondary : AppColors.primaryStrong)),
               ),
@@ -1425,7 +1425,7 @@ class _ConvokeDialogState extends State<_ConvokeDialog> {
             padding: const EdgeInsets.fromLTRB(AppSpace.s24, AppSpace.s16, AppSpace.s12, AppSpace.s8),
             child: Row(children: [
               Expanded(
-                child: Text(title, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.textStrong)),
+                child: Text(title, style: TextStyle(fontSize: AppType.title, fontWeight: FontWeight.w700, color: AppColors.textStrong)),
               ),
               IconButton(
                 tooltip: 'comun.cerrar'.tr,
