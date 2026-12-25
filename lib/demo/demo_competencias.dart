@@ -75,6 +75,69 @@ extension _DemoCompetencias on _DemoStore {
                 {'key': 'nequi', 'name': 'Nequi', 'details': '300 000 0000', 'currency': 'COP'},
               ],
             },
+        // Ranking mundial y nacional (lista BC1 femenina y demás de ejemplo).
+        'GET /v1/rankings/me': (req, body, m) => _me == demoAthlete.id
+            ? {
+                'countryCode': 'CO',
+                'countryName': 'Colombia',
+                'category': 'BC1',
+                'event': 'bc1',
+                'branch': 'masculina',
+                'missing': <String>[],
+                'world': {'position': 38, 'total': 112, 'movement': 3, 'rankingDate': _iso(_now.subtract(const Duration(days: 20)))},
+                'country': {'position': 2, 'total': 14, 'movement': 1, 'rankingDate': _iso(_now.subtract(const Duration(days: 20)))},
+                'hasRankings': true,
+              }
+            : {'hasRankings': true, 'missing': <String>[]},
+        'GET /v1/rankings': (req, body, m) {
+          final world = req.url.queryParameters['scope'] == 'world';
+          const names = ['Laura Méndez', 'Andrés Atleta', 'Felipe Rojas', 'Juliana Pardo', 'Tomás Vega',
+            'Daniela Cruz', 'Sergio Lara', 'Paula Niño', 'Óscar Duarte', 'Mariana Gil', 'Iván Soto', 'Lina Ortiz'];
+          return {
+            'countryName': world ? null : 'Colombia',
+            'rankingDate': _iso(_now.subtract(const Duration(days: 20))),
+            'source': world ? 'BISFed' : 'Federación Colombiana',
+            'entries': [
+              for (var i = 0; i < names.length; i++)
+                {
+                  'entryId': 'rk-$i',
+                  'position': world ? 30 + i : i + 1,
+                  'name': names[i],
+                  'countryName': 'Colombia',
+                  'points': 1200 - i * 45,
+                  'movement': const [0, 1, -1, 2, 0, -2, 1, 0, 3, -1, 0, 1][i],
+                  'mine': names[i] == 'Andrés Atleta' && _me == demoAthlete.id,
+                  'myAthlete': names[i] == 'Andrés Atleta' && _me == demoCoach.id,
+                },
+            ],
+          };
+        },
+        'GET /v1/rankings/my-athletes': (req, body, m) => [
+              for (final (i, a) in [athletes[0], athletes[1], athletes[2]].indexed)
+                {
+                  'athleteId': a.id,
+                  'name': '${a.firstName} ${a.lastName}',
+                  'event': a.category.toLowerCase(),
+                  'branch': i == 1 ? 'femenina' : 'masculina',
+                  'spot': {'position': req.url.queryParameters['scope'] == 'world' ? 38 + i * 9 : 2 + i, 'total': 14, 'movement': i - 1},
+                },
+            ],
+        // Resultados de una competencia (participantes y puestos por categoría).
+        'GET /v1/competitions/([^/]+)/board': (req, body, m) {
+          final c = _comps().firstWhere((x) => x['competitionId'] == m.group(1), orElse: () => _comps().first);
+          Map<String, dynamic> member(_DemoAthlete a) =>
+              {'userId': a.id, 'firstName': a.firstName, 'lastName': a.lastName, 'registered': true, 'mine': true};
+          return {
+            'competition': c,
+            'canEdit': _me == demoCoach.id,
+            'entries': [
+              {'entryId': 'e1', 'event': 'bc1', 'branch': 'masculina', 'delegation': 'Antioquia', 'position': c['status'] == 'done' ? 1 : null, 'mine': true, 'members': [member(athletes[0])]},
+              {'entryId': 'e2', 'event': 'bc1', 'branch': 'masculina', 'delegation': 'Valle', 'position': c['status'] == 'done' ? 2 : null, 'mine': false,
+                'members': [{'firstName': 'Felipe', 'lastName': 'Rojas', 'registered': false}]},
+              {'entryId': 'e3', 'event': 'bc4', 'branch': 'femenina', 'delegation': 'Antioquia', 'position': c['status'] == 'done' ? 3 : null, 'mine': true, 'members': [member(athletes[3])]},
+            ],
+          };
+        },
         // Equipo biomédico: una restricción de ejemplo (Santiago Morales).
         'GET /v1/athletes/([^/]+)/health-restrictions': (req, body, m) => [
               if (m.group(1) == athletes[4].id)
