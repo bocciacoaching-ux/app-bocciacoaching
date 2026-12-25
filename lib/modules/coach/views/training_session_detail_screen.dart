@@ -27,6 +27,7 @@ import '../../../core/features/feature_keys.dart';
 import '../../../shared/widgets/feature_lock.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../shared/widgets/app_button.dart';
+import '../../../data/providers/feature_provider.dart';
 /// Abre el detalle de una sesión sin perder la pantalla de origen: en
 /// escritorio como ventana amplia (con sus dos paneles), en el celular y la
 /// tablet vertical como pantalla completa.
@@ -402,7 +403,7 @@ class _TrainingSessionDetailScreenState
     return [
       Row(children: [
         Expanded(child: _sectionTitle('trainingSessionDetail.componentes'.tr, Icons.view_agenda_outlined)),
-        if (_isScheduled(session))
+        if (_isScheduled(session) && !context.watch<FeatureProvider>().isHidden(FeatureKeys.coachTheory))
           TextButton.icon(
             onPressed: () => _addTheoryBlock(session),
             icon: Icon(Icons.menu_book_rounded, size: 18, color: AppColors.chart4),

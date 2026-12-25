@@ -224,7 +224,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   subtitle: isAthlete ? 'profile.datosAtleta'.tr : 'profile.datosCoach'.tr,
                   onTap: _openEditProfile,
                 ),
-                if (isAthlete)
+                if (isAthlete && !context.watch<FeatureProvider>().isHidden(FeatureKeys.athleteAchievements))
                   _Tile(
                     icon: Icons.emoji_events_outlined,
                     title: 'menu.misLogros'.tr,

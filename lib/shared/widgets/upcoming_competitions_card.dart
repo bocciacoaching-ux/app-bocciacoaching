@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:get/get.dart';
 
 import '../../core/i18n/i18n_dates.dart';
@@ -7,6 +8,8 @@ import '../../core/services/competition_service.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_dimens.dart';
 import '../../core/utils/menu_navigation.dart';
+import '../../core/features/feature_keys.dart';
+import '../../data/providers/feature_provider.dart';
 
 /// Tarjeta "Próximas competencias" para los tableros: las 3 más cercanas.
 /// Sin competencias programadas no ocupa espacio. [athlete] decide la fuente
@@ -53,6 +56,9 @@ class _UpcomingCompetitionsCardState extends State<UpcomingCompetitionsCard> {
   @override
   Widget build(BuildContext context) {
     if (_items.isEmpty) return const SizedBox.shrink();
+    if (context.watch<FeatureProvider>().isHidden(FeatureKeys.competitions(isAthlete: widget.athlete))) {
+      return const SizedBox.shrink();
+    }
     return Container(
       margin: const EdgeInsets.only(bottom: AppSpace.s12),
       decoration: BoxDecoration(

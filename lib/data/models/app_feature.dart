@@ -37,6 +37,9 @@ class AppFeature {
   final String description;
   final bool isCore;
   final bool enabled;
+
+  /// Apagada para toda la app desde el back office: no se muestra (ni con candado).
+  final bool hidden;
   final List<FeaturePlan> availableIn;
 
   const AppFeature({
@@ -47,6 +50,7 @@ class AppFeature {
     required this.description,
     required this.isCore,
     required this.enabled,
+    this.hidden = false,
     this.availableIn = const [],
   });
 
@@ -57,7 +61,8 @@ class AppFeature {
         name: json['name']?.toString() ?? '',
         description: json['description']?.toString() ?? '',
         isCore: json['isCore'] == true,
-        enabled: json['enabled'] != false,
+        enabled: json['enabled'] != false && json['hidden'] != true,
+        hidden: json['hidden'] == true,
         availableIn: (json['availableIn'] as List? ?? const [])
             .whereType<Map>()
             .map((e) => FeaturePlan.fromJson(Map<String, dynamic>.from(e)))
@@ -72,6 +77,7 @@ class AppFeature {
         description: description,
         isCore: isCore,
         enabled: false,
+        hidden: hidden,
         availableIn: availableIn,
       );
 }
