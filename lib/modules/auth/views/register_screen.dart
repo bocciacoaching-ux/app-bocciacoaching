@@ -1020,7 +1020,7 @@ class _RegisterScreenState extends State<RegisterScreen>
                     // Texto invisible (se ve en las casillas). 16 px evita que
                     // Safari en iPhone haga zoom al enfocar el campo.
                     style: const TextStyle(
-                        color: Colors.transparent, fontSize: 16, height: 1),
+                        color: Colors.transparent, fontSize: AppType.bodyLg, height: 1),
                     inputFormatters: [
                       FilteringTextInputFormatter.digitsOnly,
                       LengthLimitingTextInputFormatter(_codeLength),
