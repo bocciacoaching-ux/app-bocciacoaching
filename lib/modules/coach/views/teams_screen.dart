@@ -19,6 +19,7 @@ import 'team_form_screen.dart';
 import '../../../shared/widgets/app_modal.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../shared/widgets/app_button.dart';
+import '../../../data/providers/feature_provider.dart';
 class TeamsScreen extends StatefulWidget {
   const TeamsScreen({super.key});
 
@@ -242,13 +243,15 @@ class _TeamsScreenState extends State<TeamsScreen> {
           icon: Icons.sports_outlined,
           onTap: () => _openCoaches(teams),
         ),
-        const SizedBox(height: AppSpace.s12),
-        _AdminCard(
-          title: 'teamTrainingSettings.reglasEntrenamiento'.tr,
-          subtitle: 'teams.ubicacionEscenarioFotosEvidencia'.tr,
-          icon: Icons.rule_rounded,
-          onTap: () => _openTrainingRules(teams),
-        ),
+        if (!context.watch<FeatureProvider>().isHidden(FeatureKeys.coachTrainingRules)) ...[
+          const SizedBox(height: AppSpace.s12),
+          _AdminCard(
+            title: 'teamTrainingSettings.reglasEntrenamiento'.tr,
+            subtitle: 'teams.ubicacionEscenarioFotosEvidencia'.tr,
+            icon: Icons.rule_rounded,
+            onTap: () => _openTrainingRules(teams),
+          ),
+        ],
       ],
     );
   }

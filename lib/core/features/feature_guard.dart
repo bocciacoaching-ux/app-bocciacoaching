@@ -51,7 +51,11 @@ class FeatureLockedView extends StatelessWidget {
     if (features.isEnabled(key)) return child;
 
     final name = features.feature(key)?.name ?? 'featureLock.estaFuncionalidad'.tr;
-    final body = _LockedMessage(featureKey: key, name: name);
+    final hidden = features.isHidden(key);
+    // Apagada para toda la app: dentro de otra pantalla no se muestra; como
+    // pantalla, solo se avisa que no está disponible (sin ofrecer planes).
+    if (hidden && !fullPage) return const SizedBox.shrink();
+    final body = hidden ? _UnavailableMessage(name: name) : _LockedMessage(featureKey: key, name: name);
     if (!fullPage) return body;
 
     final canPop = Navigator.of(context).canPop();
@@ -123,4 +127,41 @@ class _LockedMessage extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Funcionalidad apagada para toda la app (back office): se informa y se
+/// ofrece volver al inicio.
+class _UnavailableMessage extends StatelessWidget {
+  final String name;
+  const _UnavailableMessage({required this.name});
+
+  @override
+  Widget build(BuildContext context) => Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(AppSpace.s32),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 420),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Container(
+                width: 80,
+                height: 80,
+                decoration: BoxDecoration(color: AppColors.surfaceVariant, shape: BoxShape.circle),
+                child: Icon(Icons.block_rounded, size: 40, color: AppColors.textSecondary),
+              ),
+              const SizedBox(height: AppSpace.s20),
+              Text('featureGuard.noDisponibleTitulo'.trParams({'a': name}),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: AppType.title, fontWeight: FontWeight.bold)),
+              const SizedBox(height: AppSpace.s8),
+              Text('featureGuard.noDisponibleMsj'.tr,
+                  textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary, height: 1.4)),
+              const SizedBox(height: AppSpace.s24),
+              TextButton(
+                onPressed: () => MenuNavigation.go(context, NavigationHelper.dashboardRoute(context)),
+                child: Text('bn.irInicio'.tr),
+              ),
+            ]),
+          ),
+        ),
+      );
 }

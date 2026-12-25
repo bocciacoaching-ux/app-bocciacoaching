@@ -17,6 +17,12 @@ abstract final class FeatureGate {
   static bool check(BuildContext context, String key) {
     final features = context.read<FeatureProvider>();
     if (features.isEnabled(key)) return true;
+    if (features.isHidden(key)) {
+      // Apagada para toda la app: no hay plan que ofrecer.
+      ScaffoldMessenger.maybeOf(context)
+          ?.showSnackBar(SnackBar(content: Text('featureLock.noDisponible'.tr)));
+      return false;
+    }
     showUpgradeSheet(context, key);
     return false;
   }
@@ -69,7 +75,10 @@ class FeatureLocked extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final locked = context.watch<FeatureProvider>().isLocked(featureKey);
+    final features = context.watch<FeatureProvider>();
+    // Apagada para toda la app: la tarjeta no se muestra.
+    if (features.isHidden(featureKey)) return const SizedBox.shrink();
+    final locked = features.isLocked(featureKey);
     if (!locked) return child;
     return GestureDetector(
       behavior: HitTestBehavior.opaque,

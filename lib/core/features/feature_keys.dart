@@ -20,6 +20,7 @@ abstract final class FeatureKeys {
   static const String coachTheory = 'coach.planning.theory';
   static const String coachRanking = 'coach.ranking';
   static const String coachSaremasDesign = 'coach.evaluations.saremas.design';
+  static const String coachCompetitions = 'coach.competitions';
 
   // ── Deportista ─────────────────────────────────────────────────────
   static const String athleteCalendar = 'athlete.calendar';
@@ -28,6 +29,7 @@ abstract final class FeatureKeys {
   static const String athleteBodyMap = 'athlete.body_map';
   static const String athleteAchievements = 'athlete.achievements';
   static const String athleteRanking = 'athlete.ranking';
+  static const String athleteCompetitions = 'athlete.competitions';
 
   /// Clave segun el rol activo, para opciones que existen en ambos roles.
   static String statistics({required bool isAthlete}) =>
@@ -39,6 +41,8 @@ abstract final class FeatureKeys {
   static String bodyMap({required bool isAthlete}) =>
       isAthlete ? athleteBodyMap : coachBodyMap;
 
+  static String competitions({required bool isAthlete}) =>
+      isAthlete ? athleteCompetitions : coachCompetitions;
   static String wellness({required bool isAthlete}) =>
       isAthlete ? athleteWellnessHistory : coachWellnessTeam;
 }

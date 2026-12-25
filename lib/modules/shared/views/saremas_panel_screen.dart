@@ -28,6 +28,7 @@ import '../../../shared/widgets/feature_lock.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../core/i18n/i18n_dates.dart';
+import '../../../data/providers/feature_provider.dart';
 /// Pantalla completa de evaluación SAREMAS+.
 ///
 /// Muestra primero la pantalla de setup (nombre + atletas) y, una vez iniciada
@@ -228,6 +229,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                 ),
               ),
             ),
+            if (!context.watch<FeatureProvider>().isHidden(FeatureKeys.coachSaremasDesign))
             TextButton.icon(
               onPressed: _openDesigner,
               icon: const Icon(Icons.design_services_outlined, size: 18),

@@ -35,6 +35,7 @@ import '../../shared/widgets/new_user_home.dart';
 import '../widgets/coach_dashboard_widgets.dart';
 import '../../../shared/widgets/pending_sync_banner.dart';
 import '../../../shared/widgets/upcoming_competitions_card.dart';
+import '../../../data/providers/feature_provider.dart';
 // Widget para el logo BOCCIA COACHING
 class BocciaLogo extends StatelessWidget {
   final double size;
@@ -741,41 +742,43 @@ class _DashboardScreenState extends State<DashboardScreen>
             ),
           ],
         ),
-        const SizedBox(height: AppSpace.s12),
         // Entrenamiento teórico: cuestionarios del reglamento World Boccia.
-        InkWell(
-          borderRadius: BorderRadius.circular(AppRadius.md),
-          onTap: () => FeatureGate.run(context, FeatureKeys.coachTheory,
-              () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const QuizzesScreen()))),
-          child: Container(
-            padding: const EdgeInsets.all(AppSpace.s12),
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(AppRadius.md),
-              border: Border.all(color: AppColors.border),
-            ),
-            child: Row(children: [
-              Container(
-                width: 42,
-                height: 42,
-                decoration: BoxDecoration(
-                  color: AppColors.chart4.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(AppRadius.md),
+        if (!context.watch<FeatureProvider>().isHidden(FeatureKeys.coachTheory)) ...[
+          const SizedBox(height: AppSpace.s12),
+          InkWell(
+            borderRadius: BorderRadius.circular(AppRadius.md),
+            onTap: () => FeatureGate.run(context, FeatureKeys.coachTheory,
+                () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const QuizzesScreen()))),
+            child: Container(
+              padding: const EdgeInsets.all(AppSpace.s12),
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(AppRadius.md),
+                border: Border.all(color: AppColors.border),
+              ),
+              child: Row(children: [
+                Container(
+                  width: 42,
+                  height: 42,
+                  decoration: BoxDecoration(
+                    color: AppColors.chart4.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
+                  ),
+                  child: Icon(Icons.menu_book_rounded, color: AppColors.chart4),
                 ),
-                child: Icon(Icons.menu_book_rounded, color: AppColors.chart4),
-              ),
-              const SizedBox(width: AppSpace.s12),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('tablero.teorico'.tr, style: TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.body)),
-                  Text('tablero.teoricoSub'.tr,
-                      style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
-                ]),
-              ),
-              Icon(Icons.chevron_right_rounded, color: AppColors.iconMuted),
-            ]),
+                const SizedBox(width: AppSpace.s12),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text('tablero.teorico'.tr, style: TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.body)),
+                    Text('tablero.teoricoSub'.tr,
+                        style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
+                  ]),
+                ),
+                Icon(Icons.chevron_right_rounded, color: AppColors.iconMuted),
+              ]),
+            ),
           ),
-        ),
+        ],
       ],
     );
   }
@@ -783,18 +786,34 @@ class _DashboardScreenState extends State<DashboardScreen>
   /// Acciones rápidas del inicio con datos: una fila compacta (se desliza en el celular).
   Widget _buildQuickActionsBar() {
     final nav = Navigator.of(context);
+    // Las apagadas para toda la app (back office) no se ofrecen.
+    final features = context.watch<FeatureProvider>();
+    bool shown(String key) => !features.isHidden(key);
+    final anyEvaluation = [
+      FeatureKeys.coachEvalStrength,
+      FeatureKeys.coachEvalDirection,
+      FeatureKeys.coachEvalSaremas,
+    ].any(shown);
     final actions = <(IconData, String, VoidCallback)>[
-      (Icons.add_rounded, 'qa.nuevaEvaluacion'.tr, () => setState(() => _selectedIndex = 1)),
-      (Icons.play_arrow_rounded, 'qa.enVivo'.tr, () => nav.pushNamed(AppRoutes.liveTrainings)),
-      (Icons.fitness_center_outlined, 'menu.entrenamiento'.tr, () => nav.pushNamed(AppRoutes.microcycleOverview)),
-      (Icons.calendar_month_outlined, 'qa.planificacion'.tr, () => nav.pushNamed(AppRoutes.macrocycles)),
-      (Icons.group_outlined, 'menu.atletas'.tr, () => nav.pushNamed(AppRoutes.athletes, arguments: {
-            'teamName': _selectedTeam,
-            'teamFlag': _selectedFlag,
-            'teamSubtitle': _selectedSubtitle,
-          })),
-      (Icons.bar_chart_rounded, 'tablero.estadisticas'.tr, () => nav.pushNamed(AppRoutes.statistics)),
-      (Icons.favorite_outline_rounded, 'tablero.bienestar'.tr, () => nav.pushNamed(AppRoutes.teamWellness)),
+      if (anyEvaluation)
+        (Icons.add_rounded, 'qa.nuevaEvaluacion'.tr, () => setState(() => _selectedIndex = 1)),
+      if (shown(FeatureKeys.coachTraining)) ...[
+        (Icons.play_arrow_rounded, 'qa.enVivo'.tr, () => nav.pushNamed(AppRoutes.liveTrainings)),
+        (Icons.fitness_center_outlined, 'menu.entrenamiento'.tr, () => nav.pushNamed(AppRoutes.microcycleOverview)),
+      ],
+      if (shown(FeatureKeys.coachMacrocycles))
+        (Icons.calendar_month_outlined, 'qa.planificacion'.tr, () => nav.pushNamed(AppRoutes.macrocycles)),
+      if (shown(FeatureKeys.coachAthletes))
+        (Icons.group_outlined, 'menu.atletas'.tr, () => nav.pushNamed(AppRoutes.athletes, arguments: {
+              'teamName': _selectedTeam,
+              'teamFlag': _selectedFlag,
+              'teamSubtitle': _selectedSubtitle,
+            })),
+      if (shown(FeatureKeys.coachStatistics))
+        (Icons.bar_chart_rounded, 'tablero.estadisticas'.tr, () => nav.pushNamed(AppRoutes.statistics)),
+      if (shown(FeatureKeys.coachWellnessTeam))
+        (Icons.favorite_outline_rounded, 'tablero.bienestar'.tr, () => nav.pushNamed(AppRoutes.teamWellness)),
+      if (shown(FeatureKeys.coachTheory))
       (
         Icons.menu_book_rounded,
         'tablero.teorico'.tr,

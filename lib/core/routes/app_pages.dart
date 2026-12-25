@@ -467,7 +467,13 @@ abstract final class AppPages {
       middlewares: _gated,
       page: () {
         final args = Get.arguments;
-        return CompetitionsScreen(args: args is CompetitionsArgs ? args : null);
+        // Las de una entidad no dependen del plan del entrenador.
+        if (args is CompetitionsArgs) return CompetitionsScreen(args: args);
+        return FeatureLockedView(
+          keyFor: (_) => FeatureKeys.coachCompetitions,
+          fullPage: true,
+          child: const CompetitionsScreen(),
+        );
       },
     ),
     GetPage(
@@ -475,7 +481,7 @@ abstract final class AppPages {
       // Opción del menú: cambia sin animación (ver MenuNavigation).
       transition: Transition.noTransition,
       transitionDuration: Duration.zero,
-      middlewares: _gated,
+      middlewares: [..._gated, FeatureGuard.fixed(FeatureKeys.athleteCompetitions)],
       page: () => const MyCompetitionsScreen(),
     ),
     GetPage(

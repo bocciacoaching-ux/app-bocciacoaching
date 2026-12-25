@@ -29,6 +29,8 @@ import '../widgets/macro_plan_chart.dart';
 import '../../../shared/widgets/date_range_pick.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../shared/widgets/app_button.dart';
+import '../../../core/features/feature_keys.dart';
+import '../../../data/providers/feature_provider.dart';
 
 /// Detalle de un macrociclo: resumen con la línea de tiempo de etapas,
 /// eventos, mesociclos, semanas y distribución del entrenamiento.
@@ -501,6 +503,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
               }
             },
             itemBuilder: (_) => [
+              if (!context.read<FeatureProvider>().isHidden(FeatureKeys.coachMacrocyclesExport)) ...[
               PopupMenuItem(
                 value: 'export',
                 child: ListTile(
@@ -519,6 +522,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
                   title: Text('macrocycleDetail.compartirExcel'.tr),
                 ),
               ),
+              ],
               const PopupMenuDivider(),
               PopupMenuItem(
                 value: 'meso',
@@ -774,7 +778,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
       ],
 
       const SizedBox(height: AppSpace.s24),
-      if (!_isEditing)
+      if (!_isEditing && !context.watch<FeatureProvider>().isHidden(FeatureKeys.coachMacrocyclesExport))
         Row(
           children: [
             Expanded(

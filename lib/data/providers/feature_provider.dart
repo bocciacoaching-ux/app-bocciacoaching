@@ -86,6 +86,10 @@ class FeatureProvider extends ChangeNotifier {
 
   bool isLocked(String key) => !isEnabled(key);
 
+  /// Apagada para toda la app (back office → Funciones por rol): no se
+  /// muestra en ningún lado, ni con candado.
+  bool isHidden(String key) => _features[key]?.hidden ?? false;
+
   /// Consulta `GET /v1/features/me`. Varias llamadas a la vez comparten la
   /// misma peticion. Con [maxAge] no consulta si los datos son mas recientes.
   Future<void> load({Duration? maxAge}) {
@@ -101,7 +105,7 @@ class FeatureProvider extends ChangeNotifier {
 
   /// Funcionalidades del rol (Coach / Athlete), en el orden del catalogo.
   List<AppFeature> featuresForRole(String role) => _features.values
-      .where((f) => f.role.toLowerCase() == role.toLowerCase())
+      .where((f) => !f.hidden && f.role.toLowerCase() == role.toLowerCase())
       .toList();
 
   Future<void> _doLoad() async {

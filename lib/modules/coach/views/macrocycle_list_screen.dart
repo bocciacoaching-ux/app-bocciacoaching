@@ -22,6 +22,8 @@ import 'macrocycle_detail_screen.dart';
 import '../../../shared/widgets/master_detail.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../shared/widgets/app_button.dart';
+import '../../../core/features/feature_keys.dart';
+import '../../../data/providers/feature_provider.dart';
 
 /// Lista de macrociclos del equipo seleccionado, agrupados por atleta.
 /// Permite crear, ver, exportar a Excel y eliminar.
@@ -576,8 +578,10 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
       },
       itemBuilder: (_) => [
         item('view', Icons.visibility_outlined, 'profile.verDetalle'.tr),
-        item('export', Icons.table_view_outlined, 'teamMacrocycle.exportarExcel'.tr, color: AppColors.primary),
-        item('share', Icons.share_outlined, 'macrocycleDetail.compartirExcel'.tr),
+        if (!context.read<FeatureProvider>().isHidden(FeatureKeys.coachMacrocyclesExport)) ...[
+          item('export', Icons.table_view_outlined, 'teamMacrocycle.exportarExcel'.tr, color: AppColors.primary),
+          item('share', Icons.share_outlined, 'macrocycleDetail.compartirExcel'.tr),
+        ],
         if (!provider.isOffline && !_editedByOther(macro)) ...[
           const PopupMenuDivider(),
           item('delete', Icons.delete_outline_rounded, 'privacySecurity.eliminar'.tr, color: AppColors.error),

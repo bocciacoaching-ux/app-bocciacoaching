@@ -242,8 +242,12 @@ class AppDrawer extends StatelessWidget {
                               }
                             },
                           ),
-                        // Coach ve "Evaluaciones"
-                        if (!isAthlete)
+                        // Coach ve "Evaluaciones" (salvo que las tres estén apagadas).
+                        if (!isAthlete && !_allHidden(context, const [
+                          FeatureKeys.coachEvalStrength,
+                          FeatureKeys.coachEvalDirection,
+                          FeatureKeys.coachEvalSaremas,
+                        ]))
                           _item(
                             context,
                             icon: Icons.assignment_outlined,
@@ -340,6 +344,7 @@ class AppDrawer extends StatelessWidget {
                             icon: Icons.emoji_events_outlined,
                             activeIcon: Icons.emoji_events,
                             label: 'menu.competencias'.tr,
+                            featureKey: FeatureKeys.coachCompetitions,
                             active: activeRoute == AppDrawerRoute.competencias,
                             onTap: () {
                               _close(context);
@@ -377,6 +382,7 @@ class AppDrawer extends StatelessWidget {
                             icon: Icons.flag_outlined,
                             activeIcon: Icons.flag,
                             label: 'menu.misCompetencias'.tr,
+                            featureKey: FeatureKeys.athleteCompetitions,
                             active: activeRoute == AppDrawerRoute.misCompetencias,
                             onTap: () {
                               _close(context);
@@ -442,7 +448,8 @@ class AppDrawer extends StatelessWidget {
                         // — Sección planificación (solo coach)
                         if (!isAthlete) ...[
                           SizedBox(height: AppSpace.s8),
-                          _sectionLabel('menu.secPlanificacion'.tr),
+                          if (!_allHidden(context, const [FeatureKeys.coachMacrocycles, FeatureKeys.coachTraining]))
+                            _sectionLabel('menu.secPlanificacion'.tr),
                           _item(
                             context,
                             icon: Icons.calendar_month_outlined,
@@ -720,6 +727,12 @@ class AppDrawer extends StatelessWidget {
 
   static Widget _sectionLabel(String label) => _SectionLabel(label);
 
+  /// Todas apagadas para la app (back office): la opción que las agrupa sobra.
+  static bool _allHidden(BuildContext context, List<String> keys) {
+    final features = context.watch<FeatureProvider>();
+    return keys.every(features.isHidden);
+  }
+
   static Widget _item(
     BuildContext context, {
     required IconData icon,
@@ -730,6 +743,10 @@ class AppDrawer extends StatelessWidget {
     VoidCallback? onTap,
     String? featureKey,
   }) {
+    // Apagada para toda la app (back office): la opción no aparece.
+    if (featureKey != null && context.watch<FeatureProvider>().isHidden(featureKey)) {
+      return const SizedBox.shrink();
+    }
     // Funcionalidad fuera del plan: candado y, al tocarla, aviso de que esta
     // bloqueada en lugar de navegar.
     final locked = featureKey != null &&
