@@ -105,10 +105,13 @@
   // completa, sin marco: la app se adapta sola a ese tamaño.
   const isTouchDevice = window.matchMedia('(pointer: coarse)').matches &&
     !window.matchMedia('(pointer: fine)').matches;
-  const native = isTouchDevice || window.innerWidth < 700;
+  // Solo el ancho de la ventana no alcanza: en la laptop el demo puede abrirse
+  // en un panel angosto y debe seguir mostrando el visor en Escritorio.
+  const native = isTouchDevice;
   if (native) document.body.classList.add('native');
+  // En la computadora siempre empieza en Escritorio (no en el último elegido);
+  // un enlace con #tablet o #mobile abre en ese dispositivo.
   let current = 'desktop';
-  try { const saved = localStorage.getItem('device'); if (DEVICES[saved]) current = saved; } catch (e) {}
   const fromHash = location.hash.slice(1);
   if (DEVICES[fromHash]) current = fromHash;
 
@@ -129,8 +132,6 @@
     device.className = 'device ' + dev;
     document.querySelectorAll('.seg button').forEach(b =>
       b.setAttribute('aria-pressed', String(b.dataset.dev === dev)));
-    try { localStorage.setItem('device', dev); } catch (e) {}
-    if (location.hash.slice(1) !== dev) history.replaceState(null, '', '#' + dev);
     layout();
   }
   document.querySelectorAll('.seg button').forEach(b =>
