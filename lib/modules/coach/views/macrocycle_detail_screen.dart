@@ -156,6 +156,8 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
         color: AppColors.surface,
         border: Border(bottom: BorderSide(color: AppColors.border)),
       ),
+      height: 56,
+      alignment: Alignment.centerLeft,
       child: _EdgeFadeScroll(
         padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
         child: Row(children: [
@@ -420,22 +422,28 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
         appBar: _appBar(),
         body: Column(
           children: [
-            _sectionBar(),
             if (_saving || _refreshing)
               LinearProgressIndicator(minHeight: 2, color: AppColors.primary),
             Expanded(
-              child: ResponsiveUtils.constrainedContainer(
-                child: RefreshIndicator(
-                  color: AppColors.primary,
-                  onRefresh: _refresh,
-                  child: ListView(
-                    // Cada pestaña abre desde arriba.
-                    key: ValueKey('macro-tab-$_tab'),
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    padding: EdgeInsets.fromLTRB(
-                        AppSpace.s16, AppSpace.s16, AppSpace.s16, AppSpace.s32 + MediaQuery.of(context).padding.bottom),
-                    children: _sections(),
-                  ),
+              child: RefreshIndicator(
+                color: AppColors.primary,
+                onRefresh: _refresh,
+                // Encabezado compacto (se va al bajar), pestañas fijas debajo
+                // y el contenido de la pestaña.
+                child: CustomScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  slivers: [
+                    SliverToBoxAdapter(child: _header()),
+                    if (!_macrocycle.isSummary)
+                      SliverPersistentHeader(pinned: true, delegate: _PinnedBar(height: 56, child: _sectionBar())),
+                    SliverPadding(
+                      // Cada pestaña abre desde arriba de su contenido.
+                      key: ValueKey('macro-tab-$_tab'),
+                      padding: EdgeInsets.fromLTRB(
+                          AppSpace.s16, AppSpace.s16, AppSpace.s16, AppSpace.s32 + MediaQuery.of(context).padding.bottom),
+                      sliver: SliverList(delegate: SliverChildListDelegate(_sections())),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -599,8 +607,6 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
     if (m.isSummary) {
       // Llegó solo el resumen desde la lista: se espera el detalle completo.
       return [
-        _header(),
-        const SizedBox(height: AppSpace.s24),
         if (_refreshing)
           Center(
             child: Padding(
@@ -642,8 +648,6 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
 
       // ── Resumen: encabezado, colaboración, indicadores y notas ──
       if (tab == 0) ...[
-        _header(),
-        const SizedBox(height: AppSpace.s20),
         if (_synced && _collab != null)
           MacroCollabCard(
             collab: _collab!,
@@ -651,12 +655,8 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
             onOpenRequests: () => _openCollab(tab: 1),
             onPropose: _proposeGeneral,
           ),
-        MacroSectionTitle(
-          key: _sectionKeys[0],
-          title: 'st.tabResumen'.tr,
-          icon: Icons.dashboard_outlined,
-          subtitle: 'macrocycleDetail.loMasImportanteTemporada'.tr,
-        ),
+        // Sin título «Resumen»: ya lo dice la pestaña elegida.
+        SizedBox(key: _sectionKeys[0]),
         MacroOverview(macrocycle: m),
         if ((m.notes ?? '').trim().isNotEmpty) ...[
           const SizedBox(height: AppSpace.s16),
@@ -776,19 +776,6 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
         ...m.periods.asMap().entries.map((e) => _periodCard(e.value, e.key)),
       ],
 
-      const SizedBox(height: AppSpace.s24),
-      if (!_isEditing && !context.watch<FeatureProvider>().isHidden(FeatureKeys.coachMacrocyclesExport))
-        Row(
-          children: [
-            Expanded(
-              child: AppButton.primary(onPressed: () => exportMacrocycleToExcel(context, _macrocycle), icon: const Icon(Icons.table_view_outlined), child: Text('teamMacrocycle.exportarExcel'.tr)),
-            ),
-            const SizedBox(width: AppSpace.s12),
-            Expanded(
-              child: AppButton.secondary(onPressed: () => exportMacrocycleToExcel(context, _macrocycle, share: true), icon: const Icon(Icons.share_outlined), child: Text('hx.compartir'.tr)),
-            ),
-          ],
-        ),
     ];
   }
 
@@ -800,47 +787,60 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
     final m = _macrocycle;
     final status = MacroStyle.status(m);
     final week = MacroStyle.currentWeek(m);
-    final weeks = m.weekCount;
-    return MacroHeader(
-      title: m.name,
-      subtitle: '${m.athleteName.isEmpty ? 'macrocycleList.sinAtleta'.tr : m.athleteName} · ${MacroStyle.range(m.startDate, m.endDate)}',
-      icon: Icons.calendar_month_rounded,
-      chips: [
-        MacroHeaderChip(icon: status.icon, label: status.label, highlight: status == MacroStatus.active),
-        if (week != null) MacroHeaderChip(icon: Icons.today_outlined, label: 'macrocycleDetail.semana'.trParams({'a': '$week', 'b': '$weeks'})),
-        MacroHeaderChip(icon: Icons.date_range_outlined, label: 'macrocycleDetail.semanasDias'.trParams({'a': '$weeks', 'b': '${m.totalDays}'})),
-        MacroHeaderChip(icon: Icons.event_outlined, label: 'macrocycleDetail.eventos2'.trParams({'a': '${m.events.length}'})),
-        MacroHeaderChip(
-          icon: m.isBlockModel ? Icons.view_week_rounded : Icons.timeline_rounded,
-          label: m.isBlockModel ? 'macrocycleDetail.bloquesAtr'.tr : 'macrocycleDetail.modeloClasico'.tr,
-        ),
-      ],
-      bottom: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Avance de la temporada.
-          Row(children: [
-            Expanded(
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(AppRadius.sm),
-                child: LinearProgressIndicator(
-                  value: MacroStyle.progress(m),
-                  minHeight: 8,
-                  color: AppColors.secondary,
-                  backgroundColor: AppColors.onColorOverlay,
-                ),
+    final progress = MacroStyle.progress(m);
+    return Container(
+      color: AppColors.surface,
+      padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s12, AppSpace.s16, AppSpace.s12),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(m.name,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: AppType.titleSm, fontWeight: FontWeight.w800, color: AppColors.textStrong, height: 1.2)),
+              const SizedBox(height: AppSpace.s2),
+              Text(
+                '${m.athleteName.isEmpty ? 'macrocycleList.sinAtleta'.tr : m.athleteName} · ${MacroStyle.range(m.startDate, m.endDate)}',
+                style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
+              ),
+            ]),
+          ),
+          const SizedBox(width: AppSpace.s8),
+          MacroTag(icon: status.icon, label: status.label, color: AppColors.onTint(status.color, 0.15)),
+        ]),
+        const SizedBox(height: AppSpace.s12),
+        // Avance de la temporada en una línea.
+        Row(children: [
+          if (week != null) ...[
+            Text('macrocycleDetail.semana'.trParams({'a': '$week', 'b': '${m.weekCount}'}),
+                style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w700, color: AppColors.primaryStrong)),
+            const SizedBox(width: AppSpace.s12),
+          ],
+          Expanded(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+              child: LinearProgressIndicator(
+                value: progress,
+                minHeight: 6,
+                color: AppColors.primaryFill,
+                backgroundColor: AppColors.primary10,
               ),
             ),
-            const SizedBox(width: AppSpace.s8),
-            Text('${(MacroStyle.progress(m) * 100).round()}%',
-                style: const TextStyle(color: AppColors.white, fontWeight: FontWeight.w800, fontSize: AppType.bodySm)),
-          ]),
-          if (_isEditing) ...[
-            const SizedBox(height: AppSpace.s12),
-            AppButton.secondary(onPressed: _generalDialog, icon: const Icon(Icons.edit_outlined, size: 18), color: AppColors.white, child: Text('macrocycleDetail.editarNombreFechasNotas'.tr)),
-          ],
+          ),
+          const SizedBox(width: AppSpace.s8),
+          Text('${(progress * 100).round()}%',
+              style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w800, color: AppColors.textStrong)),
+        ]),
+        if (_isEditing) ...[
+          const SizedBox(height: AppSpace.s8),
+          AppButton.secondary(
+              onPressed: _generalDialog,
+              size: AppButtonSize.sm,
+              icon: const Icon(Icons.edit_outlined, size: 18),
+              child: Text('macrocycleDetail.editarNombreFechasNotas'.tr)),
         ],
-      ),
+      ]),
     );
   }
 
@@ -1892,4 +1892,23 @@ class _EdgeFadeScrollState extends State<_EdgeFadeScroll> {
       ),
     );
   }
+}
+
+
+/// Barra fija bajo el encabezado (las pestañas quedan arriba al bajar).
+class _PinnedBar extends SliverPersistentHeaderDelegate {
+  final double height;
+  final Widget child;
+  _PinnedBar({required this.height, required this.child});
+
+  @override
+  double get minExtent => height;
+  @override
+  double get maxExtent => height;
+
+  @override
+  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) => SizedBox(height: height, child: child);
+
+  @override
+  bool shouldRebuild(_PinnedBar old) => true;
 }
