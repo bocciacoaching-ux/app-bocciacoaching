@@ -58,7 +58,7 @@ class PendingEvaluationsCard extends StatelessWidget {
                   child: Text('pendingEvaluations.nuevaEvaluacion'.tr, style: TextStyle(color: AppColors.error)),
                 ),
                 const SizedBox(width: AppSpace.s8),
-                AppButton.primary(onPressed: onContinue, expand: true, child: const Text('CONTINUAR')),
+                AppButton.primary(onPressed: onContinue, expand: true, child: Text('rc.continuar'.tr)),
               ],
             ),
           ],
