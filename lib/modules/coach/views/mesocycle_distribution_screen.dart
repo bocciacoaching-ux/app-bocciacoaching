@@ -334,9 +334,9 @@ class _MesocycleDistributionScreenState extends State<MesocycleDistributionScree
                       if (dirty)
                         MacroTag(label: 'mesocycleDistribution.sinGuardar'.tr, color: AppColors.warning, icon: Icons.edit_outlined)
                       else if (c.isCustom)
-                        MacroTag(label: 'DEFINIDO', color: AppColors.success, icon: Icons.check_rounded)
+                        MacroTag(label: 'mt.definido'.tr, color: AppColors.success, icon: Icons.check_rounded)
                       else
-                        MacroTag(label: 'SUGERIDO', color: AppColors.iconMuted),
+                        MacroTag(label: 'mt.sugerido'.tr, color: AppColors.iconMuted),
                     ]),
                   ],
                 ),

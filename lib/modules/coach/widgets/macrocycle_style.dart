@@ -461,6 +461,8 @@ class MacroTag extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // El texto se oscurece (claro) o aclara (oscuro) para leerse sobre su fondo.
+    final fg = AppColors.onTint(color, 0.15);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s2),
       decoration: BoxDecoration(
@@ -471,7 +473,7 @@ class MacroTag extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 12, color: color),
+            Icon(icon, size: 12, color: fg),
             const SizedBox(width: AppSpace.s4),
           ],
           Text(
@@ -479,7 +481,7 @@ class MacroTag extends StatelessWidget {
             style: TextStyle(
               fontSize: AppType.caption,
               fontWeight: FontWeight.w700,
-              color: color,
+              color: fg,
             ),
           ),
         ],
@@ -689,5 +691,5 @@ class MacroStatusTag extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      MacroTag(icon: status.icon, label: status.label, color: AppColors.onTint(status.color, 0.15));
+      MacroTag(icon: status.icon, label: status.label, color: status.color);
 }

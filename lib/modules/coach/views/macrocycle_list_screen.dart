@@ -434,7 +434,7 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
                     Wrap(spacing: AppSpace.s6, runSpacing: AppSpace.s4, children: [
                       MacroStatusTag(status),
                       if (macro.isArchived)
-                        MacroTag(label: 'ARCHIVADO', color: AppColors.iconMuted, icon: Icons.inventory_2_outlined),
+                        MacroTag(label: 'mt.archivado'.tr, color: AppColors.iconMuted, icon: Icons.inventory_2_outlined),
                       if (byOther)
                         MacroTag(
                           label: 'ml.loEdita'.trParams({'a': (macro.editorName ?? 'ml.otroEntrenador'.tr).split(' ').first}),
