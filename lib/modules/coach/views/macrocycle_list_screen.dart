@@ -182,6 +182,8 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
     final active = macros.where((m) => MacroStyle.status(m) == MacroStatus.active).length;
     final athletes = macros.map((m) => m.athleteId).toSet().length;
     return MacroHeader(
+      // Con un macrociclo abierto al lado, la tarjeta se achica.
+      compact: _md.selected.value != null,
       title: 'menu.macrociclos'.tr,
       subtitle: teamName == null
           ? 'macrocycleList.seleccionaEquipoParaPlanificar'.tr

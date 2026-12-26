@@ -219,6 +219,10 @@ class MacroHeader extends StatelessWidget {
   final IconData icon;
   final Widget? bottom;
 
+  /// Versión baja (sin subtítulo ni ícono grande), p. ej. con un detalle
+  /// abierto al lado.
+  final bool compact;
+
   const MacroHeader({
     super.key,
     required this.title,
@@ -226,12 +230,13 @@ class MacroHeader extends StatelessWidget {
     this.chips = const [],
     this.icon = Icons.calendar_month_outlined,
     this.bottom,
+    this.compact = false,
   });
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(AppSpace.s20),
+      padding: EdgeInsets.all(compact ? AppSpace.s16 : AppSpace.s20),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [AppColors.headerGradientTop, AppColors.headerGradientBottom],
@@ -253,14 +258,14 @@ class MacroHeader extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AppColors.white,
-                        fontSize: AppType.title,
+                        fontSize: compact ? AppType.titleSm : AppType.title,
                         fontWeight: FontWeight.bold,
                         height: 1.2,
                       ),
                     ),
-                    if (subtitle != null) ...[
+                    if (subtitle != null && !compact) ...[
                       const SizedBox(height: AppSpace.s4),
                       Text(
                         subtitle!,
@@ -271,6 +276,7 @@ class MacroHeader extends StatelessWidget {
                   ],
                 ),
               ),
+              if (!compact) ...[
               const SizedBox(width: AppSpace.s12),
               Container(
                 width: 56,
@@ -281,6 +287,7 @@ class MacroHeader extends StatelessWidget {
                 ),
                 child: Icon(icon, color: AppColors.white, size: 28),
               ),
+              ],
             ],
           ),
           if (chips.isNotEmpty) ...[
