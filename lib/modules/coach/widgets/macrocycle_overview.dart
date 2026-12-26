@@ -80,41 +80,38 @@ class MacroOverview extends StatelessWidget {
     final status = MacroStyle.status(m);
     final now = MacroNow.of(m);
     final comps = m.events.where((e) => e.type == EventType.competencia).length;
-    final progress = MacroStyle.progress(m);
-
+    // Primero lo de hoy; debajo, los números de la temporada en una franja.
+    // El avance no va: ya está en la barra superior.
     final kpis = [
-      _Kpi(icon: Icons.date_range_outlined, value: '${m.weekCount}', label: 'macrocycleOverview.semanas2'.tr, color: AppColors.primary),
-      _Kpi(
-          icon: Icons.view_week_outlined,
-          value: '${m.mesocycles.length}',
-          label: 'macrocycleOverview.mesociclos4Sem'.tr,
-          color: AppColors.chart3),
-      _Kpi(icon: Icons.emoji_events_outlined, value: '$comps', label: 'menu.competencias'.tr, color: AppColors.planCompetition),
-      _Kpi(
-          icon: Icons.donut_large_rounded,
-          value: '${(progress * 100).round()}%',
-          label: 'macrocycleOverview.avance'.tr,
-          color: AppColors.primary),
+      (Icons.date_range_outlined, '${m.weekCount}', 'macrocycleOverview.semanas2'.tr, AppColors.primary),
+      (Icons.view_week_outlined, '${m.mesocycles.length}', 'macrocycleOverview.mesociclos4Sem'.tr, AppColors.chart3),
+      (Icons.emoji_events_outlined, '$comps', 'menu.competencias'.tr, AppColors.planCompetition),
     ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        LayoutBuilder(builder: (context, c) {
-          final cols = c.maxWidth >= 620 ? 4 : 2;
-          const gap = 10.0;
-          final w = (c.maxWidth - gap * (cols - 1)) / cols;
-          return Wrap(
-            spacing: gap,
-            runSpacing: gap,
-            children: [for (final k in kpis) SizedBox(width: w, child: k)],
-          );
-        }),
-        const SizedBox(height: AppSpace.s12),
         if (status == MacroStatus.active)
           _NowCard(now: now, macrocycle: m)
         else
           _StatusCard(macrocycle: m, status: status, now: now),
+        const SizedBox(height: AppSpace.s12),
+        Container(
+          padding: const EdgeInsets.symmetric(vertical: AppSpace.s12),
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(AppRadius.md),
+            border: Border.all(color: AppColors.border),
+          ),
+          child: IntrinsicHeight(
+            child: Row(children: [
+              for (var i = 0; i < kpis.length; i++) ...[
+                if (i > 0) VerticalDivider(width: 1, thickness: 1, color: AppColors.border),
+                Expanded(child: _Kpi(icon: kpis[i].$1, value: kpis[i].$2, label: kpis[i].$3, color: kpis[i].$4)),
+              ],
+            ]),
+          ),
+        ),
       ],
     );
   }
@@ -128,37 +125,24 @@ class _Kpi extends StatelessWidget {
   const _Kpi({required this.icon, required this.value, required this.label, required this.color});
 
   @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.all(AppSpace.s12),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(AppRadius.md),
-          border: Border.all(color: AppColors.border),
-          boxShadow: MacroStyle.cardShadow,
-        ),
-        child: Row(children: [
-          Container(
-            width: 38,
-            height: 38,
-            decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(AppRadius.md)),
-            child: Icon(icon, size: 20, color: color),
-          ),
-          const SizedBox(width: AppSpace.s8),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(value,
-                  style: TextStyle(fontSize: AppType.titleSm, fontWeight: FontWeight.w800, color: AppColors.primaryStrong)),
-              Text(label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
-            ]),
-          ),
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Icon(icon, size: 16, color: color),
+            const SizedBox(width: AppSpace.s6),
+            Text(value, style: TextStyle(fontSize: AppType.titleSm, fontWeight: FontWeight.w800, color: AppColors.primaryStrong)),
+          ]),
+          const SizedBox(height: AppSpace.s2),
+          Text(label,
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary, height: 1.25)),
         ]),
       );
 }
 
-/// Macrociclo en curso: etapa, mesociclo (semana X de 4) y semana actual.
 class _NowCard extends StatelessWidget {
   final MacroNow now;
   final Macrocycle macrocycle;
@@ -706,6 +690,10 @@ class MesoWeekStrip extends StatelessWidget {
         .toList()
       ..sort((a, b) => a.startDate.compareTo(b.startDate));
     if (weeks.isEmpty) return const SizedBox.shrink();
+    // Con poco espacio por semana va solo «S9»: el tipo se lee por el color
+    // y en el tooltip, en vez de cortarse a «S9 · A…».
+    return LayoutBuilder(builder: (context, c) {
+    final short = (c.maxWidth - AppSpace.s4 * (weeks.length - 1)) / weeks.length < 92;
     return Row(children: [
       for (var i = 0; i < weeks.length; i++) ...[
         if (i > 0) const SizedBox(width: AppSpace.s4),
@@ -731,13 +719,13 @@ class MesoWeekStrip extends StatelessWidget {
                   const SizedBox(width: AppSpace.s2),
                 ],
                 Flexible(
-                  child: Text('S${weeks[i].number} · ${weeks[i].type.label}',
+                  child: Text(short ? 'S${weeks[i].number}' : 'S${weeks[i].number} · ${weeks[i].type.label}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                           fontSize: AppType.caption,
                           fontWeight: FontWeight.w700,
-                          color: Color.lerp(MacroStyle.micro(weeks[i].type), Colors.black, 0.3))),
+                          color: AppColors.onTint(MacroStyle.micro(weeks[i].type)))),
                 ),
               ]),
             ),
@@ -745,5 +733,6 @@ class MesoWeekStrip extends StatelessWidget {
         ),
       ],
     ]);
+    });
   }
 }

@@ -45,6 +45,21 @@ class _MacroPlanChartState extends State<MacroPlanChart> {
   final _scroll = ScrollController();
   int? _hover;
 
+  /// Abre el mapa en la semana actual (con dos semanas de contexto antes),
+  /// en vez de siempre en la semana 1.
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scroll.hasClients) return;
+      final weeks = [...widget.macrocycle.microcycles]..sort((a, b) => a.startDate.compareTo(b.startDate));
+      final now = DateTime.now();
+      final i = weeks.indexWhere((w) => !now.isBefore(w.startDate) && !now.isAfter(w.endDate.add(const Duration(days: 1))));
+      if (i <= 2) return;
+      _scroll.jumpTo(((i - 2) * _cellW).clamp(0.0, _scroll.position.maxScrollExtent));
+    });
+  }
+
   // Medidas
   static const _cellW = 42.0;
   static const _hMonth = 24.0;
@@ -155,7 +170,7 @@ class _MacroPlanChartState extends State<MacroPlanChart> {
                   style: TextStyle(
                     fontSize: AppType.caption,
                     fontWeight: bold ? FontWeight.w700 : FontWeight.w500,
-                    color: fg ?? AppColors.headerGradientTop,
+                    color: fg ?? AppColors.textStrong,
                   )),
             ),
           ]),
@@ -170,7 +185,7 @@ class _MacroPlanChartState extends State<MacroPlanChart> {
       label('macrocycleDetail.mesociclo'.tr, _hRow),
       label('ch.microciclo'.tr, _hMicro),
       label('microPlanner.picoRendimiento'.tr, _hPeak, bold: false),
-      label('CARGA', _hSection, bg: AppColors.onColorMuted),
+      label('to.carga'.tr.toUpperCase(), _hSection, bg: AppColors.primary10),
       Container(
         height: _hLoad,
         width: w,
@@ -189,13 +204,13 @@ class _MacroPlanChartState extends State<MacroPlanChart> {
           ],
         ),
       ),
-      label('macroPlanChart.distribucion'.tr, _hSection, bg: AppColors.onColorMuted),
+      label('macroPlanChart.distribucion'.tr, _hSection, bg: AppColors.primary10),
       for (final (name, color) in MacroStyle.distribution)
         label(name, _hDist,
             bold: false,
             fg: AppColors.textPrimary,
             leading: Container(width: 9, height: 9, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(AppRadius.xs)))),
-      label('TOTAL', _hDist, bg: AppColors.headerGradientTop, fg: AppColors.white),
+      label('st.total'.tr.toUpperCase(), _hDist, bg: AppColors.headerGradientTop, fg: AppColors.white),
     ]);
   }
 
@@ -294,7 +309,7 @@ class _MacroPlanChartState extends State<MacroPlanChart> {
       cell(_hWeek,
           text: '${w.number}',
           bold: true,
-          fg: selected ? AppColors.white : AppColors.headerGradientTop,
+          fg: selected ? AppColors.white : AppColors.textStrong,
           bg: selected ? AppColors.primary : (current ? AppColors.secondary : null),
           child: widget.customWeeks.contains(w.number)
               ? Stack(alignment: Alignment.center, children: [
@@ -345,7 +360,7 @@ class _MacroPlanChartState extends State<MacroPlanChart> {
           fg: MacroStyle.micro(w.type),
           bg: MacroStyle.micro(w.type).withValues(alpha: 0.14)),
       cell(_hPeak, text: peak ? '▲' : '', fg: AppColors.error, bg: peak ? AppColors.errorContainer : null),
-      cell(_hSection, bg: AppColors.onColorMuted),
+      cell(_hSection, bg: AppColors.primary10),
       cell(_hLoad,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(AppSpace.s6, AppSpace.s4, AppSpace.s6, 0),
@@ -362,7 +377,7 @@ class _MacroPlanChartState extends State<MacroPlanChart> {
               ),
             ),
           )),
-      cell(_hSection, bg: AppColors.onColorMuted),
+      cell(_hSection, bg: AppColors.primary10),
       for (var k = 0; k < 6; k++)
         cell(_hDist,
             text: '${(values[k] * 100).round()}',

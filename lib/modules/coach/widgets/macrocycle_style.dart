@@ -219,6 +219,10 @@ class MacroHeader extends StatelessWidget {
   final IconData icon;
   final Widget? bottom;
 
+  /// Versión baja (sin subtítulo ni ícono grande), p. ej. con un detalle
+  /// abierto al lado.
+  final bool compact;
+
   const MacroHeader({
     super.key,
     required this.title,
@@ -226,12 +230,13 @@ class MacroHeader extends StatelessWidget {
     this.chips = const [],
     this.icon = Icons.calendar_month_outlined,
     this.bottom,
+    this.compact = false,
   });
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(AppSpace.s20),
+      padding: EdgeInsets.all(compact ? AppSpace.s16 : AppSpace.s20),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [AppColors.headerGradientTop, AppColors.headerGradientBottom],
@@ -253,14 +258,14 @@ class MacroHeader extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AppColors.white,
-                        fontSize: AppType.title,
+                        fontSize: compact ? AppType.titleSm : AppType.title,
                         fontWeight: FontWeight.bold,
                         height: 1.2,
                       ),
                     ),
-                    if (subtitle != null) ...[
+                    if (subtitle != null && !compact) ...[
                       const SizedBox(height: AppSpace.s4),
                       Text(
                         subtitle!,
@@ -271,6 +276,7 @@ class MacroHeader extends StatelessWidget {
                   ],
                 ),
               ),
+              if (!compact) ...[
               const SizedBox(width: AppSpace.s12),
               Container(
                 width: 56,
@@ -281,6 +287,7 @@ class MacroHeader extends StatelessWidget {
                 ),
                 child: Icon(icon, color: AppColors.white, size: 28),
               ),
+              ],
             ],
           ),
           if (chips.isNotEmpty) ...[
@@ -341,16 +348,34 @@ class MacroSectionTitle extends StatelessWidget {
   final String? subtitle;
   final Widget? trailing;
 
+  /// Al inicio de una pestaña: sin título ni ícono (ya los dice la pestaña),
+  /// solo la línea de ayuda y la acción.
+  final bool asTabIntro;
+
   const MacroSectionTitle({
     super.key,
     required this.title,
     required this.icon,
     this.subtitle,
     this.trailing,
+    this.asTabIntro = false,
   });
 
   @override
   Widget build(BuildContext context) {
+    if (asTabIntro) {
+      if (subtitle == null && trailing == null) return const SizedBox.shrink();
+      return Padding(
+        padding: const EdgeInsets.only(left: AppSpace.s2, bottom: AppSpace.s12),
+        child: Row(children: [
+          Expanded(
+            child: Text(subtitle ?? '',
+                style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary, height: 1.35)),
+          ),
+          if (trailing != null) ...[const SizedBox(width: AppSpace.s8), trailing!],
+        ]),
+      );
+    }
     return Padding(
       padding: const EdgeInsets.only(left: AppSpace.s2, bottom: AppSpace.s8),
       child: Row(
@@ -416,8 +441,16 @@ class MacroCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: margin,
-      child: Material(
-        color: selected ? AppColors.primary10 : AppColors.surface,
+      // El fondo va en la decoración y no en el Material: la sombra se pinta
+      // debajo de la decoración y, sin fondo propio, teñía la tarjeta de gris.
+      child: Container(
+        decoration: BoxDecoration(
+          color: selected ? Color.alphaBlend(AppColors.primary10, AppColors.surface) : AppColors.surface,
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          boxShadow: MacroStyle.cardShadow,
+        ),
+        child: Material(
+        color: Colors.transparent,
         borderRadius: BorderRadius.circular(AppRadius.lg),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -426,7 +459,6 @@ class MacroCard extends StatelessWidget {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(AppRadius.lg),
               border: Border.all(color: selected ? AppColors.primary : AppColors.border, width: selected ? 1.6 : 1),
-              boxShadow: MacroStyle.cardShadow,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -438,6 +470,7 @@ class MacroCard extends StatelessWidget {
             ),
           ),
         ),
+      ),
       ),
     );
   }
@@ -453,6 +486,8 @@ class MacroTag extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // El texto se oscurece (claro) o aclara (oscuro) para leerse sobre su fondo.
+    final fg = AppColors.onTint(color, 0.15);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s2),
       decoration: BoxDecoration(
@@ -463,7 +498,7 @@ class MacroTag extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 12, color: color),
+            Icon(icon, size: 12, color: fg),
             const SizedBox(width: AppSpace.s4),
           ],
           Text(
@@ -471,7 +506,7 @@ class MacroTag extends StatelessWidget {
             style: TextStyle(
               fontSize: AppType.caption,
               fontWeight: FontWeight.w700,
-              color: color,
+              color: fg,
             ),
           ),
         ],
@@ -670,4 +705,16 @@ class EventLevelPicker extends StatelessWidget {
       ]),
     ]);
   }
+}
+
+
+/// Estado del macrociclo (En curso, Próximo, Finalizado): el mismo chip en la
+/// lista y en el detalle.
+class MacroStatusTag extends StatelessWidget {
+  final MacroStatus status;
+  const MacroStatusTag(this.status, {super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      MacroTag(icon: status.icon, label: status.label, color: status.color);
 }

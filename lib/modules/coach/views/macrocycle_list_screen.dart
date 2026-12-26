@@ -14,6 +14,9 @@ import '../../../data/providers/team_provider.dart';
 import '../../../shared/widgets/app_drawer.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/profile_menu_button.dart';
+import '../../../shared/widgets/notification_ui.dart';
+import '../../../shared/widgets/team_end_drawer.dart';
+import '../../../shared/widgets/team_selector_chip.dart';
 import '../widgets/macrocycle_export_actions.dart';
 import '../widgets/macrocycle_style.dart';
 import 'mesocycle_distribution_screen.dart';
@@ -102,6 +105,7 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
       key: _scaffoldKey,
       backgroundColor: AppColors.background,
       drawer: const AppDrawer(activeRoute: AppDrawerRoute.macrociclos),
+      endDrawer: TeamEndDrawer(onTeamSelected: (t) => context.read<TeamProvider>().selectTeam(t)),
       appBar: AppBar(
         backgroundColor: AppColors.surface,
         elevation: AppElevation.none,
@@ -112,23 +116,18 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
                 icon: Icon(Icons.menu, color: AppColors.textSecondary),
                 onPressed: () => _scaffoldKey.currentState?.openDrawer(),
               ),
-        title: Text('menu.macrociclos'.tr, style: AppTextStyles.titleLarge),
-        centerTitle: true,
+        // La misma barra que las demás secciones: equipo, notificaciones y
+        // perfil. El nombre de la sección y sus herramientas van en la tarjeta
+        // de arriba de la lista.
+        title: TeamSelectorChip(
+          teamName: team?.nameTeam ?? 'tablero.sinEquipo'.tr,
+          teamFlag: team?.flag ?? '',
+          teamSubtitle: team?.country ?? '',
+          teamImageUrl: team?.image,
+          onTap: () => _scaffoldKey.currentState?.openEndDrawer(),
+        ),
         actions: [
-          IconButton(
-            tooltip: 'macrocycleList.macrocicloGeneralEquipo'.tr,
-            icon: Icon(Icons.calendar_view_month_rounded, color: AppColors.primary),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const TeamMacrocycleListScreen()),
-            ),
-          ),
-          IconButton(
-            tooltip: 'macrocycleDetail.distribucionPorMesociclo'.tr,
-            icon: Icon(Icons.tune_rounded, color: AppColors.primary),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const MesocycleDistributionScreen()),
-            ),
-          ),
+          NotificationBell(),
           const ProfileMenuButton(),
           const SizedBox(width: AppSpace.s8),
         ],
@@ -150,7 +149,7 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
             ),
       body: MasterDetailLayout(
         controller: _md,
-        masterWidth: 360,
+        masterWidth: 320,
         master: ResponsiveUtils.constrainedContainer(
         maxWidth: AppContentWidth.medium,
         child: RefreshIndicator(
@@ -183,6 +182,8 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
     final active = macros.where((m) => MacroStyle.status(m) == MacroStatus.active).length;
     final athletes = macros.map((m) => m.athleteId).toSet().length;
     return MacroHeader(
+      // Con un macrociclo abierto al lado, la tarjeta se achica.
+      compact: _md.selected.value != null,
       title: 'menu.macrociclos'.tr,
       subtitle: teamName == null
           ? 'macrocycleList.seleccionaEquipoParaPlanificar'.tr
@@ -207,6 +208,27 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
           label: athletes == 1 ? 'macrocycleList.n1Atleta'.tr : 'macrocycleList.atletas'.trParams({'a': '$athletes'}),
         ),
       ],
+      // Herramientas de la sección, con nombre (antes eran íconos sueltos en la barra).
+      bottom: teamName == null
+          ? null
+          : Wrap(spacing: AppSpace.s8, runSpacing: AppSpace.s8, children: [
+              AppButton.inverse(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const TeamMacrocycleListScreen()),
+                ),
+                size: AppButtonSize.sm,
+                icon: const Icon(Icons.calendar_view_month_rounded, size: 16),
+                child: Text('ml.vistaEquipo'.tr),
+              ),
+              AppButton.inverse(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const MesocycleDistributionScreen()),
+                ),
+                size: AppButtonSize.sm,
+                icon: const Icon(Icons.tune_rounded, size: 16),
+                child: Text('ml.distribucion'.tr),
+              ),
+            ]),
     );
   }
 
@@ -306,17 +328,20 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
   Widget _filters(MacrocycleProvider provider) {
     int count(MacroStatus s) =>
         provider.macrocycles.where((m) => MacroStyle.status(m) == s).length;
-    final options = <(_Filter, String)>[
-      (_Filter.all, 'ovw.todos'.trParams({'a': '${provider.macrocycles.length}'})),
-      (_Filter.active, 'macrocycleList.curso2'.trParams({'a': '${count(MacroStatus.active)}'})),
-      (_Filter.upcoming, 'macrocycleList.proximos'.trParams({'a': '${count(MacroStatus.upcoming)}'})),
-      (_Filter.finished, 'ml.finalizados'.trParams({'a': '${count(MacroStatus.finished)}'})),
+    final active = count(MacroStatus.active), upcoming = count(MacroStatus.upcoming), finished = count(MacroStatus.finished);
+    final options = <(_Filter, String, int)>[
+      (_Filter.all, 'ovw.todos'.trParams({'a': '${provider.macrocycles.length}'}), provider.macrocycles.length),
+      (_Filter.active, 'macrocycleList.curso2'.trParams({'a': '$active'}), active),
+      (_Filter.upcoming, 'macrocycleList.proximos'.trParams({'a': '$upcoming'}), upcoming),
+      (_Filter.finished, 'ml.finalizados'.trParams({'a': '$finished'}), finished),
     ];
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
         children: [
-          for (final (value, label) in options)
+          for (final (value, label, n) in options)
+            // Un estado sin macrociclos no se ofrece (salvo que ya esté elegido).
+            if (n > 0 || value == _Filter.all || value == _filter)
             Padding(
               padding: const EdgeInsets.only(right: AppSpace.s8),
               child: ChoiceChip(
@@ -429,9 +454,9 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Wrap(spacing: AppSpace.s6, runSpacing: AppSpace.s4, children: [
-                      MacroTag(label: status.label.toUpperCase(), color: status.color, icon: status.icon),
+                      MacroStatusTag(status),
                       if (macro.isArchived)
-                        MacroTag(label: 'ARCHIVADO', color: AppColors.iconMuted, icon: Icons.inventory_2_outlined),
+                        MacroTag(label: 'mt.archivado'.tr, color: AppColors.iconMuted, icon: Icons.inventory_2_outlined),
                       if (byOther)
                         MacroTag(
                           label: 'ml.loEdita'.trParams({'a': (macro.editorName ?? 'ml.otroEntrenador'.tr).split(' ').first}),
@@ -442,7 +467,7 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
                     const SizedBox(height: AppSpace.s6),
                     Text(
                       macro.name,
-                      maxLines: 2,
+                      maxLines: 3,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                           fontSize: AppType.bodyLg, fontWeight: FontWeight.bold, color: AppColors.textStrong),
