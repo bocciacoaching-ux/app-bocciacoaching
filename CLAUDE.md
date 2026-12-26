@@ -120,3 +120,4 @@
 | 19 | `feature/19-macrociclos-ux` | Macrociclos más claros: nombre en la barra fija, pestañas fijas, «Dónde estamos hoy» primero, quién edita en una línea, barra superior como el resto de la app, compartir y chat como íconos; mismo chip de estado; chips y botones sin mayúsculas forzadas en toda la app. Aprobado 2026-12-26; en main. |
 | 20 | `feature/20-iconos-material-symbols` | Material Symbols Rounded en toda la app (copia del paquete solo con Rounded en `packages/material_symbols_icons`). Aprobado 2026-12-26; en main. |
 | 21 | `feature/21-macrociclos-lista-mapa-semanas` | Macrociclos: ocultar la lista, zoom en el mapa y Semanas agrupadas por mesociclo. Aprobado 2026-12-26; en main. |
+| 22 | `feature/22-arreglo-analisis-macrociclos` | Quita dos imports sin usar en Macrociclos (el análisis del CI fallaba tras integrar 19-21). Aprobado 2026-12-26; en main. |
