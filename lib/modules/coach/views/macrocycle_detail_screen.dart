@@ -433,7 +433,20 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
                 child: CustomScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
                   slivers: [
-                    SliverToBoxAdapter(child: _header()),
+                    if (_isEditing)
+                      SliverToBoxAdapter(
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s12, AppSpace.s16, 0),
+                          child: Align(
+                            alignment: Alignment.centerLeft,
+                            child: AppButton.secondary(
+                                onPressed: _generalDialog,
+                                size: AppButtonSize.sm,
+                                icon: const Icon(Icons.edit_outlined, size: 18),
+                                child: Text('macrocycleDetail.editarNombreFechasNotas'.tr)),
+                          ),
+                        ),
+                      ),
                     if (!_macrocycle.isSummary)
                       SliverPersistentHeader(pinned: true, delegate: _PinnedBar(height: 56, child: _sectionBar())),
                     SliverPadding(
@@ -465,11 +478,26 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
           if (await _confirmLeave() && mounted) Navigator.of(context).pop();
         },
       ),
-      title: Text(
-        _isEditing ? 'macrocycleDetail.editandoMacrociclo'.tr : 'tablero.macrociclo'.tr,
-        style: AppTextStyles.titleLarge.copyWith(fontSize: AppType.titleSm),
-      ),
-      centerTitle: true,
+      // «Macrociclo» como etiqueta y el nombre de la temporada como título:
+      // la barra queda fija al bajar y siempre se sabe qué macro se mira.
+      toolbarHeight: 64,
+      titleSpacing: 0,
+      centerTitle: false,
+      title: _navTitle(),
+      bottom: _macrocycle.isSummary
+          ? null
+          : PreferredSize(
+              preferredSize: const Size.fromHeight(3),
+              child: Tooltip(
+                message: '${(MacroStyle.progress(_macrocycle) * 100).round()}%',
+                child: LinearProgressIndicator(
+                  value: MacroStyle.progress(_macrocycle),
+                  minHeight: 3,
+                  color: AppColors.primaryFill,
+                  backgroundColor: AppColors.primary10,
+                ),
+              ),
+            ),
       actions: [
         if (_isEditing)
           TextButton(
@@ -783,65 +811,38 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
   // ENCABEZADO
   // ══════════════════════════════════════════════════════════════════
 
-  Widget _header() {
+  /// Título de la barra: etiqueta «Macrociclo» (o «Editando») con el estado,
+  /// el nombre y una línea con atleta, fechas, semana y avance.
+  Widget _navTitle() {
     final m = _macrocycle;
     final status = MacroStyle.status(m);
     final week = MacroStyle.currentWeek(m);
-    final progress = MacroStyle.progress(m);
-    return Container(
-      color: AppColors.surface,
-      padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s12, AppSpace.s16, AppSpace.s12),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(m.name,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: AppType.titleSm, fontWeight: FontWeight.w800, color: AppColors.textStrong, height: 1.2)),
-              const SizedBox(height: AppSpace.s2),
-              Text(
-                '${m.athleteName.isEmpty ? 'macrocycleList.sinAtleta'.tr : m.athleteName} · ${MacroStyle.range(m.startDate, m.endDate)}',
-                style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
-              ),
-            ]),
-          ),
-          const SizedBox(width: AppSpace.s8),
-          MacroStatusTag(status),
-        ]),
-        const SizedBox(height: AppSpace.s12),
-        // Avance de la temporada en una línea.
-        Row(children: [
-          if (week != null) ...[
-            Text('macrocycleDetail.semana'.trParams({'a': '$week', 'b': '${m.weekCount}'}),
-                style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w700, color: AppColors.primaryStrong)),
-            const SizedBox(width: AppSpace.s12),
-          ],
-          Expanded(
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(AppRadius.sm),
-              child: LinearProgressIndicator(
-                value: progress,
-                minHeight: 6,
-                color: AppColors.primaryFill,
-                backgroundColor: AppColors.primary10,
-              ),
-            ),
-          ),
-          const SizedBox(width: AppSpace.s8),
-          Text('${(progress * 100).round()}%',
-              style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w800, color: AppColors.textStrong)),
-        ]),
-        if (_isEditing) ...[
-          const SizedBox(height: AppSpace.s8),
-          AppButton.secondary(
-              onPressed: _generalDialog,
-              size: AppButtonSize.sm,
-              icon: const Icon(Icons.edit_outlined, size: 18),
-              child: Text('macrocycleDetail.editarNombreFechasNotas'.tr)),
-        ],
+    final meta = [
+      m.athleteName.isEmpty ? 'macrocycleList.sinAtleta'.tr : m.athleteName,
+      MacroStyle.range(m.startDate, m.endDate),
+      if (week != null) 'macrocycleDetail.semana'.trParams({'a': '$week', 'b': '${m.weekCount}'}),
+      '${(MacroStyle.progress(m) * 100).round()}%',
+    ].join(' · ');
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+      Row(mainAxisSize: MainAxisSize.min, children: [
+        MacroTag(
+          label: _isEditing ? 'macrocycleDetail.editandoMacrociclo'.tr : 'tablero.macrociclo'.tr,
+          color: _isEditing ? AppColors.warning : AppColors.primary,
+          icon: _isEditing ? Icons.edit_outlined : Icons.calendar_month_rounded,
+        ),
+        const SizedBox(width: AppSpace.s6),
+        MacroStatusTag(status),
       ]),
-    );
+      const SizedBox(height: AppSpace.s2),
+      Text(m.name,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w800, color: AppColors.textStrong, height: 1.2)),
+      Text(meta,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary, height: 1.3)),
+    ]);
   }
 
   Widget _notice(IconData icon, Color color, String text) {
