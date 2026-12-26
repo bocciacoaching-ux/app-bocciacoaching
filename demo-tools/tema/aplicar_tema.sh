@@ -29,3 +29,10 @@ python3 "$D/getters.py" | tail -1
 dart analyze --format=machine lib 2>&1 | grep '^ERROR' > "$ERR" || true
 git checkout -q -- analysis_options.yaml macos windows linux pubspec.lock 2>/dev/null || true
 [ -s "$ERR" ] && { echo "Quedan errores por resolver a mano:"; cut -d'|' -f3,4,5,8 "$ERR"; exit 1; } || echo "listo"
+
+# Menús: todos con AppMenu. Avisa si entró un PopupMenuButton nuevo.
+sueltos=$(grep -rln "PopupMenuButton" lib --include=*.dart | grep -v -e '^lib/demo/' -e 'app_menu.dart' -e 'app_theme.dart' || true)
+if [ -n "$sueltos" ]; then
+  echo "AVISO: hay PopupMenuButton fuera de AppMenu (pasarlos a AppMenu):"
+  echo "$sueltos"
+fi

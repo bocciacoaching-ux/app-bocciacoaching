@@ -71,6 +71,11 @@
   siempre `MacroStatusTag`. Antes de crear un chip nuevo, buscar si ya hay
   uno para ese concepto y reutilizarlo; al tocar una pantalla, revisar que
   sus chips coincidan con los de las otras.
+- **Menús desplegables: siempre `AppMenu`** (`lib/shared/widgets/app_menu.dart`),
+  nunca `PopupMenuButton` a mano. Ícono, descripción, marca de elegido y
+  encabezado son opcionales; las opciones peligrosas van con
+  `destructive: true` (rojo, al final, separadas). `aplicar_tema.sh` avisa si
+  entra un `PopupMenuButton` nuevo.
 - **Sin mayúsculas forzadas** en chips, etiquetas y botones («En curso», no
   «EN CURSO»). Las mayúsculas quedan solo para las sobrelíneas de sección
   (los títulos chiquitos tipo «ETAPA», «MESOCICLO»).
