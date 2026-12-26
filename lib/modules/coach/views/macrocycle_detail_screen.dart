@@ -704,6 +704,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
       if (tab == 1) ...[
         MacroSectionTitle(
           key: _sectionKeys[1],
+          asTabIntro: true,
           title: 'macrocycleDetail.mapaTemporada'.tr,
           icon: Icons.view_timeline_outlined,
           subtitle: (_synced && !_macrocycle.isSummary)
@@ -724,6 +725,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
       if (tab == 2) ...[
         MacroSectionTitle(
           key: _sectionKeys[2],
+          asTabIntro: true,
           title: 'macrocycleDetail.mesociclos'.tr,
           icon: Icons.view_week_outlined,
           subtitle: 'macrocycleDetail.bloques4SemanasSu'.trParams({'a': '${m.mesocycles.length}'}),
@@ -757,6 +759,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
       if (tab == 3) ...[
         MacroSectionTitle(
           key: _sectionKeys[3],
+          asTabIntro: true,
           title: 'macrocycleDetail.semanasMicrociclos'.tr,
           icon: Icons.grid_view_rounded,
           subtitle: _isEditing ? 'macrocycleDetail.tocaTipoSemanaPara'.tr : 'macrocycleDetail.tipoCadaSemanaSus'.tr,
@@ -770,6 +773,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
       if (tab == 4) ...[
         MacroSectionTitle(
           key: _sectionKeys[4],
+          asTabIntro: true,
           title: 'macrocycleDetail.distribucionEntrenamiento'.tr,
           icon: Icons.stacked_bar_chart_rounded,
           subtitle: 'macrocycleDetail.porcentajeCadaComponentePor'.tr,
@@ -781,6 +785,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
       if (tab == 5) ...[
         MacroSectionTitle(
           key: _sectionKeys[5],
+          asTabIntro: true,
           title: 'macrocycleDetail.eventos'.tr,
           icon: Icons.event_outlined,
           subtitle: events.isEmpty
@@ -804,6 +809,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
       if (tab == 6 && !m.isBlockModel) ...[
         MacroSectionTitle(
           key: _sectionKeys[6],
+          asTabIntro: true,
           title: 'macrocycleDetail.etapas'.tr,
           icon: Icons.layers_outlined,
           subtitle: 'macrocycleDetail.etapasTemporada'.trParams({'a': '${m.periods.length}'}),
@@ -1617,7 +1623,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
                   Text('${mi.number}', style: const TextStyle(fontWeight: FontWeight.w600)),
                   if (current) ...[
                     const SizedBox(width: AppSpace.s6),
-                    MacroTag(label: 'HOY', color: AppColors.primaryStrong),
+                    MacroTag(label: 'tablero.hoy'.tr, color: AppColors.primaryStrong),
                   ],
                 ])),
                 DataCell(Text(MacroStyle.range(mi.startDate, mi.endDate),
@@ -1635,10 +1641,13 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
                       ),
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
                         Text(mi.type.label,
-                            style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.bold, color: color)),
+                            style: TextStyle(
+                                fontSize: AppType.caption,
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.onTint(color, 0.12))),
                         if (_isEditing) ...[
                           const SizedBox(width: AppSpace.s4),
-                          Icon(Icons.edit, size: 11, color: color),
+                          Icon(Icons.edit, size: 11, color: AppColors.onTint(color, 0.12)),
                         ],
                       ]),
                     ),
@@ -1660,9 +1669,10 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
                                 : () => Navigator.of(context)
                                     .pushNamed(AppRoutes.trainingSessions, arguments: mi),
                           ),
-                          IconButton(
-                            tooltip: 'mp.planificarSemana'.tr,
-                            icon: Icon(Icons.auto_awesome_outlined, size: 18, color: AppColors.primary),
+                          // Con nombre: el ícono solo (✨) no decía qué hacía.
+                          TextButton.icon(
+                            icon: const Icon(Icons.edit_calendar_outlined, size: 16),
+                            label: Text('ml.planificar'.tr),
                             onPressed: _isEditing
                                 ? null
                                 : () => Navigator.of(context).push(MaterialPageRoute(

@@ -348,16 +348,34 @@ class MacroSectionTitle extends StatelessWidget {
   final String? subtitle;
   final Widget? trailing;
 
+  /// Al inicio de una pestaña: sin título ni ícono (ya los dice la pestaña),
+  /// solo la línea de ayuda y la acción.
+  final bool asTabIntro;
+
   const MacroSectionTitle({
     super.key,
     required this.title,
     required this.icon,
     this.subtitle,
     this.trailing,
+    this.asTabIntro = false,
   });
 
   @override
   Widget build(BuildContext context) {
+    if (asTabIntro) {
+      if (subtitle == null && trailing == null) return const SizedBox.shrink();
+      return Padding(
+        padding: const EdgeInsets.only(left: AppSpace.s2, bottom: AppSpace.s12),
+        child: Row(children: [
+          Expanded(
+            child: Text(subtitle ?? '',
+                style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary, height: 1.35)),
+          ),
+          if (trailing != null) ...[const SizedBox(width: AppSpace.s8), trailing!],
+        ]),
+      );
+    }
     return Padding(
       padding: const EdgeInsets.only(left: AppSpace.s2, bottom: AppSpace.s8),
       child: Row(
