@@ -14,6 +14,9 @@ import '../../../data/providers/team_provider.dart';
 import '../../../shared/widgets/app_drawer.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/profile_menu_button.dart';
+import '../../../shared/widgets/notification_ui.dart';
+import '../../../shared/widgets/team_end_drawer.dart';
+import '../../../shared/widgets/team_selector_chip.dart';
 import '../widgets/macrocycle_export_actions.dart';
 import '../widgets/macrocycle_style.dart';
 import 'mesocycle_distribution_screen.dart';
@@ -102,6 +105,7 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
       key: _scaffoldKey,
       backgroundColor: AppColors.background,
       drawer: const AppDrawer(activeRoute: AppDrawerRoute.macrociclos),
+      endDrawer: TeamEndDrawer(onTeamSelected: (t) => context.read<TeamProvider>().selectTeam(t)),
       appBar: AppBar(
         backgroundColor: AppColors.surface,
         elevation: AppElevation.none,
@@ -112,23 +116,18 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
                 icon: Icon(Icons.menu, color: AppColors.textSecondary),
                 onPressed: () => _scaffoldKey.currentState?.openDrawer(),
               ),
-        title: Text('menu.macrociclos'.tr, style: AppTextStyles.titleLarge),
-        centerTitle: true,
+        // La misma barra que las demás secciones: equipo, notificaciones y
+        // perfil. El nombre de la sección y sus herramientas van en la tarjeta
+        // de arriba de la lista.
+        title: TeamSelectorChip(
+          teamName: team?.nameTeam ?? 'tablero.sinEquipo'.tr,
+          teamFlag: team?.flag ?? '',
+          teamSubtitle: team?.country ?? '',
+          teamImageUrl: team?.image,
+          onTap: () => _scaffoldKey.currentState?.openEndDrawer(),
+        ),
         actions: [
-          IconButton(
-            tooltip: 'macrocycleList.macrocicloGeneralEquipo'.tr,
-            icon: Icon(Icons.calendar_view_month_rounded, color: AppColors.primary),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const TeamMacrocycleListScreen()),
-            ),
-          ),
-          IconButton(
-            tooltip: 'macrocycleDetail.distribucionPorMesociclo'.tr,
-            icon: Icon(Icons.tune_rounded, color: AppColors.primary),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const MesocycleDistributionScreen()),
-            ),
-          ),
+          NotificationBell(),
           const ProfileMenuButton(),
           const SizedBox(width: AppSpace.s8),
         ],
@@ -207,6 +206,27 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
           label: athletes == 1 ? 'macrocycleList.n1Atleta'.tr : 'macrocycleList.atletas'.trParams({'a': '$athletes'}),
         ),
       ],
+      // Herramientas de la sección, con nombre (antes eran íconos sueltos en la barra).
+      bottom: teamName == null
+          ? null
+          : Wrap(spacing: AppSpace.s8, runSpacing: AppSpace.s8, children: [
+              AppButton.inverse(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const TeamMacrocycleListScreen()),
+                ),
+                size: AppButtonSize.sm,
+                icon: const Icon(Icons.calendar_view_month_rounded, size: 16),
+                child: Text('ml.vistaEquipo'.tr),
+              ),
+              AppButton.inverse(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const MesocycleDistributionScreen()),
+                ),
+                size: AppButtonSize.sm,
+                icon: const Icon(Icons.tune_rounded, size: 16),
+                child: Text('ml.distribucion'.tr),
+              ),
+            ]),
     );
   }
 
