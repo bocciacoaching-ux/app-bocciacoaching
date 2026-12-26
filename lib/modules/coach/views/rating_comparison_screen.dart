@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../core/services/live_training_service.dart';
 import '../../../core/theme/app_colors.dart';
@@ -63,7 +64,7 @@ class _RatingComparisonScreenState extends State<RatingComparisonScreen> {
         backgroundColor: AppColors.surface,
         elevation: AppElevation.none,
         leading: IconButton(tooltip: 'bn.volver'.tr,
-          icon: Icon(Icons.arrow_back, color: AppColors.textSecondary),
+          icon: Icon(Symbols.arrow_back_rounded, color: AppColors.textSecondary),
           onPressed: () => Navigator.of(context).maybePop(),
         ),
         title: Text('athleteProfile.atletaVsEntrenador'.tr, style: AppTextStyles.titleLarge.copyWith(fontSize: AppType.titleSm)),
@@ -105,7 +106,7 @@ class _RatingComparisonScreenState extends State<RatingComparisonScreen> {
                 child: Center(child: CircularProgressIndicator(color: AppColors.primary)),
               )
             else if (_error != null && _data == null)
-              _empty(Icons.cloud_off_rounded, 'liveTrainings.noPudimosCargar'.tr, _error!)
+              _empty(Symbols.cloud_off_rounded, 'liveTrainings.noPudimosCargar'.tr, _error!)
             else if (_data != null)
               ..._content(_data!),
           ],
@@ -117,7 +118,7 @@ class _RatingComparisonScreenState extends State<RatingComparisonScreen> {
   List<Widget> _content(RatingComparison d) {
     if (d.pairs == 0) {
       return [
-        _empty(Icons.compare_arrows_rounded, 'ratingComparison.aunNoHayDatos'.tr,
+        _empty(Symbols.compare_arrows_rounded, 'ratingComparison.aunNoHayDatos'.tr,
             'ratingComparison.calificaBloquesDesdeEntrenamient'.tr),
       ];
     }
@@ -125,9 +126,9 @@ class _RatingComparisonScreenState extends State<RatingComparisonScreen> {
     return [
       LayoutBuilder(builder: (context, c) {
         final wide = c.maxWidth >= 640;
-        final a = _overallCard('rc.esfuerzo'.tr, Icons.fitness_center_rounded, o.athleteRpe, o.coachRpe, o.rpeGap,
+        final a = _overallCard('rc.esfuerzo'.tr, Symbols.fitness_center_rounded, o.athleteRpe, o.coachRpe, o.rpeGap,
             o.rpeAgreement, o.rpePairs, 10, 'ratingComparison.difierenLoSumo1'.tr, _rpeHint(o.rpeGap));
-        final b = _overallCard('ratingComparison.calidadEjecucion15'.tr, Icons.star_rounded, o.athleteScore, o.coachScore, o.scoreGap,
+        final b = _overallCard('ratingComparison.calidadEjecucion15'.tr, Symbols.star_rounded, o.athleteScore, o.coachScore, o.scoreGap,
             o.scoreAgreement, o.scorePairs, 5, 'coinciden', _scoreHint(o.scoreGap));
         return wide
             ? IntrinsicHeight(
@@ -276,7 +277,7 @@ class _RatingComparisonScreenState extends State<RatingComparisonScreen> {
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
-          Icon(Icons.event_rounded, size: 16, color: AppColors.primary),
+          Icon(Symbols.event_rounded, size: 16, color: AppColors.primary),
           const SizedBox(width: AppSpace.s6),
           Expanded(child: Text(label, style: const TextStyle(fontWeight: FontWeight.w800))),
           TextButton(

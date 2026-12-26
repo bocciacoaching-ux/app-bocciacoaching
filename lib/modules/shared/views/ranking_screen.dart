@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 
@@ -230,7 +231,7 @@ class _RankingScreenState extends State<RankingScreen> {
           else
             Text(rankingListLabel(_list)),
           const SizedBox(width: AppSpace.s8),
-          Icon(Icons.expand_more, size: 20, color: AppColors.textSecondary),
+          Icon(Symbols.expand_more_rounded, size: 20, color: AppColors.textSecondary),
         ]));
 
   Future<void> _pickList() async {
@@ -250,7 +251,7 @@ class _RankingScreenState extends State<RankingScreen> {
             ListTile(
               title: Text(rankingListLabel(l)),
               selected: l == _list,
-              trailing: l == _list ? Icon(Icons.check, color: AppColors.primary) : null,
+              trailing: l == _list ? Icon(Symbols.check_rounded, color: AppColors.primary) : null,
               onTap: () => Navigator.of(ctx).pop(l),
             ),
         ],
@@ -517,7 +518,7 @@ class _ClaimPickerState extends State<_ClaimPicker> {
         const SizedBox(height: AppSpace.s12),
         TextField(
           onChanged: (v) => setState(() => _text = v),
-          decoration: InputDecoration(labelText: 'rk.buscaNombre'.tr, prefixIcon: const Icon(Icons.search)),
+          decoration: InputDecoration(labelText: 'rk.buscaNombre'.tr, prefixIcon: const Icon(Symbols.search_rounded)),
         ),
         const SizedBox(height: AppSpace.s8),
         Flexible(

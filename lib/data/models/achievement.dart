@@ -1,14 +1,15 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../../core/theme/app_colors.dart';
 
 /// Nivel del torneo.
 enum AchievementLevel {
-  local('local', Icons.location_city_rounded),
-  regional('regional', Icons.map_outlined),
-  nacional('nacional', Icons.flag_outlined),
-  internacional('internacional', Icons.public_rounded);
+  local('local', Symbols.location_city_rounded),
+  regional('regional', Symbols.map_rounded),
+  nacional('nacional', Symbols.flag_rounded),
+  internacional('internacional', Symbols.public_rounded);
 
   final String key;
   final IconData icon;

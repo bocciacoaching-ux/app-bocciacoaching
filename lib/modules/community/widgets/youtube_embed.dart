@@ -1,6 +1,7 @@
 import 'package:get/get.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:youtube_player_iframe/youtube_player_iframe.dart';
@@ -161,14 +162,14 @@ class _YouTubeEmbedState extends State<YouTubeEmbed> {
                 width: 64,
                 height: 44,
                 decoration: BoxDecoration(color: const Color(0xFFFF0000), borderRadius: BorderRadius.circular(AppRadius.md)),
-                child: const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 34),
+                child: const Icon(Symbols.play_arrow_rounded, color: Colors.white, size: 34),
               ),
             ),
             Positioned(
               left: 10,
               bottom: 8,
               child: Row(children: [
-                const Icon(Icons.smart_display_rounded, color: Colors.white, size: 16),
+                const Icon(Symbols.smart_display_rounded, color: Colors.white, size: 16),
                 const SizedBox(width: AppSpace.s4),
                 Text(
                   _canPlayInline ? 'youtubeEmbed.youtubeTocaParaReproducir'.tr : 'youtubeEmbed.youtubeAbreYoutube'.tr,

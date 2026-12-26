@@ -48,6 +48,9 @@ dependencies:
   youtube_player_iframe: ^6.0.2
   # Abre el video en YouTube donde no se puede reproducir dentro (Windows y Linux).
   url_launcher: ^6.3.3
+  # Solo Material Symbols Rounded (ver packages/material_symbols_icons/README.md).
+  material_symbols_icons:
+    path: packages/material_symbols_icons
 
 dependency_overrides:
   # La versión resuelta de google_sign_in_web (>=1.0.0) elimina el flujo

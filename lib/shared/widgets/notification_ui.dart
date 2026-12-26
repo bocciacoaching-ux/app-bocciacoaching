@@ -2,6 +2,7 @@ import 'package:get/get.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/routes/app_routes.dart';
@@ -44,16 +45,16 @@ import '../../modules/coach/widgets/athlete_health_restrictions.dart';
 /// Ícono y color de marca para cada tipo de notificación.
 abstract final class NotificationStyle {
   static IconData icon(NotificationKind k) => switch (k) {
-        NotificationKind.invitation => Icons.group_add_rounded,
-        NotificationKind.training => Icons.sports_handball_rounded,
-        NotificationKind.feedback => Icons.rate_review_rounded,
-        NotificationKind.planning => Icons.calendar_month_rounded,
-        NotificationKind.team => Icons.groups_rounded,
-        NotificationKind.evaluation => Icons.assignment_turned_in_outlined,
-        NotificationKind.performance => Icons.insights_rounded,
-        NotificationKind.alert => Icons.warning_amber_rounded,
-        NotificationKind.support => Icons.support_agent_rounded,
-        NotificationKind.general => Icons.notifications_rounded,
+        NotificationKind.invitation => Symbols.group_add_rounded,
+        NotificationKind.training => Symbols.sports_handball_rounded,
+        NotificationKind.feedback => Symbols.rate_review_rounded,
+        NotificationKind.planning => Symbols.calendar_month_rounded,
+        NotificationKind.team => Symbols.groups_rounded,
+        NotificationKind.evaluation => Symbols.assignment_turned_in_rounded,
+        NotificationKind.performance => Symbols.insights_rounded,
+        NotificationKind.alert => Symbols.warning_amber_rounded,
+        NotificationKind.support => Symbols.support_agent_rounded,
+        NotificationKind.general => Symbols.notifications_rounded,
       };
 
   static Color color(NotificationKind k) => switch (k) {
@@ -157,7 +158,7 @@ class _NotificationBellState extends State<NotificationBell> {
               child: child,
             ),
             child: Icon(
-              count > 0 ? Icons.notifications_active_rounded : Icons.notifications_none_rounded,
+              count > 0 ? Symbols.notifications_active_rounded : Symbols.notifications_rounded,
               key: ValueKey(count > 0),
               color: count > 0 ? AppColors.primary : widget.color,
               semanticLabel: tip,
@@ -337,7 +338,7 @@ class _NotificationCardState extends State<NotificationCard> {
                           if ((n.senderName ?? '').isNotEmpty) ...[
                             SizedBox(height: AppSpace.s6),
                             Row(children: [
-                              Icon(Icons.person_outline_rounded, size: 13, color: AppColors.textSecondary),
+                              Icon(Symbols.person_outline_rounded, size: 13, color: AppColors.textSecondary),
                               SizedBox(width: AppSpace.s4),
                               Flexible(
                                 child: VerifiedName(n.senderName!,
@@ -351,7 +352,7 @@ class _NotificationCardState extends State<NotificationCard> {
                             if (_isInvitation && !n.senderVerified) ...[
                               SizedBox(height: AppSpace.s6),
                               Row(children: [
-                                Icon(Icons.info_outline_rounded, size: 13, color: AppColors.warning),
+                                Icon(Symbols.info_rounded, size: 13, color: AppColors.warning),
                                 SizedBox(width: AppSpace.s4),
                                 Flexible(
                                   child: Text('notificationUi.perfilSinVerificarAcepta'.tr,
@@ -396,14 +397,14 @@ class _NotificationCardState extends State<NotificationCard> {
         Alignment.centerLeft,
         AppColors.errorBg,
         AppColors.error,
-        Icons.delete_outline_rounded,
+        Symbols.delete_outline_rounded,
         'signatureEditor.borrar'.tr,
       ),
       secondaryBackground: _swipeBg(
         Alignment.centerRight,
         AppColors.successBg,
         AppColors.success,
-        Icons.done_all_rounded,
+        Symbols.done_all_rounded,
         'notificationUi.marcarLeida'.tr,
       ),
       child: card,
@@ -432,7 +433,7 @@ class _NotificationCardState extends State<NotificationCard> {
         padding: EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s6),
         decoration: BoxDecoration(color: ok ? AppColors.successBg : AppColors.surfaceVariant, borderRadius: BorderRadius.circular(AppRadius.sm)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(ok ? Icons.check_circle_rounded : Icons.cancel_outlined, size: 16, color: c),
+          Icon(ok ? Symbols.check_circle_rounded : Symbols.cancel_rounded, size: 16, color: c),
           SizedBox(width: AppSpace.s6),
           Text(ok ? 'notificationUi.invitacionAceptada2'.tr : 'notificationUi.invitacionRechazada'.tr,
               style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w700, color: c)),
@@ -450,11 +451,11 @@ class _NotificationCardState extends State<NotificationCard> {
     }
     return Row(children: [
       Expanded(
-        child: AppButton.secondary(onPressed: _decline, icon: Icon(Icons.close_rounded, size: 16), size: AppButtonSize.sm, color: AppColors.textSecondary, child: Text('myOrganizations.rechazar'.tr)),
+        child: AppButton.secondary(onPressed: _decline, icon: Icon(Symbols.close_rounded, size: 16), size: AppButtonSize.sm, color: AppColors.textSecondary, child: Text('myOrganizations.rechazar'.tr)),
       ),
       SizedBox(width: AppSpace.s8),
       Expanded(
-        child: AppButton.primary(onPressed: _accept, icon: Icon(Icons.check_rounded, size: 16), size: AppButtonSize.sm, child: Text('myOrganizations.aceptar'.tr)),
+        child: AppButton.primary(onPressed: _accept, icon: Icon(Symbols.check_rounded, size: 16), size: AppButtonSize.sm, child: Text('myOrganizations.aceptar'.tr)),
       ),
     ]);
   }
@@ -702,7 +703,7 @@ class NotificationEmpty extends StatelessWidget {
             width: 96,
             height: 96,
             decoration: BoxDecoration(shape: BoxShape.circle, color: AppColors.primary10),
-            child: Icon(Icons.notifications_paused_rounded, size: 44, color: AppColors.primary),
+            child: Icon(Symbols.notifications_paused_rounded, size: 44, color: AppColors.primary),
           ),
           SizedBox(height: AppSpace.s16),
           Text(filtered ? 'notificationUi.nadaPorAqui'.tr : 'notificationUi.estasDia'.tr,
@@ -748,7 +749,7 @@ class NotificationFilters extends StatelessWidget {
       child: Row(children: [
         chip('ae.todas'.tr, kind == null && !unreadOnly, () => onChanged(null, false)),
         chip(unread > 0 ? 'notificationUi.noLeidas'.trParams({'a': '$unread'}) : 'notificationUi.noLeidas2'.tr, unreadOnly, () => onChanged(kind, !unreadOnly),
-            icon: Icons.mark_email_unread_outlined),
+            icon: Symbols.mark_email_unread_rounded),
         for (final k in kinds)
           chip(k.label, kind == k, () => onChanged(kind == k ? null : k, unreadOnly),
               icon: NotificationStyle.icon(k), color: NotificationStyle.color(k)),
@@ -788,7 +789,7 @@ class NotificationsHeader extends StatelessWidget {
         Row(children: [
           IconButton(
             tooltip: 'bn.volver'.tr,
-            icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18, color: AppColors.white),
+            icon: const Icon(Symbols.arrow_back_ios_new_rounded, size: 18, color: AppColors.white),
             onPressed: () => Navigator.of(context).maybePop(),
           ),
           const Spacer(),

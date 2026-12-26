@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../../core/services/support_ticket_service.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -87,7 +88,7 @@ class _CreateTicketScreenState extends State<CreateTicketScreen> {
         scrolledUnderElevation: 1,
         leading: IconButton(
           tooltip: widget.modal ? 'comun.cerrar'.tr : 'bn.volver'.tr,
-          icon: Icon(widget.modal ? Icons.close_rounded : Icons.arrow_back_ios_new_rounded, size: widget.modal ? 22 : 18),
+          icon: Icon(widget.modal ? Symbols.close_rounded : Symbols.arrow_back_ios_new_rounded, size: widget.modal ? 22 : 18),
           color: AppColors.textSecondary,
           onPressed: _sending ? null : () => Navigator.of(context).pop(),
         ),
@@ -115,7 +116,7 @@ class _CreateTicketScreenState extends State<CreateTicketScreen> {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(Icons.support_agent_rounded, color: AppColors.primary),
+                  Icon(Symbols.support_agent_rounded, color: AppColors.primary),
                   SizedBox(width: AppSpace.s12),
                   Expanded(
                     child: Text(
@@ -214,7 +215,7 @@ class _CreateTicketScreenState extends State<CreateTicketScreen> {
             AppButton.secondary(onPressed: _sending ||
                       _images.length >= SupportTicketService.maxImagesPerSend
                   ? null
-                  : _addImages, icon: const Icon(Icons.add_photo_alternate_outlined), child: Text('createTicket.adjuntarCapturasFotos'.tr)),
+                  : _addImages, icon: const Icon(Symbols.add_photo_alternate_rounded), child: Text('createTicket.adjuntarCapturasFotos'.tr)),
             PendingImagesStrip(
               images: _images,
               size: 84,
@@ -235,7 +236,7 @@ class _CreateTicketScreenState extends State<CreateTicketScreen> {
                 ),
                 child: Row(
                   children: [
-                    Icon(Icons.error_outline, color: AppColors.error, size: 20),
+                    Icon(Symbols.error_rounded, color: AppColors.error, size: 20),
                     const SizedBox(width: AppSpace.s8),
                     Expanded(
                       child: Text(_error!,
@@ -253,7 +254,7 @@ class _CreateTicketScreenState extends State<CreateTicketScreen> {
                       child: CircularProgressIndicator(
                           strokeWidth: 2, color: AppColors.white),
                     )
-                  : const Icon(Icons.send_rounded), child: Text(_sending ? 'createTicket.enviando'.tr : 'createTicket.enviarTicket'.tr)),
+                  : const Icon(Symbols.send_rounded), child: Text(_sending ? 'createTicket.enviando'.tr : 'createTicket.enviarTicket'.tr)),
           ],
         ),
       ),

@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:get/get.dart';
 import '../../../shared/widgets/feature_tour.dart';
 import 'package:provider/provider.dart';
@@ -410,7 +411,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                             include = updated != null;
                           });
                         },
-                        icon: const Icon(Icons.draw_outlined, size: 18),
+                        icon: const Icon(Symbols.draw_rounded, size: 18),
                         label: Text(sig == null ? 'st.cargarFirma'.tr : 'st.cambiarFirma'.tr),
                       ),
                     ],
@@ -433,7 +434,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                           includeSignature: include && sig != null,
                           signature: sig,
                         ),
-                      ), icon: const Icon(Icons.picture_as_pdf_outlined, size: 18), child: Text('st.generarPdf'.tr)),
+                      ), icon: const Icon(Symbols.picture_as_pdf_rounded, size: 18), child: Text('st.generarPdf'.tr)),
           ],
         ),
       ),
@@ -482,7 +483,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                   style: TextStyle(color: AppColors.textSecondary)),
               const SizedBox(height: AppSpace.s12),
               ListTile(
-                leading: Icon(Icons.open_in_new, color: AppColors.primary),
+                leading: Icon(Symbols.open_in_new_rounded, color: AppColors.primary),
                 title: Text('st.abrirPdf'.tr),
                 onTap: () async {
                   Navigator.pop(ctx);
@@ -493,7 +494,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                 },
               ),
               ListTile(
-                leading: Icon(Icons.share_outlined, color: AppColors.primary),
+                leading: Icon(Symbols.share_rounded, color: AppColors.primary),
                 title: Text('hx.compartir'.tr),
                 onTap: () {
                   Navigator.pop(ctx);
@@ -545,7 +546,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
               child: CircularProgressIndicator(
                   strokeWidth: 2, color: AppColors.primary),
             )
-          : Icon(Icons.picture_as_pdf_outlined, color: AppColors.primary),
+          : Icon(Symbols.picture_as_pdf_rounded, color: AppColors.primary),
     );
 
     final scaffold = AppScaffold(
@@ -627,7 +628,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
   Widget _coachBody(bool noTeam) {
     if (noTeam) {
       return _EmptyState(
-        icon: Icons.groups_outlined,
+        icon: Symbols.groups_rounded,
         message: 'st.eligeEquipoVer'.tr,
       );
     }
@@ -637,7 +638,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
     }
     if (_error != null && _report == null) {
       return _EmptyState(
-        icon: Icons.cloud_off_outlined,
+        icon: Symbols.cloud_off_rounded,
         message: _error!,
         actionLabel: 'ent.reintentar'.tr,
         onAction: () => _loadTeam(force: true),
@@ -707,11 +708,11 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
         segments: [
           ButtonSegment(
               value: 0,
-              icon: Icon(Icons.bar_chart_outlined),
+              icon: Icon(Symbols.bar_chart_rounded),
               label: Text('st.analisis'.tr)),
           ButtonSegment(
               value: 1,
-              icon: Icon(Icons.list_alt_outlined),
+              icon: Icon(Symbols.list_alt_rounded),
               label: Text('menu.evaluaciones'.tr)),
         ],
         selected: {_strengthMode},
@@ -745,7 +746,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
     if (r.directionEvaluations.isEmpty) {
       return [
         _EmptyState(
-          icon: Icons.explore_outlined,
+          icon: Symbols.explore_rounded,
           message: 'st.sinEvalDireccion'.tr,
           compact: true,
         ),
@@ -767,14 +768,14 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
       else ...[
         _KpiGrid(children: [
           _Kpi('sx.efectividad'.tr, pct(avg!.effectiveness),
-              Icons.check_circle_outline,
+              Symbols.check_circle_rounded,
               color: AppColors.chart3),
-          _Kpi('ep.precision'.tr, pct(avg.accuracy), Icons.gps_fixed),
-          _Kpi('st.desvIzq2'.tr, '${d.deviatedLeft}', Icons.west,
+          _Kpi('ep.precision'.tr, pct(avg.accuracy), Symbols.gps_fixed_rounded),
+          _Kpi('st.desvIzq2'.tr, '${d.deviatedLeft}', Symbols.west_rounded,
               color: AppColors.chart1),
-          _Kpi('st.desvDer2'.tr, '${d.deviatedRight}', Icons.east,
+          _Kpi('st.desvDer2'.tr, '${d.deviatedRight}', Symbols.east_rounded,
               color: AppColors.distanceLong),
-          _Kpi('menu.atletas'.tr, '${d.athletes.length}', Icons.groups_outlined),
+          _Kpi('menu.atletas'.tr, '${d.athletes.length}', Symbols.groups_rounded),
         ]),
         _SectionCard(
           title: 'st.tendenciaDesv'.tr,
@@ -837,7 +838,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
     if (t.isEmpty && r.saremasEvaluations.isEmpty) {
       return [
         _EmptyState(
-          icon: Icons.track_changes_outlined,
+          icon: Symbols.track_changes_rounded,
           message: 'st.sinEvalSaremas'.tr,
           compact: true,
         ),
@@ -846,12 +847,12 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
     final s = _saremas;
     return [
       _KpiGrid(children: [
-        _Kpi('nkind.evaluation'.tr, '${t.totalEvaluations}', Icons.assignment_outlined),
-        _Kpi('trainingHub.completadas'.tr, '${t.completedEvaluations}', Icons.task_alt,
+        _Kpi('nkind.evaluation'.tr, '${t.totalEvaluations}', Symbols.assignment_rounded),
+        _Kpi('trainingHub.completadas'.tr, '${t.completedEvaluations}', Symbols.task_alt_rounded,
             color: AppColors.chart3),
-        _Kpi('st.promEquipo'.tr, num1(t.averageTeamScore), Icons.insights,
+        _Kpi('st.promEquipo'.tr, num1(t.averageTeamScore), Symbols.insights_rounded,
             color: AppColors.distanceMedium),
-        _Kpi('menu.atletas'.tr, '${t.athletes.length}', Icons.groups_outlined),
+        _Kpi('menu.atletas'.tr, '${t.athletes.length}', Symbols.groups_rounded),
       ]),
       if (t.athletes.isNotEmpty) ...[
         _SectionCard(
@@ -908,16 +909,16 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                 'sx.puntajeTotal'.tr,
                 '${num1(s.totalScore, decimals: 0)}/'
                     '${num1(s.maxPossibleScore, decimals: 0)}',
-                Icons.emoji_events_outlined),
-            _Kpi('ae.logro'.tr, pct(s.scorePct), Icons.percent,
+                Symbols.emoji_events_rounded),
+            _Kpi('ae.logro'.tr, pct(s.scorePct), Symbols.percent_rounded,
                 color: AppColors.chart3),
             _Kpi('st.promPorLanz'.tr, num1(s.averageScore, decimals: 2),
-                Icons.analytics_outlined),
+                Symbols.analytics_rounded),
             _Kpi('sx.lanzamientos'.tr, '${s.throwsCompleted}',
-                Icons.sports_handball_outlined),
+                Symbols.sports_handball_rounded),
             if (s.averageDistance != null)
               _Kpi('st.distanciaMedia'.tr, '${num1(s.averageDistance, decimals: 2)} m',
-                  Icons.straighten),
+                  Symbols.straighten_rounded),
           ]),
           if (s.byDiagonal.isNotEmpty)
             _SectionCard(
@@ -976,7 +977,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
     if (athletes.isEmpty) {
       return [
         _EmptyState(
-          icon: Icons.person_search_outlined,
+          icon: Symbols.person_search_rounded,
           message: 'st.sinAtletasEval'.tr,
           compact: true,
         ),
@@ -1025,7 +1026,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
           ? Center(
               child: CircularProgressIndicator(color: AppColors.primary))
           : _EmptyState(
-              icon: Icons.insights_outlined,
+              icon: Symbols.insights_rounded,
               message: 'st.sinEstadisticas'.tr,
             );
     }
@@ -1059,10 +1060,10 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
             color: AppColors.primary10,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
             child: ListTile(
-              leading: Icon(Icons.fitness_center_rounded, color: AppColors.primary),
+              leading: Icon(Symbols.fitness_center_rounded, color: AppColors.primary),
               title: Text('st.misIndicadores'.tr, style: const TextStyle(fontWeight: FontWeight.w700)),
               subtitle: Text('st.misIndicadoresSub'.tr),
-              trailing: const Icon(Icons.chevron_right_rounded),
+              trailing: const Icon(Symbols.chevron_right_rounded),
               onTap: () => Navigator.of(context).push(MaterialPageRoute(
                 builder: (_) => Scaffold(
                   backgroundColor: AppColors.background,
@@ -1083,23 +1084,23 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
         ),
       KeyedSubtree(key: self ? _kAthleteKpis : null, child: _KpiGrid(children: [
         _Kpi('st.evalFuerza'.tr, '${d.strengthEvaluations}',
-            Icons.fitness_center_outlined),
-        _Kpi('st.ultimaFuerza'.tr, pct(d.strengthLastScore), Icons.bolt_outlined,
+            Symbols.fitness_center_rounded),
+        _Kpi('st.ultimaFuerza'.tr, pct(d.strengthLastScore), Symbols.bolt_rounded,
             color: AppColors.distanceShort),
         _Kpi('st.efectividadMedia'.tr, pct(d.strengthAverageEffectiveness),
-            Icons.check_circle_outline,
+            Symbols.check_circle_rounded,
             color: AppColors.chart3),
         _Kpi('st.evalDireccion'.tr, '${d.directionEvaluations}',
-            Icons.explore_outlined),
-        _Kpi('st.ultimaDireccion'.tr, pct(d.directionLastScore), Icons.near_me,
+            Symbols.explore_rounded),
+        _Kpi('st.ultimaDireccion'.tr, pct(d.directionLastScore), Symbols.near_me_rounded,
             color: AppColors.distanceMedium),
         _Kpi('st.evalSaremas'.tr, '${d.saremasEvaluations}',
-            Icons.track_changes_outlined),
+            Symbols.track_changes_rounded),
         _Kpi('st.ultimoSaremas'.tr, d.saremasLastTotalScore?.toString() ?? '-',
-            Icons.emoji_events_outlined,
+            Symbols.emoji_events_rounded,
             color: AppColors.distanceLong),
         _Kpi('st.promSaremas'.tr, num1(d.saremasAverageScore),
-            Icons.insights_outlined),
+            Symbols.insights_rounded),
       ])),
       if (a.lastStrength != null)
         _SectionCard(
@@ -1697,7 +1698,7 @@ class _DeviationBar extends StatelessWidget {
       children: [
         Row(
           children: [
-            Icon(Icons.west, size: 16, color: AppColors.chart1),
+            Icon(Symbols.west_rounded, size: 16, color: AppColors.chart1),
             const SizedBox(width: AppSpace.s4),
             Text('st.izquierdaN'.trParams({'n': '$left'}),
                 style: const TextStyle(fontWeight: FontWeight.w600)),
@@ -1705,7 +1706,7 @@ class _DeviationBar extends StatelessWidget {
             Text('st.derechaN'.trParams({'n': '$right'}),
                 style: const TextStyle(fontWeight: FontWeight.w600)),
             const SizedBox(width: AppSpace.s4),
-            Icon(Icons.east, size: 16, color: AppColors.distanceLong),
+            Icon(Symbols.east_rounded, size: 16, color: AppColors.distanceLong),
           ],
         ),
         const SizedBox(height: AppSpace.s8),

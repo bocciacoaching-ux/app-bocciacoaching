@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../data/models/saremas_plan.dart';
@@ -89,7 +90,7 @@ class SaremasLiveStats extends StatelessWidget {
               value: '${(eff * 100).toStringAsFixed(0)}%',
               caption: 'saremasLiveStats.puntos'.trParams({'a': '$points', 'b': '${done * 5}'}),
               color: AppColors.primary,
-              icon: Icons.insights_rounded,
+              icon: Symbols.insights_rounded,
               ring: eff,
             ),
             KpiTile(
@@ -97,7 +98,7 @@ class SaremasLiveStats extends StatelessWidget {
               value: '${(prec * 100).toStringAsFixed(0)}%',
               caption: 'ep.precisionSub'.tr,
               color: AppColors.chart2,
-              icon: Icons.gps_fixed_rounded,
+              icon: Symbols.gps_fixed_rounded,
               ring: prec,
             ),
             KpiTile(
@@ -105,14 +106,14 @@ class SaremasLiveStats extends StatelessWidget {
               value: '${avg.toStringAsFixed(1)} / 5',
               caption: 'ep.promedioSub'.tr,
               color: averageColor(avg),
-              icon: Icons.star_rounded,
+              icon: Symbols.star_rounded,
             ),
             KpiTile(
               label: 'ep.efectivosFallidos'.tr,
               value: '$effective · ${done - effective}',
               caption: 'saremasLiveStats.fallido2Menos'.tr,
               color: AppColors.chart3,
-              icon: Icons.check_circle_outline_rounded,
+              icon: Symbols.check_circle_rounded,
             ),
           ]),
           if (handComparison != null) ...[
@@ -121,7 +122,7 @@ class SaremasLiveStats extends StatelessWidget {
           ],
           LiveSection(
             title: 'ep.ultimos'.tr,
-            icon: Icons.timeline_rounded,
+            icon: Symbols.timeline_rounded,
             caption: 'ep.ultimosSub'.tr,
             child: hasData
                 ? RecentScoresStrip(scores: [for (final t in throws) t.scoreObtained])
@@ -129,31 +130,31 @@ class SaremasLiveStats extends StatelessWidget {
           ),
           LiveSection(
             title: 'saremasLiveStats.porComponenteTecnico'.tr,
-            icon: Icons.category_outlined,
+            icon: Symbols.category_rounded,
             caption: 'saremasLiveStats.promedioCadaComponentePrueba'.tr,
             child: hasData ? _byComponent() : LiveEmpty('saremasLiveStats.apareceCalificarLanzamientos'.tr),
           ),
           LiveSection(
             title: 'saremasLiveStats.porDiagonal'.tr,
-            icon: Icons.swap_horiz_rounded,
+            icon: Symbols.swap_horiz_rounded,
             caption: 'saremasLiveStats.rendimientoDiagonalRojaAzul'.tr,
             child: hasData ? _byDiagonal() : LiveEmpty('saremasLiveStats.apareceCalificarLanzamientos'.tr),
           ),
           LiveSection(
             title: 'ep.porBloque'.tr,
-            icon: Icons.show_chart_rounded,
+            icon: Symbols.show_chart_rounded,
             caption: 'saremasLiveStats.promedioCadaLanzamientosSi'.trParams({'a': '$blockSize'}),
             child: hasData ? BlockTrendChart(averages: blockAvg) : LiveEmpty('saremasLiveStats.apareceCalificarLanzamientos'.tr),
           ),
           LiveSection(
             title: 'ep.distribucion'.tr,
-            icon: Icons.stacked_bar_chart_rounded,
+            icon: Symbols.stacked_bar_chart_rounded,
             caption: 'saremasLiveStats.cuantosLanzamientosHuboCada'.tr,
             child: ScoreDistributionChart(counts: dist),
           ),
           LiveSection(
             title: 'saremasLiveStats.causasFallo'.tr,
-            icon: Icons.report_gmailerrorred_rounded,
+            icon: Symbols.report_gmailerrorred_rounded,
             caption: failures.isEmpty
                 ? 'saremasLiveStats.registranLanzamientos2Menos'.tr
                 : '${failures.length} ${failures.length == 1 ? 'lanzamiento fallido' : 'lanzamientos fallidos'}.',

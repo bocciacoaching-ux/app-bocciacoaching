@@ -2,6 +2,7 @@ import 'package:get/get.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../core/services/data_share_service.dart';
 import '../../../core/theme/app_colors.dart';
@@ -252,7 +253,7 @@ class _DataShareSheetState extends State<DataShareSheet> {
             padding: const EdgeInsets.fromLTRB(AppSpace.s20, AppSpace.s8, AppSpace.s20, AppSpace.s16),
             decoration: BoxDecoration(border: Border(top: BorderSide(color: AppColors.border))),
             child: Row(children: [
-              Icon(Icons.lock_outline_rounded, size: 16, color: AppColors.textSecondary),
+              Icon(Symbols.lock_outline_rounded, size: 16, color: AppColors.textSecondary),
               const SizedBox(width: AppSpace.s6),
               Expanded(
                 child: Text(
@@ -263,7 +264,7 @@ class _DataShareSheetState extends State<DataShareSheet> {
               const SizedBox(width: AppSpace.s8),
               AppButton.primary(onPressed: _valid && !_sending ? _send : null, icon: _sending
                     ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.white))
-                    : Icon(widget.mode == DataShareMode.athlete ? Icons.share_outlined : Icons.send_rounded, size: 18), child: Text(button)),
+                    : Icon(widget.mode == DataShareMode.athlete ? Symbols.share_rounded : Symbols.send_rounded, size: 18), child: Text(button)),
             ]),
           ),
         ],
@@ -283,7 +284,7 @@ class _DataShareSheetState extends State<DataShareSheet> {
         controller: _search,
         onChanged: _onSearch,
         decoration: InputDecoration(
-          prefixIcon: const Icon(Icons.search_rounded, size: 20),
+          prefixIcon: const Icon(Symbols.search_rounded, size: 20),
           hintText: 'dataShare.buscarOtroEntrenadorPor'.tr,
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
           isDense: true,
@@ -347,7 +348,7 @@ class _DataShareSheetState extends State<DataShareSheet> {
                         style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
                 ]),
               ),
-              Icon(selected ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
+              Icon(selected ? Symbols.check_circle_rounded : Symbols.radio_button_unchecked_rounded, fill: selected ? 1 : 0,
                   color: selected ? AppColors.primary : AppColors.iconMuted),
             ]),
           ),
@@ -358,8 +359,8 @@ class _DataShareSheetState extends State<DataShareSheet> {
 
   Widget _modeSwitch() => SegmentedButton<bool>(
         segments: [
-          ButtonSegment(value: false, icon: Icon(Icons.schedule_rounded, size: 18), label: Text('dataShare.accesoPorTiempo'.tr)),
-          ButtonSegment(value: true, icon: Icon(Icons.checklist_rounded, size: 18), label: Text('dataShare.soloLoElija'.tr)),
+          ButtonSegment(value: false, icon: Icon(Symbols.schedule_rounded, size: 18), label: Text('dataShare.accesoPorTiempo'.tr)),
+          ButtonSegment(value: true, icon: Icon(Symbols.checklist_rounded, size: 18), label: Text('dataShare.soloLoElija'.tr)),
         ],
         selected: {_byItems},
         showSelectedIcon: false,
@@ -370,10 +371,10 @@ class _DataShareSheetState extends State<DataShareSheet> {
       );
 
   static const _scopeIcons = {
-    ShareScope.evaluations: Icons.assignment_outlined,
-    ShareScope.wellness: Icons.favorite_outline_rounded,
-    ShareScope.training: Icons.fitness_center_rounded,
-    ShareScope.achievements: Icons.emoji_events_outlined,
+    ShareScope.evaluations: Symbols.assignment_rounded,
+    ShareScope.wellness: Symbols.favorite_rounded,
+    ShareScope.training: Symbols.fitness_center_rounded,
+    ShareScope.achievements: Symbols.emoji_events_rounded,
   };
 
   Widget _scopeChips() => Wrap(spacing: AppSpace.s8, runSpacing: AppSpace.s8, children: [

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 import '../../data/providers/session_provider.dart';
@@ -35,7 +36,7 @@ class _ProfileMenuButtonState extends State<ProfileMenuButton> {
         title: 'nav.cerrarSesion'.tr,
         message: 'nav.cerrarSesionMsj'.tr,
         confirmLabel: 'nav.cerrarSesion'.tr,
-        icon: Icons.logout_rounded,
+        icon: Symbols.logout_rounded,
       );
       if (!confirmed || !mounted) return;
       final teamProvider = context.read<TeamProvider>();
@@ -131,7 +132,7 @@ class _ProfileMenuButtonState extends State<ProfileMenuButton> {
             ),
             child: Row(
               children: [
-                Icon(Icons.card_membership_outlined, size: 16, color: AppColors.primary),
+                Icon(Symbols.card_membership_rounded, size: 16, color: AppColors.primary),
                 const SizedBox(width: AppSpace.s8),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -168,7 +169,7 @@ class _ProfileMenuButtonState extends State<ProfileMenuButton> {
                   color: AppColors.surfaceVariant,
                   borderRadius: BorderRadius.circular(AppRadius.sm),
                 ),
-                child: Icon(Icons.person_outline, size: 18, color: AppColors.textPrimary),
+                child: Icon(Symbols.person_outline_rounded, size: 18, color: AppColors.textPrimary),
               ),
               const SizedBox(width: AppSpace.s12),
               Text(
@@ -196,7 +197,7 @@ class _ProfileMenuButtonState extends State<ProfileMenuButton> {
                   color: AppColors.errorBg,
                   borderRadius: BorderRadius.circular(AppRadius.sm),
                 ),
-                child: Icon(Icons.logout, size: 18, color: AppColors.error),
+                child: Icon(Symbols.logout_rounded, size: 18, color: AppColors.error),
               ),
               const SizedBox(width: AppSpace.s12),
               Text(

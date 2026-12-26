@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 
@@ -55,7 +56,7 @@ class CoachOnlyView extends StatelessWidget {
                     color: AppColors.primary10,
                     borderRadius: BorderRadius.circular(AppRadius.xl),
                   ),
-                  child: Icon(Icons.lock_person_outlined, color: AppColors.primary, size: 34),
+                  child: Icon(Symbols.lock_person_rounded, color: AppColors.primary, size: 34),
                 ),
                 const SizedBox(height: AppSpace.s16),
                 Text(
@@ -70,7 +71,7 @@ class CoachOnlyView extends StatelessWidget {
                   style: TextStyle(color: AppColors.textSecondary, height: 1.4),
                 ),
                 const SizedBox(height: AppSpace.s20),
-                AppButton.primary(onPressed: () => MenuNavigation.go(context, AppRoutes.myEvaluations), icon: const Icon(Icons.insights_rounded, size: 18), child: Text('coachOnlyGuard.verMisEvaluaciones'.tr)),
+                AppButton.primary(onPressed: () => MenuNavigation.go(context, AppRoutes.myEvaluations), icon: const Icon(Symbols.insights_rounded, size: 18), child: Text('coachOnlyGuard.verMisEvaluaciones'.tr)),
               ],
             ),
           ),

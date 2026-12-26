@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../data/models/theory.dart';
@@ -16,10 +17,10 @@ Color questionTypeColor(QuestionType t) => switch (t) {
     };
 
 IconData questionTypeIcon(QuestionType t) => switch (t) {
-      QuestionType.single => Icons.radio_button_checked_rounded,
-      QuestionType.trueFalse => Icons.rule_rounded,
-      QuestionType.multiple => Icons.checklist_rounded,
-      QuestionType.open => Icons.edit_note_rounded,
+      QuestionType.single => Symbols.radio_button_checked_rounded,
+      QuestionType.trueFalse => Symbols.rule_rounded,
+      QuestionType.multiple => Symbols.checklist_rounded,
+      QuestionType.open => Symbols.edit_note_rounded,
     };
 
 /// Etiqueta pequeña con el tipo de pregunta.
@@ -56,7 +57,7 @@ class RuleRefTag extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s2),
       decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(AppRadius.xl)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Icon(Icons.menu_book_rounded, size: 13, color: AppColors.iconMuted),
+        Icon(Symbols.menu_book_rounded, size: 13, color: AppColors.iconMuted),
         const SizedBox(width: AppSpace.s4),
         Text(isRule ? 'theory.regla'.trParams({'a': '$r'}) : r,
             style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
@@ -145,12 +146,12 @@ class AnswerReviewCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final a = answer;
     final status = a.pending
-        ? (AppColors.warning, Icons.hourglass_top_rounded, 'theory.pendienteCalificar'.tr)
+        ? (AppColors.warning, Symbols.hourglass_top_rounded, 'theory.pendienteCalificar'.tr)
         : a.correct == true
-            ? (AppColors.success, Icons.check_circle_rounded, 'tw.correcta'.tr)
+            ? (AppColors.success, Symbols.check_circle_rounded, 'tw.correcta'.tr)
             : (a.points ?? 0) > 0
-                ? (AppColors.warning, Icons.adjust_rounded, 'tw.parcial'.tr)
-                : (AppColors.error, Icons.cancel_rounded, 'tw.incorrecta'.tr);
+                ? (AppColors.warning, Symbols.adjust_rounded, 'tw.parcial'.tr)
+                : (AppColors.error, Symbols.cancel_rounded, 'tw.incorrecta'.tr);
 
     return Container(
       margin: const EdgeInsets.only(bottom: AppSpace.s12),
@@ -206,7 +207,7 @@ class AnswerReviewCard extends StatelessWidget {
                     decoration: BoxDecoration(color: AppColors.infoBg, borderRadius: BorderRadius.circular(AppRadius.md)),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Row(children: [
-                        Icon(Icons.lightbulb_outline_rounded, size: 16, color: AppColors.primary),
+                        Icon(Symbols.lightbulb_outline_rounded, size: 16, color: AppColors.primary),
                         const SizedBox(width: AppSpace.s6),
                         Text(a.type == QuestionType.open ? 'theory.respuestaEsperada'.tr : 'theory.explicacion'.tr,
                             style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w800, color: AppColors.primary)),
@@ -221,7 +222,7 @@ class AnswerReviewCard extends StatelessWidget {
                 if ((a.feedback ?? '').isNotEmpty) ...[
                   const SizedBox(height: AppSpace.s8),
                   Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Icon(Icons.chat_bubble_outline_rounded, size: 15, color: AppColors.chart4),
+                    Icon(Symbols.chat_bubble_outline_rounded, size: 15, color: AppColors.chart4),
                     const SizedBox(width: AppSpace.s6),
                     Expanded(
                       child: Text('theory.entrenador'.trParams({'a': '${a.feedback}'}),
@@ -250,10 +251,10 @@ class AnswerReviewCard extends StatelessWidget {
       child: Row(children: [
         Icon(
           correct
-              ? Icons.check_circle_rounded
+              ? Symbols.check_circle_rounded
               : selected
-                  ? Icons.cancel_rounded
-                  : Icons.radio_button_unchecked_rounded,
+                  ? Symbols.cancel_rounded
+                  : Symbols.radio_button_unchecked_rounded,
           size: 18,
           color: color,
         ),

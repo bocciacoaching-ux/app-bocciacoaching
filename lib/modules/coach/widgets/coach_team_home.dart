@@ -3,6 +3,7 @@ import '../../../core/i18n/i18n_dates.dart';
 import 'package:get/get.dart';
 
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/reports/coach_dashboard.dart';
@@ -91,10 +92,10 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
       };
 
   static IconData _kindIcon(String kind) => switch (kind) {
-        'fuerza' => Icons.fitness_center_rounded,
-        'direccion' => Icons.explore_rounded,
-        'saremas' => Icons.track_changes_rounded,
-        _ => Icons.assignment_outlined,
+        'fuerza' => Symbols.fitness_center_rounded,
+        'direccion' => Symbols.explore_rounded,
+        'saremas' => Symbols.track_changes_rounded,
+        _ => Symbols.assignment_rounded,
       };
 
   Future<void> _load(String teamId) async {
@@ -168,15 +169,15 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
     if (_unsupported) {
       body = widget.fallback();
     } else if (teamId == null) {
-      body = _message(Icons.groups_outlined, 'ic.seleccionaEquipo'.tr, 'ic.seleccionaEquipoSub'.tr);
+      body = _message(Symbols.groups_rounded, 'ic.seleccionaEquipo'.tr, 'ic.seleccionaEquipoSub'.tr);
     } else if (home == null && _error == null) {
       body = Padding(
         padding: EdgeInsets.symmetric(vertical: 80),
         child: Center(child: CircularProgressIndicator(color: AppColors.primary)),
       );
     } else if (home == null) {
-      body = _message(Icons.cloud_off_rounded, 'ic.errorResumen'.tr, _error!,
-          action: AppButton.primary(onPressed: () => _load(teamId), icon: const Icon(Icons.refresh_rounded, size: 18), child: Text('ic.reintentar'.tr)));
+      body = _message(Symbols.cloud_off_rounded, 'ic.errorResumen'.tr, _error!,
+          action: AppButton.primary(onPressed: () => _load(teamId), icon: const Icon(Symbols.refresh_rounded, size: 18), child: Text('ic.reintentar'.tr)));
     } else {
       body = _content(home, teamProvider.members);
       // La primera vez que hay resumen, el recorrido de bienvenida.
@@ -377,7 +378,7 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
     return CoachKpiGrid([
       if (w.available)
         CoachKpi(
-          Icons.favorite_rounded,
+          Symbols.favorite_rounded,
           w.red > 0 ? TeamWellnessStyle.red : (w.yellow > 0 ? TeamWellnessStyle.yellow : AppColors.success),
           'ic.bienestarHoy'.tr,
           '${w.completed}/${w.total}',
@@ -389,7 +390,7 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
           spark: dash.wellnessSpark(7),
         ),
       CoachKpi(
-        Icons.task_alt_rounded,
+        Symbols.task_alt_rounded,
         AppColors.success,
         'ic.cumplimiento8'.tr,
         compliance == null ? '—' : '${f0(compliance)} %',
@@ -405,7 +406,7 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
         ],
       ),
       CoachKpi(
-        Icons.bolt_rounded,
+        Symbols.bolt_rounded,
         AppColors.primary,
         'ic.cargaSemanal'.tr,
         k?.weeklyLoad == null ? '—' : f0(k!.weeklyLoad!),
@@ -413,7 +414,7 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
         spark: [for (final b in buckets) if (b.loadPerAthlete != null) b.loadPerAthlete!],
       ),
       CoachKpi(
-        Icons.insights_rounded,
+        Symbols.insights_rounded,
         AppColors.chart3,
         'tablero.kpiRendimientoMedio'.tr,
         perf.overall == null ? '—' : '${perf.overall!.toStringAsFixed(1).replaceAll('.', ',')} %',
@@ -430,7 +431,7 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
         ],
       ),
       CoachKpi(
-        Icons.event_available_rounded,
+        Symbols.event_available_rounded,
         AppColors.warning,
         'ic.sesionesSemana'.tr,
         '${h.weekSessionsCompleted}/${h.weekSessionsPlanned}',
@@ -441,7 +442,7 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
         spark: [for (final b in buckets) b.sessionsDone.toDouble()],
       ),
       CoachKpi(
-        Icons.assignment_turned_in_outlined,
+        Symbols.assignment_turned_in_rounded,
         AppColors.primary,
         'ic.evaluaciones30'.tr,
         '${e.last30Days}',
@@ -465,7 +466,7 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
       children: [
         MacroSectionTitle(
           title: 'ic.planificacion'.tr,
-          icon: Icons.calendar_month_outlined,
+          icon: Symbols.calendar_month_rounded,
           subtitle: h.macrocycles.isEmpty
               ? 'ic.sinMacros'.tr
               : (h.macrocycles.length == 1 ? 'ic.macros1' : 'ic.macrosN').trParams({'n': '${h.macrocycles.length}'}),
@@ -475,7 +476,7 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
           ),
         ),
         if (h.macrocycles.isEmpty)
-          _emptyCard(Icons.event_note_outlined, 'ic.creaMacro'.tr)
+          _emptyCard(Symbols.event_note_rounded, 'ic.creaMacro'.tr)
         else
           MacroCard(
             padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s8),
@@ -539,11 +540,11 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
       children: [
         MacroSectionTitle(
           title: 'ic.proximosEventos'.tr,
-          icon: Icons.emoji_events_outlined,
+          icon: Symbols.emoji_events_rounded,
           subtitle: h.events.isEmpty ? 'ic.nadaProximos'.tr : 'ic.competenciasConcentraciones'.tr,
         ),
         if (h.events.isEmpty)
-          _emptyCard(Icons.event_busy_outlined, 'ic.agregaCompetencias'.tr)
+          _emptyCard(Symbols.event_busy_rounded, 'ic.agregaCompetencias'.tr)
         else
           MacroCard(
             padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s8),
@@ -615,12 +616,12 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
       children: [
         MacroSectionTitle(
           title: 'menu.evaluaciones'.tr,
-          icon: Icons.assignment_outlined,
+          icon: Symbols.assignment_rounded,
           subtitle: 'ic.terminadasTotal'.trParams({'n': '${e.total}'}),
           trailing: TextButton(onPressed: widget.onOpenEvaluations, child: Text('ic.irEvaluaciones'.tr)),
         ),
         if (e.active.isEmpty && e.recent.isEmpty)
-          _emptyCard(Icons.assignment_add, 'ic.sinEvaluacionesEquipo'.tr)
+          _emptyCard(Symbols.assignment_add_rounded, 'ic.sinEvaluacionesEquipo'.tr)
         else
           MacroCard(
             padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s8),
@@ -663,7 +664,7 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
                       style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
                 ]),
               ),
-              MacroTag(label: 'ic.enCurso'.tr, color: AppColors.inProgress, icon: Icons.timelapse_rounded),
+              MacroTag(label: 'ic.enCurso'.tr, color: AppColors.inProgress, icon: Symbols.timelapse_rounded),
             ]),
             const SizedBox(height: AppSpace.s8),
             Row(children: [

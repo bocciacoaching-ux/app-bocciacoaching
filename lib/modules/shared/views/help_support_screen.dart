@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../core/constants/app_constants.dart';
@@ -84,7 +85,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
     final waiting = _recent.where((t) => t.status == 'EsperandoUsuario').length;
     return [
       _contactCard(
-        icon: Icons.bug_report_outlined,
+        icon: Symbols.bug_report_rounded,
         iconColor: AppColors.error,
         title: 'helpSupport.reportarFalla'.tr,
         subtitle: 'helpSupport.cuentanosPasoAdjuntaCapturas'.tr,
@@ -149,7 +150,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
         scrolledUnderElevation: 1,
         shadowColor: AppColors.border,
         leading: IconButton(tooltip: 'bn.volver'.tr,
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18),
+          icon: const Icon(Symbols.arrow_back_ios_new_rounded, size: 18),
           color: AppColors.textSecondary,
           onPressed: () => Navigator.of(context).pop(),
         ),
@@ -180,7 +181,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
               _sectionTitle('helpSupport.contactarSoporte'.tr),
               const SizedBox(height: AppSpace.s12),
               _contactCard(
-                icon: Icons.chat_bubble_outline_rounded,
+                icon: Symbols.chat_bubble_outline_rounded,
                 iconColor: AppColors.primary,
                 title: 'helpSupport.chatVivo'.tr,
                 subtitle: 'helpSupport.lunesViernes800'.tr,
@@ -188,7 +189,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
               ),
               const SizedBox(height: AppSpace.s12),
               _contactCard(
-                icon: Icons.email_outlined,
+                icon: Symbols.email_rounded,
                 iconColor: AppColors.chart6,
                 title: 'editProfile.correoElectronico'.tr,
                 subtitle: 'soporte@bocciacoaching.com',
@@ -196,7 +197,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
               ),
               const SizedBox(height: AppSpace.s12),
               _contactCard(
-                icon: Icons.phone_outlined,
+                icon: Symbols.phone_rounded,
                 iconColor: AppColors.primary,
                 title: 'pf.telefono'.tr,
                 subtitle: '+1 800 123 4567',
@@ -235,7 +236,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
                         color: AppColors.primary10,
                         borderRadius: BorderRadius.circular(AppRadius.md),
                       ),
-                      child: Icon(Icons.sports,
+                      child: Icon(Symbols.sports_rounded,
                           color: AppColors.primary, size: 26),
                     ),
                     const SizedBox(height: AppSpace.s8),
@@ -275,7 +276,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
         : const ['agregar-atletas', 'crear-sesiones', 'crear-evaluacion'];
     return [
       _contactCard(
-        icon: Icons.menu_book_rounded,
+        icon: Symbols.menu_book_rounded,
         iconColor: AppColors.primary,
         title: 'helpSupport.guiasUso'.tr,
         subtitle: isAthlete
@@ -307,7 +308,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
       ),
       const SizedBox(height: AppSpace.s12),
       _tutorialCard(
-        icon: Icons.picture_as_pdf_outlined,
+        icon: Symbols.picture_as_pdf_rounded,
         iconColor: AppColors.chart2,
         title: 'helpSupport.manualUsuarioCompletoPdf'.tr,
         duration: 'hx.abrir'.tr,
@@ -380,7 +381,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
               ],
             ),
           ),
-          Icon(Icons.arrow_forward_ios_rounded,
+          Icon(Symbols.arrow_forward_ios_rounded,
               size: 14, color: AppColors.iconMuted),
         ],
       ),
@@ -506,7 +507,7 @@ class _FaqTileState extends State<_FaqTile>
                 children: [
                   Padding(
                     padding: EdgeInsets.only(top: 1),
-                    child: Icon(Icons.help_outline_rounded,
+                    child: Icon(Symbols.help_rounded,
                         color: AppColors.primary, size: 18),
                   ),
                   const SizedBox(width: AppSpace.s12),
@@ -523,7 +524,7 @@ class _FaqTileState extends State<_FaqTile>
                   const SizedBox(width: AppSpace.s8),
                   RotationTransition(
                     turns: _rotation,
-                    child: Icon(Icons.keyboard_arrow_down_rounded,
+                    child: Icon(Symbols.keyboard_arrow_down_rounded,
                         color: AppColors.iconMuted, size: 20),
                   ),
                 ],

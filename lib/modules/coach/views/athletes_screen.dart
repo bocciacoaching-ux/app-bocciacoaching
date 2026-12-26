@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
 import '../../../data/models/team_member.dart';
 import '../../../shared/widgets/app_drawer.dart';
@@ -123,7 +124,7 @@ class _CareerButton extends StatelessWidget {
             child: SizedBox(
               width: size,
               height: size,
-              child: Icon(Icons.workspace_premium_outlined, size: size * 0.53, color: AppColors.primary),
+              child: Icon(Symbols.workspace_premium_rounded, size: size * 0.53, color: AppColors.primary),
             ),
           ),
         ),
@@ -303,7 +304,7 @@ class _AthletesScreenState extends State<AthletesScreen> {
                   _SpeedDialOption(
                     heroTag: 'invite_athlete',
                     label: 'athletes.invitarAtleta'.tr,
-                    icon: Icons.email_outlined,
+                    icon: Symbols.email_rounded,
                     backgroundColor: AppColors.secondary,
                     foregroundColor: AppColors.onSecondary,
                     onTap: () {
@@ -315,7 +316,7 @@ class _AthletesScreenState extends State<AthletesScreen> {
                   _SpeedDialOption(
                     heroTag: 'add_athlete',
                     label: 'athletes.registrarAtleta'.tr,
-                    icon: Icons.person_add_outlined,
+                    icon: Symbols.person_add_rounded,
                     backgroundColor: AppColors.primaryFill,
                     foregroundColor: AppColors.onColor,
                     onTap: () {
@@ -339,7 +340,7 @@ class _AthletesScreenState extends State<AthletesScreen> {
           child: AnimatedRotation(
             turns: _fabOpen ? 0.125 : 0.0, // 45 ° cuando abierto
             duration: const Duration(milliseconds: 200),
-            child: const Icon(Icons.add, size: 28),
+            child: const Icon(Symbols.add_rounded, size: 28),
           ),
         ),
       ],
@@ -388,7 +389,7 @@ class _AthletesScreenState extends State<AthletesScreen> {
                 color: AppColors.errorBg,
                 shape: BoxShape.circle,
               ),
-              child: Icon(Icons.wifi_off_rounded, size: 32, color: AppColors.error),
+              child: Icon(Symbols.wifi_off_rounded, size: 32, color: AppColors.error),
             ),
             const SizedBox(height: AppSpace.s16),
             Text(
@@ -400,7 +401,7 @@ class _AthletesScreenState extends State<AthletesScreen> {
             AppButton.primary(onPressed: () {
                 final selected = tp.selectedTeam;
                 if (selected != null) tp.fetchMembers(selected.teamId);
-              }, icon: const Icon(Icons.refresh_rounded), expand: true, child: Text('ic.reintentar'.tr, style: TextStyle(fontWeight: FontWeight.bold))),
+              }, icon: const Icon(Symbols.refresh_rounded), expand: true, child: Text('ic.reintentar'.tr, style: TextStyle(fontWeight: FontWeight.bold))),
           ],
         ),
       ),
@@ -450,7 +451,7 @@ class _AthletesScreenState extends State<AthletesScreen> {
       leading: AppScaffold.usesPersistentDrawer(context)
           ? null
           : IconButton(tooltip: 'athletes.abrirMenu'.tr,
-              icon: Icon(Icons.menu, color: AppColors.textSecondary),
+              icon: Icon(Symbols.menu_rounded, color: AppColors.textSecondary),
               onPressed: () => _scaffoldKey.currentState?.openDrawer(),
             ),
       title: TeamSelectorChip(
@@ -466,7 +467,7 @@ class _AthletesScreenState extends State<AthletesScreen> {
           icon: _exportingSizes
               ? SizedBox(
                   width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary))
-              : Icon(Icons.checkroom_outlined, color: AppColors.primary),
+              : Icon(Symbols.checkroom_rounded, color: AppColors.primary),
           onPressed: _exportingSizes ? null : _exportSizes,
         ),
         _buildNotificationButton(),
@@ -488,7 +489,7 @@ class _AthletesScreenState extends State<AthletesScreen> {
                   decoration: InputDecoration(
                     hintText: 'athletes.buscaAtletaClasificacion'.tr,
                     hintStyle: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary),
-                    prefixIcon: Icon(Icons.search, size: 20, color: AppColors.iconMuted),
+                    prefixIcon: Icon(Symbols.search_rounded, size: 20, color: AppColors.iconMuted),
                     filled: true,
                     fillColor: AppColors.background,
                     contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: AppSpace.s12),
@@ -517,8 +518,8 @@ class _AthletesScreenState extends State<AthletesScreen> {
                 ),
                 child: Row(
                   children: [
-                    _viewToggleBtn(Icons.grid_view_rounded, _ViewMode.cards),
-                    _viewToggleBtn(Icons.view_list_rounded, _ViewMode.table),
+                    _viewToggleBtn(Symbols.grid_view_rounded, _ViewMode.cards),
+                    _viewToggleBtn(Symbols.view_list_rounded, _ViewMode.table),
                   ],
                 ),
               );
@@ -560,15 +561,15 @@ class _AthletesScreenState extends State<AthletesScreen> {
                   ],
                 ),
               ),
-              _summaryTile(Icons.groups_rounded, '${members.length}', 'as.deportistas'.tr, AppColors.primary),
+              _summaryTile(Symbols.groups_rounded, '${members.length}', 'as.deportistas'.tr, AppColors.primary),
               const SizedBox(width: AppSpace.s8),
-              _summaryTile(Icons.check_circle_outline_rounded, '$active', 'as.activos'.tr, AppColors.success),
+              _summaryTile(Symbols.check_circle_rounded, '$active', 'as.activos'.tr, AppColors.success),
               const SizedBox(width: AppSpace.s8),
-              _summaryTile(Icons.pause_circle_outline_rounded, '${members.length - active}', 'as.inactivos'.tr, AppColors.iconMuted),
+              _summaryTile(Symbols.pause_circle_rounded, '${members.length - active}', 'as.inactivos'.tr, AppColors.iconMuted),
               // Por clasificación solo si hay espacio.
               for (final c in classes.take(width >= 1100 ? 4 : 0)) ...[
                 const SizedBox(width: AppSpace.s8),
-                _summaryTile(Icons.emoji_events_outlined, '${byClass[c]}', c, AppColors.chart3),
+                _summaryTile(Symbols.emoji_events_rounded, '${byClass[c]}', c, AppColors.chart3),
               ],
             ],
           ),
@@ -814,7 +815,7 @@ class _AthletesScreenState extends State<AthletesScreen> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.search_off_rounded, size: 60, color: AppColors.border),
+          Icon(Symbols.search_off_rounded, size: 60, color: AppColors.border),
           SizedBox(height: AppSpace.s12),
           Text('athletes.sinResultados'.tr, style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.textSecondary, fontSize: AppType.bodyLg)),
           SizedBox(height: AppSpace.s4),
@@ -1026,7 +1027,7 @@ class _AthleteListRow extends StatelessWidget {
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.star_rounded, size: 15, color: AppColors.chart5),
+                    Icon(Symbols.star_rounded, fill: 1, size: 15, color: AppColors.chart5),
                     const SizedBox(width: AppSpace.s2),
                     Text(
                       athlete.avgScore.toStringAsFixed(1),
@@ -1042,7 +1043,7 @@ class _AthleteListRow extends StatelessWidget {
               _CareerButton(athlete: athlete, size: 32),
               const SizedBox(width: AppSpace.s4),
               // Chevron
-              Icon(Icons.chevron_right_rounded, size: 20, color: AppColors.iconMuted),
+              Icon(Symbols.chevron_right_rounded, size: 20, color: AppColors.iconMuted),
             ],
           ),
         ),
@@ -1213,7 +1214,7 @@ class _AthleteTableRow extends StatelessWidget {
                 child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
                   _CareerButton(athlete: athlete),
                   const SizedBox(width: AppSpace.s8),
-                  Icon(Icons.chevron_right_rounded, size: 20, color: AppColors.iconMuted),
+                  Icon(Symbols.chevron_right_rounded, size: 20, color: AppColors.iconMuted),
                 ]),
               ),
             ]),
@@ -1328,7 +1329,7 @@ class _ScoreChip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.star_rounded, size: 12, color: AppColors.chart5),
+          Icon(Symbols.star_rounded, fill: 1, size: 12, color: AppColors.chart5),
           const SizedBox(width: AppSpace.s2),
           Text(
             score.toStringAsFixed(1),

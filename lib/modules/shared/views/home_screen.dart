@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import '../../../core/services/auth_service.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import 'package:boccia_coaching_app/core/theme/app_dimens.dart';
@@ -16,7 +17,7 @@ class HomeScreen extends StatelessWidget {
         title: const Text('Boccia Coaching'),
         actions: [
           IconButton(tooltip: 'nav.cerrarSesion'.tr,
-            icon: const Icon(Icons.logout),
+            icon: const Icon(Symbols.logout_rounded),
             onPressed: () async {
               await (authService ?? AuthService.instance)
                   .logout(navigate: false);

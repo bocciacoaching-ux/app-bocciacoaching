@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 
@@ -82,18 +83,18 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             : total == 0
                 ? 'notif.sinNotifs'.tr
                 : 'notif.todoLeido'.trParams({'t': '$total'}),
-        icon: unread > 0 ? Icons.notifications_active_rounded : Icons.notifications_rounded,
+        icon: unread > 0 ? Symbols.notifications_active_rounded : Symbols.notifications_rounded,
         actions: [
           if (unread > 0)
             TextButton.icon(
               onPressed: _markAll,
               style: TextButton.styleFrom(foregroundColor: AppColors.white),
-              icon: const Icon(Icons.done_all_rounded, size: 18),
+              icon: const Icon(Symbols.done_all_rounded, size: 18),
               label: Text('notif.marcarTodas'.tr),
             ),
           IconButton(
             tooltip: 'notif.preferencias'.tr,
-            icon: const Icon(Icons.tune_rounded, color: AppColors.white),
+            icon: const Icon(Symbols.tune_rounded, color: AppColors.white),
             onPressed: () => Navigator.of(context)
                 .push(MaterialPageRoute(builder: (_) => const NotificationSettingsScreen())),
           ),
@@ -113,13 +114,13 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               width: 80,
               height: 80,
               decoration: BoxDecoration(color: AppColors.errorBg, shape: BoxShape.circle),
-              child: Icon(Icons.wifi_off_rounded, size: 36, color: AppColors.error),
+              child: Icon(Symbols.wifi_off_rounded, size: 36, color: AppColors.error),
             ),
             const SizedBox(height: AppSpace.s12),
             Text(provider.errorMessage ?? 'notif.errorCargar'.tr,
                 textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
             const SizedBox(height: AppSpace.s16),
-            AppButton.primary(onPressed: _load, icon: const Icon(Icons.refresh_rounded), child: Text('ic.reintentar'.tr)),
+            AppButton.primary(onPressed: _load, icon: const Icon(Symbols.refresh_rounded), child: Text('ic.reintentar'.tr)),
           ]),
         ),
       );

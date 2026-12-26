@@ -1,6 +1,7 @@
 import 'package:get/get.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/reports/training_week.dart';
@@ -416,7 +417,7 @@ class _TrainingWeekBoardState extends State<TrainingWeekBoard> {
                     side: BorderSide(color: AppColors.border),
                   ),
                 ),
-                icon: const Icon(Icons.add_rounded, size: 16),
+                icon: const Icon(Symbols.add_rounded, size: 16),
                 label: Text('qa.sesion'.tr, style: TextStyle(fontSize: AppType.label)),
               ),
           ]),
@@ -531,7 +532,7 @@ class _TrainingWeekBoardState extends State<TrainingWeekBoard> {
           ),
         ),
       if (!past)
-        AppButton.secondary(onPressed: () => widget.onCreate(_selected), icon: const Icon(Icons.add_rounded), child: Text('trainingWeekBoard.nuevaSesionEsteDia'.tr)),
+        AppButton.secondary(onPressed: () => widget.onCreate(_selected), icon: const Icon(Symbols.add_rounded), child: Text('trainingWeekBoard.nuevaSesionEsteDia'.tr)),
       if (load.planned > 0) ...[
         const SizedBox(height: AppSpace.s12),
         Container(

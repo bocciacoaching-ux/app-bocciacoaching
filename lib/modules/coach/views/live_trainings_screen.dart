@@ -2,6 +2,7 @@ import 'package:get/get.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../core/services/live_training_service.dart';
 import '../../../core/theme/app_colors.dart';
@@ -156,11 +157,11 @@ class _LiveTrainingsScreenState extends State<LiveTrainingsScreen> with WidgetsB
             ? null
             : (Navigator.of(context).canPop()
                 ? IconButton(tooltip: 'bn.volver'.tr,
-                    icon: Icon(Icons.arrow_back, color: AppColors.textSecondary),
+                    icon: Icon(Symbols.arrow_back_rounded, color: AppColors.textSecondary),
                     onPressed: () => Navigator.of(context).pop(),
                   )
                 : IconButton(tooltip: 'athletes.abrirMenu'.tr,
-                    icon: Icon(Icons.menu, color: AppColors.textSecondary),
+                    icon: Icon(Symbols.menu_rounded, color: AppColors.textSecondary),
                     onPressed: () => _scaffoldKey.currentState?.openDrawer(),
                   )),
         title: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -189,12 +190,12 @@ class _LiveTrainingsScreenState extends State<LiveTrainingsScreen> with WidgetsB
                 builder: (_) => IntensityCalibrationScreen.team(teamId: id, title: team?.nameTeam),
               ));
             },
-            icon: Icon(Icons.speed_rounded, color: AppColors.iconMuted),
+            icon: Icon(Symbols.speed_rounded, color: AppColors.iconMuted),
           ),
           IconButton(
             tooltip: 'ticketDetail.actualizar'.tr,
             onPressed: _loading ? null : _load,
-            icon: Icon(Icons.refresh_rounded, color: AppColors.iconMuted),
+            icon: Icon(Symbols.refresh_rounded, color: AppColors.iconMuted),
           ),
           const ProfileMenuButton(),
           const SizedBox(width: AppSpace.s8),
@@ -227,7 +228,7 @@ class _LiveTrainingsScreenState extends State<LiveTrainingsScreen> with WidgetsB
       return Center(
         child: _error == null
             ? CircularProgressIndicator(color: AppColors.primary)
-            : _empty(Icons.cloud_off_rounded, 'liveTrainings.noPudimosCargar'.tr, _error!,
+            : _empty(Symbols.cloud_off_rounded, 'liveTrainings.noPudimosCargar'.tr, _error!,
                 action: AppButton.secondary(onPressed: _load, child: Text('ic.reintentar'.tr))),
       );
     }
@@ -253,10 +254,10 @@ class _LiveTrainingsScreenState extends State<LiveTrainingsScreen> with WidgetsB
               child: Text(_error!, style: TextStyle(color: AppColors.warning, fontSize: AppType.label)),
             ),
           if (items.isEmpty)
-            _empty(Icons.sports_handball_outlined, 'liveTrainings.noHaySesionesHoy'.tr,
+            _empty(Symbols.sports_handball_rounded, 'liveTrainings.noHaySesionesHoy'.tr,
                 'liveTrainings.aquiAparecenSoloSesiones'.tr)
           else if (list.isEmpty)
-            _empty(Icons.filter_alt_off_outlined, 'liveTrainings.nadaConEsteFiltro'.tr, 'liveTrainings.pruebaConOtroFiltro'.tr)
+            _empty(Symbols.filter_alt_off_rounded, 'liveTrainings.nadaConEsteFiltro'.tr, 'liveTrainings.pruebaConOtroFiltro'.tr)
           else
             Wrap(spacing: AppSpace.s12, runSpacing: AppSpace.s12, children: [
               for (final s in list)
@@ -274,9 +275,9 @@ class _LiveTrainingsScreenState extends State<LiveTrainingsScreen> with WidgetsB
                             if (mounted) _load(silent: true);
                           },
                     trailing: split
-                        ? Icon(_pinned.contains(s.id) ? Icons.push_pin_rounded : Icons.push_pin_outlined,
+                        ? Icon(_pinned.contains(s.id) ? Symbols.push_pin_rounded : Symbols.push_pin_rounded, fill: _pinned.contains(s.id) ? 1 : 0,
                             size: 18, color: _pinned.contains(s.id) ? AppColors.primary : AppColors.iconMuted)
-                        : Icon(Icons.chevron_right_rounded, color: AppColors.iconMuted),
+                        : Icon(Symbols.chevron_right_rounded, color: AppColors.iconMuted),
                   ),
                 ),
             ]),
@@ -314,7 +315,7 @@ class _LiveTrainingsScreenState extends State<LiveTrainingsScreen> with WidgetsB
           padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s8),
           decoration: BoxDecoration(color: AppColors.warningBg, borderRadius: BorderRadius.circular(AppRadius.md)),
           child: Row(children: [
-            Icon(Icons.hourglass_bottom_rounded, size: 16, color: AppColors.warning),
+            Icon(Symbols.hourglass_bottom_rounded, size: 16, color: AppColors.warning),
             const SizedBox(width: AppSpace.s6),
             Expanded(
               child: Text(
@@ -367,7 +368,7 @@ class _LiveTrainingsScreenState extends State<LiveTrainingsScreen> with WidgetsB
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 420),
           child: _empty(
-            Icons.view_column_rounded,
+            Symbols.view_column_rounded,
             'liveTrainings.sigueVariosEntrenamientosVez'.tr,
             (maxPinned == 1 ? 'lt.fijar1' : 'lt.fijarN').trParams({'a': '$maxPinned'}),
           ),

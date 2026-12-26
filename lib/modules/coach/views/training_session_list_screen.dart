@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/routes/app_routes.dart';
@@ -91,10 +92,10 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
   static String _statusKey(String? s) => _fold(s ?? '').replaceAll(' ', '_').replaceAll('enproceso', 'en_proceso');
 
   static (String, Color, IconData) _status(String? s) => switch (_statusKey(s)) {
-        'en_proceso' => ('ic.enCurso'.tr, AppColors.inProgress, Icons.timelapse_rounded),
-        'terminada' || 'finalizada' => ('comp.estado.done'.tr, AppColors.success, Icons.check_circle_rounded),
-        'cancelada' => ('ic.estCancelada'.tr, AppColors.error, Icons.cancel_outlined),
-        _ => ('ic.estProgramada'.tr, AppColors.primary, Icons.event_available_rounded),
+        'en_proceso' => ('ic.enCurso'.tr, AppColors.inProgress, Symbols.timelapse_rounded),
+        'terminada' || 'finalizada' => ('comp.estado.done'.tr, AppColors.success, Symbols.check_circle_rounded),
+        'cancelada' => ('ic.estCancelada'.tr, AppColors.error, Symbols.cancel_rounded),
+        _ => ('ic.estProgramada'.tr, AppColors.primary, Symbols.event_available_rounded),
       };
 
   DateTime _dateOf(int i) {
@@ -125,12 +126,12 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
           if (_microId != null)
             IconButton(
               tooltip: 'trainingSessionList.planificarSemana'.tr,
-              icon: Icon(Icons.auto_awesome_outlined, color: AppColors.primary),
+              icon: Icon(Symbols.auto_awesome_rounded, color: AppColors.primary),
               onPressed: _openPlanner,
             ),
           IconButton(
             tooltip: 'ticketDetail.actualizar'.tr,
-            icon: Icon(Icons.refresh_rounded, color: AppColors.iconMuted),
+            icon: Icon(Symbols.refresh_rounded, color: AppColors.iconMuted),
             onPressed: _reload,
           ),
         ],
@@ -145,7 +146,7 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
                       onPressed: () => _create(),
                       backgroundColor: AppColors.primaryFill,
                       foregroundColor: AppColors.white,
-                      icon: const Icon(Icons.add),
+                      icon: const Icon(Symbols.add_rounded),
                       label: Text('microPlanner.nuevaSesion'.tr),
                     ),
             ),
@@ -198,11 +199,11 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
             MacroStyle.range(micro.startDate, micro.endDate),
             if ((micro.mesocycleName ?? '').isNotEmpty) micro.mesocycleName!,
           ].join(' · '),
-          icon: Icons.view_week_rounded,
+          icon: Symbols.view_week_rounded,
           chips: [
-            MacroHeaderChip(icon: Icons.event_note_rounded, label: 'trainingSessionList.sesiones'.trParams({'a': '${sessions.length}'})),
-            MacroHeaderChip(icon: Icons.sports_baseball_outlined, label: 'sectionSetup.lanzamientos'.trParams({'a': '$throws'})),
-            if (minutes > 0) MacroHeaderChip(icon: Icons.timer_outlined, label: 'trainingSessionList.min'.trParams({'a': '$minutes'})),
+            MacroHeaderChip(icon: Symbols.event_note_rounded, label: 'trainingSessionList.sesiones'.trParams({'a': '${sessions.length}'})),
+            MacroHeaderChip(icon: Symbols.sports_baseball_rounded, label: 'sectionSetup.lanzamientos'.trParams({'a': '$throws'})),
+            if (minutes > 0) MacroHeaderChip(icon: Symbols.timer_rounded, label: 'trainingSessionList.min'.trParams({'a': '$minutes'})),
           ],
           bottom: sessions.isEmpty
               ? null
@@ -227,7 +228,7 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
         for (var i = 0; i < 7; i++) _dayRow(i, byDay[i] ?? const []),
         if (noDay.isNotEmpty) ...[
           const SizedBox(height: AppSpace.s8),
-          MacroSectionTitle(title: 'trainingSessionDetail.sinDiaAsignado'.tr, icon: Icons.help_outline),
+          MacroSectionTitle(title: 'trainingSessionDetail.sinDiaAsignado'.tr, icon: Symbols.help_rounded),
           const SizedBox(height: AppSpace.s8),
           for (final s in noDay) _sessionCard(s, null),
         ],
@@ -240,7 +241,7 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
         child: MacroCard(
           accent: AppColors.primary,
           child: Row(children: [
-            Icon(Icons.auto_awesome_outlined, color: AppColors.primary),
+            Icon(Symbols.auto_awesome_rounded, color: AppColors.primary),
             const SizedBox(width: AppSpace.s12),
             Expanded(
               child: Text(
@@ -299,7 +300,7 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
                     alignment: Alignment.centerLeft,
                     child: TextButton.icon(
                       onPressed: () => _create(day: i),
-                      icon: const Icon(Icons.add_rounded, size: 18),
+                      icon: const Icon(Symbols.add_rounded, size: 18),
                       label: Text('trainingSessionList.otraSesionEsteDia'.tr),
                     ),
                   ),
@@ -321,10 +322,10 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
             color: AppColors.background,
           ),
           child: Row(children: [
-            Icon(Icons.self_improvement_rounded, size: 18, color: AppColors.iconMuted),
+            Icon(Symbols.self_improvement_rounded, size: 18, color: AppColors.iconMuted),
             SizedBox(width: AppSpace.s8),
             Expanded(child: Text('ih.diaDescanso'.tr, style: TextStyle(color: AppColors.textSecondary))),
-            Icon(Icons.add_rounded, size: 18, color: AppColors.primary),
+            Icon(Symbols.add_rounded, size: 18, color: AppColors.primary),
             SizedBox(width: AppSpace.s4),
             Text('trainingSessionList.agregarSesion'.tr,
                 style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700, fontSize: AppType.label)),
@@ -369,16 +370,16 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
             ]),
             const SizedBox(height: AppSpace.s8),
             Wrap(spacing: AppSpace.s6, runSpacing: AppSpace.s6, children: [
-              _stat(Icons.sports_baseball_outlined, 'sty.lanz'.trParams({'a': '${s.maxThrows}'})),
-              if (s.duration > 0) _stat(Icons.timer_outlined, '${s.duration} min'),
-              _stat(Icons.view_agenda_outlined, 'sl.nBloques'.trParams({'a': '${s.totalParts}'})),
-              _stat(Icons.checklist_rounded, 'lw.nTandas'.trParams({'a': '${s.totalSections}'})),
+              _stat(Symbols.sports_baseball_rounded, 'sty.lanz'.trParams({'a': '${s.maxThrows}'})),
+              if (s.duration > 0) _stat(Symbols.timer_rounded, '${s.duration} min'),
+              _stat(Symbols.view_agenda_rounded, 'sl.nBloques'.trParams({'a': '${s.totalParts}'})),
+              _stat(Symbols.checklist_rounded, 'lw.nTandas'.trParams({'a': '${s.totalSections}'})),
             ]),
           ]),
         ),
         PopupMenuButton<String>(
           tooltip: 'mi.opciones'.tr,
-          icon: Icon(Icons.more_vert_rounded, color: AppColors.iconMuted),
+          icon: Icon(Symbols.more_vert_rounded, color: AppColors.iconMuted),
           onSelected: (v) {
             switch (v) {
               case 'open':
@@ -397,23 +398,23 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
             PopupMenuItem(
                 value: 'open',
                 child: ListTile(
-                    dense: true, leading: Icon(Icons.edit_note_rounded), title: Text('trainingSessionList.verEditarTandas'.tr))),
+                    dense: true, leading: Icon(Symbols.edit_note_rounded), title: Text('trainingSessionList.verEditarTandas'.tr))),
             PopupMenuItem(
                 value: 'edit',
-                child: ListTile(dense: true, leading: Icon(Icons.tune_rounded), title: Text('trainingSessionList.cambiarDiaDuracion'.tr))),
+                child: ListTile(dense: true, leading: Icon(Symbols.tune_rounded), title: Text('trainingSessionList.cambiarDiaDuracion'.tr))),
             PopupMenuItem(
                 value: 'copy',
-                child: ListTile(dense: true, leading: Icon(Icons.copy_all_rounded), title: Text('microcycleOverview.copiarOtroDia'.tr))),
+                child: ListTile(dense: true, leading: Icon(Symbols.copy_all_rounded), title: Text('microcycleOverview.copiarOtroDia'.tr))),
             if ((s.status ?? 'programada').toLowerCase() == 'programada')
               PopupMenuItem(
                   value: 'move',
                   child: ListTile(
-                      dense: true, leading: Icon(Icons.event_repeat_rounded), title: Text('microcycleOverview.moverOtraFecha'.tr))),
+                      dense: true, leading: Icon(Symbols.event_repeat_rounded), title: Text('microcycleOverview.moverOtraFecha'.tr))),
             PopupMenuItem(
                 value: 'delete',
                 child: ListTile(
                     dense: true,
-                    leading: Icon(Icons.delete_outline_rounded, color: AppColors.error),
+                    leading: Icon(Symbols.delete_outline_rounded, color: AppColors.error),
                     title: Text('privacySecurity.eliminar'.tr, style: TextStyle(color: AppColors.error)))),
           ],
         ),
@@ -494,7 +495,7 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
                   ),
                   title: Text('${_days[i]} ${_dateOf(i).day}/${_dateOf(i).month}'),
                   subtitle: _isToday(_dateOf(i)) ? Text('tablero.hoy'.tr) : null,
-                  trailing: const Icon(Icons.chevron_right_rounded),
+                  trailing: const Icon(Symbols.chevron_right_rounded),
                   onTap: () => Navigator.pop(ctx, i),
                 ),
             ]),

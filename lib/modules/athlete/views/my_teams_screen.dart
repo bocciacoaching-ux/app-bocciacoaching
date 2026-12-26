@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/services/team_membership_service.dart';
@@ -127,7 +128,7 @@ class _MyTeamsScreenState extends State<MyTeamsScreen> {
               padding: const EdgeInsets.all(AppSpace.s12),
               decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(AppRadius.md)),
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Icon(Icons.info_outline_rounded, size: 18, color: AppColors.primary),
+                Icon(Symbols.info_rounded, size: 18, color: AppColors.primary),
                 const SizedBox(width: AppSpace.s8),
                 Expanded(
                   child: Text(
@@ -169,13 +170,13 @@ class _MyTeamsScreenState extends State<MyTeamsScreen> {
         else
           PopupMenuButton<String>(
             tooltip: 'mi.opciones'.tr,
-            icon: Icon(Icons.more_vert_rounded, color: AppColors.iconMuted),
+            icon: Icon(Symbols.more_vert_rounded, color: AppColors.iconMuted),
             onSelected: (_) => _leave(t),
             itemBuilder: (_) => [
               PopupMenuItem(
                 value: 'leave',
                 child: Row(children: [
-                  Icon(Icons.logout_rounded, size: 18, color: AppColors.error),
+                  Icon(Symbols.logout_rounded, size: 18, color: AppColors.error),
                   const SizedBox(width: AppSpace.s8),
                   Text('teamCoaches.salirEquipo2'.tr),
                 ]),

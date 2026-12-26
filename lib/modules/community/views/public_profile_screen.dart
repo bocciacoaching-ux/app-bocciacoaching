@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
 import '../../../data/providers/session_provider.dart';
 import '../../shared/widgets/data_share_sheet.dart';
@@ -229,14 +230,14 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> with TickerPr
               context.watch<SessionProvider>().session?.isCoach == true)
             IconButton(
               tooltip: 'publicProfile.pedirInformacion'.tr,
-              icon: Icon(Icons.add_moderator_outlined, color: AppColors.textSecondary),
+              icon: Icon(Symbols.add_moderator_rounded, color: AppColors.textSecondary),
               onPressed: () => showDataShareSheet(context,
                   athleteId: p.author.userId, athleteName: p.author.name, mode: DataShareMode.request),
             ),
           if (p != null && !p.isMe && (p.blocked || p.canBlock))
             PopupMenuButton<String>(
               tooltip: 'mi.opciones'.tr,
-              icon: Icon(Icons.more_horiz_rounded, color: AppColors.textSecondary),
+              icon: Icon(Symbols.more_horiz_rounded, color: AppColors.textSecondary),
               onSelected: (v) => v == 'unblock' ? _unblock() : _block(),
               itemBuilder: (_) => [
                 if (p.blocked)
@@ -255,7 +256,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> with TickerPr
               onPressed: _compose,
               backgroundColor: AppColors.primaryFill,
               foregroundColor: Colors.white,
-              icon: const Icon(Icons.edit_outlined),
+              icon: const Icon(Symbols.edit_rounded),
               label: Text('publicProfile.publicar'.tr),
             )
           : null,
@@ -316,14 +317,14 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> with TickerPr
     final follow = p.isMe
         ? (_about == null
             ? null
-            : AppButton.secondary(onPressed: _editAbout, icon: const Icon(Icons.edit_outlined, size: 18), child: Text('perfil.editar'.tr)))
+            : AppButton.secondary(onPressed: _editAbout, icon: const Icon(Symbols.edit_rounded, size: 18), child: Text('perfil.editar'.tr)))
         : p.blocked
-            ? AppButton.secondary(onPressed: _busy ? null : _unblock, icon: const Icon(Icons.block_rounded, size: 18), child: Text('publicProfile.desbloquear'.tr))
+            ? AppButton.secondary(onPressed: _busy ? null : _unblock, icon: const Icon(Symbols.block_rounded, size: 18), child: Text('publicProfile.desbloquear'.tr))
             : _busy
             ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2))
             : _following
-                ? AppButton.secondary(onPressed: _toggleFollow, icon: const Icon(Icons.check_rounded, size: 18), child: Text('publicProfile.siguiendo'.tr))
-                : AppButton.primary(onPressed: _toggleFollow, icon: const Icon(Icons.add_rounded, size: 18), child: Text('publicProfile.seguir'.tr));
+                ? AppButton.secondary(onPressed: _toggleFollow, icon: const Icon(Symbols.check_rounded, size: 18), child: Text('publicProfile.siguiendo'.tr))
+                : AppButton.primary(onPressed: _toggleFollow, icon: const Icon(Symbols.add_rounded, size: 18), child: Text('publicProfile.seguir'.tr));
     return Container(
       color: AppColors.surface,
       padding: const EdgeInsets.fromLTRB(AppSpace.s20, AppSpace.s16, AppSpace.s20, AppSpace.s12),
@@ -357,7 +358,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> with TickerPr
             Padding(
               padding: const EdgeInsets.only(top: AppSpace.s4),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
-                Icon(Icons.place_outlined, size: 14, color: AppColors.textSecondary),
+                Icon(Symbols.place_rounded, size: 14, color: AppColors.textSecondary),
                 const SizedBox(width: AppSpace.s2),
                 Flexible(child: Text(p.location!, style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary))),
               ]),

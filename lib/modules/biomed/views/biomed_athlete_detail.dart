@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:get/get.dart';
 
 import '../../../core/services/biomed_service.dart';
@@ -129,7 +130,7 @@ class _BiomedAthleteDetailViewState extends State<BiomedAthleteDetailView> with 
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(AppSpace.s24),
               child: EntityEmpty(
-                icon: Icons.lock_outline_rounded,
+                icon: Symbols.lock_outline_rounded,
                 title: d.consent == 'pending' ? 'bio.sinAutorizacionTitulo'.tr : 'bio.autorizacionRetiradaTitulo'.tr,
                 text: d.consent == 'pending' ? 'bio.sinAutorizacionTexto'.tr : 'bio.autorizacionRetiradaTexto'.tr,
               ),
@@ -177,9 +178,9 @@ class _BiomedAthleteDetailViewState extends State<BiomedAthleteDetailView> with 
             ]),
           ),
           if (wide && d.granted) ...[
-            AppButton.secondary(onPressed: _newProblem, icon: const Icon(Icons.add_rounded), child: Text('bio.registrarLesion'.tr)),
+            AppButton.secondary(onPressed: _newProblem, icon: const Icon(Symbols.add_rounded), child: Text('bio.registrarLesion'.tr)),
             const SizedBox(width: AppSpace.s8),
-            AppButton.primary(onPressed: _newNote, icon: const Icon(Icons.note_add_outlined), child: Text('bio.nuevaNota'.tr)),
+            AppButton.primary(onPressed: _newNote, icon: const Icon(Symbols.note_add_rounded), child: Text('bio.nuevaNota'.tr)),
           ],
         ]),
         if (d.granted)
@@ -304,7 +305,7 @@ class _BiomedAthleteDetailViewState extends State<BiomedAthleteDetailView> with 
     final active = d.activeProblems;
     final problemsCard = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       BioSectionTitle('bio.lesionesActivas'.tr,
-          trailing: TextButton.icon(onPressed: _newProblem, icon: const Icon(Icons.add_rounded, size: 18), label: Text('bio.registrar'.tr))),
+          trailing: TextButton.icon(onPressed: _newProblem, icon: const Icon(Symbols.add_rounded, size: 18), label: Text('bio.registrar'.tr))),
       if (active.isEmpty)
         Text('bio.sinLesionesActivas'.tr, style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary))
       else
@@ -342,7 +343,7 @@ class _BiomedAthleteDetailViewState extends State<BiomedAthleteDetailView> with 
         gap,
         problemsCard,
         gap,
-        AppButton.primary(onPressed: _newNote, icon: const Icon(Icons.note_add_outlined), expand: true, child: Text('bio.nuevaNota'.tr)),
+        AppButton.primary(onPressed: _newNote, icon: const Icon(Symbols.note_add_rounded), expand: true, child: Text('bio.nuevaNota'.tr)),
       ],
     ]);
   }
@@ -355,7 +356,7 @@ class _BiomedAthleteDetailViewState extends State<BiomedAthleteDetailView> with 
       onTap: _editBackground,
       padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s12),
       child: Row(children: [
-        Icon(Icons.assignment_outlined, color: AppColors.primary),
+        Icon(Symbols.assignment_rounded, color: AppColors.primary),
         const SizedBox(width: AppSpace.s12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -374,7 +375,7 @@ class _BiomedAthleteDetailViewState extends State<BiomedAthleteDetailView> with 
             ),
           ]),
         ),
-        Icon(Icons.chevron_right_rounded, color: AppColors.iconMuted),
+        Icon(Symbols.chevron_right_rounded, color: AppColors.iconMuted),
       ]),
     );
     final active = d.activeProblems;
@@ -383,7 +384,7 @@ class _BiomedAthleteDetailViewState extends State<BiomedAthleteDetailView> with 
     final list = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       background,
       BioSectionTitle('bio.lesionesActivas'.tr,
-          trailing: TextButton.icon(onPressed: _newProblem, icon: const Icon(Icons.add_rounded, size: 18), label: Text('bio.registrar'.tr))),
+          trailing: TextButton.icon(onPressed: _newProblem, icon: const Icon(Symbols.add_rounded, size: 18), label: Text('bio.registrar'.tr))),
       if (active.isEmpty)
         Text('bio.sinLesionesActivas'.tr, style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary))
       else
@@ -403,7 +404,7 @@ class _BiomedAthleteDetailViewState extends State<BiomedAthleteDetailView> with 
         ),
       ],
       BioSectionTitle(wide ? 'bio.otrasNotas'.tr : 'bio.notas'.tr,
-          trailing: TextButton.icon(onPressed: _newNote, icon: const Icon(Icons.add_rounded, size: 18), label: Text('bio.nueva'.tr))),
+          trailing: TextButton.icon(onPressed: _newNote, icon: const Icon(Symbols.add_rounded, size: 18), label: Text('bio.nueva'.tr))),
       if ((wide ? loose : d.notes).isEmpty)
         Text('bio.sinNotas'.tr, style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary))
       else
@@ -426,7 +427,7 @@ class _BiomedAthleteDetailViewState extends State<BiomedAthleteDetailView> with 
       Expanded(
         child: ListView(padding: const EdgeInsets.fromLTRB(0, AppSpace.s16, AppSpace.s16, AppSpace.s16), children: [
           if (selected == null)
-            EntityEmpty(icon: Icons.healing_outlined, title: 'bio.eligeLesion'.tr, text: 'bio.eligeLesionTexto'.tr, compact: true)
+            EntityEmpty(icon: Symbols.healing_rounded, title: 'bio.eligeLesion'.tr, text: 'bio.eligeLesionTexto'.tr, compact: true)
           else
             BiomedProblemView(key: ValueKey(selected.id), detail: d, problem: selected, onChanged: _changed),
         ]),

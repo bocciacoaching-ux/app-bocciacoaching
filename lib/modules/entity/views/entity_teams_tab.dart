@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:get/get.dart';
 
 import '../../../core/services/organization_service.dart';
@@ -104,7 +105,7 @@ class _EntityTeamsTabState extends State<EntityTeamsTab> {
       final list = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         if (teams.isEmpty)
           EntityEmpty(
-            icon: Icons.flag_outlined,
+            icon: Symbols.flag_rounded,
             title: 'ent.sinEquipos'.tr,
             text: 'eq.creaTexto'.tr,
             compact: true,
@@ -126,7 +127,7 @@ class _EntityTeamsTabState extends State<EntityTeamsTab> {
                         '${t.categories.isEmpty ? '' : ' · ${t.categories.join(', ')}'}',
                     trailing: t.coachName == null
                         ? EntityTag(text: 'ent.sinEntrenador'.tr, tone: EntityTone.warning)
-                        : Icon(Icons.chevron_right_rounded, color: AppColors.iconMuted),
+                        : Icon(Symbols.chevron_right_rounded, color: AppColors.iconMuted),
                     onTap: () => wide ? setState(() => _selectedId = t.id) : _openPage(t),
                   ),
                 ),
@@ -135,7 +136,7 @@ class _EntityTeamsTabState extends State<EntityTeamsTab> {
         const SizedBox(height: AppSpace.s12),
         AppButton.secondary(
           onPressed: () => _create(wide),
-          icon: const Icon(Icons.add_rounded),
+          icon: const Icon(Symbols.add_rounded),
           expand: true,
           child: Text('ent.crearEquipo'.tr),
         ),
@@ -153,7 +154,7 @@ class _EntityTeamsTabState extends State<EntityTeamsTab> {
             child: selected == null
                 ? EntityCard(
                     child: EntityEmpty(
-                      icon: Icons.touch_app_outlined,
+                      icon: Symbols.touch_app_rounded,
                       title: 'eq.eligeEquipo'.tr,
                       text: 'eq.eligeTexto'.tr,
                       compact: true,
@@ -242,7 +243,7 @@ class _TeamEditorState extends State<_TeamEditor> {
       title: 'eq.quitarA'.trParams({'nombre': a.name}),
       message: 'eq.quitarMsj'.trParams({'equipo': _team.name}),
       confirmLabel: 'eq.quitar'.tr,
-      icon: Icons.person_remove_outlined,
+      icon: Symbols.person_remove_rounded,
     );
     if (!ok || !mounted) return;
     setState(() => _busy = true);
@@ -263,13 +264,13 @@ class _TeamEditorState extends State<_TeamEditor> {
     return ListView(padding: const EdgeInsets.all(AppSpace.s16), children: [
       Row(children: [
         Expanded(child: Text(t.name, style: const TextStyle(fontSize: AppType.titleSm, fontWeight: FontWeight.w800))),
-        TextButton.icon(onPressed: _busy ? null : _edit, icon: const Icon(Icons.edit_outlined, size: 18), label: Text('comp.editar'.tr)),
+        TextButton.icon(onPressed: _busy ? null : _edit, icon: const Icon(Symbols.edit_rounded, size: 18), label: Text('comp.editar'.tr)),
       ]),
       if (t.categories.isNotEmpty)
         Wrap(spacing: AppSpace.s6, children: [for (final c in t.categories) EntityTag(text: c)]),
       EntitySectionTitle('eq.entrenadorACargo'.tr),
       EntityListTile(
-        leading: Icon(Icons.sports_outlined, color: t.coachName == null ? AppColors.warning : AppColors.primary),
+        leading: Icon(Symbols.sports_rounded, color: t.coachName == null ? AppColors.warning : AppColors.primary),
         title: t.coachName ?? 'ent.sinEntrenador'.tr,
         subtitle: t.coachName == null
             ? (widget.coaches.isEmpty ? 'eq.invitaPrimero'.tr : 'eq.asignaloEditar'.tr)
@@ -293,7 +294,7 @@ class _TeamEditorState extends State<_TeamEditor> {
       const SizedBox(height: AppSpace.s12),
       AppButton.secondary(
         onPressed: _busy ? null : _addAthletes,
-        icon: const Icon(Icons.person_add_alt_1_outlined),
+        icon: const Icon(Symbols.person_add_rounded),
         expand: true,
         child: Text('eq.agregarAtletas'.tr),
       ),

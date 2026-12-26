@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import '../../../shared/widgets/app_button.dart';
 import 'package:flutter/services.dart';
 import '../../../core/theme/app_colors.dart';
@@ -253,19 +254,19 @@ class _BodyMapScreenState extends State<BodyMapScreen> {
           IconButton(
             tooltip: 'bodyMap.listaMusculos'.tr,
             onPressed: _openMuscleList,
-            icon: const Icon(Icons.format_list_bulleted_rounded),
+            icon: const Icon(Symbols.format_list_bulleted_rounded),
           ),
           IconButton(
             tooltip: _showHints ? 'bodyMap.ocultarGuias'.tr : 'bodyMap.mostrarGuias'.tr,
             onPressed: () => setState(() => _showHints = !_showHints),
             icon: Icon(_showHints
-                ? Icons.visibility_outlined
-                : Icons.visibility_off_outlined),
+                ? Symbols.visibility_rounded
+                : Symbols.visibility_off_rounded),
           ),
           IconButton(
             tooltip: isFront ? 'bodyMap.verEspalda'.tr : 'bodyMap.verFrente'.tr,
             onPressed: _flip,
-            icon: const Icon(Icons.flip_camera_android_outlined),
+            icon: const Icon(Symbols.flip_camera_android_rounded),
           ),
           if (!picker) ...[
             NotificationBell(),
@@ -390,7 +391,7 @@ class _BodyMapScreenState extends State<BodyMapScreen> {
                         child: IconButton(
                           tooltip: 'bodyMap.restablecerZoom'.tr,
                           onPressed: _resetZoom,
-                          icon: Icon(Icons.zoom_out_map_rounded,
+                          icon: Icon(Symbols.zoom_out_map_rounded,
                               color: AppColors.primary),
                         ),
                       ),
@@ -418,7 +419,7 @@ class _BodyMapScreenState extends State<BodyMapScreen> {
                     onPressed: () => Navigator.of(context)
                         .pop<Map<String, String>>(Map.of(_selected)),
                     expand: true,
-                    icon: const Icon(Icons.check_rounded),
+                    icon: const Icon(Symbols.check_rounded),
                     child: Text(_selected.isEmpty
                         ? 'bodyMap.confirmarSinZonas'.tr
                         : 'bodyMap.confirmarZonas'.trParams({'a': '${_selected.length}'})),
@@ -565,8 +566,8 @@ class _FeedbackPill extends StatelessWidget {
         children: [
           Icon(
             feedback.added
-                ? Icons.add_circle_rounded
-                : Icons.remove_circle_outline_rounded,
+                ? Symbols.add_circle_rounded
+                : Symbols.remove_circle_rounded,
             size: 18,
             color: color,
           ),
@@ -611,7 +612,7 @@ class _SelectedPanel extends StatelessWidget {
       backgroundColor: AppColors.error.withAlpha(0x1A),
       side: BorderSide(color: AppColors.error.withAlpha(0x33)),
       avatar: Icon(
-        isBack ? Icons.flip_to_back_rounded : Icons.flip_to_front_rounded,
+        isBack ? Symbols.flip_to_back_rounded : Symbols.flip_to_front_rounded,
         size: 16,
         color: AppColors.error,
       ),
@@ -621,7 +622,7 @@ class _SelectedPanel extends StatelessWidget {
         color: AppColors.error,
         fontWeight: FontWeight.w600,
       ),
-      deleteIcon: const Icon(Icons.close, size: 16),
+      deleteIcon: const Icon(Symbols.close_rounded, size: 16),
       deleteIconColor: AppColors.error,
       onDeleted: () => onRemove(id),
     );
@@ -650,7 +651,7 @@ class _SelectedPanel extends StatelessWidget {
             constraints: const BoxConstraints(minHeight: 48),
             child: Row(
             children: [
-              Icon(Icons.healing, size: 18, color: AppColors.primary),
+              Icon(Symbols.healing_rounded, size: 18, color: AppColors.primary),
               const SizedBox(width: AppSpace.s8),
               Expanded(
                 child: Text(
@@ -686,7 +687,7 @@ class _SelectedPanel extends StatelessWidget {
                         const SizedBox(width: AppSpace.s8),
                         TextButton.icon(
                           onPressed: onOpenList,
-                          icon: const Icon(Icons.format_list_bulleted_rounded,
+                          icon: const Icon(Symbols.format_list_bulleted_rounded,
                               size: 18),
                           label: Text('bodyMap.elegirLista'.tr),
                         ),
@@ -798,7 +799,7 @@ class _MuscleListSheetState extends State<_MuscleListSheet> {
                 onChanged: (v) => setState(() => _query = v),
                 decoration: InputDecoration(
                   isDense: true,
-                  prefixIcon: const Icon(Icons.search_rounded),
+                  prefixIcon: const Icon(Symbols.search_rounded),
                   hintText: 'bodyMap.buscarMusculo'.tr,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(AppRadius.md),

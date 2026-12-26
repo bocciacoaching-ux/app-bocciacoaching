@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 
@@ -122,7 +123,7 @@ class _EntityShellScreenState extends State<EntityShellScreen> {
       );
     } else if (org == null) {
       body = EntityEmpty(
-        icon: Icons.account_balance_outlined,
+        icon: Symbols.account_balance_rounded,
         title: 'ent.sinEntidadTitulo'.tr,
         text: 'ent.sinEntidadTexto'.tr,
       );
@@ -206,7 +207,7 @@ class _OrgChip extends StatelessWidget {
                       shape: BoxShape.circle,
                       image: _logoImage == null ? null : DecorationImage(image: _logoImage!, fit: BoxFit.cover),
                     ),
-                    child: _logoImage != null ? null : Icon(Icons.account_balance_outlined, size: 18, color: AppColors.primary),
+                    child: _logoImage != null ? null : Icon(Symbols.account_balance_rounded, size: 18, color: AppColors.primary),
                   ),
                   const SizedBox(width: AppSpace.s8),
                   Flexible(
@@ -219,7 +220,7 @@ class _OrgChip extends StatelessWidget {
                   ),
                   if (canSwitch) ...[
                     const SizedBox(width: AppSpace.s4),
-                    Icon(Icons.expand_more_rounded, size: 20, color: AppColors.iconMuted),
+                    Icon(Symbols.expand_more_rounded, size: 20, color: AppColors.iconMuted),
                   ],
                 ]),
               ),
@@ -441,7 +442,7 @@ class _EntityHomeTabState extends State<EntityHomeTab> {
     }
     return CoachKpiGrid([
       CoachKpi(
-        Icons.insights_rounded,
+        Symbols.insights_rounded,
         AppColors.chart3,
         'ent.efectividadProm'.tr,
         avg == null ? '—' : '${avg.toStringAsFixed(0)} %',
@@ -454,7 +455,7 @@ class _EntityHomeTabState extends State<EntityHomeTab> {
         spark: spark,
       ),
       CoachKpi(
-        Icons.assignment_turned_in_outlined,
+        Symbols.assignment_turned_in_rounded,
         AppColors.primary,
         'ent.evalDias'.trParams({'n': '${k.days}'}),
         '${k.evaluations}',
@@ -464,7 +465,7 @@ class _EntityHomeTabState extends State<EntityHomeTab> {
         tone: evalDiff == 0 ? 0 : (evalDiff > 0 ? 1 : -1),
       ),
       CoachKpi(
-        Icons.task_alt_rounded,
+        Symbols.task_alt_rounded,
         AppColors.success,
         'ent.sesionesDias'.trParams({'n': '${k.days}'}),
         '${k.sessionsDone}/${k.sessionsPlanned}',
@@ -472,7 +473,7 @@ class _EntityHomeTabState extends State<EntityHomeTab> {
         tone: k.sessionsPlanned > 0 && pending <= 0 ? 1 : 0,
       ),
       CoachKpi(
-        Icons.pause_circle_outline_rounded,
+        Symbols.pause_circle_rounded,
         AppColors.error,
         'ent.sinActividad'.tr,
         '${k.inactiveAthletes}',
@@ -480,7 +481,7 @@ class _EntityHomeTabState extends State<EntityHomeTab> {
         tone: k.inactiveAthletes > 0 ? -1 : 1,
       ),
       CoachKpi(
-        Icons.groups_2_outlined,
+        Symbols.groups_2_rounded,
         AppColors.primary,
         'ent.cuposAtleta'.tr,
         '${o.athletesUsed}/${o.athleteSeats}',
@@ -488,7 +489,7 @@ class _EntityHomeTabState extends State<EntityHomeTab> {
         tone: o.athletesLeft == 0 ? -1 : 0,
       ),
       CoachKpi(
-        Icons.sports_outlined,
+        Symbols.sports_rounded,
         AppColors.warning,
         'ent.cuposEntrenador'.tr,
         '${o.coachesUsed}/${o.coachSeats}',
@@ -501,24 +502,24 @@ class _EntityHomeTabState extends State<EntityHomeTab> {
   Widget _quickActions(OrgSummary o) {
     final actions = <(IconData, String, VoidCallback?)>[
       (
-        Icons.person_add_alt_1_outlined,
+        Symbols.person_add_rounded,
         'ent.invitarMiembro'.tr,
         o.isCurrent ? () => showInviteMemberDialog(context, o, onDone: widget.onChanged) : null,
       ),
       (
-        Icons.campaign_outlined,
+        Symbols.campaign_rounded,
         'ent.enviarAviso'.tr,
         () => showEntityAnnouncementDialog(context, o),
       ),
       (
-        Icons.emoji_events_outlined,
+        Symbols.emoji_events_rounded,
         'comp.titulo'.tr,
         () => Navigator.of(context).push(MaterialPageRoute(
             builder: (_) => CompetitionsScreen(args: CompetitionsArgs(orgId: o.id, orgName: o.name)))),
       ),
-      (Icons.flag_outlined, 'ent.crearEquipo'.tr, () => widget.onNavigate(2)),
-      (Icons.groups_2_outlined, 'menu.miembros'.tr, () => widget.onNavigate(1)),
-      (Icons.insights_outlined, 'menu.rendimiento'.tr, () => widget.onNavigate(3)),
+      (Symbols.flag_rounded, 'ent.crearEquipo'.tr, () => widget.onNavigate(2)),
+      (Symbols.groups_2_rounded, 'menu.miembros'.tr, () => widget.onNavigate(1)),
+      (Symbols.insights_rounded, 'menu.rendimiento'.tr, () => widget.onNavigate(3)),
     ];
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
@@ -563,7 +564,7 @@ class _EntityHomeTabState extends State<EntityHomeTab> {
       subtitle: 'ent.requierenSub'.tr,
       action: TextButton(onPressed: () => widget.onNavigate(1), child: Text('ent.verMiembros'.tr)),
       child: shown.isEmpty
-          ? StatsMessage(icon: Icons.verified_outlined, text: 'ent.todoEnOrden'.tr)
+          ? StatsMessage(icon: Symbols.verified_rounded, text: 'ent.todoEnOrden'.tr)
           : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               for (final (i, it) in shown.indexed) ...[
                 if (i > 0) Divider(height: 1, color: AppColors.background),
@@ -603,7 +604,7 @@ class _EntityHomeTabState extends State<EntityHomeTab> {
       action: TextButton(onPressed: () => widget.onNavigate(2), child: Text('ent.verEquipos'.tr)),
       child: h.teams.isEmpty
           ? StatsMessage(
-              icon: Icons.flag_outlined,
+              icon: Symbols.flag_rounded,
               text: 'ent.creaEquipoTexto'.tr,
               action: TextButton(onPressed: () => widget.onNavigate(2), child: Text('ent.crearEquipo'.tr)),
             )
@@ -635,7 +636,7 @@ class _EntityHomeTabState extends State<EntityHomeTab> {
           ? const Padding(padding: EdgeInsets.all(AppSpace.s24), child: Center(child: CircularProgressIndicator()))
           : rows.isEmpty
               ? StatsMessage(
-                  icon: Icons.insights_outlined, text: 'ent.rosterVacio'.tr)
+                  icon: Symbols.insights_rounded, text: 'ent.rosterVacio'.tr)
               : PerformanceTable(rows: rows.take(8).toList(), onAthlete: _openAthlete),
     );
   }

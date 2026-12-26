@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../../core/theme/app_colors.dart';
 import 'app_modal.dart';
@@ -21,7 +22,7 @@ class VerifiedSeal extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
         label: 'verifiedBadge.perfilVerificado'.tr,
-        child: Icon(Icons.verified, size: size, color: kVerifiedBlue),
+        child: Icon(Symbols.verified_rounded, fill: 1, size: size, color: kVerifiedBlue),
       );
 }
 
@@ -147,7 +148,7 @@ class _Check extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.symmetric(vertical: AppSpace.s4),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Icon(Icons.check_rounded, size: 18, color: AppColors.success),
+          Icon(Symbols.check_rounded, size: 18, color: AppColors.success),
           const SizedBox(width: AppSpace.s8),
           Expanded(child: Text(text, style: const TextStyle(fontSize: AppType.bodySm, height: 1.35))),
         ]),

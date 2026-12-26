@@ -1,6 +1,7 @@
 import 'package:get/get.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/services/assess_strength_service.dart';
@@ -266,7 +267,7 @@ class _StrengthImportScreenState extends State<StrengthImportScreen> {
                           ? const SizedBox(
                               width: 16, height: 16,
                               child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.white))
-                          : const Icon(Icons.cloud_upload_outlined, size: 18), child: Text(ready <= 1 ? 'strengthImport.importar'.tr : 'strengthImport.importar2'.trParams({'a': '$ready'}))),
+                          : const Icon(Symbols.cloud_upload_rounded, size: 18), child: Text(ready <= 1 ? 'strengthImport.importar'.tr : 'strengthImport.importar2'.trParams({'a': '$ready'}))),
                   ],
                 ),
               ),
@@ -336,7 +337,7 @@ class _StrengthImportScreenState extends State<StrengthImportScreen> {
             title: 'strengthImport.n2Archivos'.tr,
             trailing: AppButton.secondary(onPressed: _picking || _saving ? null : _pickFiles, icon: _picking
                   ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Icon(Icons.upload_file_rounded, size: 18), child: Text(_rows.isEmpty ? 'strengthImport.elegirArchivos'.tr : 'strengthImport.agregarMas'.tr)),
+                  : const Icon(Symbols.upload_file_rounded, size: 18), child: Text(_rows.isEmpty ? 'strengthImport.elegirArchivos'.tr : 'strengthImport.agregarMas'.tr)),
             child: _rows.isEmpty
                 ? Text(
                     'strengthImport.puedesElegirVariosVez'.tr,
@@ -482,11 +483,11 @@ class _FileTile extends StatelessWidget {
                     runSpacing: AppSpace.s6,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      AppButton.secondary(onPressed: done || busy ? null : onDate, icon: const Icon(Icons.event_rounded, size: 16), size: AppButtonSize.sm, color: row.date == null ? AppColors.error : null, child: Text(row.date == null ? 'strengthImport.indicarFecha'.tr : _day(row.date))),
+                      AppButton.secondary(onPressed: done || busy ? null : onDate, icon: const Icon(Symbols.event_rounded, size: 16), size: AppButtonSize.sm, color: row.date == null ? AppColors.error : null, child: Text(row.date == null ? 'strengthImport.indicarFecha'.tr : _day(row.date))),
                       if (done)
-                        _Status(icon: Icons.check_circle_rounded, text: 'av.guardadaCorto'.tr, color: AppColors.success)
+                        _Status(icon: Symbols.check_circle_rounded, text: 'av.guardadaCorto'.tr, color: AppColors.success)
                       else if (row.status == _RowStatus.guardando)
-                        _Status(icon: Icons.sync_rounded, text: 'availability.guardando'.tr, color: AppColors.textSecondary),
+                        _Status(icon: Symbols.sync_rounded, text: 'availability.guardando'.tr, color: AppColors.textSecondary),
                     ],
                   ),
                 ],
@@ -521,7 +522,7 @@ class _FileTile extends StatelessWidget {
             IconButton(
               tooltip: 'eq.quitar'.tr,
               onPressed: busy ? null : onRemove,
-              icon: Icon(Icons.close_rounded, size: 20, color: AppColors.iconMuted),
+              icon: Icon(Symbols.close_rounded, size: 20, color: AppColors.iconMuted),
             ),
         ],
       ),

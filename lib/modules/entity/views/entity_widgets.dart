@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:get/get.dart';
 
 import '../../../core/services/organization_service.dart';
@@ -119,7 +120,7 @@ class EntityNotice extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(AppSpace.s12, AppSpace.s8, AppSpace.s8, AppSpace.s8),
         decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(AppRadius.md)),
         child: Row(children: [
-          Icon(tone == EntityTone.warning ? Icons.info_outline_rounded : Icons.lightbulb_outline_rounded, color: fg, size: 18),
+          Icon(tone == EntityTone.warning ? Symbols.info_rounded : Symbols.lightbulb_outline_rounded, color: fg, size: 18),
           const SizedBox(width: AppSpace.s8),
           Expanded(child: Text(text, style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textPrimary, height: 1.35))),
           if (action != null) action!,

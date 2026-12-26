@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 import '../../../data/providers/saremas_provider.dart';
@@ -232,7 +233,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
             if (!context.watch<FeatureProvider>().isHidden(FeatureKeys.coachSaremasDesign))
             TextButton.icon(
               onPressed: _openDesigner,
-              icon: const Icon(Icons.design_services_outlined, size: 18),
+              icon: const Icon(Symbols.design_services_rounded, size: 18),
               label: Text('sx.disenarPruebas'.tr),
             ),
           ],
@@ -249,7 +250,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
             for (final t in _templates)
               ChoiceChip(
                 avatar: Icon(
-                  t.isBuiltIn ? Icons.verified_outlined : Icons.tune_rounded,
+                  t.isBuiltIn ? Symbols.verified_rounded : Symbols.tune_rounded, fill: t.isBuiltIn ? 1 : 0,
                   size: 16,
                   color: t.id == selected.id ? AppColors.white : AppColors.primary,
                 ),
@@ -285,7 +286,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
         ),
         child: Row(
           children: [
-            Icon(Icons.info_outline, color: AppColors.warning, size: 20),
+            Icon(Symbols.info_rounded, color: AppColors.warning, size: 20),
             SizedBox(width: AppSpace.s8),
             Expanded(
               child: Text(
@@ -328,7 +329,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
             hintText: provider.selectedAthletes.isEmpty
                 ? 'dx.buscarAtleta'.tr
                 : 'sx.cambiarAtleta'.tr,
-            prefixIcon: const Icon(Icons.person_search_outlined),
+            prefixIcon: const Icon(Symbols.person_search_rounded),
             filled: true,
             fillColor: AppColors.background,
             border: OutlineInputBorder(
@@ -431,7 +432,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
       message: 'sx.pendienteMsj'.trParams({'quien': who, 'n': '${activeEval.completedThrowsCount}'}),
       confirmLabel: 'dx.continuarPendiente'.tr,
       cancelLabel: 'comun.cancelar'.tr,
-      icon: Icons.assignment_late_outlined,
+      icon: Symbols.assignment_late_rounded,
     );
     if (shouldResume && mounted) {
       await provider.resumeEvaluation(activeEval);
@@ -514,7 +515,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                   borderRadius: BorderRadius.circular(AppRadius.sm),
                 ),
                 child: const Icon(
-                  Icons.bar_chart_rounded,
+                  Symbols.bar_chart_rounded,
                   color: AppColors.white,
                   size: 20,
                 ),
@@ -838,7 +839,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
           expand: true,
           color: hasData ? AppColors.success : null,
           icon: Icon(
-            hasData ? Icons.edit_location_alt : Icons.place,
+            hasData ? Symbols.edit_location_alt_rounded : Symbols.place_rounded,
             size: 20,
           ),
           child: Text(
@@ -866,7 +867,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                     borderRadius: BorderRadius.circular(AppRadius.md),
                   ),
                   child: Icon(
-                    Icons.straighten,
+                    Symbols.straighten_rounded,
                     color: AppColors.success,
                     size: 20,
                   ),
@@ -899,7 +900,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                   onPressed: () {
                     provider.clearBallPositions();
                   },
-                  icon: const Icon(Icons.close, size: 18),
+                  icon: const Icon(Symbols.close_rounded, size: 18),
                   color: AppColors.iconMuted,
                   tooltip: 'sx.borrarPosiciones'.tr,
                 ),
@@ -997,7 +998,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                           color: AppColors.onColorOverlay,
                           borderRadius: BorderRadius.circular(AppRadius.md),
                         ),
-                        child: const Icon(Icons.my_location_rounded, color: AppColors.white),
+                        child: const Icon(Symbols.my_location_rounded, color: AppColors.white),
                       ),
                       const SizedBox(width: AppSpace.s12),
                       Expanded(
@@ -1013,9 +1014,9 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                               spacing: AppSpace.s6,
                               runSpacing: AppSpace.s4,
                               children: [
-                                _headerChip(Icons.circle, provider.currentDiagonal == 'Roja' ? 'sx.diagonalRoja'.tr : 'sx.diagonalAzul'.tr, dot: teamColor),
-                                _headerChip(Icons.grid_view_rounded, 'sx.boxN'.trParams({'a': '$launchBox'})),
-                                _headerChip(Icons.tag_rounded,
+                                _headerChip(Symbols.circle_rounded, provider.currentDiagonal == 'Roja' ? 'sx.diagonalRoja'.tr : 'sx.diagonalAzul'.tr, dot: teamColor),
+                                _headerChip(Symbols.grid_view_rounded, 'sx.boxN'.trParams({'a': '$launchBox'})),
+                                _headerChip(Symbols.tag_rounded,
                                     'sx.lanzamientoDe'.trParams({'a': '${provider.zoneThrowNumber}', 'b': '${provider.planLength}'})),
                               ],
                             ),
@@ -1025,7 +1026,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                       IconButton(
                         tooltip: 'comun.cerrar'.tr,
                         onPressed: () => Navigator.of(dialogContext).pop(),
-                        icon: const Icon(Icons.close_rounded, color: AppColors.white),
+                        icon: const Icon(Symbols.close_rounded, color: AppColors.white),
                       ),
                     ],
                   ),
@@ -1074,7 +1075,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                       const SizedBox(width: AppSpace.s12),
                       Expanded(
                         flex: 2,
-                        child: AppButton.primary(onPressed: () => confirm(dialogContext), icon: const Icon(Icons.check_rounded), child: Text('sx.confirmarPosiciones'.tr, style: const TextStyle(fontWeight: FontWeight.w800))),
+                        child: AppButton.primary(onPressed: () => confirm(dialogContext), icon: const Icon(Symbols.check_rounded), child: Text('sx.confirmarPosiciones'.tr, style: const TextStyle(fontWeight: FontWeight.w800))),
                       ),
                     ],
                   ),
@@ -1173,7 +1174,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
               const Padding(
                 padding: EdgeInsets.only(right: AppSpace.s6),
                 child: Icon(
-                  Icons.check,
+                  Symbols.check_rounded,
                   size: 16,
                   color: AppColors.white,
                 ),
@@ -1266,7 +1267,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
-                  Icons.check_rounded,
+                  Symbols.check_rounded,
                   color: AppColors.success,
                   size: 48,
                 ),

@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
@@ -136,7 +137,7 @@ class _MesocycleDistributionScreenState extends State<MesocycleDistributionScree
         context: context,
         builder: (ctx) => AlertDialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
-          icon: Icon(Icons.sync_alt_rounded, color: AppColors.primary, size: 30),
+          icon: Icon(Symbols.sync_alt_rounded, color: AppColors.primary, size: 30),
           title: Text('mesocycleDistribution.dondeAplicarla'.tr),
           content: Text(
             'mesocycleDistribution.nuevaDistribucionUsaraMacrociclo'.trParams({'a': '${mine.length}'}),
@@ -215,7 +216,7 @@ class _MesocycleDistributionScreenState extends State<MesocycleDistributionScree
           elevation: AppElevation.none,
           scrolledUnderElevation: 1,
           leading: IconButton(tooltip: 'bn.volver'.tr,
-            icon: Icon(Icons.arrow_back_ios_new_rounded, size: 18, color: AppColors.textSecondary),
+            icon: Icon(Symbols.arrow_back_ios_new_rounded, size: 18, color: AppColors.textSecondary),
             onPressed: () async {
               if (await _confirmLeave() && context.mounted) Navigator.of(context).pop();
             },
@@ -241,7 +242,7 @@ class _MesocycleDistributionScreenState extends State<MesocycleDistributionScree
         child: Padding(
           padding: const EdgeInsets.all(AppSpace.s24),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Icon(Icons.cloud_off_rounded, size: 48, color: AppColors.iconMuted),
+            Icon(Symbols.cloud_off_rounded, size: 48, color: AppColors.iconMuted),
             const SizedBox(height: AppSpace.s12),
             Text(_error!, textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
             const SizedBox(height: AppSpace.s12),
@@ -260,14 +261,14 @@ class _MesocycleDistributionScreenState extends State<MesocycleDistributionScree
           MacroHeader(
             title: 'macrocycleDetail.distribucionPorMesociclo'.tr,
             subtitle: 'mesocycleDistribution.definePorcentajeCadaComponente'.tr,
-            icon: Icons.tune_rounded,
+            icon: Symbols.tune_rounded,
             chips: [
               MacroHeaderChip(
-                icon: Icons.check_circle_outline_rounded,
+                icon: Symbols.check_circle_rounded,
                 label: 'mesocycleDistribution.definidos'.trParams({'a': '$defined', 'b': '${_configs.length}'}),
                 highlight: defined > 0,
               ),
-              MacroHeaderChip(icon: Icons.table_view_outlined, label: 'mesocycleDistribution.reflejaExcel'.tr),
+              MacroHeaderChip(icon: Symbols.table_view_rounded, label: 'mesocycleDistribution.reflejaExcel'.tr),
             ],
           ),
           const SizedBox(height: AppSpace.s12),
@@ -280,7 +281,7 @@ class _MesocycleDistributionScreenState extends State<MesocycleDistributionScree
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.info_outline_rounded, color: AppColors.primary, size: 20),
+                Icon(Symbols.info_rounded, color: AppColors.primary, size: 20),
                 SizedBox(width: AppSpace.s8),
                 Expanded(
                   child: Text(
@@ -320,7 +321,7 @@ class _MesocycleDistributionScreenState extends State<MesocycleDistributionScree
                   color: color.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
-                child: Icon(Icons.view_week_rounded, color: color, size: 20),
+                child: Icon(Symbols.view_week_rounded, color: color, size: 20),
               ),
               const SizedBox(width: AppSpace.s12),
               Expanded(
@@ -332,9 +333,9 @@ class _MesocycleDistributionScreenState extends State<MesocycleDistributionScree
                     const SizedBox(height: AppSpace.s4),
                     Wrap(spacing: AppSpace.s6, children: [
                       if (dirty)
-                        MacroTag(label: 'mesocycleDistribution.sinGuardar'.tr, color: AppColors.warning, icon: Icons.edit_outlined)
+                        MacroTag(label: 'mesocycleDistribution.sinGuardar'.tr, color: AppColors.warning, icon: Symbols.edit_rounded)
                       else if (c.isCustom)
-                        MacroTag(label: 'mt.definido'.tr, color: AppColors.success, icon: Icons.check_rounded)
+                        MacroTag(label: 'mt.definido'.tr, color: AppColors.success, icon: Symbols.check_rounded)
                       else
                         MacroTag(label: 'mt.sugerido'.tr, color: AppColors.iconMuted),
                     ]),
@@ -377,7 +378,7 @@ class _MesocycleDistributionScreenState extends State<MesocycleDistributionScree
               borderRadius: BorderRadius.circular(AppRadius.md),
             ),
             child: Row(children: [
-              Icon(valid ? Icons.check_circle_outline_rounded : Icons.error_outline_rounded,
+              Icon(valid ? Symbols.check_circle_rounded : Symbols.error_rounded,
                   size: 18, color: valid ? AppColors.success : AppColors.error),
               const SizedBox(width: AppSpace.s8),
               Expanded(
@@ -493,7 +494,7 @@ class _MesocycleDistributionScreenState extends State<MesocycleDistributionScree
             child: Text('ps.descartar'.tr),
           ),
           const SizedBox(width: AppSpace.s6),
-          AppButton.primary(onPressed: _saving || invalid > 0 ? null : _save, icon: const Icon(Icons.save_outlined, size: 18), child: Text('comun.guardar'.tr)),
+          AppButton.primary(onPressed: _saving || invalid > 0 ? null : _save, icon: const Icon(Symbols.save_rounded, size: 18), child: Text('comun.guardar'.tr)),
         ],
       ),
     );

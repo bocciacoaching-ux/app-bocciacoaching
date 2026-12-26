@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../core/theme/app_dimens.dart';
@@ -157,27 +158,27 @@ class InfoCard extends StatelessWidget {
         InfoCardType.info => _InfoCardStyle(
             foreground: AppColors.info,
             background: AppColors.infoBg,
-            icon: Icons.info_outline_rounded,
+            icon: Symbols.info_rounded,
           ),
         InfoCardType.success => _InfoCardStyle(
             foreground: AppColors.success,
             background: AppColors.successBg,
-            icon: Icons.check_circle_outline_rounded,
+            icon: Symbols.check_circle_rounded,
           ),
         InfoCardType.warning => _InfoCardStyle(
             foreground: AppColors.warning,
             background: AppColors.warningBg,
-            icon: Icons.warning_amber_rounded,
+            icon: Symbols.warning_amber_rounded,
           ),
         InfoCardType.error => _InfoCardStyle(
             foreground: AppColors.error,
             background: AppColors.errorBg,
-            icon: Icons.error_outline_rounded,
+            icon: Symbols.error_rounded,
           ),
         InfoCardType.neutral => _InfoCardStyle(
             foreground: AppColors.iconMuted,
             background: AppColors.background,
-            icon: Icons.info_outline_rounded,
+            icon: Symbols.info_rounded,
           ),
       };
 
@@ -258,7 +259,7 @@ class InfoCard extends StatelessWidget {
             GestureDetector(
               onTap: onDismiss,
               child: Icon(
-                Icons.close_rounded,
+                Symbols.close_rounded,
                 size: 18,
                 color: style.foreground.withAlpha(150),
                 semanticLabel: 'Cerrar',

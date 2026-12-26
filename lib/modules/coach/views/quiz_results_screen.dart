@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../core/services/theory_service.dart';
 import '../../../core/theme/app_colors.dart';
@@ -76,12 +77,12 @@ class _QuizResultsScreenState extends State<QuizResultsScreen> {
                         MacroHeader(
                           title: widget.title,
                           subtitle: 'quizResults.respuestasTusAtletas'.tr,
-                          icon: Icons.bar_chart_rounded,
+                          icon: Symbols.bar_chart_rounded,
                           chips: [
-                            MacroHeaderChip(icon: Icons.how_to_reg_outlined, label: 'quizzes.respuestas'.trParams({'a': '${_attempts.length}'})),
-                            if (avg != null) MacroHeaderChip(icon: Icons.percent_rounded, label: 'quizResults.promedio'.trParams({'a': '${avg.round()}'})),
-                            if (done.isNotEmpty) MacroHeaderChip(icon: Icons.emoji_events_outlined, label: 'quizResults.aprobaron'.trParams({'a': '$passed'})),
-                            if (pending > 0) MacroHeaderChip(icon: Icons.hourglass_top_rounded, label: 'quizzes.porCalificar'.trParams({'a': '$pending'})),
+                            MacroHeaderChip(icon: Symbols.how_to_reg_rounded, label: 'quizzes.respuestas'.trParams({'a': '${_attempts.length}'})),
+                            if (avg != null) MacroHeaderChip(icon: Symbols.percent_rounded, label: 'quizResults.promedio'.trParams({'a': '${avg.round()}'})),
+                            if (done.isNotEmpty) MacroHeaderChip(icon: Symbols.emoji_events_rounded, label: 'quizResults.aprobaron'.trParams({'a': '$passed'})),
+                            if (pending > 0) MacroHeaderChip(icon: Symbols.hourglass_top_rounded, label: 'quizzes.porCalificar'.trParams({'a': '$pending'})),
                           ],
                         ),
                         const SizedBox(height: AppSpace.s12),
@@ -89,7 +90,7 @@ class _QuizResultsScreenState extends State<QuizResultsScreen> {
                           Padding(
                             padding: EdgeInsets.symmetric(vertical: AppSpace.s40),
                             child: Column(children: [
-                              Icon(Icons.inbox_outlined, size: 52, color: AppColors.iconMuted),
+                              Icon(Symbols.inbox_rounded, size: 52, color: AppColors.iconMuted),
                               SizedBox(height: AppSpace.s8),
                               Text('quizResults.aunNadieHaRespondido'.tr,
                                   style: TextStyle(color: AppColors.textSecondary)),
@@ -134,7 +135,7 @@ class _QuizResultsScreenState extends State<QuizResultsScreen> {
         MacroTag(
           label: a.pendingReview ? 'quizResults.porCalificar'.tr : (a.passed ? 'quizResults.aprobo'.tr : 'quizResults.noAprobo'.tr),
           color: color,
-          icon: a.pendingReview ? Icons.edit_note_rounded : (a.passed ? Icons.check_rounded : Icons.close_rounded),
+          icon: a.pendingReview ? Symbols.edit_note_rounded : (a.passed ? Symbols.check_rounded : Symbols.close_rounded),
         ),
       ]),
     );
@@ -223,7 +224,7 @@ class _AttemptReviewScreenState extends State<AttemptReviewScreen> {
                   height: 50,
                   child: AppButton.primary(onPressed: _saving ? null : _save, icon: _saving
                         ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                        : const Icon(Icons.save_outlined), child: Text('quizResults.guardarCalificacion'.tr, style: TextStyle(fontWeight: FontWeight.w800))),
+                        : const Icon(Symbols.save_rounded), child: Text('quizResults.guardarCalificacion'.tr, style: TextStyle(fontWeight: FontWeight.w800))),
                 ),
               ),
             ),
@@ -274,7 +275,7 @@ class _AttemptReviewScreenState extends State<AttemptReviewScreen> {
       decoration: BoxDecoration(color: AppColors.chart4.withValues(alpha: 0.06), borderRadius: BorderRadius.circular(AppRadius.md)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Icon(Icons.grading_rounded, size: 18, color: AppColors.chart4),
+          Icon(Symbols.grading_rounded, size: 18, color: AppColors.chart4),
           const SizedBox(width: AppSpace.s6),
           Text('quizResults.calificacion'.trParams({'a': '${formatPoints(value)}', 'b': '${formatPoints(x.maxPoints)}'}),
               style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.chart4Text)),

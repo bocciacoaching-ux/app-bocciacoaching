@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/services/feed_service.dart';
@@ -190,11 +191,11 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
   List<(String, IconData, String, bool)> _commentOptions(FeedComment c) {
     final hidden = _post?.hidden ?? false;
     return [
-      if (!hidden) ('reply', Icons.reply_rounded, 'wt.responder'.tr, false),
-      ('copy', Icons.copy_rounded, 'fw.copiarTexto'.tr, false),
-      if (!c.mine) ('report', Icons.flag_outlined, 'feed.reportarComentario'.tr, false),
-      if (!c.mine) ('block', Icons.block_rounded, 'fw.bloquearA'.trParams({'a': c.author.name}), true),
-      if (c.canDelete) ('delete', Icons.delete_outline_rounded, 'postDetail.borrarComentario'.tr, true),
+      if (!hidden) ('reply', Symbols.reply_rounded, 'wt.responder'.tr, false),
+      ('copy', Symbols.content_copy_rounded, 'fw.copiarTexto'.tr, false),
+      if (!c.mine) ('report', Symbols.flag_rounded, 'feed.reportarComentario'.tr, false),
+      if (!c.mine) ('block', Symbols.block_rounded, 'fw.bloquearA'.trParams({'a': c.author.name}), true),
+      if (c.canDelete) ('delete', Symbols.delete_outline_rounded, 'postDetail.borrarComentario'.tr, true),
     ];
   }
 
@@ -263,7 +264,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
           child: TextButton.icon(
             onPressed: () => setState(() => expand ? _expanded.add(id) : _expanded.remove(id)),
             style: TextButton.styleFrom(visualDensity: VisualDensity.compact, padding: const EdgeInsets.symmetric(horizontal: AppSpace.s6)),
-            icon: Icon(expand ? Icons.subdirectory_arrow_right_rounded : Icons.expand_less_rounded, size: 16),
+            icon: Icon(expand ? Symbols.subdirectory_arrow_right_rounded : Symbols.expand_less_rounded, size: 16),
             label: Text(label, style: const TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w700)),
           ),
         ),
@@ -437,7 +438,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
             tooltip: 'postDetail.opcionesComentario'.tr,
             padding: EdgeInsets.zero,
             iconSize: 18,
-            icon: Icon(Icons.more_horiz_rounded, color: AppColors.iconMuted),
+            icon: Icon(Symbols.more_horiz_rounded, color: AppColors.iconMuted),
             onSelected: (action) => _commentAction(action, c),
             itemBuilder: (_) => [
               for (final o in _commentOptions(c))
@@ -474,7 +475,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
             Padding(
               padding: const EdgeInsets.only(bottom: AppSpace.s6),
               child: Row(children: [
-                Icon(Icons.reply_rounded, size: 16, color: AppColors.primary),
+                Icon(Symbols.reply_rounded, size: 16, color: AppColors.primary),
                 const SizedBox(width: AppSpace.s6),
                 Expanded(
                   child: Text.rich(
@@ -492,7 +493,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                   visualDensity: VisualDensity.compact,
                   iconSize: 18,
                   onPressed: () => setState(() => _replyTo = null),
-                  icon: Icon(Icons.close_rounded, color: AppColors.iconMuted),
+                  icon: Icon(Symbols.close_rounded, color: AppColors.iconMuted),
                 ),
               ]),
             ),
@@ -524,7 +525,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
               style: IconButton.styleFrom(backgroundColor: AppColors.primaryFill),
               icon: _sending
                   ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                  : const Icon(Icons.send_rounded, size: 20),
+                  : const Icon(Symbols.send_rounded, size: 20),
               tooltip: 'ticketDetail.enviar'.tr,
             ),
           ]),

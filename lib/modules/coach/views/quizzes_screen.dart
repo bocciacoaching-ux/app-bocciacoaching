@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../core/services/theory_service.dart';
 import '../../../core/theme/app_colors.dart';
@@ -131,7 +132,7 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
                 onPressed: () => _openEditor(),
                 backgroundColor: AppColors.primaryFill,
                 foregroundColor: AppColors.white,
-                icon: const Icon(Icons.add),
+                icon: const Icon(Symbols.add_rounded),
                 label: Text('quizEditor.nuevoCuestionario'.tr),
               ),
       ),
@@ -159,7 +160,7 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
     if (_error != null) {
       return ListView(children: [
         const SizedBox(height: 80),
-        Icon(Icons.cloud_off_rounded, size: 44, color: AppColors.primary),
+        Icon(Symbols.cloud_off_rounded, size: 44, color: AppColors.primary),
         const SizedBox(height: AppSpace.s8),
         Text(_error!, textAlign: TextAlign.center),
         const SizedBox(height: AppSpace.s12),
@@ -175,11 +176,11 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
         MacroHeader(
           title: 'quizTake.reglamentoWorldBoccia'.tr,
           subtitle: 'quizzes.cuestionariosParaTusSesiones'.tr,
-          icon: Icons.menu_book_rounded,
+          icon: Symbols.menu_book_rounded,
           chips: [
-            MacroHeaderChip(icon: Icons.quiz_outlined, label: 'quizzes.cuestionarios'.trParams({'a': '${_quizzes.length}'})),
-            MacroHeaderChip(icon: Icons.how_to_reg_outlined, label: 'quizzes.respuestas'.trParams({'a': '$attempts'})),
-            if (pending > 0) MacroHeaderChip(icon: Icons.hourglass_top_rounded, label: 'quizzes.porCalificar'.trParams({'a': '$pending'})),
+            MacroHeaderChip(icon: Symbols.quiz_rounded, label: 'quizzes.cuestionarios'.trParams({'a': '${_quizzes.length}'})),
+            MacroHeaderChip(icon: Symbols.how_to_reg_rounded, label: 'quizzes.respuestas'.trParams({'a': '$attempts'})),
+            if (pending > 0) MacroHeaderChip(icon: Symbols.hourglass_top_rounded, label: 'quizzes.porCalificar'.trParams({'a': '$pending'})),
           ],
         ),
         const SizedBox(height: AppSpace.s12),
@@ -194,7 +195,7 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
                 gradient: LinearGradient(colors: [AppColors.chart4Fill, AppColors.chart3Fill]),
                 borderRadius: BorderRadius.circular(AppRadius.md),
               ),
-              child: const Icon(Icons.auto_awesome_rounded, color: AppColors.white),
+              child: const Icon(Symbols.auto_awesome_rounded, color: AppColors.white),
             ),
             const SizedBox(width: AppSpace.s12),
             Expanded(
@@ -206,7 +207,7 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
                     style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
               ]),
             ),
-            Icon(Icons.chevron_right_rounded, color: AppColors.iconMuted),
+            Icon(Symbols.chevron_right_rounded, color: AppColors.iconMuted),
           ]),
         ),
         const SizedBox(height: AppSpace.s16),
@@ -214,7 +215,7 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
           Padding(
             padding: EdgeInsets.symmetric(vertical: AppSpace.s40),
             child: Column(children: [
-              Icon(Icons.quiz_outlined, size: 56, color: AppColors.iconMuted),
+              Icon(Symbols.quiz_rounded, size: 56, color: AppColors.iconMuted),
               SizedBox(height: AppSpace.s8),
               Text('quizzes.aunNoTienesCuestionarios'.tr, style: TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.bodyLg)),
               SizedBox(height: AppSpace.s4),
@@ -223,7 +224,7 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
             ]),
           )
         else ...[
-          MacroSectionTitle(title: 'quizzes.misCuestionarios'.tr, icon: Icons.folder_open_rounded),
+          MacroSectionTitle(title: 'quizzes.misCuestionarios'.tr, icon: Symbols.folder_open_rounded),
           const SizedBox(height: AppSpace.s8),
           for (final q in _quizzes) _quizCard(q),
         ],
@@ -251,24 +252,24 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
             ],
             const SizedBox(height: AppSpace.s8),
             Wrap(spacing: AppSpace.s6, runSpacing: AppSpace.s6, children: [
-              MacroTag(label: 'quizEditor.preguntas2'.trParams({'a': '${q.questions}'}), color: AppColors.primary, icon: Icons.help_outline_rounded),
+              MacroTag(label: 'quizEditor.preguntas2'.trParams({'a': '${q.questions}'}), color: AppColors.primary, icon: Symbols.help_rounded),
               MacroTag(label: 'quizzes.ptsAprueba'.trParams({'a': '${formatPoints(q.maxScore)}', 'b': '${q.passPercent}'}), color: AppColors.iconMuted),
               if (q.usedInSessions > 0)
-                MacroTag(label: 'quizzes.sesiones'.trParams({'a': '${q.usedInSessions}'}), color: AppColors.chart2, icon: Icons.event_note_rounded),
+                MacroTag(label: 'quizzes.sesiones'.trParams({'a': '${q.usedInSessions}'}), color: AppColors.chart2, icon: Symbols.event_note_rounded),
               if (q.attempts > 0)
                 MacroTag(
                   label: 'quizzes.respuestas'.trParams({'a': '${q.attempts}'}) + (avg == null ? '' : ' · ${'qz.prom'.trParams({'a': '${avg.round()}'})}'),
                   color: avg != null && avg >= q.passPercent ? AppColors.success : AppColors.warning,
-                  icon: Icons.bar_chart_rounded,
+                  icon: Symbols.bar_chart_rounded,
                 ),
               if (q.pendingReview > 0)
-                MacroTag(label: 'quizzes.porCalificar'.trParams({'a': '${q.pendingReview}'}), color: AppColors.chart4, icon: Icons.hourglass_top_rounded),
+                MacroTag(label: 'quizzes.porCalificar'.trParams({'a': '${q.pendingReview}'}), color: AppColors.chart4, icon: Symbols.hourglass_top_rounded),
             ]),
           ]),
         ),
         if (!widget.pickMode)
           PopupMenuButton<String>(
-            icon: Icon(Icons.more_vert_rounded, color: AppColors.iconMuted),
+            icon: Icon(Symbols.more_vert_rounded, color: AppColors.iconMuted),
             onSelected: (v) {
               switch (v) {
                 case 'edit':
@@ -280,21 +281,21 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
               }
             },
             itemBuilder: (_) => [
-              PopupMenuItem(value: 'edit', child: ListTile(dense: true, leading: Icon(Icons.edit_outlined), title: Text('comp.editar'.tr))),
+              PopupMenuItem(value: 'edit', child: ListTile(dense: true, leading: Icon(Symbols.edit_rounded), title: Text('comp.editar'.tr))),
               PopupMenuItem(
-                  value: 'results', child: ListTile(dense: true, leading: Icon(Icons.bar_chart_rounded), title: Text('quizEditor.resultados'.tr))),
+                  value: 'results', child: ListTile(dense: true, leading: Icon(Symbols.bar_chart_rounded), title: Text('quizEditor.resultados'.tr))),
               PopupMenuItem(
                   value: 'delete',
                   child: ListTile(
                       dense: true,
-                      leading: Icon(Icons.delete_outline_rounded, color: AppColors.error),
+                      leading: Icon(Symbols.delete_outline_rounded, color: AppColors.error),
                       title: Text('privacySecurity.eliminar'.tr, style: TextStyle(color: AppColors.error)))),
             ],
           )
         else
           Padding(
             padding: EdgeInsets.only(right: AppSpace.s8),
-            child: Icon(Icons.add_circle_outline_rounded, color: AppColors.primary),
+            child: Icon(Symbols.add_circle_rounded, color: AppColors.primary),
           ),
       ]),
     );
@@ -371,7 +372,7 @@ class _GenerateSheetState extends State<_GenerateSheet> {
             padding: const EdgeInsets.fromLTRB(AppSpace.s20, 0, AppSpace.s20, AppSpace.s20),
             children: [
               Row(children: [
-                Icon(Icons.auto_awesome_rounded, color: AppColors.chart4),
+                Icon(Symbols.auto_awesome_rounded, color: AppColors.chart4),
                 SizedBox(width: AppSpace.s8),
                 Text('quizzes.generarCuestionario'.tr, style: TextStyle(fontSize: AppType.titleSm, fontWeight: FontWeight.w900)),
               ]),
@@ -454,7 +455,7 @@ class _GenerateSheetState extends State<_GenerateSheet> {
                 height: 50,
                 child: AppButton.primary(onPressed: _busy ? null : _go, icon: _busy
                       ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                      : const Icon(Icons.auto_awesome_rounded), child: Text('teamMacrocycle.generar'.tr, style: TextStyle(fontWeight: FontWeight.w800))),
+                      : const Icon(Symbols.auto_awesome_rounded), child: Text('teamMacrocycle.generar'.tr, style: TextStyle(fontWeight: FontWeight.w800))),
               ),
             ],
           ),

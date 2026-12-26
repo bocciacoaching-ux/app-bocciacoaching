@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../data/models/community_about.dart';
@@ -67,7 +68,7 @@ class CommunityAboutView extends StatelessWidget {
     if (!about.hasContent && (about.athletes?.items.isEmpty ?? true)) {
       return ListView(padding: const EdgeInsets.all(AppSpace.s24), children: [
         const SizedBox(height: AppSpace.s24),
-        Icon(Icons.badge_outlined, size: 44, color: AppColors.iconMuted),
+        Icon(Symbols.badge_rounded, size: 44, color: AppColors.iconMuted),
         const SizedBox(height: AppSpace.s12),
         Text(
           about.isMe
@@ -79,7 +80,7 @@ class CommunityAboutView extends StatelessWidget {
         if (onEdit != null) ...[
           const SizedBox(height: AppSpace.s16),
           Center(
-            child: AppButton.primary(onPressed: onEdit, icon: const Icon(Icons.edit_outlined, size: 18), child: Text('onboardingIntro.completarMiPerfil'.tr)),
+            child: AppButton.primary(onPressed: onEdit, icon: const Icon(Symbols.edit_rounded, size: 18), child: Text('onboardingIntro.completarMiPerfil'.tr)),
           ),
         ],
       ]);
@@ -90,7 +91,7 @@ class CommunityAboutView extends StatelessWidget {
         ? null
         : _Card(
             title: 'athleteProfile.logros'.tr,
-            icon: Icons.emoji_events_outlined,
+            icon: Symbols.emoji_events_rounded,
             trailing: 'communityAbout.masRecientesPrimero'.trParams({'a': '${about.achievements.length}'}),
             child: LayoutBuilder(builder: (context, c) {
               final cols = c.maxWidth >= 520 ? 2 : 1;
@@ -104,7 +105,7 @@ class CommunityAboutView extends StatelessWidget {
         ? null
         : _Card(
             title: 'communityProfileEdit.experiencia'.tr,
-            icon: Icons.work_outline_rounded,
+            icon: Symbols.work_outline_rounded,
             child: Column(children: [
               for (final (i, e) in about.experience.indexed)
                 _ExperienceTile(e, thisYear, isMe: about.isMe, last: i == about.experience.length - 1),
@@ -139,7 +140,7 @@ class CommunityAboutView extends StatelessWidget {
         if (onEdit != null) ...[
           const SizedBox(height: AppSpace.s12),
           Center(
-            child: AppButton.secondary(onPressed: onEdit, icon: const Icon(Icons.edit_outlined, size: 18), child: Text('perfil.editar'.tr)),
+            child: AppButton.secondary(onPressed: onEdit, icon: const Icon(Symbols.edit_rounded, size: 18), child: Text('perfil.editar'.tr)),
           ),
         ],
       ]);
@@ -190,7 +191,7 @@ class _BioCard extends StatelessWidget {
     final facts = intro.facts;
     return _Card(
       title: 'communityProfileEdit.sobreMi'.tr,
-      icon: Icons.person_outline_rounded,
+      icon: Symbols.person_outline_rounded,
       badge: isMe && intro.visibility != null ? VisibilityPill(intro.visibility!) : null,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         if (intro.bio != null)
@@ -345,7 +346,7 @@ class _AthletesCardState extends State<_AthletesCard> {
 
     return _Card(
       title: 'communityProfileEdit.logrosMisDeportistas'.tr,
-      icon: Icons.military_tech_outlined,
+      icon: Symbols.military_tech_rounded,
       badge: widget.isMe && d.visibility != null ? VisibilityPill(d.visibility!) : null,
       trailing: widget.isMe ? null : 'communityAbout.registradosPorSusDeportistas'.tr,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -433,7 +434,7 @@ class _AthletesCardState extends State<_AthletesCard> {
                     )
                   : IconButton(
                       tooltip: a.hidden ? 'communityAbout.mostrarMiPerfil'.tr : 'communityAbout.ocultarMiPerfil'.tr,
-                      icon: Icon(a.hidden ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+                      icon: Icon(a.hidden ? Symbols.visibility_off_rounded : Symbols.visibility_rounded,
                           color: a.hidden ? AppColors.error : AppColors.primary),
                       onPressed: () async {
                         setState(() => _busy.add(a.id));

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:get/get.dart';
 
 import '../../../core/i18n/i18n_dates.dart';
@@ -50,7 +51,7 @@ class _AthleteAvailabilityDialogState extends State<_AthleteAvailabilityDialog> 
       title: Row(children: [
         CircleAvatar(
           backgroundColor: AppColors.primary10,
-          child: Icon(Icons.event_available_outlined, color: AppColors.primary),
+          child: Icon(Symbols.event_available_rounded, color: AppColors.primary),
         ),
         const SizedBox(width: AppSpace.s12),
         Expanded(

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:js_interop';
 
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 import 'package:web/web.dart' as web;
@@ -58,7 +59,7 @@ void _showBanner() {
         'appUpdateWeb.actualizaParaVerUltimos'.tr,
         style: TextStyle(color: AppColors.onColor.withAlpha(0xE6), fontSize: AppType.bodySm),
       ),
-      icon: const Icon(Icons.system_update_alt_rounded, color: AppColors.white),
+      icon: const Icon(Symbols.system_update_alt_rounded, color: AppColors.white),
       backgroundColor: AppColors.headerGradientTop,
       snackPosition: SnackPosition.TOP,
       margin: const EdgeInsets.all(AppSpace.s12),

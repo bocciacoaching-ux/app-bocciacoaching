@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 
@@ -96,7 +97,7 @@ class _LockedMessage extends StatelessWidget {
                   color: AppColors.chart5Bg,
                   shape: BoxShape.circle,
                 ),
-                child: Icon(Icons.lock_rounded,
+                child: Icon(Symbols.lock_rounded,
                     size: 40, color: AppColors.chart5),
               ),
               const SizedBox(height: AppSpace.s20),
@@ -146,7 +147,7 @@ class _UnavailableMessage extends StatelessWidget {
                 width: 80,
                 height: 80,
                 decoration: BoxDecoration(color: AppColors.surfaceVariant, shape: BoxShape.circle),
-                child: Icon(Icons.block_rounded, size: 40, color: AppColors.textSecondary),
+                child: Icon(Symbols.block_rounded, size: 40, color: AppColors.textSecondary),
               ),
               const SizedBox(height: AppSpace.s20),
               Text('featureGuard.noDisponibleTitulo'.trParams({'a': name}),

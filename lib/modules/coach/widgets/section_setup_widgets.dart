@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../data/models/effectiveness.dart';
@@ -138,7 +139,7 @@ class SectionSetupEditor extends StatelessWidget {
     final v = value;
     final validBoxes = SectionSetup.boxesFor(v.modality);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      _Label('comp.modalidad'.tr, Icons.groups_outlined),
+      _Label('comp.modalidad'.tr, Symbols.groups_rounded),
       SegmentedButton<String>(
         segments: [
           ButtonSegment(value: 'individual', label: Text('comp.individual'.tr)),
@@ -152,7 +153,7 @@ class SectionSetupEditor extends StatelessWidget {
             onChanged(s.isEmpty ? v.copyWith(clearModality: true, clearBox: true) : withModalityRule(v, s.first)),
       ),
       const SizedBox(height: AppSpace.s16),
-      _Label('sectionSetup.colorBolas'.tr, Icons.circle_outlined),
+      _Label('sectionSetup.colorBolas'.tr, Symbols.circle_rounded),
       Wrap(spacing: AppSpace.s8, children: [
         for (final c in SectionSetup.colors)
           ChoiceChip(
@@ -162,7 +163,7 @@ class SectionSetupEditor extends StatelessWidget {
             onSelected: (sel) => onChanged(sel ? withBallColor(v, c) : v.copyWith(clearColor: true)),
           ),
         ActionChip(
-          avatar: Icon(Icons.casino_outlined, size: 18, color: AppColors.primary),
+          avatar: Icon(Symbols.casino_rounded, size: 18, color: AppColors.primary),
           label: Text('sectionSetup.sortear'.tr),
           tooltip: 'sectionSetup.colorAzarBlancaDistancia'.tr,
           onPressed: () {
@@ -195,7 +196,7 @@ class SectionSetupEditor extends StatelessWidget {
       const SizedBox(height: AppSpace.s16),
       _Label(
         'sectionSetup.posicionCanchaCajon'.tr,
-        Icons.grid_view_rounded,
+        Symbols.grid_view_rounded,
         hint: switch (v.modality) {
           'pares' => 'sw.paresCajones'.tr,
           'equipos' => 'sw.equiposCajones'.tr,
@@ -210,10 +211,10 @@ class SectionSetupEditor extends StatelessWidget {
         onTap: (b) => onChanged(v.box == b ? withJackMeters(v.copyWith(clearBox: true)) : withBox(v, b)),
       ),
       const SizedBox(height: AppSpace.s16),
-      _Label('sectionSetup.cajonBlanca'.tr, Icons.place_outlined, hint: 'sectionSetup.tocaCajonCanchaCuadros'.tr),
+      _Label('sectionSetup.cajonBlanca'.tr, Symbols.place_rounded, hint: 'sectionSetup.tocaCajonCanchaCuadros'.tr),
       CourtPicker(value: v, onChanged: onChanged),
       const SizedBox(height: AppSpace.s16),
-      _Label('sa.distancia'.tr, Icons.straighten_rounded),
+      _Label('sa.distancia'.tr, Symbols.straighten_rounded),
       Wrap(spacing: AppSpace.s8, children: [
         for (final d in SectionSetup.distances)
           ChoiceChip(
@@ -460,14 +461,14 @@ class MetersField extends StatelessWidget {
             padding: EdgeInsets.zero,
             iconSize: 18,
             onPressed: onTap,
-            tooltip: i == Icons.add_rounded ? 'teamTrainingSettings.sumar'.tr : 'teamTrainingSettings.restar'.tr,
+            tooltip: i == Symbols.add_rounded ? 'teamTrainingSettings.sumar'.tr : 'teamTrainingSettings.restar'.tr,
             icon: Icon(i, color: onTap == null ? AppColors.border : AppColors.primary),
           ),
         );
     return Row(children: [
       Text('sectionSetup.metros'.tr, style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.bodySm, color: AppColors.textSecondary)),
       const SizedBox(width: AppSpace.s8),
-      btn(Icons.remove_rounded, v == null || v <= min ? null : () => onChanged(((v - 0.5).clamp(min, max) * 10).round() / 10)),
+      btn(Symbols.remove_rounded, v == null || v <= min ? null : () => onChanged(((v - 0.5).clamp(min, max) * 10).round() / 10)),
       InkWell(
         borderRadius: BorderRadius.circular(AppRadius.sm),
         onTap: () => _type(context),
@@ -487,7 +488,7 @@ class MetersField extends StatelessWidget {
               )),
         ),
       ),
-      btn(Icons.add_rounded, v != null && v >= max ? null : () => onChanged(v == null ? 3 : ((v + 0.5).clamp(min, max) * 10).round() / 10)),
+      btn(Symbols.add_rounded, v != null && v >= max ? null : () => onChanged(v == null ? 3 : ((v + 0.5).clamp(min, max) * 10).round() / 10)),
       if (v != null)
         TextButton(onPressed: () => onChanged(null), child: Text('eq.quitar'.tr)),
     ]);
@@ -505,8 +506,8 @@ class TargetModeSelector extends StatelessWidget {
   Widget build(BuildContext context) => SegmentedButton<bool>(
         style: dense ? const ButtonStyle(visualDensity: VisualDensity.compact) : null,
         segments: [
-          ButtonSegment(value: false, icon: Icon(Icons.people_outline_rounded, size: 16), label: Text('sectionSetup.conOponente'.tr)),
-          ButtonSegment(value: true, icon: Icon(Icons.person_outline_rounded, size: 16), label: Text('sectionSetup.diagonalPropia'.tr)),
+          ButtonSegment(value: false, icon: Icon(Symbols.people_outline_rounded, size: 16), label: Text('sectionSetup.conOponente'.tr)),
+          ButtonSegment(value: true, icon: Icon(Symbols.person_outline_rounded, size: 16), label: Text('sectionSetup.diagonalPropia'.tr)),
         ],
         selected: {ownDiagonal},
         showSelectedIcon: false,
@@ -620,7 +621,7 @@ class _HandSplitEditor extends StatelessWidget {
     final (right, left) = value.handSplit(throws);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Row(children: [
-        Icon(Icons.back_hand_outlined, size: 16, color: AppColors.primary),
+        Icon(Symbols.back_hand_rounded, size: 16, color: AppColors.primary),
         const SizedBox(width: AppSpace.s6),
         Expanded(
           child: Text('sectionSetup.volumenPorMano'.tr, style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.bodySm, fontWeight: FontWeight.w700)),
@@ -720,7 +721,7 @@ Future<SectionSetup?> showSectionSetupSheet(
               ),
               if (play != null && !play.isEmpty) ...[
                 const SizedBox(height: AppSpace.s16),
-                _Label('sectionSetup.asiVeAtletaJugada'.tr, Icons.play_circle_outline_rounded),
+                _Label('sectionSetup.asiVeAtletaJugada'.tr, Symbols.play_circle_rounded),
                 Text(
                   'sectionSetup.jugadaAcomodaCajonColor'.tr,
                   style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.label, color: AppColors.textSecondary),
@@ -797,15 +798,15 @@ class SectionSetupChips extends StatelessWidget {
     }
 
     return Wrap(spacing: AppSpace.s4, runSpacing: AppSpace.s4, children: [
-      if (s.modality != null) chip(icon(Icons.groups_outlined), SectionSetup.modalityLabel(s.modality)),
-      if (s.box != null) chip(icon(Icons.grid_view_rounded), 'sectionSetup.cajon'.trParams({'a': '${s.box}'})),
+      if (s.modality != null) chip(icon(Symbols.groups_rounded), SectionSetup.modalityLabel(s.modality)),
+      if (s.box != null) chip(icon(Symbols.grid_view_rounded), 'sectionSetup.cajon'.trParams({'a': '${s.box}'})),
       if (s.ballColor != null)
         chip(CircleAvatar(radius: fs / 2, backgroundColor: ballColorOf(s.ballColor)), SectionSetup.colorLabel(s.ballColor)),
-      if (s.distanceText != null) chip(icon(Icons.straighten_rounded), s.distanceText!),
+      if (s.distanceText != null) chip(icon(Symbols.straighten_rounded), s.distanceText!),
       if (s.hasJack)
-        chip(icon(Icons.place_outlined),
+        chip(icon(Symbols.place_rounded),
             'sw.blancaCap'.trParams({'a': SectionSetup.metersLabel(s.linearMeters!), 'b': SectionSetup.metersLabel(s.diagonalMeters!)})),
-      if (hands != null) chip(icon(Icons.back_hand_outlined), hands),
+      if (hands != null) chip(icon(Symbols.back_hand_rounded), hands),
     ]);
   }
 }
@@ -842,7 +843,7 @@ class EffectivenessBadge extends StatelessWidget {
             border: Border.all(color: color.withValues(alpha: 0.4)),
           ),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(Icons.insights_rounded, size: large ? 16 : 13, color: color),
+            Icon(Symbols.insights_rounded, size: large ? 16 : 13, color: color),
             const SizedBox(width: AppSpace.s2),
             Text(text,
                 style: TextStyle(fontFamily: AppType.fontFamily, fontSize: large ? 13.5 : 11.5, fontWeight: FontWeight.w700, color: color)),
@@ -922,7 +923,7 @@ class _EffectivenessContent extends StatelessWidget {
         IconButton(tooltip: 'comun.cerrar'.tr,
           visualDensity: VisualDensity.compact,
           onPressed: () => Navigator.pop(context),
-          icon: const Icon(Icons.close_rounded),
+          icon: const Icon(Symbols.close_rounded),
         ),
       ]),
       const SizedBox(height: AppSpace.s16),
@@ -994,7 +995,7 @@ class _EffectivenessContent extends StatelessWidget {
         ],
         const SizedBox(height: AppSpace.s12),
         Row(children: [
-          Icon(Icons.fact_check_outlined, size: 15, color: AppColors.textSecondary),
+          Icon(Symbols.fact_check_rounded, size: 15, color: AppColors.textSecondary),
           const SizedBox(width: AppSpace.s6),
           Expanded(
             child: Text(
@@ -1048,7 +1049,7 @@ class _Empty extends StatelessWidget {
         padding: const EdgeInsets.all(AppSpace.s12),
         decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(AppRadius.md)),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Icon(Icons.info_outline_rounded, size: 18, color: AppColors.iconMuted),
+          Icon(Symbols.info_rounded, size: 18, color: AppColors.iconMuted),
           const SizedBox(width: AppSpace.s8),
           Expanded(child: Text(text, style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.label, color: AppColors.textSecondary))),
         ]),
@@ -1081,7 +1082,7 @@ class _ChangeChip extends StatelessWidget {
     final up = change >= 0;
     final c = change == 0 ? AppColors.iconMuted : (up ? AppColors.trendUp : AppColors.trendDown);
     return Row(mainAxisSize: MainAxisSize.min, children: [
-      Icon(change == 0 ? Icons.trending_flat_rounded : (up ? Icons.trending_up_rounded : Icons.trending_down_rounded),
+      Icon(change == 0 ? Symbols.trending_flat_rounded : (up ? Symbols.trending_up_rounded : Symbols.trending_down_rounded),
           size: 16, color: c),
       const SizedBox(width: AppSpace.s4),
       Text('sw.vsAnterior'.trParams({'a': '${up ? '+' : ''}${change.toStringAsFixed(1)}'}),

@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../core/routes/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
@@ -25,7 +26,7 @@ class LiveTrainingScreen extends StatelessWidget {
         backgroundColor: AppColors.surface,
         elevation: AppElevation.none,
         leading: IconButton(tooltip: 'bn.volver'.tr,
-          icon: Icon(Icons.arrow_back, color: AppColors.textSecondary),
+          icon: Icon(Symbols.arrow_back_rounded, color: AppColors.textSecondary),
           onPressed: () => Navigator.of(context).maybePop(),
         ),
         title: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -41,7 +42,7 @@ class LiveTrainingScreen extends StatelessWidget {
           IconButton(
             tooltip: 'liveTraining.todosEntrenamientosVivo'.tr,
             onPressed: () => Navigator.of(context).pushNamed(AppRoutes.liveTrainings),
-            icon: Icon(Icons.dashboard_outlined, color: AppColors.iconMuted),
+            icon: Icon(Symbols.dashboard_rounded, color: AppColors.iconMuted),
           ),
           const SizedBox(width: AppSpace.s4),
         ],

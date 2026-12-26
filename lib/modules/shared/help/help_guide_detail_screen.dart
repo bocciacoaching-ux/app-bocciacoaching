@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:get/get.dart';
 
 import '../../../core/theme/app_colors.dart';
@@ -116,7 +117,7 @@ class _Intro extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.info_outline_rounded, size: 18, color: AppColors.warning),
+                Icon(Symbols.info_rounded, size: 18, color: AppColors.warning),
                 const SizedBox(width: AppSpace.s8),
                 Expanded(
                   child: Text.rich(
@@ -331,7 +332,7 @@ class _StepTile extends StatelessWidget {
                       color: active || done ? AppColors.primaryFill : AppColors.surfaceVariant,
                     ),
                     child: done
-                        ? const Icon(Icons.check_rounded, size: 16, color: AppColors.white)
+                        ? const Icon(Symbols.check_rounded, size: 16, color: AppColors.white)
                         : Text('${step.number}',
                             style: TextStyle(
                                 fontWeight: FontWeight.w700,
@@ -390,7 +391,7 @@ class _Tips extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(children: [
-              Icon(Icons.lightbulb_outline_rounded, size: 18, color: AppColors.primary),
+              Icon(Symbols.lightbulb_outline_rounded, size: 18, color: AppColors.primary),
               SizedBox(width: AppSpace.s6),
               Text('helpGuideDetail.consejos'.tr, style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.primary)),
             ]),
@@ -431,18 +432,18 @@ class _NavBar extends StatelessWidget {
               constraints: const BoxConstraints(maxWidth: AppContentWidth.medium),
               child: Row(
                 children: [
-                  AppButton.secondary(onPressed: onPrev, icon: const Icon(Icons.chevron_left_rounded), child: Text('ag.anterior'.tr)),
+                  AppButton.secondary(onPressed: onPrev, icon: const Icon(Symbols.chevron_left_rounded), child: Text('ag.anterior'.tr)),
                   Expanded(
                     child: Text('helpGuideDetail.paso'.trParams({'a': '${current + 1}', 'b': '$total'}),
                         textAlign: TextAlign.center,
                         style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
                   ),
                   if (!last)
-                    AppButton.primary(onPressed: onNext, icon: const Icon(Icons.chevron_right_rounded), child: Text('ag.siguiente'.tr))
+                    AppButton.primary(onPressed: onNext, icon: const Icon(Symbols.chevron_right_rounded), child: Text('ag.siguiente'.tr))
                   else if (route != null)
-                    AppButton.primary(onPressed: () => Get.toNamed(route!), icon: const Icon(Icons.open_in_new_rounded, size: 18), child: Text('helpGuideDetail.irPantalla'.tr))
+                    AppButton.primary(onPressed: () => Get.toNamed(route!), icon: const Icon(Symbols.open_in_new_rounded, size: 18), child: Text('helpGuideDetail.irPantalla'.tr))
                   else
-                    AppButton.primary(onPressed: () => Navigator.of(context).pop(), icon: const Icon(Icons.check_rounded, size: 18), child: Text('helpGuideDetail.termine'.tr)),
+                    AppButton.primary(onPressed: () => Navigator.of(context).pop(), icon: const Icon(Symbols.check_rounded, size: 18), child: Text('helpGuideDetail.termine'.tr)),
                 ],
               ),
             ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 import '../../../core/theme/app_colors.dart';
@@ -151,19 +152,19 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
       case 'en curso':
         stateColor = AppColors.inProgress;
         stateBgColor = AppColors.inProgressBg;
-        stateIcon = Icons.timer_outlined;
+        stateIcon = Symbols.timer_rounded;
         break;
       case 'completada':
       case 'completed':
       case 'finalizada':
         stateColor = AppColors.success;
         stateBgColor = AppColors.successBg;
-        stateIcon = Icons.check_circle_outline;
+        stateIcon = Symbols.check_circle_rounded;
         break;
       default:
         stateColor = AppColors.info;
         stateBgColor = AppColors.infoBg;
-        stateIcon = Icons.info_outline;
+        stateIcon = Symbols.info_rounded;
     }
 
     // Formatear fecha
@@ -201,7 +202,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
                 borderRadius: BorderRadius.circular(AppRadius.md),
               ),
               child: Icon(
-                Icons.assessment_outlined,
+                Symbols.assessment_rounded,
                 color: AppColors.primary,
                 size: 22,
               ),
@@ -226,7 +227,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
                   Row(
                     children: [
                       if (formattedDate.isNotEmpty) ...[
-                        Icon(Icons.calendar_today_outlined,
+                        Icon(Symbols.calendar_today_rounded,
                             size: 12, color: AppColors.textSecondary),
                         const SizedBox(width: AppSpace.s4),
                         Text(
@@ -239,7 +240,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
                         const SizedBox(width: AppSpace.s12),
                       ],
                       if (teamId != null) ...[
-                        Icon(Icons.group_outlined,
+                        Icon(Symbols.group_rounded,
                             size: 12, color: AppColors.textSecondary),
                         const SizedBox(width: AppSpace.s4),
                         Text(
@@ -280,7 +281,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
               ),
             ),
             const SizedBox(width: AppSpace.s4),
-            Icon(Icons.arrow_forward_ios,
+            Icon(Symbols.arrow_forward_ios_rounded,
                 size: 14, color: AppColors.iconMuted),
           ],
         ),
@@ -311,7 +312,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
                 onPressed: () {
                   context.read<StatisticsProvider>().clearSelectedEvaluation();
                 },
-                icon: Icon(Icons.arrow_back_ios_new,
+                icon: Icon(Symbols.arrow_back_ios_new_rounded,
                     size: 18, color: AppColors.textPrimary),
               ),
               Text(
@@ -434,19 +435,19 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
       case 'en curso':
         stateColor = AppColors.inProgress;
         stateBgColor = AppColors.inProgressBg;
-        stateIcon = Icons.timer_outlined;
+        stateIcon = Symbols.timer_rounded;
         break;
       case 'completada':
       case 'completed':
       case 'finalizada':
         stateColor = AppColors.success;
         stateBgColor = AppColors.successBg;
-        stateIcon = Icons.check_circle_outline;
+        stateIcon = Symbols.check_circle_rounded;
         break;
       default:
         stateColor = AppColors.info;
         stateBgColor = AppColors.infoBg;
-        stateIcon = Icons.info_outline;
+        stateIcon = Symbols.info_rounded;
     }
 
     return Container(
@@ -468,7 +469,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
                   color: AppColors.primary10,
                   borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
-                child: Icon(Icons.assessment_rounded,
+                child: Icon(Symbols.assessment_rounded,
                     color: AppColors.primary, size: 24),
               ),
               const SizedBox(width: AppSpace.s12),
@@ -490,7 +491,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
                       const SizedBox(height: AppSpace.s4),
                       Row(
                         children: [
-                          Icon(Icons.calendar_today_outlined,
+                          Icon(Symbols.calendar_today_rounded,
                               size: 12, color: AppColors.textSecondary),
                           const SizedBox(width: AppSpace.s4),
                           Text(
@@ -539,19 +540,19 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
             children: [
               Expanded(
                 child:
-                    _headerInfoChip(Icons.group_outlined, 'Equipo', teamName),
+                    _headerInfoChip(Symbols.group_rounded, 'Equipo', teamName),
               ),
               const SizedBox(width: AppSpace.s12),
               Expanded(
                 child: _headerInfoChip(
-                    Icons.person_outline, 'Entrenador', coachName),
+                    Symbols.person_outline_rounded, 'Entrenador', coachName),
               ),
             ],
           ),
           if (athletes.isNotEmpty) ...[
             const SizedBox(height: AppSpace.s12),
             _headerInfoChip(
-              Icons.sports_rounded,
+              Symbols.sports_rounded,
               'se.atletas'.tr,
               athletes
                   .map((a) => a['athleteName'] ?? '')
@@ -862,7 +863,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
             children: [
               Expanded(
                 child: _throwCountChip(
-                  Icons.check_circle_rounded,
+                  Symbols.check_circle_rounded,
                   'st.efectivos'.tr,
                   effective,
                   AppColors.success,
@@ -875,7 +876,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
               ),
               Expanded(
                 child: _throwCountChip(
-                  Icons.cancel_rounded,
+                  Symbols.cancel_rounded,
                   'st.fallidos'.tr,
                   failed,
                   AppColors.error,
@@ -1271,7 +1272,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
                 borderRadius: BorderRadius.circular(AppRadius.xl),
               ),
               child: Icon(
-                Icons.bar_chart_outlined,
+                Symbols.bar_chart_rounded,
                 color: AppColors.primary,
                 size: 36,
               ),
@@ -1296,7 +1297,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
               ),
             ),
             const SizedBox(height: AppSpace.s24),
-            AppButton.primary(onPressed: () => Navigator.of(context).pushNamed('/evaluations'), icon: const Icon(Icons.add, size: 18), expand: true, child: Text('strengthEvaluations.nuevaEvaluacion'.tr)),
+            AppButton.primary(onPressed: () => Navigator.of(context).pushNamed('/evaluations'), icon: const Icon(Symbols.add_rounded, size: 18), expand: true, child: Text('strengthEvaluations.nuevaEvaluacion'.tr)),
           ],
         ),
       ),
@@ -1318,7 +1319,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
                 borderRadius: BorderRadius.circular(AppRadius.lg),
               ),
               child: Icon(
-                Icons.error_outline_rounded,
+                Symbols.error_rounded,
                 color: AppColors.error,
                 size: 32,
               ),
@@ -1344,7 +1345,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
             ),
             if (onRetry != null) ...[
               const SizedBox(height: AppSpace.s20),
-              AppButton.secondary(onPressed: onRetry, icon: const Icon(Icons.refresh, size: 18), child: Text('ic.reintentar'.tr)),
+              AppButton.secondary(onPressed: onRetry, icon: const Icon(Symbols.refresh_rounded, size: 18), child: Text('ic.reintentar'.tr)),
             ],
           ],
         ),

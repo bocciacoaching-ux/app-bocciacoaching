@@ -2,6 +2,7 @@ import 'package:get/get.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../../core/services/geo_service.dart';
 import '../../core/theme/app_colors.dart';
@@ -188,7 +189,7 @@ class _LocationPickerState extends State<LocationPicker> {
     final muni = _country?.hasMunicipalities == true;
     final fields = <Widget>[
       _GeoField(
-        decoration: _dec('register.pais'.tr, Icons.public_rounded),
+        decoration: _dec('register.pais'.tr, Symbols.public_rounded),
         value: hasCountry ? '${_country?.flag ?? ''} ${_value.countryName ?? _value.countryCode}'.trim() : null,
         placeholder: 'locationPicker.seleccionaPais'.tr,
         enabled: widget.enabled,
@@ -203,7 +204,7 @@ class _LocationPickerState extends State<LocationPicker> {
       ),
       if (widget.showSubdivision && (!hasCountry || _hasSubdivisions))
         _GeoField(
-          decoration: _dec(_subLabel, Icons.map_outlined),
+          decoration: _dec(_subLabel, Symbols.map_rounded),
           value: _value.subdivisionName,
           placeholder: hasCountry ? 'editProfile.selecciona'.tr : 'locationPicker.primeroPais'.tr,
           enabled: widget.enabled && hasCountry,
@@ -219,7 +220,7 @@ class _LocationPickerState extends State<LocationPicker> {
       if (widget.showCity)
         muni
             ? _GeoField(
-                decoration: _dec(_munLabel, Icons.location_city_rounded),
+                decoration: _dec(_munLabel, Symbols.location_city_rounded),
                 value: _value.municipalityName,
                 placeholder: _value.subdivisionCode == null ? 'locationPicker.primero'.trParams({'a': '${_subLabel.toLowerCase()}'}) : 'editProfile.selecciona'.tr,
                 enabled: widget.enabled && _value.subdivisionCode != null,
@@ -238,7 +239,7 @@ class _LocationPickerState extends State<LocationPicker> {
                 enabled: widget.enabled && hasCountry,
                 textCapitalization: TextCapitalization.words,
                 maxLength: 100,
-                decoration: _dec('Ciudad', Icons.location_city_rounded, hint: hasCountry ? 'locationPicker.escribeCiudad'.tr : 'locationPicker.primeroPais'.tr)
+                decoration: _dec('Ciudad', Symbols.location_city_rounded, hint: hasCountry ? 'locationPicker.escribeCiudad'.tr : 'locationPicker.primeroPais'.tr)
                     .copyWith(counterText: ''),
                 onChanged: (t) => _emit(GeoLocation(
                   countryCode: _value.countryCode,
@@ -336,7 +337,7 @@ class _PlaceSearchFieldState extends State<PlaceSearchField> {
 
   @override
   Widget build(BuildContext context) {
-    final dec = (widget.decoration ?? _defaultDecoration)(widget.label, Icons.place_outlined);
+    final dec = (widget.decoration ?? _defaultDecoration)(widget.label, Symbols.place_rounded);
     return _GeoField(
       decoration: dec,
       value: _value?.display,
@@ -456,7 +457,7 @@ class _PlaceSearchSheetState extends State<_PlaceSearchSheet> {
                         for (final p in _results)
                           ListTile(
                             leading: Icon(
-                              p.municipalityCode != null ? Icons.location_city_rounded : Icons.map_outlined,
+                              p.municipalityCode != null ? Symbols.location_city_rounded : Symbols.map_rounded,
                               color: AppColors.primary,
                             ),
                             title: Text(p.municipalityName ?? p.subdivisionName ?? ''),
@@ -504,10 +505,10 @@ class _GeoField extends StatelessWidget {
           suffixIcon: onClear != null
               ? IconButton(
                   tooltip: 'eq.quitar'.tr,
-                  icon: const Icon(Icons.close_rounded, size: 18),
+                  icon: const Icon(Symbols.close_rounded, size: 18),
                   onPressed: onClear,
                 )
-              : const Icon(Icons.expand_more_rounded),
+              : const Icon(Symbols.expand_more_rounded),
         ),
         child: Text(
           has ? value! : placeholder,
@@ -522,7 +523,7 @@ class _GeoField extends StatelessWidget {
 
 InputDecoration _searchDecoration(String hint) => InputDecoration(
       hintText: hint,
-      prefixIcon: const Icon(Icons.search_rounded),
+      prefixIcon: const Icon(Symbols.search_rounded),
       filled: true,
       fillColor: AppColors.background,
       border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.md), borderSide: BorderSide.none),
@@ -559,7 +560,7 @@ class _SheetFrame extends StatelessWidget {
                     Expanded(
                       child: Text(title, style: const TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.w700)),
                     ),
-                    IconButton(tooltip: 'comun.cerrar'.tr, onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close_rounded)),
+                    IconButton(tooltip: 'comun.cerrar'.tr, onPressed: () => Navigator.pop(context), icon: const Icon(Symbols.close_rounded)),
                   ],
                 ),
               ),
@@ -684,7 +685,7 @@ class _GeoListSheetState<T> extends State<_GeoListSheet<T>> {
                 _SheetHint(snap.error.toString()),
                 TextButton.icon(
                   onPressed: () => setState(() => _future = widget.load()),
-                  icon: const Icon(Icons.refresh_rounded),
+                  icon: const Icon(Symbols.refresh_rounded),
                   label: Text('ic.reintentar'.tr),
                 ),
               ],
@@ -708,7 +709,7 @@ class _GeoListSheetState<T> extends State<_GeoListSheet<T>> {
                 title: Text(widget.label(e),
                     style: TextStyle(fontWeight: sel ? FontWeight.w700 : FontWeight.w500)),
                 subtitle: sub == null || sub.isEmpty ? null : Text(sub),
-                trailing: sel ? Icon(Icons.check_rounded, color: AppColors.primary) : null,
+                trailing: sel ? Icon(Symbols.check_rounded, color: AppColors.primary) : null,
                 selected: sel,
                 onTap: () => Navigator.pop(context, e),
               );

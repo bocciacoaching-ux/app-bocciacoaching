@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:get/get.dart';
 
 import '../../../core/services/organization_service.dart';
@@ -385,7 +386,7 @@ class _EntityProfileTabState extends State<EntityProfileTab> {
       ]),
     );
 
-    final identity = _section(Icons.account_balance_outlined, 'pf.secIdentidad'.tr, 'pf.secIdentidadSub'.tr, [
+    final identity = _section(Symbols.account_balance_rounded, 'pf.secIdentidad'.tr, 'pf.secIdentidadSub'.tr, [
       _field('name', 'pf.nombrePublico'.tr, maxLength: 120),
       _pair(
         Padding(
@@ -404,12 +405,12 @@ class _EntityProfileTabState extends State<EntityProfileTab> {
       ),
       _field('description', 'pf.descripcion'.tr, hint: 'pf.descripcionHint'.tr, maxLines: 4, maxLength: 1000),
       _pair(
-        _field('website', 'pf.sitioWeb'.tr, hint: 'https://…', keyboard: TextInputType.url, icon: Icons.language_rounded, maxLength: 300),
-        _field('social', 'pf.redes'.tr, hint: '@usuario', icon: Icons.alternate_email_rounded, maxLength: 200),
+        _field('website', 'pf.sitioWeb'.tr, hint: 'https://…', keyboard: TextInputType.url, icon: Symbols.language_rounded, maxLength: 300),
+        _field('social', 'pf.redes'.tr, hint: '@usuario', icon: Symbols.alternate_email_rounded, maxLength: 200),
       ),
     ]);
 
-    final contact = _section(Icons.place_outlined, 'pf.secUbicacion'.tr, 'pf.secUbicacionSub'.tr, [
+    final contact = _section(Symbols.place_rounded, 'pf.secUbicacion'.tr, 'pf.secUbicacionSub'.tr, [
       Padding(
         padding: const EdgeInsets.only(bottom: AppSpace.s12),
         child: LocationPicker(
@@ -430,13 +431,13 @@ class _EntityProfileTabState extends State<EntityProfileTab> {
       ),
       _pair(
         _field('postalCode', 'pf.codigoPostal'.tr, maxLength: 20),
-        _field('phone', 'pf.telefono'.tr, hint: '+57 300 000 0000', keyboard: TextInputType.phone, icon: Icons.phone_outlined, maxLength: 30),
+        _field('phone', 'pf.telefono'.tr, hint: '+57 300 000 0000', keyboard: TextInputType.phone, icon: Symbols.phone_rounded, maxLength: 30),
       ),
-      _field('address', 'pf.direccion'.tr, icon: Icons.home_work_outlined, maxLength: 200),
-      _field('contactEmail', 'pf.correoContacto'.tr, keyboard: TextInputType.emailAddress, icon: Icons.mail_outline_rounded, maxLength: 200),
+      _field('address', 'pf.direccion'.tr, icon: Symbols.home_work_rounded, maxLength: 200),
+      _field('contactEmail', 'pf.correoContacto'.tr, keyboard: TextInputType.emailAddress, icon: Symbols.mail_outline_rounded, maxLength: 200),
     ]);
 
-    final legal = _section(Icons.gavel_rounded, 'pf.secLegales'.tr,
+    final legal = _section(Symbols.gavel_rounded, 'pf.secLegales'.tr,
         _location.countryName == null ? 'pf.eligePais'.tr : 'pf.segunPais'.trParams({'pais': '${_location.countryName}'}), [
       _field('legalName', 'pf.razonSocial'.tr, maxLength: 200),
       _pair(
@@ -468,12 +469,12 @@ class _EntityProfileTabState extends State<EntityProfileTab> {
         onTap: _pickDate,
         borderRadius: BorderRadius.circular(AppRadius.md),
         child: InputDecorator(
-          decoration: _dec('pf.fechaConstitucion'.tr, icon: Icons.event_outlined).copyWith(
+          decoration: _dec('pf.fechaConstitucion'.tr, icon: Symbols.event_rounded).copyWith(
             suffixIcon: _foundedOn == null
                 ? null
                 : IconButton(
                     tooltip: 'pf.quitarFecha'.tr,
-                    icon: const Icon(Icons.close_rounded, size: 18),
+                    icon: const Icon(Symbols.close_rounded, size: 18),
                     onPressed: () => setState(() {
                       _foundedOn = null;
                       _dirty = true;
@@ -486,7 +487,7 @@ class _EntityProfileTabState extends State<EntityProfileTab> {
       ),
     ]);
 
-    final rep = _section(Icons.badge_outlined, 'pf.secRepresentante'.tr, 'pf.secRepresentanteSub'.tr, [
+    final rep = _section(Symbols.badge_rounded, 'pf.secRepresentante'.tr, 'pf.secRepresentanteSub'.tr, [
       _pair(_field('repName', 'pf.nombreCompleto'.tr, maxLength: 120), _field('repTitle', 'pf.cargo'.tr, hint: 'pf.cargoHint'.tr, maxLength: 80)),
       _pair(
         Padding(
@@ -507,7 +508,7 @@ class _EntityProfileTabState extends State<EntityProfileTab> {
       ),
     ]);
 
-    final affiliations = _section(Icons.handshake_outlined, 'pf.secAfiliaciones'.tr, 'pf.secAfiliacionesSub'.tr, [
+    final affiliations = _section(Symbols.handshake_rounded, 'pf.secAfiliaciones'.tr, 'pf.secAfiliacionesSub'.tr, [
       if (_affiliations.isEmpty)
         Padding(
           padding: const EdgeInsets.only(bottom: AppSpace.s8),
@@ -516,7 +517,7 @@ class _EntityProfileTabState extends State<EntityProfileTab> {
       for (final (i, a) in _affiliations.indexed) ...[
         if (i > 0) Divider(height: 1, color: AppColors.background),
         EntityListTile(
-          leading: Icon(Icons.verified_outlined, color: AppColors.primary),
+          leading: Icon(Symbols.verified_rounded, color: AppColors.primary),
           title: a.name,
           subtitle: [if ((a.kind ?? '').isNotEmpty) a.kind!, if ((a.code ?? '').isNotEmpty) 'entityProfile.codigo'.trParams({'a': '${a.code}'})].join(' · '),
           onTap: () => _editAffiliation(i),
@@ -534,7 +535,7 @@ class _EntityProfileTabState extends State<EntityProfileTab> {
         alignment: Alignment.centerLeft,
         child: TextButton.icon(
           onPressed: _affiliations.length >= 15 ? null : () => _editAffiliation(),
-          icon: const Icon(Icons.add_rounded),
+          icon: const Icon(Symbols.add_rounded),
           label: Text('pf.agregarAfiliacion'.tr),
         ),
       ),

@@ -1,5 +1,6 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 
@@ -53,9 +54,9 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
       };
 
   static IconData iconOf(MyEvalKind kind) => switch (kind) {
-        MyEvalKind.fuerza => Icons.fitness_center_rounded,
-        MyEvalKind.direccion => Icons.explore_rounded,
-        MyEvalKind.saremas => Icons.track_changes_rounded,
+        MyEvalKind.fuerza => Symbols.fitness_center_rounded,
+        MyEvalKind.direccion => Symbols.explore_rounded,
+        MyEvalKind.saremas => Symbols.track_changes_rounded,
       };
 
   @override
@@ -138,7 +139,7 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
               Text(fileName, style: TextStyle(color: AppColors.textSecondary)),
               const SizedBox(height: AppSpace.s12),
               ListTile(
-                leading: Icon(Icons.open_in_new, color: AppColors.primary),
+                leading: Icon(Symbols.open_in_new_rounded, color: AppColors.primary),
                 title: Text('st.abrirPdf'.tr),
                 onTap: () async {
                   Navigator.pop(ctx);
@@ -149,7 +150,7 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
                 },
               ),
               ListTile(
-                leading: Icon(Icons.share_outlined, color: AppColors.primary),
+                leading: Icon(Symbols.share_rounded, color: AppColors.primary),
                 title: Text('hx.compartir'.tr),
                 onTap: () {
                   Navigator.pop(ctx);
@@ -252,7 +253,7 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
                     height: 20,
                     child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary),
                   )
-                : Icon(Icons.picture_as_pdf_outlined, color: AppColors.primary),
+                : Icon(Symbols.picture_as_pdf_rounded, color: AppColors.primary),
           ),
           const ProfileMenuButton(),
           const SizedBox(width: AppSpace.s8),
@@ -285,10 +286,10 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
       return [
         const SizedBox(height: AppSpace.s64),
         _StateMessage(
-          icon: Icons.cloud_off_rounded,
+          icon: Symbols.cloud_off_rounded,
           title: 'ae.noCargadas'.tr,
           message: _error ?? 'ae.intentaMinutos'.tr,
-          action: AppButton.primary(onPressed: _load, icon: const Icon(Icons.refresh_rounded, size: 18), child: Text('ic.reintentar'.tr)),
+          action: AppButton.primary(onPressed: _load, icon: const Icon(Symbols.refresh_rounded, size: 18), child: Text('ic.reintentar'.tr)),
         ),
       ];
     }
@@ -304,7 +305,7 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
       const SizedBox(height: AppSpace.s16),
       if (data.isEmpty)
         _StateMessage(
-          icon: Icons.assignment_outlined,
+          icon: Symbols.assignment_rounded,
           title: 'ae.sinEvals'.tr,
           message: 'ae.sinEvalsMsj'.tr,
         )
@@ -319,7 +320,7 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
           children: [
             MacroSectionTitle(
               title: 'ae.miRendimiento'.tr,
-              icon: Icons.show_chart_rounded,
+              icon: Symbols.show_chart_rounded,
               subtitle: 'ae.evolucionSub'.tr,
             ),
             MacroCard(child: _performanceChart(data)),
@@ -330,7 +331,7 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
         MacroSectionTitle(
           key: _kHistory,
           title: 'ae.historial'.tr,
-          icon: Icons.history_rounded,
+          icon: Symbols.history_rounded,
           subtitle: 'athleteEvaluations.evaluacionesTocaParaVer'.trParams({'a': '${_visible(data).length}'}),
         ),
         for (final e in _visible(data)) ...[
@@ -351,10 +352,10 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
     return MacroHeader(
       title: 'menu.misEvaluaciones'.tr,
       subtitle: 'ae.resultadosSub'.tr,
-      icon: Icons.insights_rounded,
+      icon: Symbols.insights_rounded,
       chips: [
-        MacroHeaderChip(icon: Icons.assignment_turned_in_outlined, label: 'athleteEvaluations.evaluaciones'.trParams({'a': '${data.total}'})),
-        if (last != null) MacroHeaderChip(icon: Icons.event_outlined, label: 'ae.ultimaFecha'.trParams({'f': _fmtDate(last)})),
+        MacroHeaderChip(icon: Symbols.assignment_turned_in_rounded, label: 'athleteEvaluations.evaluaciones'.trParams({'a': '${data.total}'})),
+        if (last != null) MacroHeaderChip(icon: Symbols.event_rounded, label: 'ae.ultimaFecha'.trParams({'f': _fmtDate(last)})),
       ],
       bottom: Align(
         alignment: Alignment.centerLeft,
@@ -367,7 +368,7 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
             padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
           ),
-          icon: const Icon(Icons.download_rounded, size: 18),
+          icon: const Icon(Symbols.download_rounded, size: 18),
           label: Text(_exporting ? 'ae.generandoPdf'.tr : 'ae.descargarInforme'.tr),
         ),
       ),
@@ -383,7 +384,7 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
       ),
       child: Row(
         children: [
-          Icon(Icons.info_outline_rounded, color: AppColors.primary, size: 18),
+          Icon(Symbols.info_rounded, color: AppColors.primary, size: 18),
           SizedBox(width: AppSpace.s8),
           Expanded(
             child: Text(
@@ -400,7 +401,7 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
         padding: const EdgeInsets.all(AppSpace.s8),
         decoration: BoxDecoration(color: AppColors.warningBg, borderRadius: BorderRadius.circular(AppRadius.md)),
         child: Row(children: [
-          Icon(Icons.warning_amber_rounded, color: AppColors.warning, size: 18),
+          Icon(Symbols.warning_amber_rounded, color: AppColors.warning, size: 18),
           const SizedBox(width: AppSpace.s8),
           Expanded(child: Text(text, style: TextStyle(fontSize: AppType.label, color: AppColors.warning))),
         ]),
@@ -461,7 +462,7 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
               colorOf(k), iconOf(k), MyEvaluations.trendOf(l)));
           if (_filter == k && l.isNotEmpty) {
             items.add(_KpiData('ae.ultimaPrecision'.tr, _pct(l.last.accuracy), _fmtDate(l.last.date),
-                AppColors.secondary, Icons.my_location_rounded, null));
+                AppColors.secondary, Symbols.my_location_rounded, null));
           }
         case MyEvalKind.direccion:
           final l = data.direction;
@@ -470,7 +471,7 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
           if (_filter == k && l.isNotEmpty) {
             items.add(_KpiData('ae.tendencia'.tr, l.last.tendency,
                 'ae.izqDer'.trParams({'i': _pct(l.last.deviatedLeft), 'd': _pct(l.last.deviatedRight)}),
-                AppColors.chart3, Icons.swap_horiz_rounded, null));
+                AppColors.chart3, Symbols.swap_horiz_rounded, null));
           }
         case MyEvalKind.saremas:
           final l = data.saremas;
@@ -479,7 +480,7 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
           if (_filter == k && l.isNotEmpty) {
             items.add(_KpiData('ae.ultimoPuntaje'.tr, '${l.last.totalScore}',
                 'athleteEvaluations.porLanzamiento'.trParams({'a': '${l.last.averageScore.toStringAsFixed(2)}'}), AppColors.chart4,
-                Icons.emoji_events_outlined, null));
+                Symbols.emoji_events_rounded, null));
           }
       }
     }
@@ -489,7 +490,7 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
         addKind(k);
       }
       items.add(_KpiData('menu.evaluaciones'.tr, '${data.total}', 'ae.terminadas'.tr, AppColors.chart5,
-          Icons.assignment_turned_in_outlined, null));
+          Symbols.assignment_turned_in_rounded, null));
     } else {
       addKind(_filter!);
     }
@@ -563,7 +564,7 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
       case MyEvalKind.fuerza when data.strength.isNotEmpty:
         final l = data.strength.last;
         return [
-          section('ae.porDistancia'.tr, Icons.straighten_rounded, 'ae.ultimaEvalFecha'.trParams({'f': _fmtDate(l.date)}),
+          section('ae.porDistancia'.tr, Symbols.straighten_rounded, 'ae.ultimaEvalFecha'.trParams({'f': _fmtDate(l.date)}),
               _DistanceBars(
                 labels: ['ev.distCorta'.tr, 'ev.distMedia'.tr, 'ev.distLarga'.tr],
                 first: [l.shortEffectiveness, l.mediumEffectiveness, l.longEffectiveness],
@@ -576,19 +577,19 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
       case MyEvalKind.direccion when data.direction.isNotEmpty:
         final l = data.direction.last;
         return [
-          section('ae.porDistancia'.tr, Icons.straighten_rounded, 'ae.ultimaEvalFecha'.trParams({'f': _fmtDate(l.date)}),
+          section('ae.porDistancia'.tr, Symbols.straighten_rounded, 'ae.ultimaEvalFecha'.trParams({'f': _fmtDate(l.date)}),
               _DistanceBars(
                 labels: ['ev.distCorta'.tr, 'ev.distMedia'.tr, 'ev.distLarga'.tr],
                 first: [l.shortEffectiveness, l.mediumEffectiveness, l.longEffectiveness],
                 firstName: 'sx.efectividad'.tr,
                 color: colorOf(MyEvalKind.direccion),
               )),
-          section('sa.desvLateral'.tr, Icons.swap_horiz_rounded, 'athleteEvaluations.haciaDondeVanTus'.tr,
+          section('sa.desvLateral'.tr, Symbols.swap_horiz_rounded, 'athleteEvaluations.haciaDondeVanTus'.tr,
               _DeviationRow(left: l.deviatedLeft, right: l.deviatedRight)),
         ];
       case MyEvalKind.saremas when data.saremasComponents.isNotEmpty:
         return [
-          section('trainingIndicators.componentesTecnicos'.tr, Icons.tune_rounded, 'athleteEvaluations.promedioTodasTusEvaluaciones'.tr,
+          section('trainingIndicators.componentesTecnicos'.tr, Symbols.tune_rounded, 'athleteEvaluations.promedioTodasTusEvaluaciones'.tr,
               _ComponentBars(components: data.saremasComponents)),
         ];
       case null:
@@ -605,7 +606,7 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
         ];
         if (rows.length < 2) return const [];
         return [
-          section('ae.comparativo'.tr, Icons.bar_chart_rounded, 'athleteEvaluations.promedioCadaTipoEvaluacion'.tr,
+          section('ae.comparativo'.tr, Symbols.bar_chart_rounded, 'athleteEvaluations.promedioCadaTipoEvaluacion'.tr,
               Column(children: [for (final r in rows) _PercentRow(label: r.$1, value: r.$2, color: r.$3)])),
         ];
       default:
@@ -796,7 +797,7 @@ class _KpiTile extends StatelessWidget {
             MacroTag(
               label: '${t >= 0 ? '+' : ''}${t.toStringAsFixed(1)} pts',
               color: t >= 0 ? AppColors.trendUp : AppColors.trendDown,
-              icon: t >= 0 ? Icons.trending_up_rounded : Icons.trending_down_rounded,
+              icon: t >= 0 ? Symbols.trending_up_rounded : Symbols.trending_down_rounded,
             ),
           ],
         ],
@@ -869,7 +870,7 @@ class _ResultCard extends StatelessWidget {
             ],
           ),
           const SizedBox(width: AppSpace.s4),
-          Icon(Icons.chevron_right_rounded, color: AppColors.iconMuted),
+          Icon(Symbols.chevron_right_rounded, color: AppColors.iconMuted),
         ],
       ),
     );

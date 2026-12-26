@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../core/services/live_training_service.dart';
 import '../../../core/theme/app_colors.dart';
@@ -72,7 +73,7 @@ class _IntensityCalibrationScreenState extends State<IntensityCalibrationScreen>
         backgroundColor: AppColors.surface,
         elevation: AppElevation.none,
         leading: IconButton(tooltip: 'bn.volver'.tr,
-          icon: Icon(Icons.arrow_back, color: AppColors.textSecondary),
+          icon: Icon(Symbols.arrow_back_rounded, color: AppColors.textSecondary),
           onPressed: () => Navigator.of(context).maybePop(),
         ),
         title: Text('athleteProfile.calibracionIntensidad'.tr, style: AppTextStyles.titleLarge.copyWith(fontSize: AppType.titleSm)),
@@ -114,7 +115,7 @@ class _IntensityCalibrationScreenState extends State<IntensityCalibrationScreen>
                 child: Center(child: CircularProgressIndicator(color: AppColors.primary)),
               )
             else if (_error != null && _data == null)
-              _empty(Icons.cloud_off_rounded, 'liveTrainings.noPudimosCargar'.tr, _error!)
+              _empty(Symbols.cloud_off_rounded, 'liveTrainings.noPudimosCargar'.tr, _error!)
             else if (_data != null)
               ..._content(_data!),
           ],
@@ -142,10 +143,10 @@ class _IntensityCalibrationScreenState extends State<IntensityCalibrationScreen>
         Row(children: [
           Icon(
               d.pattern == 'calibrado'
-                  ? Icons.verified_rounded
+                  ? Symbols.verified_rounded
                   : d.pattern == 'insuficiente'
-                      ? Icons.hourglass_empty_rounded
-                      : Icons.tune_rounded,
+                      ? Symbols.hourglass_empty_rounded
+                      : Symbols.tune_rounded,
               color: patternColor),
           const SizedBox(width: AppSpace.s8),
           Expanded(child: Text(title, style: TextStyle(fontWeight: FontWeight.w900, fontSize: AppType.bodyLg, color: patternColor))),
@@ -175,15 +176,15 @@ class _IntensityCalibrationScreenState extends State<IntensityCalibrationScreen>
       return [
         summary,
         const SizedBox(height: AppSpace.s16),
-        _empty(Icons.speed_rounded, 'intensityCalibration.aunNoHaySesiones'.tr,
+        _empty(Symbols.speed_rounded, 'intensityCalibration.aunNoHaySesiones'.tr,
             'intensityCalibration.planificarIndicaIntensidadEspera'.tr),
       ];
     }
 
     final expected = d.enough && d.expected.isNotEmpty ? _expectedCard(d) : null;
-    final scatter = _card('ics.esperadaVs'.tr, Icons.scatter_plot_rounded,
+    final scatter = _card('ics.esperadaVs'.tr, Symbols.scatter_plot_rounded,
         CalibrationScatter(points: d.points, slope: d.slope, intercept: d.intercept));
-    final zones = _card('intensityCalibration.porZonaIntensidad'.tr, Icons.stacked_bar_chart_rounded, ZoneComparison(zones: d.zones));
+    final zones = _card('intensityCalibration.porZonaIntensidad'.tr, Symbols.stacked_bar_chart_rounded, ZoneComparison(zones: d.zones));
 
     return [
       summary,
@@ -205,17 +206,17 @@ class _IntensityCalibrationScreenState extends State<IntensityCalibrationScreen>
       }),
       if (_team && d.athletes.isNotEmpty) ...[
         const SizedBox(height: AppSpace.s16),
-        _card('microcycleOverview.porAtleta'.tr, Icons.groups_rounded, Column(children: [for (final a in d.athletes) _athleteRow(a)])),
+        _card('microcycleOverview.porAtleta'.tr, Symbols.groups_rounded, Column(children: [for (final a in d.athletes) _athleteRow(a)])),
       ],
       const SizedBox(height: AppSpace.s16),
-      _card('intensityCalibration.sesionPorSesion'.tr, Icons.event_note_rounded, Column(children: [for (final p in d.points.take(40)) _pointRow(p)])),
+      _card('intensityCalibration.sesionPorSesion'.tr, Symbols.event_note_rounded, Column(children: [for (final p in d.points.take(40)) _pointRow(p)])),
     ];
   }
 
   Widget _expectedCard(IntensityCalibration d) {
     return _card(
       'intensityCalibration.tablaCalibracion'.tr,
-      Icons.tune_rounded,
+      Symbols.tune_rounded,
       Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text(
           _team ? 'intensityCalibration.siEsperasEquipoSuele'.tr : 'intensityCalibration.siEsperasAtletaSuele'.tr,
@@ -231,7 +232,7 @@ class _IntensityCalibrationScreenState extends State<IntensityCalibrationScreen>
                 decoration: BoxDecoration(color: zoneColor(p).withValues(alpha: 0.08), borderRadius: BorderRadius.circular(AppRadius.md)),
                 child: Column(children: [
                   Text('$p', style: TextStyle(fontWeight: FontWeight.w900, color: zoneColor(p))),
-                  Icon(Icons.arrow_downward_rounded, size: 14, color: AppColors.iconMuted),
+                  Icon(Symbols.arrow_downward_rounded, size: 14, color: AppColors.iconMuted),
                   Text(d.expectedFor(p)!.toStringAsFixed(1),
                       style: TextStyle(fontWeight: FontWeight.w900, color: zoneColor(d.expectedFor(p)!))),
                 ]),
@@ -279,7 +280,7 @@ class _IntensityCalibrationScreenState extends State<IntensityCalibrationScreen>
             decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(AppRadius.xl)),
             child: Text(title, style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w800, color: color)),
           ),
-          Icon(Icons.chevron_right_rounded, color: AppColors.iconMuted),
+          Icon(Symbols.chevron_right_rounded, color: AppColors.iconMuted),
         ]),
       ),
     );

@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../data/models/macrocycle.dart';
@@ -693,13 +694,13 @@ class _WeekLoadsDialogState extends State<_WeekLoadsDialog> {
                 SizedBox(
                   width: 74,
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    _step(Icons.remove_rounded, () => _setValue(i, _values[i] - 1)),
+                    _step(Symbols.remove_rounded, () => _setValue(i, _values[i] - 1)),
                     Expanded(
                       child: Text('${_values[i]}%',
                           textAlign: TextAlign.center,
                           style: const TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w700)),
                     ),
-                    _step(Icons.add_rounded, () => _setValue(i, _values[i] + 1)),
+                    _step(Symbols.add_rounded, () => _setValue(i, _values[i] + 1)),
                   ]),
                 ),
               ]),

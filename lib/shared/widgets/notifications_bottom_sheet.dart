@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/routes/app_routes.dart';
@@ -200,7 +201,7 @@ class _NotificationsBottomSheetState extends State<_NotificationsBottomSheet> {
                   color: AppColors.onColorOverlay,
                   borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
-                child: const Icon(Icons.notifications_rounded,
+                child: const Icon(Symbols.notifications_rounded,
                     color: AppColors.white),
               ),
               const SizedBox(width: AppSpace.s12),
@@ -223,13 +224,13 @@ class _NotificationsBottomSheetState extends State<_NotificationsBottomSheet> {
                 IconButton(
                   tooltip: 'notificationsBottom.marcarTodasComoLeidas'.tr,
                   onPressed: provider.markAllAsRead,
-                  icon: const Icon(Icons.done_all_rounded,
+                  icon: const Icon(Symbols.done_all_rounded,
                       color: AppColors.white),
                 ),
               IconButton(
                 tooltip: 'comun.cerrar'.tr,
                 onPressed: () => Navigator.of(context).pop(),
-                icon: const Icon(Icons.close_rounded, color: AppColors.white),
+                icon: const Icon(Symbols.close_rounded, color: AppColors.white),
               ),
             ]),
           ]),
@@ -247,7 +248,7 @@ class _NotificationsBottomSheetState extends State<_NotificationsBottomSheet> {
             const SizedBox(width: AppSpace.s8),
             AppFilterChip(
               label: unread > 0 ? 'notificationUi.noLeidas'.trParams({'a': '$unread'}) : 'notificationUi.noLeidas2'.tr,
-              icon: Icons.mark_email_unread_outlined,
+              icon: Symbols.mark_email_unread_rounded,
               selected: _unreadOnly,
               onSelected: () => setState(() => _unreadOnly = true),
             ),
@@ -268,7 +269,7 @@ class _NotificationsBottomSheetState extends State<_NotificationsBottomSheet> {
               height: 48,
               child: AppButton.primary(
                   onPressed: _openAll,
-                  icon: const Icon(Icons.open_in_full_rounded, size: 18),
+                  icon: const Icon(Symbols.open_in_full_rounded, size: 18),
                   child: Text('notificationsBottom.verTodasNotificaciones'.tr)),
             ),
           ),
@@ -290,7 +291,7 @@ class _NotificationsBottomSheetState extends State<_NotificationsBottomSheet> {
       return Padding(
         padding: const EdgeInsets.all(AppSpace.s24),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Icon(Icons.wifi_off_rounded, size: 36, color: AppColors.error),
+          Icon(Symbols.wifi_off_rounded, size: 36, color: AppColors.error),
           const SizedBox(height: AppSpace.s8),
           Text(
               provider.errorMessage ??

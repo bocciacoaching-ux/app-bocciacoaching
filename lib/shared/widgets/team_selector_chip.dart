@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:get/get.dart';
 import '../../core/theme/app_colors.dart';
 import 'user_avatar.dart';
@@ -132,7 +133,7 @@ class TeamSelectorChip extends StatelessWidget {
                   if (!empty) ...[
                     const SizedBox(width: AppSpace.s4),
                     Icon(
-                      Icons.expand_more_rounded,
+                      Symbols.expand_more_rounded,
                       color: AppColors.textSecondary,
                       size: 20,
                     ),
@@ -158,7 +159,7 @@ class TeamSelectorChip extends StatelessWidget {
   Widget _buildAvatar() {
     if (_noTeam && emptyAction != null) {
       return _placeholder(
-        child: Icon(Icons.add_rounded, color: AppColors.primary, size: 20),
+        child: Icon(Symbols.add_rounded, color: AppColors.primary, size: 20),
       );
     }
     if (teamImageUrl != null && teamImageUrl!.isNotEmpty) {
@@ -207,7 +208,7 @@ class TeamSelectorChip extends StatelessWidget {
     }
     return _placeholder(
       child: Icon(
-        Icons.group_outlined,
+        Symbols.group_rounded,
         color: AppColors.primary,
         size: 16,
       ),

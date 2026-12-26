@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../core/services/data_share_service.dart';
 import '../../../core/theme/app_colors.dart';
@@ -54,7 +55,7 @@ class _SharedWithMeScreenState extends State<SharedWithMeScreen> {
         actions: [
           IconButton(
             tooltip: 'sharedWithMe.loHasCompartido'.tr,
-            icon: const Icon(Icons.outbox_outlined),
+            icon: const Icon(Symbols.outbox_rounded),
             onPressed: () => Navigator.of(context)
                 .push(MaterialPageRoute<void>(builder: (_) => const MySharedInfoScreen()))
                 .then((_) => _load()),
@@ -70,7 +71,7 @@ class _SharedWithMeScreenState extends State<SharedWithMeScreen> {
               padding: const EdgeInsets.all(AppSpace.s12),
               decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(AppRadius.md)),
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Icon(Icons.handshake_outlined, color: AppColors.primary),
+                Icon(Symbols.handshake_rounded, color: AppColors.primary),
                 SizedBox(width: AppSpace.s8),
                 Expanded(
                   child: Text(
@@ -85,7 +86,7 @@ class _SharedWithMeScreenState extends State<SharedWithMeScreen> {
               TextField(
                 onChanged: (v) => setState(() => _query = v),
                 decoration: InputDecoration(
-                  prefixIcon: const Icon(Icons.search_rounded, size: 20),
+                  prefixIcon: const Icon(Symbols.search_rounded, size: 20),
                   hintText: 'sharedWithMe.buscarAtleta'.tr,
                   isDense: true,
                   filled: true,
@@ -157,7 +158,7 @@ class _SharedWithMeScreenState extends State<SharedWithMeScreen> {
                   ),
                 ]),
               ),
-              Icon(Icons.chevron_right_rounded, color: AppColors.iconMuted),
+              Icon(Symbols.chevron_right_rounded, color: AppColors.iconMuted),
             ]),
           ),
         ),
@@ -236,7 +237,7 @@ class _SharedAthleteScreenState extends State<SharedAthleteScreen> {
           actions: [
             TextButton.icon(
               onPressed: _askMore,
-              icon: const Icon(Icons.add_moderator_outlined, size: 18),
+              icon: const Icon(Symbols.add_moderator_rounded, size: 18),
               label: Text('sharedWithMe.pedirMas'.tr),
             ),
           ],
@@ -256,7 +257,7 @@ class _SharedAthleteScreenState extends State<SharedAthleteScreen> {
             padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
             decoration: BoxDecoration(color: AppColors.warningBg, borderRadius: BorderRadius.circular(AppRadius.md)),
             child: Row(children: [
-              Icon(Icons.visibility_outlined, size: 18, color: AppColors.warning),
+              Icon(Symbols.visibility_rounded, size: 18, color: AppColors.warning),
               const SizedBox(width: AppSpace.s8),
               Expanded(
                 child: Text(
@@ -356,7 +357,7 @@ class _SharedAthleteScreenState extends State<SharedAthleteScreen> {
                   ),
                 ]),
               ),
-              Icon(Icons.chevron_right_rounded, color: AppColors.iconMuted),
+              Icon(Symbols.chevron_right_rounded, color: AppColors.iconMuted),
             ]),
           ),
       ],
@@ -435,7 +436,7 @@ class _SharedAthleteScreenState extends State<SharedAthleteScreen> {
         if (avg != null)
           _box(
             child: Row(children: [
-              Icon(Icons.favorite_rounded, color: AppColors.primary),
+              Icon(Symbols.favorite_rounded, fill: 1, color: AppColors.primary),
               const SizedBox(width: AppSpace.s8),
               Expanded(child: Text('sharedWithMe.promedioUltimosRegistros'.trParams({'a': '${list.take(7).length}'}), style: const TextStyle(fontSize: AppType.bodySm))),
               Text('${avg.toStringAsFixed(1)} / 5', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.bodyLg)),
@@ -466,7 +467,7 @@ class _SharedAthleteScreenState extends State<SharedAthleteScreen> {
         if (list.isNotEmpty)
           _box(
             child: Row(children: [
-              Icon(Icons.fitness_center_rounded, color: AppColors.primary),
+              Icon(Symbols.fitness_center_rounded, color: AppColors.primary),
               const SizedBox(width: AppSpace.s8),
               Expanded(child: Text('sharedWithMe.sesionesTerminadas6Meses'.trParams({'a': '$done', 'b': '${list.length}'}), style: const TextStyle(fontSize: AppType.bodySm))),
             ]),
@@ -474,7 +475,7 @@ class _SharedAthleteScreenState extends State<SharedAthleteScreen> {
         for (final t in list)
           _box(
             child: Row(children: [
-              Icon(t.done ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
+              Icon(t.done ? Symbols.check_circle_rounded : Symbols.radio_button_unchecked_rounded, fill: t.done ? 1 : 0,
                   color: t.done ? AppColors.success : AppColors.iconMuted, size: 20),
               const SizedBox(width: AppSpace.s8),
               Expanded(
@@ -527,7 +528,7 @@ class _SharedAthleteScreenState extends State<SharedAthleteScreen> {
         for (final a in d.achievements ?? const <ShareAchievement>[])
           _box(
             child: Row(children: [
-              Icon(Icons.emoji_events_rounded, color: medal(a.medal)),
+              Icon(Symbols.emoji_events_rounded, color: medal(a.medal)),
               const SizedBox(width: AppSpace.s8),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

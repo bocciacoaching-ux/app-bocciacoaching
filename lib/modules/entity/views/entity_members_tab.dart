@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:get/get.dart';
 
 import '../../../core/services/biomed_service.dart' show BiomedCatalog, specialtyLabel;
@@ -111,10 +112,10 @@ class _InviteDialogState extends State<_InviteDialog> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
             SegmentedButton<String>(
               segments: [
-                ButtonSegment(value: 'athlete', label: Text('ent.rolAtletaM'.tr), icon: const Icon(Icons.directions_run_rounded)),
-                ButtonSegment(value: 'coach', label: Text('ent.rolCoachM'.tr), icon: const Icon(Icons.sports_outlined)),
+                ButtonSegment(value: 'athlete', label: Text('ent.rolAtletaM'.tr), icon: const Icon(Symbols.directions_run_rounded)),
+                ButtonSegment(value: 'coach', label: Text('ent.rolCoachM'.tr), icon: const Icon(Symbols.sports_rounded)),
                 ButtonSegment(
-                    value: 'biomed', label: Text('bio.inv.biomedico'.tr), icon: const Icon(Icons.health_and_safety_outlined)),
+                    value: 'biomed', label: Text('bio.inv.biomedico'.tr), icon: const Icon(Symbols.health_and_safety_rounded)),
               ],
               selected: {_role},
               onSelectionChanged: (s) => setState(() => _role = s.first),
@@ -253,7 +254,7 @@ class _EntityMembersTabState extends State<EntityMembersTab> {
           ? 'mi.invitacionCaduca'.trParams({'x': m.email ?? m.name})
           : '${'mi.retirarTexto'.tr}${m.role == 'athlete' ? 'mi.conservasHistorial'.tr : ''}',
       confirmLabel: m.isPending ? 'mi.cancelarInvitacion'.tr : 'mi.retirar'.tr,
-      icon: Icons.person_remove_outlined,
+      icon: Symbols.person_remove_rounded,
     );
     if (!ok || !mounted) return;
     final r = await OrganizationService.instance.removeMember(widget.org.id, m.memberId);
@@ -318,7 +319,7 @@ class _EntityMembersTabState extends State<EntityMembersTab> {
           ),
         if (_visible.isEmpty)
           EntityEmpty(
-            icon: Icons.groups_2_outlined,
+            icon: Symbols.groups_2_rounded,
             title: _filter == 'invited' ? 'mi.sinInvitaciones'.tr : 'mi.sinMiembros'.tr,
             text: 'mi.invitaCorreo'.tr,
             compact: true,
@@ -398,7 +399,7 @@ class _EntityMembersTabState extends State<EntityMembersTab> {
         ),
         AppButton.primary(
           onPressed: org.isCurrent ? () => showInviteMemberDialog(context, org, onDone: widget.onChanged) : null,
-          icon: const Icon(Icons.person_add_alt_1_outlined),
+          icon: const Icon(Symbols.person_add_rounded),
           expand: true,
           child: Text('ent.invitarMiembro'.tr),
         ),

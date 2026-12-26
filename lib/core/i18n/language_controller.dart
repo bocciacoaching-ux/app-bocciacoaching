@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:ui' show PlatformDispatcher;
 
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -11,10 +12,10 @@ import '../network/http_logger.dart';
 /// Preferencia de idioma de la persona.
 enum AppLanguage {
   /// Sigue el idioma del teléfono (si es español, inglés o portugués; si no, español).
-  auto('', Icons.language_rounded),
-  es('Español', Icons.translate_rounded),
-  en('English', Icons.translate_rounded),
-  pt('Português', Icons.translate_rounded);
+  auto('', Symbols.language_rounded),
+  es('Español', Symbols.translate_rounded),
+  en('English', Symbols.translate_rounded),
+  pt('Português', Symbols.translate_rounded);
 
   /// Nombre del idioma en su propio idioma (el de `auto` se traduce con 'lang.auto').
   final String label;

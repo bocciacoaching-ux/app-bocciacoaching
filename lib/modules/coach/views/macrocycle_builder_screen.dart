@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
@@ -126,7 +127,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
         elevation: AppElevation.none,
         scrolledUnderElevation: 1,
         leading: IconButton(tooltip: 'bn.volver'.tr,
-          icon: Icon(Icons.arrow_back_ios_new_rounded, size: 18, color: AppColors.textSecondary),
+          icon: Icon(Symbols.arrow_back_ios_new_rounded, size: 18, color: AppColors.textSecondary),
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
@@ -155,7 +156,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
                   'a': '${_currentStep + 1}',
                   'b': ['bld.datos'.tr, 'macrocycleDetail.fechas'.tr, 'macrocycleDetail.eventos'.tr, 'bld.vistaPrevia'.tr][_currentStep],
                 }),
-                icon: Icons.edit_calendar_outlined,
+                icon: Symbols.edit_calendar_rounded,
                 bottom: ClipRRect(
                   borderRadius: BorderRadius.circular(AppRadius.xs),
                   child: LinearProgressIndicator(
@@ -278,7 +279,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
           decoration: InputDecoration(
             labelText: 'macrocycleBuilder.nombreMacrociclo'.tr,
             hintText: 'macrocycleBuilder.ejMacrociclo2026Temporada'.tr,
-            prefixIcon: Icon(Icons.edit_note),
+            prefixIcon: Icon(Symbols.edit_note_rounded),
           ),
           validator: (value) {
             if (value == null || value.trim().isEmpty) {
@@ -299,7 +300,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
           decoration: InputDecoration(
             labelText: 'comp.notas'.tr,
             hintText: 'macrocycleBuilder.observacionesGenerales'.tr,
-            prefixIcon: Icon(Icons.notes_outlined),
+            prefixIcon: Icon(Symbols.notes_rounded),
           ),
           maxLines: 3,
         ),
@@ -337,7 +338,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
             ),
             child: Row(
               children: [
-                Icon(Icons.info_outline,
+                Icon(Symbols.info_rounded,
                     color: AppColors.warning, size: 20),
                 const SizedBox(width: AppSpace.s8),
                 Expanded(
@@ -363,7 +364,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
                 : null,
             decoration: InputDecoration(
               hintText: 'sx.seleccionarAtleta'.tr,
-              prefixIcon: Icon(Icons.person_outline),
+              prefixIcon: Icon(Symbols.person_outline_rounded),
             ),
             items: members
                 .map((m) => DropdownMenuItem(
@@ -409,7 +410,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
         // Fecha de inicio
         _buildDateSelector(
           label: 'macrocycleBuilder.fechaInicio'.tr,
-          icon: Icons.play_arrow_outlined,
+          icon: Symbols.play_arrow_rounded,
           date: _startDate,
           onTap: () => _selectDate(isStart: true),
         ),
@@ -418,7 +419,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
         // Fecha de fin
         _buildDateSelector(
           label: 'macrocycleBuilder.fechaFin'.tr,
-          icon: Icons.stop_outlined,
+          icon: Symbols.stop_rounded,
           date: _endDate,
           onTap: () => _selectDate(isStart: false),
         ),
@@ -446,12 +447,12 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
             segments: [
               ButtonSegment(
                 value: Macrocycle.blockModel,
-                icon: Icon(Icons.view_week_rounded),
+                icon: Icon(Symbols.view_week_rounded),
                 label: Text('macrocycleBuilder.porBloquesAtr'.tr),
               ),
               ButtonSegment(
                 value: Macrocycle.classicModel,
-                icon: Icon(Icons.timeline_rounded),
+                icon: Icon(Symbols.timeline_rounded),
                 label: Text('macrocycleBuilder.clasico'.tr),
               ),
             ],
@@ -473,7 +474,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(isBlock ? Icons.lightbulb_outline_rounded : Icons.info_outline_rounded,
+              Icon(isBlock ? Symbols.lightbulb_outline_rounded : Symbols.info_rounded,
                   size: 18, color: AppColors.primary),
               const SizedBox(width: AppSpace.s8),
               Expanded(
@@ -545,7 +546,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
                 ],
               ),
             ),
-            Icon(Icons.calendar_today,
+            Icon(Symbols.calendar_today_rounded,
                 color: AppColors.iconMuted, size: 20),
           ],
         ),
@@ -565,7 +566,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
       ),
       child: Row(
         children: [
-          Icon(Icons.info_outline,
+          Icon(Symbols.info_rounded,
               color: AppColors.primary, size: 20),
           const SizedBox(width: AppSpace.s8),
           Expanded(
@@ -624,7 +625,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
         ],
 
         // Botón agregar evento
-        AppButton.secondary(onPressed: _showAddEventDialog, icon: const Icon(Icons.add), size: AppButtonSize.sm, expand: true, child: Text('macrocycleDetail.agregarEvento'.tr)),
+        AppButton.secondary(onPressed: _showAddEventDialog, icon: const Icon(Symbols.add_rounded), size: AppButtonSize.sm, expand: true, child: Text('macrocycleDetail.agregarEvento'.tr)),
         const SizedBox(height: AppSpace.s12),
 
         // Lista de eventos
@@ -638,7 +639,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
             child: Center(
               child: Column(
                 children: [
-                  Icon(Icons.event_outlined,
+                  Icon(Symbols.event_rounded,
                       color: AppColors.iconMuted, size: 40),
                   const SizedBox(height: AppSpace.s8),
                   Text(
@@ -674,7 +675,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
         border: Border.all(color: AppColors.warning.withValues(alpha: 0.3)),
       ),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Icon(Icons.emoji_events_outlined, color: AppColors.warning, size: 20),
+        Icon(Symbols.emoji_events_rounded, color: AppColors.warning, size: 20),
         const SizedBox(width: AppSpace.s8),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -768,7 +769,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
                     if (event.location != null &&
                         event.location!.isNotEmpty) ...[
                       const SizedBox(width: AppSpace.s8),
-                      Icon(Icons.location_on_outlined,
+                      Icon(Symbols.location_on_rounded,
                           size: 12, color: AppColors.iconMuted),
                       const SizedBox(width: AppSpace.s2),
                       Text(
@@ -803,7 +804,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
               _invalidatePreview();
               setState(() => _events.removeAt(index));
             },
-            icon: Icon(Icons.close,
+            icon: Icon(Symbols.close_rounded,
                 color: AppColors.iconMuted, size: 18),
             tooltip: 'privacySecurity.eliminar'.tr,
           ),
@@ -871,7 +872,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
                   initialValue: selectedType,
                   decoration: InputDecoration(
                     labelText: 'macrocycleBuilder.tipoEvento'.tr,
-                    prefixIcon: Icon(Icons.category_outlined),
+                    prefixIcon: Icon(Symbols.category_rounded),
                   ),
                   items: EventType.values
                       .map((t) => DropdownMenuItem(
@@ -904,7 +905,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
                   decoration: InputDecoration(
                     labelText: 'teamMacrocycle.nombreEvento'.tr,
                     hintText: 'macrocycleBuilder.ejPanamericano2026'.tr,
-                    prefixIcon: Icon(Icons.edit),
+                    prefixIcon: Icon(Symbols.edit_rounded),
                   ),
                 ),
                 const SizedBox(height: AppSpace.s12),
@@ -929,7 +930,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
                   decoration: InputDecoration(
                     labelText: 'teamMacrocycle.sedeEscenarioOpcional'.tr,
                     hintText: 'macrocycleBuilder.ejColiseoHappyLora'.tr,
-                    prefixIcon: Icon(Icons.stadium_outlined),
+                    prefixIcon: Icon(Symbols.stadium_rounded),
                   ),
                 ),
                 const SizedBox(height: AppSpace.s16),
@@ -1140,7 +1141,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
               borderRadius: BorderRadius.circular(AppRadius.md),
             ),
             child: Row(children: [
-              Icon(Icons.tune_rounded, color: AppColors.info, size: 18),
+              Icon(Symbols.tune_rounded, color: AppColors.info, size: 18),
               const SizedBox(width: AppSpace.s8),
               Expanded(
                 child: Text(
@@ -1170,7 +1171,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
               border: Border.all(color: AppColors.primary.withValues(alpha: 0.3)),
             ),
             child: Row(children: [
-              Icon(Icons.info_outline, color: AppColors.primary, size: 16),
+              Icon(Symbols.info_rounded, color: AppColors.primary, size: 16),
               const SizedBox(width: AppSpace.s8),
               Expanded(
                 child: Text(
@@ -1210,7 +1211,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
                     height: 18,
                     child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.white),
                   )
-                : const Icon(Icons.save_outlined), expand: true, child: Text(_saving ? 'availability.guardando'.tr : 'macrocycleBuilder.guardarMacrociclo'.tr)),
+                : const Icon(Symbols.save_rounded), expand: true, child: Text(_saving ? 'availability.guardando'.tr : 'macrocycleBuilder.guardarMacrociclo'.tr)),
         ),
       ],
     );

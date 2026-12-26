@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../data/models/macrocycle.dart';
@@ -83,9 +84,9 @@ class MacroOverview extends StatelessWidget {
     // Primero lo de hoy; debajo, los números de la temporada en una franja.
     // El avance no va: ya está en la barra superior.
     final kpis = [
-      (Icons.date_range_outlined, '${m.weekCount}', 'macrocycleOverview.semanas2'.tr, AppColors.primary),
-      (Icons.view_week_outlined, '${m.mesocycles.length}', 'macrocycleOverview.mesociclos4Sem'.tr, AppColors.chart3),
-      (Icons.emoji_events_outlined, '$comps', 'menu.competencias'.tr, AppColors.planCompetition),
+      (Symbols.date_range_rounded, '${m.weekCount}', 'macrocycleOverview.semanas2'.tr, AppColors.primary),
+      (Symbols.view_week_rounded, '${m.mesocycles.length}', 'macrocycleOverview.mesociclos4Sem'.tr, AppColors.chart3),
+      (Symbols.emoji_events_rounded, '$comps', 'menu.competencias'.tr, AppColors.planCompetition),
     ];
 
     return Column(
@@ -158,7 +159,7 @@ class _NowCard extends StatelessWidget {
       accent: weekColor,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
-          Icon(Icons.my_location_rounded, size: 18, color: AppColors.primary),
+          Icon(Symbols.my_location_rounded, size: 18, color: AppColors.primary),
           const SizedBox(width: AppSpace.s8),
           Expanded(
             child: Text('macrocycleOverview.dondeEstamosHoy'.tr,
@@ -176,14 +177,14 @@ class _NowCard extends StatelessWidget {
               title: 'mp.etapa'.tr,
               value: period?.name ?? '—',
               color: period == null ? AppColors.iconMuted : MacroStyle.period(period.type),
-              icon: Icons.layers_outlined,
+              icon: Symbols.layers_rounded,
             ),
             _NowItem(
               title: 'macrocycleDetail.mesociclo'.tr,
               value: meso == null ? '—' : meso.name,
               detail: meso == null || now.weekInMeso == null ? null : 'macrocycleDetail.semana'.trParams({'a': '${now.weekInMeso}', 'b': '${meso.weeks}'}),
               color: meso == null ? AppColors.iconMuted : MacroStyle.meso(meso.type),
-              icon: Icons.view_week_outlined,
+              icon: Symbols.view_week_rounded,
               progress: meso == null || now.weekInMeso == null ? null : now.weekInMeso! / meso.weeks,
             ),
             _NowItem(
@@ -191,7 +192,7 @@ class _NowCard extends StatelessWidget {
               value: week == null ? '—' : week.type.label,
               detail: week == null ? null : MacroStyle.range(week.startDate, week.endDate),
               color: weekColor,
-              icon: week?.hasPeakPerformance == true ? Icons.emoji_events_outlined : Icons.today_outlined,
+              icon: week?.hasPeakPerformance == true ? Symbols.emoji_events_rounded : Symbols.today_rounded,
             ),
           ];
           if (c.maxWidth < 560) {
@@ -539,15 +540,15 @@ class MacroSeasonMap extends StatelessWidget {
           scrollDirection: Axis.horizontal,
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              SizedBox(height: 18, child: label('', Icons.calendar_today_outlined)),
+              SizedBox(height: 18, child: label('', Symbols.calendar_today_rounded)),
               const SizedBox(height: AppSpace.s6),
               if (showPeriods) ...[
-                SizedBox(height: 30, child: Align(alignment: Alignment.centerLeft, child: label('macrocycleDetail.etapas'.tr, Icons.layers_outlined))),
+                SizedBox(height: 30, child: Align(alignment: Alignment.centerLeft, child: label('macrocycleDetail.etapas'.tr, Symbols.layers_rounded))),
                 const SizedBox(height: AppSpace.s6),
               ],
-              SizedBox(height: 34, child: Align(alignment: Alignment.centerLeft, child: label('macrocycleDetail.mesociclos'.tr, Icons.view_week_outlined))),
+              SizedBox(height: 34, child: Align(alignment: Alignment.centerLeft, child: label('macrocycleDetail.mesociclos'.tr, Symbols.view_week_rounded))),
               const SizedBox(height: AppSpace.s6),
-              SizedBox(height: _cell + 14, child: Align(alignment: Alignment.centerLeft, child: label('macrocycleOverview.semanas2'.tr, Icons.grid_view_rounded))),
+              SizedBox(height: _cell + 14, child: Align(alignment: Alignment.centerLeft, child: label('macrocycleOverview.semanas2'.tr, Symbols.grid_view_rounded))),
             ]),
             Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               SizedBox(height: 18, child: spanRow(months)),
@@ -566,7 +567,7 @@ class MacroSeasonMap extends StatelessWidget {
         Wrap(spacing: AppSpace.s12, runSpacing: AppSpace.s6, children: [
           _legendDot(AppColors.primary, 'mov.semanaActual'.tr, ring: true),
           Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(Icons.emoji_events_rounded, size: 13, color: AppColors.planCompetition),
+            Icon(Symbols.emoji_events_rounded, size: 13, color: AppColors.planCompetition),
             SizedBox(width: AppSpace.s4),
             Text('ic.tipoCompetencia'.tr, style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
           ]),
@@ -661,7 +662,7 @@ class _WeekCell extends StatelessWidget {
                 : null,
           ),
           child: week.hasPeakPerformance
-              ? const Icon(Icons.emoji_events_rounded, size: 17, color: Colors.white)
+              ? const Icon(Symbols.emoji_events_rounded, size: 17, color: Colors.white)
               : Text('${week.number}',
                   style: const TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w800, color: Colors.white)),
         ),
@@ -715,7 +716,7 @@ class MesoWeekStrip extends StatelessWidget {
               ),
               child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                 if (weeks[i].hasPeakPerformance) ...[
-                  Icon(Icons.emoji_events_rounded, size: 12, color: MacroStyle.micro(weeks[i].type)),
+                  Icon(Symbols.emoji_events_rounded, size: 12, color: MacroStyle.micro(weeks[i].type)),
                   const SizedBox(width: AppSpace.s2),
                 ],
                 Flexible(

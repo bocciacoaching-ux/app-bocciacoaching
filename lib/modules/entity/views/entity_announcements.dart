@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:get/get.dart';
 
 import '../../../core/services/organization_service.dart';
@@ -105,9 +106,9 @@ class _AnnouncementDialogState extends State<_AnnouncementDialog> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
             SegmentedButton<String>(
               segments: [
-                ButtonSegment(value: 'all', label: Text('av.todos'.tr), icon: const Icon(Icons.groups_outlined)),
-                ButtonSegment(value: 'coaches', label: Text('av.entrenadores'.tr), icon: const Icon(Icons.sports_outlined)),
-                ButtonSegment(value: 'athletes', label: Text('av.atletas'.tr), icon: const Icon(Icons.directions_run_rounded)),
+                ButtonSegment(value: 'all', label: Text('av.todos'.tr), icon: const Icon(Symbols.groups_rounded)),
+                ButtonSegment(value: 'coaches', label: Text('av.entrenadores'.tr), icon: const Icon(Symbols.sports_rounded)),
+                ButtonSegment(value: 'athletes', label: Text('av.atletas'.tr), icon: const Icon(Symbols.directions_run_rounded)),
               ],
               selected: {_audience},
               onSelectionChanged: (s) {

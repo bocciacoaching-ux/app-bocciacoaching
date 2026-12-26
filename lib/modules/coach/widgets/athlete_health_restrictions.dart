@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:get/get.dart';
 
 import '../../../core/services/biomed_service.dart';
@@ -61,7 +62,7 @@ class RestrictionsList extends StatelessWidget {
                   border: Border.all(color: fg.withAlpha(0x55)),
                 ),
                 child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Icon(r.availability == 'unavailable' ? Icons.block_rounded : Icons.health_and_safety_outlined, color: fg),
+                  Icon(r.availability == 'unavailable' ? Symbols.block_rounded : Symbols.health_and_safety_rounded, color: fg),
                   const SizedBox(width: AppSpace.s12),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

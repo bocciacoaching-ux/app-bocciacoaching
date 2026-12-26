@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 /// Widget placeholder para widgets reutilizables del módulo Home.
 /// Añade aquí widgets específicos del módulo Home.
@@ -23,7 +24,7 @@ class HomeCard extends StatelessWidget {
         leading: Icon(icon),
         title: Text(title),
         subtitle: Text(subtitle),
-        trailing: const Icon(Icons.chevron_right),
+        trailing: const Icon(Symbols.chevron_right_rounded),
         onTap: onTap,
       ),
     );

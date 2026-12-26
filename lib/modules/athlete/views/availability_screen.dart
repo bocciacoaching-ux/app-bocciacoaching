@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../core/services/availability_service.dart';
 import '../../../core/theme/app_colors.dart';
@@ -112,13 +113,13 @@ class _AvailabilityScreenState extends State<AvailabilityScreen> {
         elevation: AppElevation.none,
         leading: Navigator.of(context).canPop() && !AppScaffold.usesPersistentDrawer(context)
             ? IconButton(tooltip: 'bn.volver'.tr,
-                icon: Icon(Icons.arrow_back, color: AppColors.textSecondary),
+                icon: Icon(Symbols.arrow_back_rounded, color: AppColors.textSecondary),
                 onPressed: () => Navigator.of(context).maybePop(),
               )
             : (AppScaffold.usesPersistentDrawer(context)
                 ? null
                 : IconButton(tooltip: 'athletes.abrirMenu'.tr,
-                    icon: Icon(Icons.menu, color: AppColors.textSecondary),
+                    icon: Icon(Symbols.menu_rounded, color: AppColors.textSecondary),
                     onPressed: () => _scaffoldKey.currentState?.openDrawer(),
                   )),
         title: Text('menu.misDias'.tr, style: AppTextStyles.titleLarge.copyWith(fontSize: AppType.titleSm)),
@@ -132,7 +133,7 @@ class _AvailabilityScreenState extends State<AvailabilityScreen> {
                   : Padding(
                       padding: const EdgeInsets.all(AppSpace.s24),
                       child: Column(mainAxisSize: MainAxisSize.min, children: [
-                        Icon(Icons.cloud_off_rounded, size: 40, color: AppColors.iconMuted),
+                        Icon(Symbols.cloud_off_rounded, size: 40, color: AppColors.iconMuted),
                         const SizedBox(height: AppSpace.s8),
                         Text(_error!, textAlign: TextAlign.center),
                         const SizedBox(height: AppSpace.s8),
@@ -176,7 +177,7 @@ class _AvailabilityScreenState extends State<AvailabilityScreen> {
                     child: AppButton.primary(onPressed: _saving || !_dirty ? null : _save, icon: _saving
                           ? const SizedBox(
                               width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.white))
-                          : const Icon(Icons.save_outlined), child: Text(_saving ? 'availability.guardando'.tr : (_dirty ? 'av.guardarDisp' : 'av.guardadaCorto').tr)),
+                          : const Icon(Symbols.save_rounded), child: Text(_saving ? 'availability.guardando'.tr : (_dirty ? 'av.guardarDisp' : 'av.guardadaCorto').tr)),
                   ),
                 ],
               );
@@ -191,7 +192,7 @@ class _AvailabilityScreenState extends State<AvailabilityScreen> {
           borderRadius: BorderRadius.circular(AppRadius.md),
         ),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Icon(Icons.event_available_outlined, color: AppColors.primary),
+          Icon(Symbols.event_available_rounded, color: AppColors.primary),
           const SizedBox(width: AppSpace.s8),
           Expanded(
             child: Text(
@@ -279,13 +280,13 @@ class _DayCard extends StatelessWidget {
             ),
             IconButton(tooltip: 'teamTrainingSettings.restar'.tr,
               onPressed: d.maxSessions > 1 ? () => onChanged(d.copyWith(maxSessions: d.maxSessions - 1)) : null,
-              icon: const Icon(Icons.remove_circle_outline),
+              icon: const Icon(Symbols.remove_circle_rounded),
               color: AppColors.primary,
             ),
             Text('${d.maxSessions}', style: const TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.w800)),
             IconButton(tooltip: 'teamTrainingSettings.sumar'.tr,
               onPressed: d.maxSessions < 4 ? () => onChanged(d.copyWith(maxSessions: d.maxSessions + 1)) : null,
-              icon: const Icon(Icons.add_circle_outline),
+              icon: const Icon(Symbols.add_circle_rounded),
               color: AppColors.primary,
             ),
           ]),
@@ -330,7 +331,7 @@ class AvailabilityWeekStrip extends StatelessWidget {
                       for (final s in d.slots) Icon(s.icon, size: 11, color: AppColors.white),
                     ])
                   else
-                    Icon(Icons.block_rounded, size: 13, color: AppColors.iconMuted),
+                    Icon(Symbols.block_rounded, size: 13, color: AppColors.iconMuted),
                   if (d.available && d.maxSessions > 1)
                     Text('×${d.maxSessions}',
                         style: const TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w800, color: AppColors.white)),

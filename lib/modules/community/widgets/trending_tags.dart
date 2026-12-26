@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../data/models/feed.dart';
@@ -49,7 +50,7 @@ class FeedTagTile extends StatelessWidget {
               Text('+${tag.week}',
                   style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w800, color: AppColors.planRecovery))
             else if (!dense)
-              Icon(Icons.chevron_right_rounded, color: AppColors.iconMuted),
+              Icon(Symbols.chevron_right_rounded, color: AppColors.iconMuted),
           ]),
         ),
       );

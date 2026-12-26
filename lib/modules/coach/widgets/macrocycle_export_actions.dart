@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/features/feature_keys.dart';
@@ -105,7 +106,7 @@ Future<void> exportMacrocycleToExcel(
                     color: AppColors.primary10,
                     borderRadius: BorderRadius.circular(AppRadius.md),
                   ),
-                  child: Icon(Icons.table_view_rounded, color: AppColors.primary),
+                  child: Icon(Symbols.table_view_rounded, color: AppColors.primary),
                 ),
                 const SizedBox(width: AppSpace.s12),
                 Expanded(
@@ -135,14 +136,14 @@ Future<void> exportMacrocycleToExcel(
                         showMacroSnack(context,
                             'macrocycleExportActions.noHayAplicacionPara'.tr);
                       }
-                    }, icon: const Icon(Icons.open_in_new_rounded, size: 18), child: Text('hx.abrir'.tr)),
+                    }, icon: const Icon(Symbols.open_in_new_rounded, size: 18), child: Text('hx.abrir'.tr)),
                 ),
                 const SizedBox(width: AppSpace.s12),
                 Expanded(
                   child: AppButton.primary(onPressed: () async {
                       Navigator.of(ctx).pop();
                       await doShare();
-                    }, icon: const Icon(Icons.share_outlined, size: 18), child: Text('hx.compartir'.tr)),
+                    }, icon: const Icon(Symbols.share_rounded, size: 18), child: Text('hx.compartir'.tr)),
                 ),
               ],
             ),

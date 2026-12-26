@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -28,11 +29,11 @@ class AudienceChip extends StatelessWidget {
   const AudienceChip(this.audience, this.label, {super.key});
 
   static (IconData, Color, Color) style(FeedAudience a) => switch (a) {
-        FeedAudience.global => (Icons.public, AppColors.teamBlueBg, AppColors.teamBlue),
-        FeedAudience.national => (Icons.flag_outlined, AppColors.chart3Bg, AppColors.chart3Text),
-        FeedAudience.regional => (Icons.place_outlined, AppColors.warningContainer, AppColors.warning),
-        FeedAudience.team => (Icons.groups_outlined, AppColors.chart2Bg, AppColors.chart2Text),
-        FeedAudience.followers => (Icons.person_outline, AppColors.surfaceVariant, AppColors.textSecondary),
+        FeedAudience.global => (Symbols.public_rounded, AppColors.teamBlueBg, AppColors.teamBlue),
+        FeedAudience.national => (Symbols.flag_rounded, AppColors.chart3Bg, AppColors.chart3Text),
+        FeedAudience.regional => (Symbols.place_rounded, AppColors.warningContainer, AppColors.warning),
+        FeedAudience.team => (Symbols.groups_rounded, AppColors.chart2Bg, AppColors.chart2Text),
+        FeedAudience.followers => (Symbols.person_outline_rounded, AppColors.surfaceVariant, AppColors.textSecondary),
       };
 
   @override
@@ -130,7 +131,7 @@ class _ImageViewerState extends State<_ImageViewer> {
                 widget.images[i].fullUrl,
                 semanticLabel: 'feed.imagen'.trParams({'a': '${i + 1}', 'b': '${widget.images.length}'}),
                 fit: BoxFit.contain,
-                errorBuilder: (_, __, ___) => const Icon(Icons.broken_image_outlined, color: Colors.white54, size: 48),
+                errorBuilder: (_, __, ___) => const Icon(Symbols.broken_image_rounded, color: Colors.white54, size: 48),
               ),
             ),
           ),
@@ -157,7 +158,7 @@ class FeedGallery extends StatelessWidget {
           errorBuilder: (_, __, ___) => Container(
             color: AppColors.surfaceVariant,
             alignment: Alignment.center,
-            child: Icon(Icons.broken_image_outlined, color: AppColors.iconMuted),
+            child: Icon(Symbols.broken_image_rounded, color: AppColors.iconMuted),
           ),
         ),
       );
@@ -284,7 +285,7 @@ class InlineReactionPicker extends StatelessWidget {
             visualDensity: VisualDensity.compact,
             iconSize: dense ? 16 : 18,
             onPressed: onClose,
-            icon: Icon(Icons.close_rounded, color: AppColors.iconMuted),
+            icon: Icon(Symbols.close_rounded, color: AppColors.iconMuted),
           ),
         ]),
       );
@@ -424,7 +425,7 @@ class _ReportFormState extends State<_ReportForm> {
                   ),
                   child: Row(children: [
                     Expanded(child: Text(r.$2, style: const TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w600))),
-                    Icon(_reason == r.$1 ? Icons.radio_button_checked : Icons.radio_button_unchecked,
+                    Icon(_reason == r.$1 ? Symbols.radio_button_checked_rounded : Symbols.radio_button_unchecked_rounded,
                         size: 20, color: _reason == r.$1 ? AppColors.primary : AppColors.iconMuted),
                   ]),
                 ),
@@ -561,7 +562,7 @@ Future<bool> blockFeedUser(
                   child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Padding(
                       padding: EdgeInsets.only(top: AppSpace.s6, right: AppSpace.s8),
-                      child: Icon(Icons.circle, size: 5, color: AppColors.iconMuted),
+                      child: Icon(Symbols.circle_rounded, fill: 1, size: 5, color: AppColors.iconMuted),
                     ),
                     Expanded(child: Text(line, style: const TextStyle(fontSize: AppType.bodySm, height: 1.4))),
                   ]),
@@ -826,33 +827,33 @@ class _FeedPostCardState extends State<FeedPostCard> {
           ),
           PopupMenuButton<String>(
             tooltip: 'mi.opciones'.tr,
-            icon: Icon(Icons.more_horiz_rounded, color: AppColors.iconMuted),
+            icon: Icon(Symbols.more_horiz_rounded, color: AppColors.iconMuted),
             onSelected: _menu,
             itemBuilder: (_) => [
               if (p.mine) ...[
-                PopupMenuItem(value: 'edit', child: _MenuRow(Icons.edit_outlined, 'comp.editar'.tr)),
+                PopupMenuItem(value: 'edit', child: _MenuRow(Symbols.edit_rounded, 'comp.editar'.tr)),
                 PopupMenuItem(
                   value: 'delete',
-                  child: _MenuRow(Icons.delete_outline_rounded, 'signatureEditor.borrar'.tr, color: AppColors.error),
+                  child: _MenuRow(Symbols.delete_outline_rounded, 'signatureEditor.borrar'.tr, color: AppColors.error),
                 ),
               ],
               if (!p.hidden)
                 PopupMenuItem(
                   value: 'save',
                   child: _MenuRow(
-                    p.saved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+                    p.saved ? Symbols.bookmark_rounded : Symbols.bookmark_rounded,
                     p.saved ? 'feed.quitarGuardados'.tr : 'feed.guardarPublicacion'.tr,
                   ),
                 ),
               if (p.text.isNotEmpty)
-                PopupMenuItem(value: 'copy', child: _MenuRow(Icons.copy_rounded, 'fw.copiarTexto'.tr)),
-              PopupMenuItem(value: 'share', child: _MenuRow(Icons.ios_share_rounded, 'hx.compartir'.tr)),
+                PopupMenuItem(value: 'copy', child: _MenuRow(Symbols.content_copy_rounded, 'fw.copiarTexto'.tr)),
+              PopupMenuItem(value: 'share', child: _MenuRow(Symbols.ios_share_rounded, 'hx.compartir'.tr)),
               if (!p.mine) ...[
                 const PopupMenuDivider(),
-                PopupMenuItem(value: 'report', child: _MenuRow(Icons.flag_outlined, 'feed.reportarPublicacion'.tr)),
+                PopupMenuItem(value: 'report', child: _MenuRow(Symbols.flag_rounded, 'feed.reportarPublicacion'.tr)),
                 PopupMenuItem(
                   value: 'block',
-                  child: _MenuRow(Icons.block_rounded, 'fw.bloquearA'.trParams({'a': p.author.name}), color: AppColors.error),
+                  child: _MenuRow(Symbols.block_rounded, 'fw.bloquearA'.trParams({'a': p.author.name}), color: AppColors.error),
                 ),
               ],
             ],
@@ -962,7 +963,7 @@ class _FeedPostCardState extends State<FeedPostCard> {
                 style: _actionStyle(p.myReaction != null ? AppColors.error : AppColors.textSecondary),
                 icon: p.myReaction != null
                     ? Text(p.myReaction!.emoji, style: const TextStyle(fontSize: AppType.bodyLg))
-                    : const Icon(Icons.favorite_border_rounded, size: 18),
+                    : const Icon(Symbols.favorite_rounded, size: 18),
                 label: Text(p.myReaction?.label ?? 'feed.reaccionar'.tr,
                     style: const TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodySm)),
               ),
@@ -971,7 +972,7 @@ class _FeedPostCardState extends State<FeedPostCard> {
               child: TextButton.icon(
                 onPressed: p.hidden ? null : (widget.onComment ?? _openDetail),
                 style: _actionStyle(AppColors.textSecondary),
-                icon: const Icon(Icons.chat_bubble_outline_rounded, size: 17),
+                icon: const Icon(Symbols.chat_bubble_outline_rounded, size: 17),
                 label: Text('macroCollab.comentar2'.tr, style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodySm)),
               ),
             ),
@@ -979,14 +980,14 @@ class _FeedPostCardState extends State<FeedPostCard> {
               IconButton(
                 tooltip: 'hx.compartir'.tr,
                 onPressed: _share,
-                icon: Icon(Icons.ios_share_rounded, size: 19, color: AppColors.textSecondary),
+                icon: Icon(Symbols.ios_share_rounded, size: 19, color: AppColors.textSecondary),
               )
             else
               Expanded(
                 child: TextButton.icon(
                   onPressed: _share,
                   style: _actionStyle(AppColors.textSecondary),
-                  icon: const Icon(Icons.ios_share_rounded, size: 17),
+                  icon: const Icon(Symbols.ios_share_rounded, size: 17),
                   label: Text('hx.compartir'.tr, style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodySm)),
                 ),
               ),
@@ -995,7 +996,7 @@ class _FeedPostCardState extends State<FeedPostCard> {
                 tooltip: p.saved ? 'feed.quitarGuardados'.tr : 'comun.guardar'.tr,
                 onPressed: _toggleSave,
                 icon: Icon(
-                  p.saved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+                  p.saved ? Symbols.bookmark_rounded : Symbols.bookmark_rounded, fill: p.saved ? 1 : 0,
                   size: 21,
                   color: p.saved ? AppColors.primary : AppColors.textSecondary,
                 ),

@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../core/services/session_schedule_service.dart';
 import '../../../core/theme/app_colors.dart';
@@ -189,7 +190,7 @@ class _ScheduleFormState extends State<_ScheduleForm> {
         OutlinedButton.icon(
           onPressed: _saving ? null : _pickDate,
           style: OutlinedButton.styleFrom(minimumSize: const Size(48, 52), alignment: Alignment.centerLeft),
-          icon: const Icon(Icons.event_outlined),
+          icon: const Icon(Symbols.event_rounded),
           label: Text(_date == null ? (_copy ? 'sessionSchedule.elegirDiaCopia'.tr : 'sessionSchedule.elegirNuevoDia'.tr) : scheduleDateLabel(_date!)),
         ),
         const SizedBox(height: AppSpace.s8),
@@ -200,7 +201,7 @@ class _ScheduleFormState extends State<_ScheduleForm> {
             onSelected: _saving ? null : (_) => setState(() => _time = null),
           ),
           ChoiceChip(
-            avatar: const Icon(Icons.schedule_rounded, size: 18),
+            avatar: const Icon(Symbols.schedule_rounded, size: 18),
             label: Text(_time == null ? 'sessionSchedule.otraHora'.tr : 'sessionSchedule.aLas'.trParams({'a': '${_hhmm(_time!)}'})),
             selected: _time != null,
             onSelected: _saving ? null : (_) => _pickTime(),
@@ -253,7 +254,7 @@ class _ScheduleFormState extends State<_ScheduleForm> {
       padding: const EdgeInsets.fromLTRB(AppSpace.s20, AppSpace.s8, AppSpace.s20, AppSpace.s20),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
         Row(children: [
-          Icon(_copy ? Icons.copy_all_rounded : Icons.event_repeat_rounded, color: AppColors.primary),
+          Icon(_copy ? Symbols.copy_all_rounded : Symbols.event_repeat_rounded, color: AppColors.primary),
           const SizedBox(width: AppSpace.s8),
           Text(title, style: const TextStyle(fontSize: AppType.titleSm, fontWeight: FontWeight.w700)),
         ]),

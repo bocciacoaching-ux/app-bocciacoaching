@@ -2,6 +2,7 @@ import 'package:get/get.dart';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/services/athlete_service.dart';
@@ -169,7 +170,7 @@ class BrandDialog extends StatelessWidget {
                     // Sin valor: el marco lo usan diálogos que devuelven tipos distintos
                     // (bool al registrar/invitar, el archivo en la hoja de vida).
                     onPressed: busy ? null : () => Navigator.of(context).pop(),
-                    icon: const Icon(Icons.close_rounded, color: Colors.white),
+                    icon: const Icon(Symbols.close_rounded, color: Colors.white),
                   ),
                 ],
               ),
@@ -213,7 +214,7 @@ class _TeamBanner extends StatelessWidget {
         border: Border.all(color: color.withValues(alpha: 0.25)),
       ),
       child: Row(children: [
-        Icon(has ? Icons.shield_outlined : Icons.warning_amber_rounded, size: 20, color: color),
+        Icon(has ? Symbols.shield_rounded : Symbols.warning_amber_rounded, size: 20, color: color),
         const SizedBox(width: AppSpace.s8),
         Expanded(
           child: Text.rich(
@@ -245,7 +246,7 @@ class _ErrorBanner extends StatelessWidget {
           border: Border.all(color: AppColors.error.withValues(alpha: 0.25)),
         ),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Icon(Icons.error_outline_rounded, size: 20, color: AppColors.error),
+          Icon(Symbols.error_rounded, size: 20, color: AppColors.error),
           const SizedBox(width: AppSpace.s8),
           Expanded(child: Text(message, style: TextStyle(fontSize: AppType.bodySm, color: AppColors.error))),
         ]),
@@ -405,7 +406,7 @@ class _AddAthleteDialogState extends State<_AddAthleteDialog> {
     return PopScope(
       canPop: !_saving,
       child: BrandDialog(
-        icon: Icons.person_add_alt_1_rounded,
+        icon: Symbols.person_add_rounded,
         title: 'athleteAddDialogs.registrarDeportista'.tr,
         subtitle: 'athleteAddDialogs.creaSuCuentaSumalo'.tr,
         busy: _saving,
@@ -419,7 +420,7 @@ class _AddAthleteDialogState extends State<_AddAthleteDialog> {
               if (_error != null) _ErrorBanner(_error!),
               _section(
                 'editProfile.datosPersonales'.tr,
-                Icons.badge_outlined,
+                Symbols.badge_rounded,
                 null,
                 Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   _pair(
@@ -428,14 +429,14 @@ class _AddAthleteDialogState extends State<_AddAthleteDialog> {
                       controller: _firstName,
                       textCapitalization: TextCapitalization.words,
                       textInputAction: TextInputAction.next,
-                      decoration: _dec('aad.nombres'.tr, Icons.person_outline),
+                      decoration: _dec('aad.nombres'.tr, Symbols.person_outline_rounded),
                       validator: (v) => (v ?? '').trim().isEmpty ? 'athleteAddDialogs.escribeNombre'.tr : null,
                     ),
                     TextFormField(
                       controller: _lastName,
                       textCapitalization: TextCapitalization.words,
                       textInputAction: TextInputAction.next,
-                      decoration: _dec('aad.apellidos'.tr, Icons.person_outline),
+                      decoration: _dec('aad.apellidos'.tr, Symbols.person_outline_rounded),
                       validator: (v) => (v ?? '').trim().isEmpty ? 'athleteAddDialogs.escribeApellido'.tr : null,
                     ),
                   ),
@@ -445,19 +446,19 @@ class _AddAthleteDialogState extends State<_AddAthleteDialog> {
                     TextFormField(
                       controller: _dni,
                       textInputAction: TextInputAction.next,
-                      decoration: _dec('aad.documento'.tr, Icons.credit_card_outlined),
+                      decoration: _dec('aad.documento'.tr, Symbols.credit_card_rounded),
                     ),
                     TextFormField(
                       controller: _address,
                       textInputAction: TextInputAction.next,
-                      decoration: _dec('tablero.direccion'.tr, Icons.home_outlined),
+                      decoration: _dec('tablero.direccion'.tr, Symbols.home_rounded),
                     ),
                   ),
                 ]),
               ),
               _section(
                 'athleteAddDialogs.accesoApp'.tr,
-                Icons.lock_person_outlined,
+                Symbols.lock_person_rounded,
                 'athleteAddDialogs.conEstosDatosDeportista'.tr,
                 Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   TextFormField(
@@ -465,7 +466,7 @@ class _AddAthleteDialogState extends State<_AddAthleteDialog> {
                     keyboardType: TextInputType.emailAddress,
                     autofillHints: const [AutofillHints.email],
                     textInputAction: TextInputAction.next,
-                    decoration: _dec('athleteAddDialogs.correoElectronico'.tr, Icons.alternate_email_rounded),
+                    decoration: _dec('athleteAddDialogs.correoElectronico'.tr, Symbols.alternate_email_rounded),
                     validator: (v) {
                       final s = (v ?? '').trim();
                       if (s.isEmpty) return 'athleteAddDialogs.escribeCorreo'.tr;
@@ -479,17 +480,17 @@ class _AddAthleteDialogState extends State<_AddAthleteDialog> {
                     obscureText: !_showPassword,
                     decoration: _dec(
                       'athleteAddDialogs.contrasena'.tr,
-                      Icons.key_outlined,
+                      Symbols.key_rounded,
                       helper: 'athleteAddDialogs.minimo6CaracteresPodra'.tr,
                       suffix: Row(mainAxisSize: MainAxisSize.min, children: [
                         IconButton(
                           tooltip: 'athleteAddDialogs.generarContrasena'.tr,
-                          icon: Icon(Icons.auto_awesome_outlined, size: 20, color: AppColors.primary),
+                          icon: Icon(Symbols.auto_awesome_rounded, size: 20, color: AppColors.primary),
                           onPressed: _generatePassword,
                         ),
                         IconButton(
                           tooltip: _showPassword ? 'athleteAddDialogs.ocultar'.tr : 'athleteAddDialogs.mostrar'.tr,
-                          icon: Icon(_showPassword ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+                          icon: Icon(_showPassword ? Symbols.visibility_off_rounded : Symbols.visibility_rounded,
                               size: 20, color: AppColors.iconMuted),
                           onPressed: () => setState(() => _showPassword = !_showPassword),
                         ),
@@ -505,25 +506,25 @@ class _AddAthleteDialogState extends State<_AddAthleteDialog> {
               ),
               _section(
                 'dx.trayectoria'.tr,
-                Icons.sports_handball_outlined,
+                Symbols.sports_handball_rounded,
                 null,
                 Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   _OptionTile(
-                    icon: Icons.event_outlined,
+                    icon: Symbols.event_rounded,
                     title: 'editProfile.inicioBoccia'.tr,
                     subtitle: _seniority == null ? 'pf.sinFecha'.tr : _fmtDate(_seniority!),
                     onTap: _pickSeniority,
                     trailing: _seniority == null
-                        ? Icon(Icons.chevron_right_rounded, color: AppColors.iconMuted)
+                        ? Icon(Symbols.chevron_right_rounded, color: AppColors.iconMuted)
                         : IconButton(
                             tooltip: 'pf.quitarFecha'.tr,
-                            icon: Icon(Icons.close_rounded, size: 18, color: AppColors.iconMuted),
+                            icon: Icon(Symbols.close_rounded, size: 18, color: AppColors.iconMuted),
                             onPressed: () => setState(() => _seniority = null),
                           ),
                   ),
                   const SizedBox(height: AppSpace.s8),
                   _OptionTile(
-                    icon: _active ? Icons.check_circle_outline_rounded : Icons.pause_circle_outline_rounded,
+                    icon: _active ? Symbols.check_circle_rounded : Symbols.pause_circle_rounded,
                     iconColor: _active ? AppColors.success : AppColors.iconMuted,
                     title: 'athleteAddDialogs.deportistaActivo'.tr,
                     subtitle: _active ? 'athleteAddDialogs.apareceEntrenamientosEvaluacione'.tr : 'athleteAddDialogs.quedaRegistradoPeroInactivo'.tr,
@@ -548,7 +549,7 @@ class _AddAthleteDialogState extends State<_AddAthleteDialog> {
           const SizedBox(width: AppSpace.s8),
           AppButton.primary(
             onPressed: _saving ? null : _submit,
-            icon: _saving ? _spinner() : const Icon(Icons.check_rounded, size: 20),
+            icon: _saving ? _spinner() : const Icon(Symbols.check_rounded, size: 20),
             child: Text(_saving ? 'athleteAddDialogs.registrando'.tr : 'athleteAddDialogs.registrar'.tr),
           ),
         ],
@@ -559,7 +560,7 @@ class _AddAthleteDialogState extends State<_AddAthleteDialog> {
   Widget _successView() {
     final name = '${_firstName.text.trim()} ${_lastName.text.trim()}'.trim();
     return BrandDialog(
-      icon: Icons.verified_rounded,
+      icon: Symbols.verified_rounded,
       title: 'athleteAddDialogs.deportistaRegistrado'.tr,
       subtitle: (widget.teamName ?? '').trim().isEmpty
           ? 'athleteAddDialogs.yaFormaParteTu'.tr
@@ -570,7 +571,7 @@ class _AddAthleteDialogState extends State<_AddAthleteDialog> {
             width: 64,
             height: 64,
             decoration: BoxDecoration(color: AppColors.successBg, shape: BoxShape.circle),
-            child: Icon(Icons.check_rounded, color: AppColors.success, size: 36),
+            child: Icon(Symbols.check_rounded, color: AppColors.success, size: 36),
           ),
         ),
         const SizedBox(height: AppSpace.s12),
@@ -583,9 +584,9 @@ class _AddAthleteDialogState extends State<_AddAthleteDialog> {
             Text('athleteAddDialogs.datosAcceso'.tr,
                 style: TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w800, color: AppColors.primaryStrong)),
             const SizedBox(height: AppSpace.s8),
-            _AccessRow(icon: Icons.alternate_email_rounded, label: 'nav.usuario'.tr, value: _email.text.trim()),
+            _AccessRow(icon: Symbols.alternate_email_rounded, label: 'nav.usuario'.tr, value: _email.text.trim()),
             const SizedBox(height: AppSpace.s8),
-            _AccessRow(icon: Icons.key_outlined, label: 'register.contrasena'.tr, value: _password.text),
+            _AccessRow(icon: Symbols.key_rounded, label: 'register.contrasena'.tr, value: _password.text),
             const SizedBox(height: AppSpace.s12),
             Text(
               'athleteAddDialogs.compartelosConDeportistaPara'.tr,
@@ -596,7 +597,7 @@ class _AddAthleteDialogState extends State<_AddAthleteDialog> {
         const SizedBox(height: AppSpace.s8),
       ]),
       actions: [
-        AppButton.secondary(onPressed: _copyAccess, icon: const Icon(Icons.copy_rounded, size: 18), child: Text('athleteAddDialogs.copiarAcceso'.tr)),
+        AppButton.secondary(onPressed: _copyAccess, icon: const Icon(Symbols.content_copy_rounded, size: 18), child: Text('athleteAddDialogs.copiarAcceso'.tr)),
         const SizedBox(width: AppSpace.s8),
         AppButton.primary(
           onPressed: () => Navigator.of(context).pop(true),
@@ -809,7 +810,7 @@ class _InviteAthleteDialogState extends State<_InviteAthleteDialog> {
     return PopScope(
       canPop: !_sending,
       child: BrandDialog(
-        icon: widget.asCoach ? Icons.sports_outlined : Icons.mark_email_unread_outlined,
+        icon: widget.asCoach ? Symbols.sports_rounded : Symbols.mark_email_unread_rounded,
         title: widget.asCoach ? 'athleteAddDialogs.invitarEntrenador'.tr : 'athleteAddDialogs.invitarDeportista'.tr,
         subtitle: widget.asCoach
             ? 'aad.invitacionEntrenador'.trParams({'a': widget.teamName ?? 'aad.tuEquipo'.tr})
@@ -825,7 +826,7 @@ class _InviteAthleteDialogState extends State<_InviteAthleteDialog> {
               if (_error != null) _ErrorBanner(_error!),
               _section(
                 'athleteAddDialogs.invitacion'.tr,
-                Icons.send_outlined,
+                Symbols.send_rounded,
                 null,
                 Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   _pair(
@@ -837,7 +838,7 @@ class _InviteAthleteDialogState extends State<_InviteAthleteDialog> {
                       autofillHints: const [AutofillHints.email],
                       textInputAction: TextInputAction.next,
                       decoration: _dec(widget.asCoach ? 'athleteAddDialogs.correoEntrenador'.tr : 'athleteAddDialogs.correoDeportista'.tr,
-                          Icons.alternate_email_rounded,
+                          Symbols.alternate_email_rounded,
                           hint: 'aad.correoHint'.tr),
                       validator: (v) {
                         final s = (v ?? '').trim();
@@ -851,7 +852,7 @@ class _InviteAthleteDialogState extends State<_InviteAthleteDialog> {
                       textCapitalization: TextCapitalization.words,
                       textInputAction: TextInputAction.next,
                       maxLength: 100,
-                      decoration: _dec('aad.nombreOpc'.tr, Icons.person_outline_rounded,
+                      decoration: _dec('aad.nombreOpc'.tr, Symbols.person_outline_rounded,
                           helper: 'athleteAddDialogs.paraSaludarloCorreoSi'.tr),
                     ),
                   ),
@@ -862,7 +863,7 @@ class _InviteAthleteDialogState extends State<_InviteAthleteDialog> {
                     maxLines: 5,
                     maxLength: 300,
                     textCapitalization: TextCapitalization.sentences,
-                    decoration: _dec('dataShare.mensajeOpcional'.tr, Icons.chat_bubble_outline_rounded,
+                    decoration: _dec('dataShare.mensajeOpcional'.tr, Symbols.chat_bubble_outline_rounded,
                         hint: widget.asCoach
                             ? 'athleteAddDialogs.holaTeInvitoEntrenar'.tr
                             : 'athleteAddDialogs.holaTeInvitoEntrenar2'.tr),
@@ -875,7 +876,7 @@ class _InviteAthleteDialogState extends State<_InviteAthleteDialog> {
                 const SizedBox(height: AppSpace.s16),
                 _section(
                   'aad.invPendientes'.tr,
-                  Icons.schedule_send_outlined,
+                  Symbols.schedule_send_rounded,
                   pending.isEmpty ? null : 'athleteAddDialogs.sinResponder'.trParams({'a': '${pending.length}'}),
                   _pendingError != null && pending.isEmpty
                       ? Text(_pendingError!, style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary))
@@ -905,7 +906,7 @@ class _InviteAthleteDialogState extends State<_InviteAthleteDialog> {
           const SizedBox(width: AppSpace.s8),
           AppButton.primary(
             onPressed: _sending ? null : _submit,
-            icon: _sending ? _spinner() : const Icon(Icons.send_rounded, size: 18),
+            icon: _sending ? _spinner() : const Icon(Symbols.send_rounded, size: 18),
             child: Text(_sending ? 'createTicket.enviando'.tr : 'mi.enviarInvitacion'.tr),
           ),
         ],
@@ -926,10 +927,10 @@ class _PendingRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = item;
     final (IconData icon, Color color, String status) = p.hasAccount
-        ? (Icons.notifications_active_outlined, AppColors.primary, 'athleteAddDialogs.tieneCuentaSusNotificaciones'.tr)
+        ? (Symbols.notifications_active_rounded, AppColors.primary, 'athleteAddDialogs.tieneCuentaSusNotificaciones'.tr)
         : p.expired
-            ? (Icons.timer_off_outlined, AppColors.error, 'athleteAddDialogs.sinCuentaInvitacionVencio'.tr)
-            : (Icons.mark_email_unread_outlined, AppColors.warning, 'athleteAddDialogs.sinCuentaEsperandoCree'.tr);
+            ? (Symbols.timer_off_rounded, AppColors.error, 'athleteAddDialogs.sinCuentaInvitacionVencio'.tr)
+            : (Symbols.mark_email_unread_rounded, AppColors.warning, 'athleteAddDialogs.sinCuentaEsperandoCree'.tr);
     return Row(children: [
       Container(
         width: 36,
@@ -964,12 +965,12 @@ class _PendingRow extends StatelessWidget {
         IconButton(
           tooltip: p.hasAccount ? 'athleteAddDialogs.recordarInvitacion'.tr : 'athleteAddDialogs.reenviarCorreo'.tr,
           onPressed: onResend,
-          icon: Icon(Icons.refresh_rounded, size: 20, color: AppColors.primary),
+          icon: Icon(Symbols.refresh_rounded, size: 20, color: AppColors.primary),
         ),
         IconButton(
           tooltip: 'mi.cancelarInvitacion'.tr,
           onPressed: onCancel,
-          icon: Icon(Icons.close_rounded, size: 20, color: AppColors.iconMuted),
+          icon: Icon(Symbols.close_rounded, size: 20, color: AppColors.iconMuted),
         ),
       ],
     ]);
@@ -984,17 +985,17 @@ class _HowItWorks extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final steps = [
-      (Icons.notifications_active_outlined, 'athleteAddDialogs.siYaTieneCuenta'.tr),
+      (Symbols.notifications_active_rounded, 'athleteAddDialogs.siYaTieneCuenta'.tr),
       (
-        Icons.person_add_alt_1_outlined,
+        Symbols.person_add_rounded,
         asCoach
             ? 'athleteAddDialogs.siNoTieneLe'.tr
             : 'athleteAddDialogs.siNoTieneLe2'.tr
       ),
-      (Icons.how_to_reg_outlined, 'athleteAddDialogs.aceptaDesdeSusNotificaciones'.tr),
+      (Symbols.how_to_reg_rounded, 'athleteAddDialogs.aceptaDesdeSusNotificaciones'.tr),
       asCoach
-          ? (Icons.groups_2_outlined, 'athleteAddDialogs.apareceEntrenadoresEquipo'.tr)
-          : (Icons.groups_2_outlined, 'athleteAddDialogs.apareceTusDeportistas'.tr),
+          ? (Symbols.groups_2_rounded, 'athleteAddDialogs.apareceEntrenadoresEquipo'.tr)
+          : (Symbols.groups_2_rounded, 'athleteAddDialogs.apareceTusDeportistas'.tr),
     ];
     return Container(
       padding: const EdgeInsets.all(AppSpace.s12),
@@ -1049,7 +1050,7 @@ class _CoachPermissions extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.only(bottom: AppSpace.s4),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Icon(ok ? Icons.check_rounded : Icons.close_rounded, size: 18, color: ok ? AppColors.success : AppColors.error),
+            Icon(ok ? Symbols.check_rounded : Symbols.close_rounded, size: 18, color: ok ? AppColors.success : AppColors.error),
             const SizedBox(width: AppSpace.s8),
             Expanded(child: Text(text, style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textPrimary))),
           ]),

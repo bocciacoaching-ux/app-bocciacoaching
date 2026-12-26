@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../core/theme/app_dimens.dart';
@@ -271,37 +272,37 @@ class AppDialog extends StatelessWidget {
         AppDialogType.confirm => _DialogStyle(
             accent: AppColors.primary,
             background: AppColors.infoBg,
-            icon: Icons.help_outline_rounded,
+            icon: Symbols.help_rounded,
             defaultConfirmLabel: 'dlg.confirmar'.tr,
           ),
         AppDialogType.alert => _DialogStyle(
             accent: AppColors.info,
             background: AppColors.infoBg,
-            icon: Icons.info_outline_rounded,
+            icon: Symbols.info_rounded,
             defaultConfirmLabel: 'myOrganizations.aceptar'.tr,
           ),
         AppDialogType.warning => _DialogStyle(
             accent: AppColors.warning,
             background: AppColors.warningBg,
-            icon: Icons.warning_amber_rounded,
+            icon: Symbols.warning_amber_rounded,
             defaultConfirmLabel: 'rc.continuar'.tr,
           ),
         AppDialogType.error => _DialogStyle(
             accent: AppColors.error,
             background: AppColors.errorBg,
-            icon: Icons.error_outline_rounded,
+            icon: Symbols.error_rounded,
             defaultConfirmLabel: 'myOrganizations.aceptar'.tr,
           ),
         AppDialogType.success => _DialogStyle(
             accent: AppColors.success,
             background: AppColors.successBg,
-            icon: Icons.check_circle_outline_rounded,
+            icon: Symbols.check_circle_rounded,
             defaultConfirmLabel: 'myOrganizations.aceptar'.tr,
           ),
         AppDialogType.destructive => _DialogStyle(
             accent: AppColors.error,
             background: AppColors.errorBg,
-            icon: Icons.delete_outline_rounded,
+            icon: Symbols.delete_outline_rounded,
             defaultConfirmLabel: 'privacySecurity.eliminar'.tr,
           ),
       };

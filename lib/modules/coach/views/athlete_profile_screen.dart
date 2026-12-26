@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 
@@ -172,13 +173,13 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
                           contentPadding: EdgeInsets.zero,
                           leading: CircleAvatar(
                             backgroundColor: AppColors.primary10,
-                            child: Icon(Icons.timer_outlined, color: AppColors.primary),
+                            child: Icon(Symbols.timer_rounded, color: AppColors.primary),
                           ),
                           title: Text('athleteProfile.calculoVpm'.tr,
                               style: TextStyle(fontWeight: FontWeight.w700)),
                           subtitle: Text(
                               'athleteProfile.pruebaTiempo10Bolas'.tr),
-                          trailing: const Icon(Icons.chevron_right_rounded),
+                          trailing: const Icon(Symbols.chevron_right_rounded),
                           onTap: () => Navigator.of(context).push(MaterialPageRoute(
                             builder: (_) => ThrowTimeScreen(
                                 athleteId: athlete.id, athleteName: athlete.name),
@@ -192,12 +193,12 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
                           contentPadding: EdgeInsets.zero,
                           leading: CircleAvatar(
                             backgroundColor: AppColors.primary10,
-                            child: Icon(Icons.history_rounded, color: AppColors.primary),
+                            child: Icon(Symbols.history_rounded, color: AppColors.primary),
                           ),
                           title: Text('athleteProfile.historialEvaluaciones'.tr,
                               style: TextStyle(fontWeight: FontWeight.w700)),
                           subtitle: Text('athleteProfile.todasSusEvaluacionesTambien'.tr),
-                          trailing: const Icon(Icons.chevron_right_rounded),
+                          trailing: const Icon(Symbols.chevron_right_rounded),
                           onTap: _openHistory,
                         ),
                       ),
@@ -208,13 +209,13 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
                           contentPadding: EdgeInsets.zero,
                           leading: CircleAvatar(
                             backgroundColor: AppColors.medalGold.withAlpha(0x1F),
-                            child: Icon(Icons.emoji_events_outlined, color: AppColors.medalGold),
+                            child: Icon(Symbols.emoji_events_rounded, color: AppColors.medalGold),
                           ),
                           title: Text('athleteProfile.logros'.tr,
                               style: TextStyle(fontWeight: FontWeight.w700)),
                           subtitle: Text(
                               'athleteProfile.medallasTorneosPorNivel'.tr),
-                          trailing: const Icon(Icons.chevron_right_rounded),
+                          trailing: const Icon(Symbols.chevron_right_rounded),
                           onTap: () => Navigator.of(context).push(MaterialPageRoute(
                             builder: (_) => AchievementsScreen(
                                 args: AchievementsArgs(
@@ -229,13 +230,13 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
                           contentPadding: EdgeInsets.zero,
                           leading: CircleAvatar(
                             backgroundColor: AppColors.primary10,
-                            child: Icon(Icons.workspace_premium_outlined, color: AppColors.primary),
+                            child: Icon(Symbols.workspace_premium_rounded, color: AppColors.primary),
                           ),
                           title: Text('athleteProfile.hojaVidaDeportiva'.tr,
                               style: TextStyle(fontWeight: FontWeight.w700)),
                           subtitle: Text(
                               'athleteProfile.exportaSusLogrosParticipaciones'.tr),
-                          trailing: const Icon(Icons.download_rounded),
+                          trailing: const Icon(Symbols.download_rounded),
                           onTap: () => _exportCareer(teamName),
                         ),
                       ),
@@ -246,13 +247,13 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
                           contentPadding: EdgeInsets.zero,
                           leading: CircleAvatar(
                             backgroundColor: AppColors.chart3Bg,
-                            child: Icon(Icons.compare_arrows_rounded, color: AppColors.chart3),
+                            child: Icon(Symbols.compare_arrows_rounded, color: AppColors.chart3),
                           ),
                           title: Text('athleteProfile.atletaVsEntrenador'.tr,
                               style: TextStyle(fontWeight: FontWeight.w700)),
                           subtitle: Text(
                               'athleteProfile.comparaSuRpeComo'.tr),
-                          trailing: const Icon(Icons.chevron_right_rounded),
+                          trailing: const Icon(Symbols.chevron_right_rounded),
                           onTap: () => Navigator.of(context).push(MaterialPageRoute(
                             builder: (_) => RatingComparisonScreen(
                                 athleteId: athlete.id, athleteName: athlete.name),
@@ -266,13 +267,13 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
                           contentPadding: EdgeInsets.zero,
                           leading: CircleAvatar(
                             backgroundColor: AppColors.primary10,
-                            child: Icon(Icons.speed_rounded, color: AppColors.primary),
+                            child: Icon(Symbols.speed_rounded, color: AppColors.primary),
                           ),
                           title: Text('athleteProfile.calibracionIntensidad'.tr,
                               style: TextStyle(fontWeight: FontWeight.w700)),
                           subtitle: Text(
                               'athleteProfile.loEsperabasCadaSesion'.tr),
-                          trailing: const Icon(Icons.chevron_right_rounded),
+                          trailing: const Icon(Symbols.chevron_right_rounded),
                           onTap: () => Navigator.of(context).push(MaterialPageRoute(
                             builder: (_) => IntensityCalibrationScreen.athlete(
                                 athleteId: athlete.id, title: athlete.name),
@@ -286,13 +287,13 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
                           contentPadding: EdgeInsets.zero,
                           leading: CircleAvatar(
                             backgroundColor: AppColors.chart2Bg,
-                            child: Icon(Icons.sports_baseball_outlined, color: AppColors.chart2),
+                            child: Icon(Symbols.sports_baseball_rounded, color: AppColors.chart2),
                           ),
                           title: Text('athleteProfile.boccias'.tr,
                               style: TextStyle(fontWeight: FontWeight.w700)),
                           subtitle: Text(
                               'athleteProfile.susBolasMarcaDureza'.tr),
-                          trailing: const Icon(Icons.chevron_right_rounded),
+                          trailing: const Icon(Symbols.chevron_right_rounded),
                           onTap: () => Navigator.of(context).push(MaterialPageRoute(
                             builder: (_) => BocciaCalibrationScreen(
                                 athleteId: athlete.id, athleteName: athlete.name),
@@ -315,7 +316,7 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
                                   tooltip: 'ticketDetail.actualizar'.tr,
                                   visualDensity: VisualDensity.compact,
                                   onPressed: _loadStats,
-                                  icon: Icon(Icons.refresh_rounded,
+                                  icon: Icon(Symbols.refresh_rounded,
                                       size: 20, color: AppColors.iconMuted),
                                 )),
                       _buildPerformance(),
@@ -360,13 +361,13 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
       leading: IconButton(
         tooltip: 'bn.volver'.tr,
         onPressed: () => Navigator.of(context).pop(),
-        icon: const Icon(Icons.arrow_back_ios_new_rounded,
+        icon: const Icon(Symbols.arrow_back_ios_new_rounded,
             color: AppColors.white, size: 20),
       ),
       actions: [
         PopupMenuButton<String>(
           tooltip: 'mi.opciones'.tr,
-          icon: const Icon(Icons.more_vert_rounded, color: AppColors.white),
+          icon: const Icon(Symbols.more_vert_rounded, color: AppColors.white),
           onSelected: (v) => switch (v) {
             'share' => showDataShareSheet(context,
                 athleteId: athlete.id, athleteName: athlete.name, mode: DataShareMode.coachShare),
@@ -376,16 +377,16 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
           itemBuilder: (_) => [
             PopupMenuItem(
               value: 'share',
-              child: Row(children: [Icon(Icons.share_outlined, size: 18), SizedBox(width: AppSpace.s8), Text('athleteProfile.compartirInformacion'.tr)]),
+              child: Row(children: [Icon(Symbols.share_rounded, size: 18), SizedBox(width: AppSpace.s8), Text('athleteProfile.compartirInformacion'.tr)]),
             ),
             PopupMenuItem(
               value: 'history',
-              child: Row(children: [Icon(Icons.history_rounded, size: 18), SizedBox(width: AppSpace.s8), Text('athleteProfile.historialEvaluaciones'.tr)]),
+              child: Row(children: [Icon(Symbols.history_rounded, size: 18), SizedBox(width: AppSpace.s8), Text('athleteProfile.historialEvaluaciones'.tr)]),
             ),
             PopupMenuItem(
               value: 'remove',
               child: Row(children: [
-                Icon(Icons.person_remove_outlined, size: 18, color: AppColors.error),
+                Icon(Symbols.person_remove_rounded, size: 18, color: AppColors.error),
                 const SizedBox(width: AppSpace.s8),
                 Text('athleteProfile.quitarEquipo'.tr, style: TextStyle(color: AppColors.error)),
               ]),
@@ -430,7 +431,7 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
               Positioned(
                 right: -30,
                 bottom: -40,
-                child: Icon(Icons.sports_baseball_rounded,
+                child: Icon(Symbols.sports_baseball_rounded,
                     size: 200, color: AppColors.white.withValues(alpha: 0.06)),
               ),
               SafeArea(
@@ -485,7 +486,7 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
                           children: [
                             if (athlete.classification.isNotEmpty)
                               _HeaderChip(
-                                icon: Icons.workspace_premium_outlined,
+                                icon: Symbols.workspace_premium_rounded,
                                 label: athlete.classification,
                                 highlight: true,
                               ),
@@ -498,7 +499,7 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
                             ),
                             if (athlete.nationality.isNotEmpty)
                               _HeaderChip(
-                                icon: Icons.flag_outlined,
+                                icon: Symbols.flag_rounded,
                                 label: athlete.nationality,
                               ),
                           ],
@@ -537,27 +538,27 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
   // ── Información general ─────────────────────────────────────────────────
   Widget _buildInfoCard() {
     final items = [
-      _InfoItem(Icons.workspace_premium_outlined, 'comp.clasificacion'.tr,
+      _InfoItem(Symbols.workspace_premium_rounded, 'comp.clasificacion'.tr,
           athlete.classification.isNotEmpty ? athlete.classification : '—'),
-      _InfoItem(Icons.cake_outlined, 'ap.edad'.tr,
+      _InfoItem(Symbols.cake_rounded, 'ap.edad'.tr,
           athlete.age > 0 ? 'athleteProfile.anos'.trParams({'a': '${athlete.age}'}) : '—'),
-      _InfoItem(Icons.flag_outlined, 'athleteProfile.boccia'.tr,
+      _InfoItem(Symbols.flag_rounded, 'athleteProfile.boccia'.tr,
           switch (athlete.yearsInSport) {
             null => '—',
             0 => 'athleteProfile.menosAno'.tr,
             1 => 'editProfile.n1Ano'.tr,
             final y => 'athleteProfile.anos'.trParams({'a': '$y'}),
           }),
-      _InfoItem(Icons.sports_handball_outlined, 'editProfile.manoConLanza'.tr,
+      _InfoItem(Symbols.sports_handball_rounded, 'editProfile.manoConLanza'.tr,
           switch (athlete.dominantHand) {
             'derecha' => 'eh.derecha'.tr,
             'izquierda' => 'eh.izquierda'.tr,
             'ambas' => 'eh.ambas'.tr,
             _ => '—',
           }),
-      _InfoItem(Icons.shield_outlined, 'editProfile.clubLiga'.tr,
+      _InfoItem(Symbols.shield_rounded, 'editProfile.clubLiga'.tr,
           (athlete.club ?? '').isNotEmpty ? athlete.club! : '—'),
-      _InfoItem(Icons.public_rounded, 'ap.nacionalidad'.tr,
+      _InfoItem(Symbols.public_rounded, 'ap.nacionalidad'.tr,
           athlete.nationality.isNotEmpty ? athlete.nationality : '—'),
     ];
     final sizes = athlete.member?.sizes ?? AthleteSizes.empty;
@@ -580,7 +581,7 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
         Divider(height: 1, color: AppColors.border),
         const SizedBox(height: AppSpace.s12),
         Row(children: [
-          Icon(Icons.checkroom_outlined, size: 18, color: AppColors.primary),
+          Icon(Symbols.checkroom_rounded, size: 18, color: AppColors.primary),
           SizedBox(width: AppSpace.s8),
           Text('editProfile.tallasMedidas'.tr,
               style: TextStyle(fontSize: AppType.body, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
@@ -635,7 +636,7 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
       return _Card(
         child: Row(
           children: [
-            Icon(Icons.cloud_off_rounded, color: AppColors.iconMuted),
+            Icon(Symbols.cloud_off_rounded, color: AppColors.iconMuted),
             const SizedBox(width: AppSpace.s8),
             Expanded(
               child: Text('athleteProfile.noPudieronCargarEstadisticas'.tr,
@@ -652,7 +653,7 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
 
     final tiles = [
       _StatTile(
-        icon: Icons.fitness_center_rounded,
+        icon: Symbols.fitness_center_rounded,
         color: AppColors.distanceShort,
         bg: AppColors.distanceShortBg,
         label: 'tablero.fuerza'.tr,
@@ -664,7 +665,7 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
                 : 'athleteProfile.promedio'.trParams({'a': '${pct(s.strengthAvg)}', 'b': '${count(s.strengthCount)}'}),
       ),
       _StatTile(
-        icon: Icons.explore_rounded,
+        icon: Symbols.explore_rounded,
         color: AppColors.distanceMedium,
         bg: AppColors.distanceMediumBg,
         label: 'tablero.direccion'.tr,
@@ -672,7 +673,7 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
         caption: s == null ? '…' : count(s.directionCount),
       ),
       _StatTile(
-        icon: Icons.track_changes_rounded,
+        icon: Symbols.track_changes_rounded,
         color: AppColors.distanceLong,
         bg: AppColors.distanceLongBg,
         label: 'SAREMAS+',
@@ -716,7 +717,7 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
               children: [
                 Row(
                   children: [
-                    Icon(Icons.calendar_month_outlined,
+                    Icon(Symbols.calendar_month_rounded,
                         size: 18, color: AppColors.primary),
                     const SizedBox(width: AppSpace.s8),
                     Expanded(
@@ -762,9 +763,9 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
       };
 
   static IconData _statusIcon(String status) => switch (status) {
-        'Lesionado' => Icons.healing_outlined,
-        'Inactivo' => Icons.pause_circle_outline_rounded,
-        _ => Icons.check_circle_outline_rounded,
+        'Lesionado' => Symbols.healing_rounded,
+        'Inactivo' => Symbols.pause_circle_rounded,
+        _ => Symbols.check_circle_rounded,
       };
 }
 
@@ -855,7 +856,7 @@ class _AvailabilityCardState extends State<_AvailabilityCard> {
           Row(children: [
             CircleAvatar(
               backgroundColor: AppColors.primary10,
-              child: Icon(Icons.event_available_outlined, color: AppColors.primary),
+              child: Icon(Symbols.event_available_rounded, color: AppColors.primary),
             ),
             const SizedBox(width: AppSpace.s12),
             Expanded(

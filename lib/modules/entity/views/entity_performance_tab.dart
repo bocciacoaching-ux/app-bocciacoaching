@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:get/get.dart';
 
 import '../../../core/services/organization_service.dart';
@@ -118,7 +119,7 @@ class _EntityPerformanceTabState extends State<EntityPerformanceTab> {
         const SizedBox(height: AppSpace.s12),
         CoachKpiGrid([
           CoachKpi(
-            Icons.insights_rounded,
+            Symbols.insights_rounded,
             AppColors.chart3,
             'ent.efectividadProm'.tr,
             avg == null ? '—' : '${avg.toStringAsFixed(0)} %',
@@ -128,7 +129,7 @@ class _EntityPerformanceTabState extends State<EntityPerformanceTab> {
             tone: avg == null || prev == null || (avg - prev).abs() < 1 ? 0 : (avg > prev ? 1 : -1),
           ),
           CoachKpi(
-            Icons.assignment_turned_in_outlined,
+            Symbols.assignment_turned_in_rounded,
             AppColors.primary,
             'menu.evaluaciones'.tr,
             '${k.evaluations}',
@@ -136,14 +137,14 @@ class _EntityPerformanceTabState extends State<EntityPerformanceTab> {
             tone: evalDiff == 0 ? 0 : (evalDiff > 0 ? 1 : -1),
           ),
           CoachKpi(
-            Icons.task_alt_rounded,
+            Symbols.task_alt_rounded,
             AppColors.success,
             'rp.sesionesHP'.tr,
             '${k.sessionsDone}/${k.sessionsPlanned}',
             k.sessionsPlanned == 0 ? 'ent.sinSesionesProg'.tr : 'rp.cumplimiento'.trParams({'p': '${(k.sessionsDone * 100 / k.sessionsPlanned).round()}'}),
           ),
           CoachKpi(
-            Icons.pause_circle_outline_rounded,
+            Symbols.pause_circle_rounded,
             AppColors.error,
             'ent.sinActividad'.tr,
             '${k.inactiveAthletes}',
@@ -157,7 +158,7 @@ class _EntityPerformanceTabState extends State<EntityPerformanceTab> {
           subtitle: (d.athletes.length == 1 ? 'ep.uno' : 'ep.varios').trParams({'a': '${d.athletes.length}'}),
           child: d.athletes.isEmpty
               ? StatsMessage(
-                  icon: Icons.insights_outlined, text: 'ent.rosterVacio'.tr)
+                  icon: Symbols.insights_rounded, text: 'ent.rosterVacio'.tr)
               : PerformanceTable(rows: d.athletes, onAthlete: _open),
         ),
       ]),

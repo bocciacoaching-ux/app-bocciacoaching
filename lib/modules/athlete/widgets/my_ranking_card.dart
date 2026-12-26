@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 
@@ -70,13 +71,13 @@ class MyRankingSummary extends StatelessWidget {
           padding: const EdgeInsets.all(AppSpace.s16),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Row(children: [
-              Icon(Icons.leaderboard_outlined, size: 20, color: AppColors.primaryStrong),
+              Icon(Symbols.leaderboard_rounded, size: 20, color: AppColors.primaryStrong),
               const SizedBox(width: AppSpace.s8),
               Expanded(
                 child: Text('rk.miRanking'.tr,
                     style: TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w700, color: AppColors.textStrong)),
               ),
-              Icon(Icons.chevron_right, size: 20, color: AppColors.iconMuted),
+              Icon(Symbols.chevron_right_rounded, size: 20, color: AppColors.iconMuted),
             ]),
             if (hasSpot) ...[
               const SizedBox(height: AppSpace.s12),

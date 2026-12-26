@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_dimens.dart';
@@ -50,7 +51,7 @@ Future<T?> showAppModal<T>({
                   child: IconButton(
                     tooltip: 'Cerrar',
                     visualDensity: VisualDensity.compact,
-                    icon: Icon(Icons.close_rounded, color: AppColors.textSecondary),
+                    icon: Icon(Symbols.close_rounded, color: AppColors.textSecondary),
                     onPressed: () => Navigator.of(ctx).maybePop(),
                   ),
                 ),

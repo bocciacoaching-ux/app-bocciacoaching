@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:get/get.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../core/services/exercise_bank_service.dart';
 import '../../../core/theme/app_colors.dart';
@@ -264,12 +265,12 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
             ListTile(
               leading: Container(width: 12, height: 12, decoration: BoxDecoration(color: colorOf(b.key), shape: BoxShape.circle)),
               title: Text(b.name),
-              trailing: b.key == e.componentKey ? Icon(Icons.check_rounded, color: AppColors.primary) : null,
+              trailing: b.key == e.componentKey ? Icon(Symbols.check_rounded, color: AppColors.primary) : null,
               enabled: b.key != e.componentKey,
               onTap: () => Navigator.pop(ctx, b),
             ),
           ListTile(
-            leading: Icon(Icons.add_rounded, color: AppColors.primary),
+            leading: Icon(Symbols.add_rounded, color: AppColors.primary),
             title: Text('exerciseBank.nuevoBloque'.tr),
             onTap: () => Navigator.pop(ctx, const BankBlock(key: '', name: '')),
           ),
@@ -410,7 +411,7 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
                 Expanded(child: Text('sx.lanzamientos'.tr, style: TextStyle(fontSize: AppType.body))),
                 IconButton.filledTonal(tooltip: 'teamTrainingSettings.restar'.tr,
                   onPressed: throws > step ? () => setSheet(() => throws -= step) : null,
-                  icon: const Icon(Icons.remove_rounded),
+                  icon: const Icon(Symbols.remove_rounded),
                 ),
                 SizedBox(
                   width: 52,
@@ -419,7 +420,7 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
                 ),
                 IconButton.filledTonal(tooltip: 'teamTrainingSettings.sumar'.tr,
                   onPressed: () => setSheet(() => throws += step),
-                  icon: const Icon(Icons.add_rounded),
+                  icon: const Icon(Symbols.add_rounded),
                 ),
               ]),
               const SizedBox(height: AppSpace.s6),
@@ -487,15 +488,15 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
               ],
               const SizedBox(height: AppSpace.s16),
               if (widget.picking)
-                AppButton.primary(onPressed: () => Navigator.pop(ctx, 'add'), icon: const Icon(Icons.playlist_add_rounded), child: Text('exerciseBank.agregarDia'.tr)),
+                AppButton.primary(onPressed: () => Navigator.pop(ctx, 'add'), icon: const Icon(Symbols.playlist_add_rounded), child: Text('exerciseBank.agregarDia'.tr)),
               const SizedBox(height: AppSpace.s8),
               Wrap(spacing: AppSpace.s8, runSpacing: AppSpace.s8, alignment: WrapAlignment.center, children: [
                 if (e.isMine) ...[
-                  AppButton.secondary(onPressed: () => Navigator.pop(ctx, 'move'), icon: const Icon(Icons.drive_file_move_outline, size: 18), child: Text('exerciseBank.moverBloque'.tr)),
-                  AppButton.secondary(onPressed: () => Navigator.pop(ctx, 'edit'), icon: const Icon(Icons.edit_outlined, size: 18), child: Text('comp.editar'.tr)),
-                  AppButton.secondary(onPressed: () => Navigator.pop(ctx, 'delete'), icon: const Icon(Icons.delete_outline_rounded, size: 18), color: AppColors.error, child: Text('signatureEditor.borrar'.tr)),
+                  AppButton.secondary(onPressed: () => Navigator.pop(ctx, 'move'), icon: const Icon(Symbols.drive_file_move_outline_rounded, size: 18), child: Text('exerciseBank.moverBloque'.tr)),
+                  AppButton.secondary(onPressed: () => Navigator.pop(ctx, 'edit'), icon: const Icon(Symbols.edit_rounded, size: 18), child: Text('comp.editar'.tr)),
+                  AppButton.secondary(onPressed: () => Navigator.pop(ctx, 'delete'), icon: const Icon(Symbols.delete_outline_rounded, size: 18), color: AppColors.error, child: Text('signatureEditor.borrar'.tr)),
                 ] else
-                  AppButton.secondary(onPressed: () => Navigator.pop(ctx, 'copy'), icon: const Icon(Icons.copy_rounded, size: 18), child: Text('exerciseBank.copiarComoMio'.tr)),
+                  AppButton.secondary(onPressed: () => Navigator.pop(ctx, 'copy'), icon: const Icon(Symbols.content_copy_rounded, size: 18), child: Text('exerciseBank.copiarComoMio'.tr)),
               ]),
             ]),
           ),
@@ -535,14 +536,14 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
         child: Padding(
           padding: const EdgeInsets.all(AppSpace.s24),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Icon(Icons.cloud_off_rounded, color: AppColors.primary, size: 36),
+            Icon(Symbols.cloud_off_rounded, color: AppColors.primary, size: 36),
             const SizedBox(height: AppSpace.s8),
             Text(_error!, textAlign: TextAlign.center),
             const SizedBox(height: AppSpace.s12),
             AppButton.primary(onPressed: () {
                 setState(() => _loading = true);
                 _load();
-              }, icon: const Icon(Icons.refresh_rounded, size: 18), child: Text('ic.reintentar'.tr)),
+              }, icon: const Icon(Symbols.refresh_rounded, size: 18), child: Text('ic.reintentar'.tr)),
           ]),
         ),
       );
@@ -581,10 +582,10 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
             if (width >= 600)
               Padding(
                 padding: const EdgeInsets.only(right: AppSpace.s12),
-                child: AppButton.primary(onPressed: () => _openForm(), icon: const Icon(Icons.add_rounded, size: 18), child: Text('microPlanner.nuevoEjercicio'.tr)),
+                child: AppButton.primary(onPressed: () => _openForm(), icon: const Icon(Symbols.add_rounded, size: 18), child: Text('microPlanner.nuevoEjercicio'.tr)),
               )
             else
-              IconButton(tooltip: 'microPlanner.nuevoEjercicio'.tr, onPressed: () => _openForm(), icon: const Icon(Icons.add_rounded)),
+              IconButton(tooltip: 'microPlanner.nuevoEjercicio'.tr, onPressed: () => _openForm(), icon: const Icon(Symbols.add_rounded)),
           ],
         ),
         body: panel
@@ -608,7 +609,7 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
           ],
           child: Chip(
             label: Text(value == null ? hint : items[value] ?? value),
-            avatar: Icon(value == null ? Icons.filter_list_rounded : Icons.check_rounded, size: 16),
+            avatar: Icon(value == null ? Symbols.filter_list_rounded : Symbols.check_rounded, size: 16),
             backgroundColor: value == null ? AppColors.surface : AppColors.primary.withValues(alpha: 0.12),
             side: BorderSide(color: AppColors.border),
           ),
@@ -624,7 +625,7 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
               onChanged: (v) => setState(() => _query = v),
               decoration: InputDecoration(
                 hintText: 'exerciseBank.buscarPorNombreCodigo'.tr,
-                prefixIcon: const Icon(Icons.search_rounded),
+                prefixIcon: const Icon(Symbols.search_rounded),
                 isDense: true,
                 filled: true,
                 fillColor: AppColors.surface,
@@ -633,7 +634,7 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
                 suffixIcon: _query.isEmpty
                     ? null
                     : IconButton(tooltip: 'comun.cerrar'.tr,
-                        icon: const Icon(Icons.close_rounded),
+                        icon: const Icon(Symbols.close_rounded),
                         onPressed: () => setState(() {
                           _search.clear();
                           _query = '';
@@ -645,9 +646,9 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
           const SizedBox(width: AppSpace.s8),
           SegmentedButton<_View>(
             segments: [
-              ButtonSegment(value: _View.board, icon: Icon(Icons.view_column_outlined), tooltip: 'microcycleOverview.tablero'.tr),
-              ButtonSegment(value: _View.gallery, icon: Icon(Icons.grid_view_rounded), tooltip: 'exerciseBank.galeria'.tr),
-              ButtonSegment(value: _View.list, icon: Icon(Icons.view_list_rounded), tooltip: 'exerciseBank.lista'.tr),
+              ButtonSegment(value: _View.board, icon: Icon(Symbols.view_column_rounded), tooltip: 'microcycleOverview.tablero'.tr),
+              ButtonSegment(value: _View.gallery, icon: Icon(Symbols.grid_view_rounded), tooltip: 'exerciseBank.galeria'.tr),
+              ButtonSegment(value: _View.list, icon: Icon(Symbols.view_list_rounded), tooltip: 'exerciseBank.lista'.tr),
             ],
             selected: {view},
             showSelectedIcon: false,
@@ -756,13 +757,13 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
                   _component = block.key;
                   _openForm();
                 },
-                icon: const Icon(Icons.add_rounded, size: 18),
+                icon: const Icon(Symbols.add_rounded, size: 18),
               ),
               if (block.isCustom)
                 PopupMenuButton<String>(
                   tooltip: 'trainingSessionDetail.opcionesBloque'.tr,
                   padding: EdgeInsets.zero,
-                  icon: const Icon(Icons.more_vert_rounded, size: 18),
+                  icon: const Icon(Symbols.more_vert_rounded, size: 18),
                   onSelected: (v) => v == 'rename' ? _renameBlock(block) : _deleteBlock(block),
                   itemBuilder: (_) => [
                     PopupMenuItem(value: 'rename', child: Text('exerciseBank.renombrar'.tr)),
@@ -828,7 +829,7 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
             side: BorderSide(color: AppColors.borderStrong, style: BorderStyle.solid),
           ),
-          icon: const Icon(Icons.add_rounded),
+          icon: const Icon(Symbols.add_rounded),
           label: Text('microPlanner.nuevoBloque'.tr),
         ),
       );
@@ -1088,7 +1089,7 @@ class _ExerciseCard extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.all(AppSpace.s4),
                     decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.35), shape: BoxShape.circle),
-                    child: const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 20),
+                    child: const Icon(Symbols.play_arrow_rounded, color: Colors.white, size: 20),
                   ),
                 ]),
               ),
@@ -1111,7 +1112,7 @@ class _ExerciseCard extends StatelessWidget {
                   tooltip: 'exerciseBank.agregarDia'.tr,
                   visualDensity: VisualDensity.compact,
                   onPressed: onAdd,
-                  icon: Icon(Icons.add_circle_outline_rounded, color: AppColors.primary),
+                  icon: Icon(Symbols.add_circle_rounded, color: AppColors.primary),
                 ),
             ]),
             if ((e.objective ?? '').isNotEmpty) ...[

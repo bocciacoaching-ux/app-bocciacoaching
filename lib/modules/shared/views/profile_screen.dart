@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
 import '../../../shared/widgets/athlete_medals.dart';
 import 'package:get/get.dart';
@@ -139,11 +140,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
       };
 
   static IconData _roleIcon(String rolId) => switch (rolId) {
-        AppConstants.roleCoachId => Icons.sports_outlined,
-        AppConstants.roleAthleteId => Icons.directions_run_rounded,
-        AppConstants.roleEntityId => Icons.account_balance_outlined,
-        AppConstants.roleBiomedicalId => Icons.health_and_safety_outlined,
-        _ => Icons.person_outline,
+        AppConstants.roleCoachId => Symbols.sports_rounded,
+        AppConstants.roleAthleteId => Symbols.directions_run_rounded,
+        AppConstants.roleEntityId => Symbols.account_balance_rounded,
+        AppConstants.roleBiomedicalId => Symbols.health_and_safety_rounded,
+        _ => Symbols.person_outline_rounded,
       };
 
 
@@ -176,7 +177,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: AppType.titleSm)),
         leading: Navigator.of(context).canPop()
             ? IconButton(tooltip: 'bn.volver'.tr,
-                icon: Icon(Icons.arrow_back_ios_new_rounded, size: 18, color: AppColors.textSecondary),
+                icon: Icon(Symbols.arrow_back_ios_new_rounded, size: 18, color: AppColors.textSecondary),
                 onPressed: () => Navigator.of(context).pop(),
               )
             : null,
@@ -194,7 +195,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               SizedBox(height: AppSpace.s24),
 
               // ── Plan ──
-              _SectionTitle(title: 'perfil.miPlan'.tr, icon: Icons.workspace_premium_outlined),
+              _SectionTitle(title: 'perfil.miPlan'.tr, icon: Symbols.workspace_premium_rounded),
               _planCard(context),
               const PlanPaymentProfileCard(),
               SizedBox(height: AppSpace.s24),
@@ -203,7 +204,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               if (canSwitchRole) ...[
                 _SectionTitle(
                   title: 'perfil.rolActivo'.tr,
-                  icon: Icons.swap_horiz_rounded,
+                  icon: Symbols.swap_horiz_rounded,
                   subtitle: 'perfil.rolActivoSub'.tr,
                 ),
                 for (final rolId in availableRoleIds) ...[
@@ -216,17 +217,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ];
             final right = <Widget>[
               // ── Cuenta ──
-              _SectionTitle(title: 'perfil.cuenta'.tr, icon: Icons.manage_accounts_outlined),
+              _SectionTitle(title: 'perfil.cuenta'.tr, icon: Symbols.manage_accounts_rounded),
               _Group(children: [
                 _Tile(
-                  icon: Icons.edit_outlined,
+                  icon: Symbols.edit_rounded,
                   title: 'perfil.editarInfo'.tr,
                   subtitle: isAthlete ? 'profile.datosAtleta'.tr : 'profile.datosCoach'.tr,
                   onTap: _openEditProfile,
                 ),
                 if (isAthlete && !context.watch<FeatureProvider>().isHidden(FeatureKeys.athleteAchievements))
                   _Tile(
-                    icon: Icons.emoji_events_outlined,
+                    icon: Symbols.emoji_events_rounded,
                     title: 'menu.misLogros'.tr,
                     subtitle: 'perfil.misLogrosSub'.tr,
                     onTap: () {
@@ -239,7 +240,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                 if (session?.isAthlete ?? false)
                   _Tile(
-                    icon: Icons.health_and_safety_outlined,
+                    icon: Symbols.health_and_safety_rounded,
                     title: 'bio.cons.titulo'.tr,
                     subtitle: 'bio.cons.tileSub'.tr,
                     onTap: () => Navigator.of(context)
@@ -247,14 +248,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                 if (!(session?.isEntity ?? false))
                   _Tile(
-                    icon: Icons.account_balance_outlined,
+                    icon: Symbols.account_balance_rounded,
                     title: 'perfil.misEntidades'.tr,
                     subtitle: 'perfil.misEntidadesSub'.tr,
                     onTap: () => Navigator.of(context)
                         .push(MaterialPageRoute(builder: (_) => const MyOrganizationsScreen())),
                   ),
                 _Tile(
-                  icon: Icons.verified_outlined,
+                  icon: Symbols.verified_rounded,
                   title: 'perfil.verificar'.tr,
                   subtitle: 'perfil.verificarSub'.tr,
                   trailing: VerifiedSeal(size: 20),
@@ -263,13 +264,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
                 if (isAthlete)
                   _Tile(
-                    icon: Icons.groups_2_outlined,
+                    icon: Symbols.groups_2_rounded,
                     title: 'perfil.misEquipos'.tr,
                     subtitle: 'perfil.misEquiposSub'.tr,
                     onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MyTeamsScreen())),
                   ),
                 _Tile(
-                  icon: Icons.handshake_outlined,
+                  icon: Symbols.handshake_rounded,
                   title: isAthlete ? 'profile.miInformacionCompartida'.tr : 'menu.compartidoConmigo'.tr,
                   subtitle: isAthlete
                       ? 'profile.apruebaQuitaLoVen'.tr
@@ -279,7 +280,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
                 if (!isAthlete)
                   _Tile(
-                    icon: Icons.how_to_reg_outlined,
+                    icon: Symbols.how_to_reg_rounded,
                     title: 'perfil.avales'.tr,
                     subtitle: 'perfil.avalesSub'.tr,
                     onTap: () => Navigator.of(context)
@@ -287,14 +288,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                 if (isAthlete)
                   _Tile(
-                    icon: Icons.event_available_outlined,
+                    icon: Symbols.event_available_rounded,
                     title: 'menu.misDias'.tr,
                     subtitle: 'perfil.misDiasSub'.tr,
                     onTap: () => Get.toNamed(AppRoutes.availability),
                   ),
                 if (isAthlete)
                   _Tile(
-                    icon: Icons.sports_baseball_outlined,
+                    icon: Symbols.sports_baseball_rounded,
                     title: 'menu.misBoccias'.tr,
                     subtitle: (session?.categories ?? []).any((c) => c.toUpperCase().contains('BC3'))
                         ? 'profile.tusBolasSuCalibracion'.tr
@@ -302,7 +303,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     onTap: () => Get.toNamed(AppRoutes.bocciaBalls),
                   ),
                 _Tile(
-                  icon: Icons.photo_camera_outlined,
+                  icon: Symbols.photo_camera_rounded,
                   title: 'perfil.foto'.tr,
                   subtitle: (session?.image ?? '').isEmpty ? 'perfil.fotoAgregar'.tr : 'perfil.fotoCambiar'.tr,
                   onTap: _uploadingPhoto ? null : _onQuickPhotoTap,
@@ -312,13 +313,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       : null,
                 ),
                 _Tile(
-                  icon: Icons.lock_outline_rounded,
+                  icon: Symbols.lock_outline_rounded,
                   title: 'perfil.cambiarContrasena'.tr,
                   onTap: () => _push(ChangePasswordScreen()),
                 ),
                 if (!isAthlete)
                   _Tile(
-                    icon: Icons.draw_outlined,
+                    icon: Symbols.draw_rounded,
                     title: 'perfil.firma'.tr,
                     subtitle: 'perfil.firmaSub'.tr,
                     onTap: () {
@@ -330,12 +331,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
               SizedBox(height: AppSpace.s24),
 
               // ── Preferencias y seguridad ──
-              _SectionTitle(title: 'perfil.preferencias'.tr, icon: Icons.tune_rounded),
+              _SectionTitle(title: 'perfil.preferencias'.tr, icon: Symbols.tune_rounded),
               _Group(children: [
                 // Tema de la app: automático (como el dispositivo), claro u oscuro.
                 Column(children: [
                   _Tile(
-                    icon: Icons.contrast_rounded,
+                    icon: Symbols.contrast_rounded,
                     title: 'theme.titulo'.tr,
                     subtitle: 'theme.subtitulo'.tr,
                     trailing: SizedBox.shrink(),
@@ -348,7 +349,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 // Idioma de la app: automático (el del dispositivo), español, inglés o portugués.
                 Column(children: [
                   _Tile(
-                    icon: Icons.language_rounded,
+                    icon: Symbols.language_rounded,
                     title: 'lang.titulo'.tr,
                     subtitle: 'lang.subtitulo'.tr,
                     trailing: SizedBox.shrink(),
@@ -360,7 +361,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ]),
                 if (_biometricAvailable)
                   _Tile(
-                    icon: Icons.fingerprint_rounded,
+                    icon: Symbols.fingerprint_rounded,
                     title: 'perfil.desbloqueo'.trParams({'metodo': _biometricLabel}),
                     subtitle: _biometricEnabled ? 'comun.activado'.tr : 'comun.desactivado'.tr,
                     onTap: () => _toggleBiometric(!_biometricEnabled),
@@ -372,12 +373,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                   ),
                 _Tile(
-                  icon: Icons.notifications_outlined,
+                  icon: Symbols.notifications_rounded,
                   title: 'perfil.notificaciones'.tr,
                   onTap: () => _push(NotificationSettingsScreen()),
                 ),
                 _Tile(
-                  icon: Icons.privacy_tip_outlined,
+                  icon: Symbols.privacy_tip_rounded,
                   title: 'perfil.privacidad'.tr,
                   onTap: () => _push(PrivacySecurityScreen()),
                 ),
@@ -385,10 +386,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
               SizedBox(height: AppSpace.s24),
 
               // ── Soporte ──
-              _SectionTitle(title: 'perfil.soporte'.tr, icon: Icons.support_agent_rounded),
+              _SectionTitle(title: 'perfil.soporte'.tr, icon: Symbols.support_agent_rounded),
               _Group(children: [
                 _Tile(
-                  icon: Icons.help_outline_rounded,
+                  icon: Symbols.help_rounded,
                   title: 'perfil.ayuda'.tr,
                   subtitle: 'perfil.ayudaSub'.tr,
                   onTap: () => _push(HelpSupportScreen()),
@@ -399,7 +400,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               // ── Cerrar sesión ──
               SizedBox(
                 height: 50,
-                child: AppButton.secondary(onPressed: () => _showLogoutDialog(context), icon: Icon(Icons.logout_rounded, size: 20), color: AppColors.error, child: Text('perfil.cerrarSesion'.tr)),
+                child: AppButton.secondary(onPressed: () => _showLogoutDialog(context), icon: Icon(Symbols.logout_rounded, size: 20), color: AppColors.error, child: Text('perfil.cerrarSesion'.tr)),
               ),
               SizedBox(height: AppSpace.s16),
               Center(
@@ -503,22 +504,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 spacing: AppSpace.s8,
                 runSpacing: AppSpace.s8,
                 children: [
-                  if (country.isNotEmpty) _HeaderChip(icon: Icons.public_rounded, label: country),
+                  if (country.isNotEmpty) _HeaderChip(icon: Symbols.public_rounded, label: country),
                   if (category.isNotEmpty)
                     _HeaderChip(
-                      icon: Icons.emoji_events_outlined,
+                      icon: Symbols.emoji_events_rounded,
                       label: (session?.isAthlete ?? false)
                           ? 'profile.categoria'.trParams({'a': '$category'})
                           : '${session!.categories.length == 1 ? 'Categoría' : 'Categorías'} ${session.categories.join(' · ')}',
                     ),
-                  if (session?.age case final a?) _HeaderChip(icon: Icons.cake_outlined, label: 'profile.anos'.trParams({'a': '$a'})),
+                  if (session?.age case final a?) _HeaderChip(icon: Symbols.cake_rounded, label: 'profile.anos'.trParams({'a': '$a'})),
                   if (session?.yearsInSport case final y?)
                     _HeaderChip(
-                      icon: Icons.flag_outlined,
+                      icon: Symbols.flag_rounded,
                       label: y == 0 ? 'profile.nuevoBoccia'.tr : (y == 1 ? 'profile.unAnoBoccia'.tr : 'profile.anosBoccia'.trParams({'a': '$y'})),
                     ),
-                  if ((session?.club ?? '').isNotEmpty) _HeaderChip(icon: Icons.shield_outlined, label: session!.club!),
-                  if (since != null) _HeaderChip(icon: Icons.calendar_today_outlined, label: since),
+                  if ((session?.club ?? '').isNotEmpty) _HeaderChip(icon: Symbols.shield_rounded, label: session!.club!),
+                  if (since != null) _HeaderChip(icon: Symbols.calendar_today_rounded, label: since),
                 ],
               ),
             ),
@@ -530,7 +531,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 child: AppButton.inverse(
                   onPressed: _openEditProfile,
                   expand: true,
-                  icon: Icon(Icons.edit_outlined, size: 18),
+                  icon: Icon(Symbols.edit_rounded, size: 18),
                   child: Text('perfil.editar'.tr),
                 ),
               ),
@@ -544,7 +545,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   padding: EdgeInsets.all(AppSpace.s12),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
                 ),
-                icon: Icon(Icons.photo_camera_outlined),
+                icon: Icon(Symbols.photo_camera_rounded),
               ),
             ],
           ),
@@ -595,7 +596,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                   borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
-                child: Icon(Icons.workspace_premium_rounded, color: AppColors.white, size: 24),
+                child: Icon(Symbols.workspace_premium_rounded, color: AppColors.white, size: 24),
               ),
               SizedBox(width: AppSpace.s12),
               Expanded(
@@ -616,7 +617,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
               Text('profile.verDetalle'.tr,
                   style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600, fontSize: AppType.label)),
-              Icon(Icons.chevron_right_rounded, color: AppColors.primary),
+              Icon(Symbols.chevron_right_rounded, color: AppColors.primary),
             ],
           ),
           if (features.loaded && roleFeatures.isNotEmpty) ...[
@@ -694,7 +695,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       title: 'profile.cambiar'.trParams({'a': '$label'}),
       message: 'profile.verasAppComoPuedes'.trParams({'a': '${label.toLowerCase()}'}),
       confirmLabel: 'comun.cambiar'.tr,
-      icon: Icons.swap_horiz_rounded,
+      icon: Symbols.swap_horiz_rounded,
     );
     if (!confirmed || !mounted) return;
 
@@ -777,7 +778,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           padding: EdgeInsets.all(AppSpace.s6),
                           child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.headerGradientTop),
                         )
-                      : Icon(Icons.photo_camera_rounded, size: 16, color: AppColors.primaryStrong, semanticLabel: 'profile.cambiarFotoPerfil'.tr),
+                      : Icon(Symbols.photo_camera_rounded, size: 16, color: AppColors.primaryStrong, semanticLabel: 'profile.cambiarFotoPerfil'.tr),
                 ),
               ),
             ),
@@ -806,7 +807,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         title: 'profile.quitarFotoPerfil'.tr,
         message: 'profile.mostraranTusInicialesLugar'.tr,
         confirmLabel: 'eq.quitar'.tr,
-        icon: Icons.no_photography_outlined,
+        icon: Symbols.no_photography_rounded,
       );
       if (!confirmed || !mounted) return;
       setState(() => _uploadingPhoto = true);
@@ -870,7 +871,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       title: 'perfil.cerrarSesion'.tr,
       message: 'perfil.cerrarSesionMsj'.tr,
       confirmLabel: 'perfil.cerrarSesion'.tr,
-      icon: Icons.logout_rounded,
+      icon: Symbols.logout_rounded,
     );
     if (!confirmed || !context.mounted) return;
     final teamProvider = context.read<TeamProvider>();
@@ -1051,7 +1052,7 @@ class _Tile extends StatelessWidget {
                 ),
               ),
               SizedBox(width: AppSpace.s8),
-              trailing ?? Icon(Icons.chevron_right_rounded, color: AppColors.iconMuted),
+              trailing ?? Icon(Symbols.chevron_right_rounded, color: AppColors.iconMuted),
             ],
           ),
         ),

@@ -2,6 +2,7 @@ import 'package:get/get.dart';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:flutter/services.dart' show rootBundle;
 
 /// Guías de uso por flujo (crear cuenta, agregar atletas, crear un macrociclo…).
@@ -195,25 +196,25 @@ List<TextSpan> helpRichText(String text, {TextStyle? bold}) {
 
 /// Íconos de las guías (nombres de Material Icons usados en guias.json).
 IconData helpIcon(String? name) => switch (name) {
-      'person_add' => Icons.person_add_alt_1_rounded,
-      'login' => Icons.login_rounded,
-      'badge' => Icons.badge_outlined,
-      'verified_user' => Icons.verified_user_outlined,
-      'support_agent' => Icons.support_agent_rounded,
-      'groups' => Icons.groups_rounded,
-      'person_add_alt' => Icons.group_add_outlined,
-      'date_range' => Icons.date_range_rounded,
-      'event_note' => Icons.event_note_rounded,
-      'assignment' => Icons.assignment_outlined,
-      'sensors' => Icons.sensors_rounded,
-      'insights' => Icons.insights_rounded,
-      'favorite' => Icons.favorite_outline_rounded,
-      'group_add' => Icons.group_add_rounded,
-      'event_available' => Icons.event_available_rounded,
-      'mood' => Icons.mood_rounded,
-      'sports' => Icons.sports_rounded,
-      'assessment' => Icons.assessment_outlined,
-      'sports_baseball' => Icons.sports_baseball_rounded,
-      'emoji_events' => Icons.emoji_events_outlined,
-      _ => Icons.menu_book_rounded,
+      'person_add' => Symbols.person_add_rounded,
+      'login' => Symbols.login_rounded,
+      'badge' => Symbols.badge_rounded,
+      'verified_user' => Symbols.verified_user_rounded,
+      'support_agent' => Symbols.support_agent_rounded,
+      'groups' => Symbols.groups_rounded,
+      'person_add_alt' => Symbols.group_add_rounded,
+      'date_range' => Symbols.date_range_rounded,
+      'event_note' => Symbols.event_note_rounded,
+      'assignment' => Symbols.assignment_rounded,
+      'sensors' => Symbols.sensors_rounded,
+      'insights' => Symbols.insights_rounded,
+      'favorite' => Symbols.favorite_rounded,
+      'group_add' => Symbols.group_add_rounded,
+      'event_available' => Symbols.event_available_rounded,
+      'mood' => Symbols.mood_rounded,
+      'sports' => Symbols.sports_rounded,
+      'assessment' => Symbols.assessment_rounded,
+      'sports_baseball' => Symbols.sports_baseball_rounded,
+      'emoji_events' => Symbols.emoji_events_rounded,
+      _ => Symbols.menu_book_rounded,
     };

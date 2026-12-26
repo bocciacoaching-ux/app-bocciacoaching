@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/app_dialog.dart';
 import '../../../shared/widgets/app_scaffold.dart';
@@ -84,7 +85,7 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
         scrolledUnderElevation: 1,
         shadowColor: AppColors.border,
         leading: IconButton(tooltip: 'bn.volver'.tr,
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18),
+          icon: const Icon(Symbols.arrow_back_ios_new_rounded, size: 18),
           color: AppColors.textSecondary,
           onPressed: () => Navigator.of(context).pop(),
         ),
@@ -113,7 +114,7 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
               _sectionTitle('privacySecurity.permisosDispositivo'.tr),
               const SizedBox(height: AppSpace.s12),
               _permissionToggle(
-                icon: Icons.location_on_outlined,
+                icon: Symbols.location_on_rounded,
                 iconColor: AppColors.chart4,
                 title: 'editProfile.ubicacion'.tr,
                 subtitle: 'privacySecurity.usadaParaRegistrarSede'.tr,
@@ -122,7 +123,7 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
               ),
               const SizedBox(height: AppSpace.s8),
               _permissionToggle(
-                icon: Icons.camera_alt_outlined,
+                icon: Symbols.camera_alt_rounded,
                 iconColor: AppColors.chart6,
                 title: 'privacySecurity.camara'.tr,
                 subtitle: 'privacySecurity.necesariaParaCapturarFotos'.tr,
@@ -138,7 +139,7 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
                   'privacySecurity.estosDatosNosAyudan'.tr),
               const SizedBox(height: AppSpace.s12),
               _permissionToggle(
-                icon: Icons.bar_chart_rounded,
+                icon: Symbols.bar_chart_rounded,
                 iconColor: AppColors.chart2,
                 title: 'privacySecurity.analisisUso'.tr,
                 subtitle: 'privacySecurity.estadisticasAnonimasSobreComo'.tr,
@@ -147,7 +148,7 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
               ),
               const SizedBox(height: AppSpace.s8),
               _permissionToggle(
-                icon: Icons.bug_report_outlined,
+                icon: Symbols.bug_report_rounded,
                 iconColor: AppColors.error,
                 title: 'privacySecurity.reportesErrores'.tr,
                 subtitle: 'privacySecurity.envioAutomaticoFallosPara'.tr,
@@ -156,7 +157,7 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
               ),
               const SizedBox(height: AppSpace.s8),
               _permissionToggle(
-                icon: Icons.mail_outline_rounded,
+                icon: Symbols.mail_outline_rounded,
                 iconColor: AppColors.chart3,
                 title: 'privacySecurity.correosMarketing'.tr,
                 subtitle: 'privacySecurity.novedadesPromocionesActualizacio'.tr,
@@ -169,7 +170,7 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
               _sectionTitle('menu.comunidad'.tr),
               const SizedBox(height: AppSpace.s12),
               _legalItem(
-                icon: Icons.block_rounded,
+                icon: Symbols.block_rounded,
                 title: 'privacySecurity.usuariosBloqueados'.tr,
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute(builder: (_) => const BlockedUsersScreen()),
@@ -190,7 +191,7 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
               const SizedBox(height: AppSpace.s4),
               _dangerButton(
                 label: 'privacySecurity.cerrarSesionTodosDispositivos'.tr,
-                icon: Icons.logout_rounded,
+                icon: Symbols.logout_rounded,
                 onTap: () => _confirmCloseAllSessions(context),
               ),
               const SizedBox(height: AppSpace.s24),
@@ -199,19 +200,19 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
               _sectionTitle('privacySecurity.documentosLegales'.tr),
               const SizedBox(height: AppSpace.s12),
               _legalItem(
-                icon: Icons.description_outlined,
+                icon: Symbols.description_rounded,
                 title: 'privacySecurity.politicaPrivacidad'.tr,
                 onTap: () => _showComingSoon(context),
               ),
               const SizedBox(height: AppSpace.s8),
               _legalItem(
-                icon: Icons.gavel_rounded,
+                icon: Symbols.gavel_rounded,
                 title: 'register.terminosCondiciones'.tr,
                 onTap: () => _showComingSoon(context),
               ),
               const SizedBox(height: AppSpace.s8),
               _legalItem(
-                icon: Icons.cookie_outlined,
+                icon: Symbols.cookie_rounded,
                 title: 'privacySecurity.politicaCookies'.tr,
                 onTap: () => _showComingSoon(context),
               ),
@@ -222,7 +223,7 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
               const SizedBox(height: AppSpace.s12),
               _dangerButton(
                 label: 'privacySecurity.eliminarMiCuenta'.tr,
-                icon: Icons.delete_forever_rounded,
+                icon: Symbols.delete_forever_rounded,
                 onTap: () => _confirmDeleteAccount(context),
               ),
             ],
@@ -276,7 +277,7 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
               color: AppColors.white.withAlpha((0.2 * 255).round()),
               borderRadius: BorderRadius.circular(AppRadius.md),
             ),
-            child: const Icon(Icons.shield_outlined,
+            child: const Icon(Symbols.shield_rounded,
                 color: AppColors.white, size: 26),
           ),
           const SizedBox(width: AppSpace.s12),
@@ -399,8 +400,8 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
               child: Icon(
                 session.device.contains('iPhone') ||
                         session.device.contains('iPad')
-                    ? Icons.phone_iphone_rounded
-                    : Icons.laptop_mac_rounded,
+                    ? Symbols.phone_iphone_rounded
+                    : Symbols.laptop_mac_rounded,
                 color: session.isCurrent
                     ? AppColors.primary
                     : AppColors.iconMuted,
@@ -458,7 +459,7 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
             ),
             if (!session.isCurrent)
               IconButton(
-                icon: Icon(Icons.logout_rounded,
+                icon: Icon(Symbols.logout_rounded,
                     color: AppColors.error, size: 18),
                 onPressed: () => _confirmCloseSession(context, session),
                 tooltip: 'nav.cerrarSesion'.tr,
@@ -509,7 +510,7 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
                   ),
                 ),
               ),
-              Icon(Icons.arrow_forward_ios_rounded,
+              Icon(Symbols.arrow_forward_ios_rounded,
                   size: 14, color: AppColors.iconMuted),
             ],
           ),
@@ -566,7 +567,7 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
       title: 'privacySecurity.cerrarSesionRemota'.tr,
       message: 'privacySecurity.deseasCerrarSesion'.trParams({'a': '${session.device}'}),
       confirmLabel: 'nav.cerrarSesion'.tr,
-      icon: Icons.logout_rounded,
+      icon: Symbols.logout_rounded,
     );
     if (confirmed && mounted) {
       setState(() => _activeSessions.remove(session));
@@ -581,7 +582,7 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
       title: 'privacySecurity.cerrarTodasSesiones'.tr,
       message: 'privacySecurity.cerraraSesionTodosTus'.tr,
       confirmLabel: 'privacySecurity.cerrarTodas'.tr,
-      icon: Icons.devices_rounded,
+      icon: Symbols.devices_rounded,
     );
     if (!confirmed || !mounted) return;
     final teamProvider = context.read<TeamProvider>();

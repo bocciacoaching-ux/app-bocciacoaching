@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/services/data_share_service.dart';
@@ -103,7 +104,7 @@ class _MySharedInfoScreenState extends State<MySharedInfoScreen> {
               onPressed: _shareNew,
               backgroundColor: AppColors.primaryFill,
               foregroundColor: AppColors.white,
-              icon: const Icon(Icons.add_rounded),
+              icon: const Icon(Symbols.add_rounded),
               label: Text('mySharedInfo.compartirConEntrenador'.tr),
             )
           : null,
@@ -119,22 +120,22 @@ class _MySharedInfoScreenState extends State<MySharedInfoScreen> {
               Text(_error!, style: TextStyle(color: AppColors.textSecondary))
             else ...[
               if (athlete) ...[
-                _section('mySharedInfo.porAprobar'.tr, d.pending.length, Icons.pending_actions_rounded),
+                _section('mySharedInfo.porAprobar'.tr, d.pending.length, Symbols.pending_actions_rounded),
                 if (d.pending.isEmpty) _empty('mySharedInfo.noTienesSolicitudesPendientes'.tr),
                 for (final s in d.pending) _card(s, athlete: true),
               ],
               if (d.sent.isNotEmpty) ...[
-                _section(athlete ? 'mySharedInfo.enviadasPorTi'.tr : 'mySharedInfo.esperandoAtleta'.tr, d.sent.length, Icons.outbox_outlined),
+                _section(athlete ? 'mySharedInfo.enviadasPorTi'.tr : 'mySharedInfo.esperandoAtleta'.tr, d.sent.length, Symbols.outbox_rounded),
                 for (final s in d.sent) _card(s, athlete: athlete),
               ],
-              _section('as.activos'.tr, d.active.length, Icons.lock_open_rounded),
+              _section('as.activos'.tr, d.active.length, Symbols.lock_open_rounded),
               if (d.active.isEmpty)
                 _empty(athlete
                     ? 'mySharedInfo.nadieMasVeTu'.tr
                     : 'mySharedInfo.noHasCompartidoInformacion'.tr),
               for (final s in d.active) _card(s, athlete: athlete),
               if (d.history.isNotEmpty) ...[
-                _section('ae.historial'.tr, d.history.length, Icons.history_rounded),
+                _section('ae.historial'.tr, d.history.length, Symbols.history_rounded),
                 for (final s in d.history) _card(s, athlete: athlete),
               ],
             ],
@@ -149,7 +150,7 @@ class _MySharedInfoScreenState extends State<MySharedInfoScreen> {
         margin: const EdgeInsets.only(bottom: AppSpace.s4),
         decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(AppRadius.md)),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Icon(Icons.verified_user_outlined, color: AppColors.primary),
+          Icon(Symbols.verified_user_rounded, color: AppColors.primary),
           const SizedBox(width: AppSpace.s8),
           Expanded(
             child: Text(
@@ -229,10 +230,10 @@ class _MySharedInfoScreenState extends State<MySharedInfoScreen> {
         ]),
         const SizedBox(height: AppSpace.s8),
         Wrap(spacing: AppSpace.s6, runSpacing: AppSpace.s6, children: [
-          _pill(Icons.folder_shared_outlined, s.what),
-          _pill(Icons.schedule_rounded,
+          _pill(Symbols.folder_shared_rounded, s.what),
+          _pill(Symbols.schedule_rounded,
               s.active && s.expiresAt != null ? 'mySharedInfo.hasta'.trParams({'a': '${shareDate(s.expiresAt!)}'}) : s.durationLabel),
-          _pill(Icons.visibility_outlined, 'msi.lectura'.tr),
+          _pill(Symbols.visibility_rounded, 'msi.lectura'.tr),
         ]),
         if (s.message != null) ...[
           const SizedBox(height: AppSpace.s8),

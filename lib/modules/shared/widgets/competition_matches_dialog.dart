@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:get/get.dart';
 
 import '../../../core/i18n/i18n_dates.dart';
@@ -111,7 +112,7 @@ class _MatchesDialogState extends State<_MatchesDialog> {
         Text(_origin(m), style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
         const SizedBox(height: AppSpace.s8),
         Row(children: [
-          Icon(Icons.link_rounded, size: 15, color: AppColors.iconMuted),
+          Icon(Symbols.link_rounded, size: 15, color: AppColors.iconMuted),
           const SizedBox(width: AppSpace.s4),
           Expanded(
             child: Text(m.sameCategory ? 'comp.vin.porNombreCategoria'.tr : 'comp.vin.porNombre'.tr,
@@ -156,7 +157,7 @@ class _MatchesDialogState extends State<_MatchesDialog> {
               onPressed: _busy != null ? null : () => _decide(m, true),
               loading: busy,
               expand: true,
-              icon: const Icon(Icons.check, size: 18),
+              icon: const Icon(Symbols.check_rounded, size: 18),
               child: Text('comp.vin.esLaMisma'.tr, maxLines: 1, overflow: TextOverflow.ellipsis),
             ),
           ),
@@ -198,7 +199,7 @@ class _MatchesDialogState extends State<_MatchesDialog> {
             elevation: AppElevation.none,
             leading: IconButton(
               tooltip: 'comun.cerrar'.tr,
-              icon: const Icon(Icons.close),
+              icon: const Icon(Symbols.close_rounded),
               onPressed: () => Navigator.pop(context),
             ),
             title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
@@ -222,7 +223,7 @@ class _MatchesDialogState extends State<_MatchesDialog> {
               ),
               IconButton(
                 tooltip: 'comun.cerrar'.tr,
-                icon: const Icon(Icons.close),
+                icon: const Icon(Symbols.close_rounded),
                 onPressed: () => Navigator.pop(context),
               ),
             ]),

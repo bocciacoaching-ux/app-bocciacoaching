@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 
@@ -128,7 +129,7 @@ class _WellnessResultScreenState extends State<WellnessResultScreen> {
                   onPrimary: _goHome,
                   primaryLabel: goesHome ? 'bn.irInicio'.tr : 'bn.volver'.tr,
                   primaryIcon:
-                      goesHome ? Icons.home_rounded : Icons.arrow_back_rounded,
+                      goesHome ? Symbols.home_rounded : Symbols.arrow_back_rounded,
                 )
               : ListView(
             padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s16, AppSpace.s16, AppSpace.s32),
@@ -165,7 +166,7 @@ class _WellnessResultScreenState extends State<WellnessResultScreen> {
                   const SizedBox(height: AppSpace.s16),
                   _ActionList(
                     title: 'menu.entrenamiento'.tr,
-                    icon: Icons.fitness_center_rounded,
+                    icon: Symbols.fitness_center_rounded,
                     actions: feedback.trainingActions,
                     // En rojo el mensaje es directivo.
                     highlightFirst: a.readinessLevel == ReadinessLevel.red,
@@ -176,7 +177,7 @@ class _WellnessResultScreenState extends State<WellnessResultScreen> {
                   const SizedBox(height: AppSpace.s12),
                   _ActionList(
                     title: 'bn.estiloVida'.tr,
-                    icon: Icons.spa_outlined,
+                    icon: Symbols.spa_rounded,
                     actions: feedback.lifestyleActions,
                   ),
                 ],
@@ -194,7 +195,7 @@ class _WellnessResultScreenState extends State<WellnessResultScreen> {
               if (_canEdit) ...[
                 SizedBox(
                   height: 52,
-                  child: AppButton.secondary(onPressed: _edit, icon: const Icon(Icons.edit_outlined), child: Text('bn.corregir'.tr)),
+                  child: AppButton.secondary(onPressed: _edit, icon: const Icon(Symbols.edit_rounded), child: Text('bn.corregir'.tr)),
                 ),
                 const SizedBox(height: AppSpace.s8),
               ],
@@ -202,8 +203,8 @@ class _WellnessResultScreenState extends State<WellnessResultScreen> {
                 height: 52,
                 child: AppButton.primary(onPressed: _goHome, icon: Icon(widget.args.fromSubmission ||
                           !Navigator.of(context).canPop()
-                      ? Icons.home_rounded
-                      : Icons.arrow_back_rounded), child: Text(widget.args.fromSubmission ||
+                      ? Symbols.home_rounded
+                      : Symbols.arrow_back_rounded), child: Text(widget.args.fromSubmission ||
                           !Navigator.of(context).canPop()
                       ? 'bn.irInicio'.tr
                       : 'bn.volver'.tr)),
@@ -316,7 +317,7 @@ class _Header extends StatelessWidget {
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Icon(Icons.info_outline_rounded,
+                        Icon(Symbols.info_rounded,
                             size: 20, color: AppColors.textPrimary),
                         SizedBox(width: AppSpace.s8),
                         Expanded(
@@ -361,7 +362,7 @@ class _AlertCard extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(Icons.warning_amber_rounded,
+              Icon(Symbols.warning_amber_rounded,
                   color: AppColors.readinessAmber, size: 26),
               const SizedBox(width: AppSpace.s8),
               Expanded(
@@ -491,7 +492,7 @@ class _ActionList extends StatelessWidget {
                   children: [
                     Padding(
                       padding: EdgeInsets.only(top: AppSpace.s6, right: AppSpace.s8),
-                      child: Icon(Icons.circle,
+                      child: Icon(Symbols.circle_rounded, fill: 1,
                           size: 7, color: AppColors.primary),
                     ),
                     Expanded(
@@ -518,7 +519,7 @@ class _AnswersDetail extends StatelessWidget {
     final legacy = assessment.isLegacyScale;
     return _Section(
       title: 'bn.tusRespuestas'.tr,
-      icon: Icons.checklist_rounded,
+      icon: Symbols.checklist_rounded,
       child: q == null
           ? Text('bn.cargandoDetalle'.tr,
               style: TextStyle(color: AppColors.textSecondary))

@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../core/services/signature_service.dart';
@@ -158,7 +159,7 @@ class _SignatureEditorSheetState extends State<_SignatureEditorSheet> {
                 children: [
                   TextButton.icon(
                     onPressed: () => _padKey.currentState?.clear(),
-                    icon: const Icon(Icons.refresh, size: 18),
+                    icon: const Icon(Symbols.refresh_rounded, size: 18),
                     label: Text('signatureEditor.borrar'.tr),
                   ),
                   const Spacer(),
@@ -192,17 +193,17 @@ class _SignatureEditorSheetState extends State<_SignatureEditorSheet> {
                 alignment: WrapAlignment.end,
                 children: [
                   if (_current != null && !_drawing)
-                    AppButton.secondary(onPressed: _saving ? null : _delete, icon: const Icon(Icons.delete_outline, size: 18), color: AppColors.error, child: Text('privacySecurity.eliminar'.tr)),
-                  AppButton.secondary(onPressed: _saving ? null : _pickImage, icon: const Icon(Icons.upload_outlined, size: 18), child: Text('signatureEditor.subirImagen'.tr)),
+                    AppButton.secondary(onPressed: _saving ? null : _delete, icon: const Icon(Symbols.delete_outline_rounded, size: 18), color: AppColors.error, child: Text('privacySecurity.eliminar'.tr)),
+                  AppButton.secondary(onPressed: _saving ? null : _pickImage, icon: const Icon(Symbols.upload_rounded, size: 18), child: Text('signatureEditor.subirImagen'.tr)),
                   if (!_drawing)
-                    AppButton.secondary(onPressed: _saving ? null : () => setState(() => _drawing = true), icon: const Icon(Icons.draw_outlined, size: 18), child: Text('signatureEditor.dibujarNuevo'.tr))
+                    AppButton.secondary(onPressed: _saving ? null : () => setState(() => _drawing = true), icon: const Icon(Symbols.draw_rounded, size: 18), child: Text('signatureEditor.dibujarNuevo'.tr))
                   else
                     AppButton.primary(onPressed: _saving ? null : _saveDrawing, icon: _saving
                           ? const SizedBox(
                               width: 16,
                               height: 16,
                               child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                          : const Icon(Icons.check, size: 18), child: Text('signatureEditor.guardarFirma'.tr)),
+                          : const Icon(Symbols.check_rounded, size: 18), child: Text('signatureEditor.guardarFirma'.tr)),
                   if (!_drawing)
                     AppButton.primary(onPressed: () => Navigator.pop(context, _current), child: Text('athleteAddDialogs.listo'.tr)),
                 ],

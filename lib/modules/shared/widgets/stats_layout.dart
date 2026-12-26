@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:get/get.dart';
 import 'package:flutter/rendering.dart';
 
@@ -374,7 +375,7 @@ class DateRangeChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final selected = from != null && to != null;
     return ChoiceChip(
-      avatar: Icon(Icons.date_range_rounded, size: 18, color: selected ? AppColors.white : AppColors.primary),
+      avatar: Icon(Symbols.date_range_rounded, size: 18, color: selected ? AppColors.white : AppColors.primary),
       label: Text(selected ? '${_d(from!)} – ${_d(to!)}' : 'sl.rango'.tr),
       selected: selected,
       showCheckmark: false,

@@ -2,6 +2,7 @@ import 'package:get/get.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../core/services/feed_service.dart';
 import '../../../core/theme/app_colors.dart';
@@ -174,12 +175,12 @@ class _CommunitySearchScreenState extends State<CommunitySearchScreen> {
             },
             decoration: InputDecoration(
               hintText: 'search.personasEtiquetasPublicaciones'.tr,
-              prefixIcon: const Icon(Icons.search_rounded),
+              prefixIcon: const Icon(Symbols.search_rounded),
               suffixIcon: _query.text.isEmpty
                   ? null
                   : IconButton(
                       tooltip: 'signatureEditor.borrar'.tr,
-                      icon: const Icon(Icons.close_rounded, size: 20),
+                      icon: const Icon(Symbols.close_rounded, size: 20),
                       onPressed: () {
                         _query.clear();
                         _debounce?.cancel();
@@ -544,7 +545,7 @@ class _CommunitySearchBoxState extends State<CommunitySearchBox> {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s12),
               child: Row(children: [
-                Icon(Icons.search_rounded, size: 17, color: AppColors.primary),
+                Icon(Symbols.search_rounded, size: 17, color: AppColors.primary),
                 const SizedBox(width: AppSpace.s8),
                 Expanded(
                   child: Text('search.verTodosResultados'.trParams({'a': '$_text'}),
@@ -552,7 +553,7 @@ class _CommunitySearchBoxState extends State<CommunitySearchBox> {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w700, color: AppColors.primary)),
                 ),
-                Icon(Icons.keyboard_return_rounded, size: 15, color: AppColors.primary),
+                Icon(Symbols.keyboard_return_rounded, size: 15, color: AppColors.primary),
               ]),
             ),
           ),
@@ -577,7 +578,7 @@ class _CommunitySearchBoxState extends State<CommunitySearchBox> {
             decoration: InputDecoration(
               hintText: 'search.buscarPersonasEtiquetasPublicaci'.tr,
               hintStyle: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary),
-              prefixIcon: const Icon(Icons.search_rounded, size: 19),
+              prefixIcon: const Icon(Symbols.search_rounded, size: 19),
               prefixIconConstraints: const BoxConstraints(minWidth: 38),
               isDense: true,
               filled: true,

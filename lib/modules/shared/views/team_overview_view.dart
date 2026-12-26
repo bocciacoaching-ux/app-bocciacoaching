@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:get/get.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../core/reports/team_overview.dart';
 import '../../../core/services/stats_report_service.dart';
@@ -99,13 +100,13 @@ class _TeamOverviewViewState extends State<TeamOverviewView> {
           if (_loading) LinearProgressIndicator(color: AppColors.primary),
           if (_failed && d == null)
             StatsMessage(
-              icon: Icons.cloud_off_rounded,
+              icon: Symbols.cloud_off_rounded,
               text: 'teamHome.noPudoCargarResumen'.tr,
               action: TextButton(onPressed: _load, child: Text('ic.reintentar'.tr)),
             )
           else if (d != null && d.kpis.athletes == 0)
             StatsMessage(
-              icon: Icons.groups_outlined,
+              icon: Symbols.groups_rounded,
               text: 'teamOverview.equipoAunNoTiene'.tr,
             )
           else if (d != null) ...[

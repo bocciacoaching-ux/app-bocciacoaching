@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/theme/app_colors.dart';
@@ -96,11 +97,11 @@ class WellnessQuestionCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Icon(Icons.sentiment_dissatisfied_outlined,
+              Icon(Symbols.sentiment_dissatisfied_rounded,
                   size: 20, color: AppColors.readinessRed),
-              Icon(Icons.sentiment_satisfied_outlined,
+              Icon(Symbols.sentiment_satisfied_rounded,
                   size: 20, color: AppColors.readinessAmber),
-              Icon(Icons.sentiment_very_satisfied_outlined,
+              Icon(Symbols.sentiment_very_satisfied_rounded,
                   size: 20, color: AppColors.readinessGreen),
             ],
           ),

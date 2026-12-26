@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../data/models/wellness.dart';
@@ -18,20 +19,20 @@ class FollowUpFlagStyle {
   const FollowUpFlagStyle._(this.icon, this.color, this.background, this.name);
 
   static FollowUpFlagStyle of(FollowUpFlag flag) => switch (flag) {
-        FollowUpFlag.red => FollowUpFlagStyle._(Icons.report_rounded,
+        FollowUpFlag.red => FollowUpFlagStyle._(Symbols.report_rounded,
             ReadinessStyle.red, AppColors.errorContainer.withAlpha(0x1A), 'fw.banderaRoja'.tr),
         FollowUpFlag.caution => FollowUpFlagStyle._(
-            Icons.warning_amber_rounded,
+            Symbols.warning_amber_rounded,
             AppColors.warning,
             AppColors.warningBg,
             'ih.precaucion'.tr),
         FollowUpFlag.green => FollowUpFlagStyle._(
-            Icons.self_improvement_rounded,
+            Symbols.self_improvement_rounded,
             ReadinessStyle.green,
             AppColors.successBg,
             'fw.rutaVerde'.tr),
         FollowUpFlag.none => FollowUpFlagStyle._(
-            Icons.info_outline_rounded,
+            Symbols.info_rounded,
             AppColors.primary,
             AppColors.primary10,
             'athleteProfile.informacion'.tr),
@@ -171,7 +172,7 @@ class FollowUpSummaryCard extends StatelessWidget {
             header: true,
             child: Row(
               children: [
-                Icon(Icons.healing_rounded,
+                Icon(Symbols.healing_rounded,
                     size: 20, color: AppColors.primary),
                 const SizedBox(width: AppSpace.s8),
                 Expanded(

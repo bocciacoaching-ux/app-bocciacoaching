@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import '../../core/theme/app_colors.dart';
 
 /// Componentes técnicos del microciclo (mismas claves que la API).
@@ -23,11 +24,11 @@ class TrainingComponentStyle {
       };
 
   static IconData icon(String key) => switch (key) {
-        'propulsion' => Icons.trending_up_rounded,
-        'saremas' => Icons.track_changes_rounded,
-        '2x1' => Icons.join_inner_rounded,
-        'escenarios' => Icons.sports_score_rounded,
-        _ => Icons.more_horiz_rounded,
+        'propulsion' => Symbols.trending_up_rounded,
+        'saremas' => Symbols.track_changes_rounded,
+        '2x1' => Symbols.join_inner_rounded,
+        'escenarios' => Symbols.sports_score_rounded,
+        _ => Symbols.more_horiz_rounded,
       };
 }
 

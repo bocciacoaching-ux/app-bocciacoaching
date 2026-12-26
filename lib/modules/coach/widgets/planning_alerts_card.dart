@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../data/models/micro_plan.dart';
@@ -9,10 +10,10 @@ import '../../../shared/widgets/app_button.dart';
 
 /// Color e ícono de cada nivel de alerta.
 (Color, IconData) alertStyle(AlertSeverity s) => switch (s) {
-      AlertSeverity.critical => (AppColors.error, Icons.report_rounded),
-      AlertSeverity.warning => (AppColors.warning, Icons.warning_amber_rounded),
-      AlertSeverity.focus => (AppColors.chart3, Icons.center_focus_strong_rounded),
-      AlertSeverity.info => (AppColors.primary, Icons.info_outline_rounded),
+      AlertSeverity.critical => (AppColors.error, Symbols.report_rounded),
+      AlertSeverity.warning => (AppColors.warning, Symbols.warning_amber_rounded),
+      AlertSeverity.focus => (AppColors.chart3, Symbols.center_focus_strong_rounded),
+      AlertSeverity.info => (AppColors.primary, Symbols.info_rounded),
     };
 
 String componentLabel(String key) => switch (key) {
@@ -99,7 +100,7 @@ class _PlanningAlertsCardState extends State<PlanningAlertsCard> {
               alignment: Alignment.centerLeft,
               child: TextButton.icon(
                 onPressed: () => setState(() => _expanded = !_expanded),
-                icon: Icon(_expanded ? Icons.expand_less_rounded : Icons.expand_more_rounded, size: 18),
+                icon: Icon(_expanded ? Symbols.expand_less_rounded : Symbols.expand_more_rounded, size: 18),
                 label: Text(_expanded ? 'athleteReadiness.verMenos'.tr : 'planningAlerts.verAlertas'.trParams({'a': '${list.length}'})),
               ),
             ),
@@ -109,7 +110,7 @@ class _PlanningAlertsCardState extends State<PlanningAlertsCard> {
           Wrap(spacing: AppSpace.s8, runSpacing: AppSpace.s8, children: [
             if (a.suggestedLoadFactor < 1)
               _ActionButton(
-                icon: Icons.trending_down_rounded,
+                icon: Symbols.trending_down_rounded,
                 color: AppColors.warning,
                 label: widget.onApplyLoad == null
                     ? 'planningAlerts.volumenAjustado'.trParams({'a': '${(a.suggestedLoadFactor * 100).round()}'})
@@ -118,7 +119,7 @@ class _PlanningAlertsCardState extends State<PlanningAlertsCard> {
               ),
             if (a.focusComponents.isNotEmpty)
               _ActionButton(
-                icon: Icons.center_focus_strong_rounded,
+                icon: Symbols.center_focus_strong_rounded,
                 color: AppColors.chart3,
                 label: widget.onApplyFocus == null
                     ? 'pac.seReforzo'.trParams({'a': a.focusComponents.map(componentLabel).join(' ${'tw.y'.tr} ')})
@@ -155,7 +156,7 @@ class _ReadinessBadge extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s6),
         decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(AppRadius.xl)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(Icons.favorite_rounded, size: 14, color: color),
+          Icon(Symbols.favorite_rounded, fill: 1, size: 14, color: color),
           const SizedBox(width: AppSpace.s4),
           Text('$label · ${readiness.totalScore}/25',
               style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w800, color: color)),
@@ -198,7 +199,7 @@ class _AlertRow extends StatelessWidget {
             if ((alert.suggestion ?? '').isNotEmpty) ...[
               const SizedBox(height: AppSpace.s4),
               Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Icon(Icons.lightbulb_outline_rounded, size: 14, color: color),
+                Icon(Symbols.lightbulb_outline_rounded, size: 14, color: color),
                 const SizedBox(width: AppSpace.s4),
                 Expanded(
                   child: Text(alert.suggestion!,
@@ -221,7 +222,7 @@ class _ActionButton extends StatelessWidget {
   const _ActionButton({required this.icon, required this.color, required this.label, this.onPressed});
 
   @override
-  Widget build(BuildContext context) => AppButton.secondary(onPressed: onPressed, icon: Icon(onPressed == null ? Icons.check_rounded : icon, size: 17), size: AppButtonSize.sm, color: color, child: Text(label));
+  Widget build(BuildContext context) => AppButton.secondary(onPressed: onPressed, icon: Icon(onPressed == null ? Symbols.check_rounded : icon, size: 17), size: AppButtonSize.sm, color: color, child: Text(label));
 }
 
 /// Cargas del macrociclo para la semana y cómo queda el día planificado
@@ -246,7 +247,7 @@ class MacroLoadCard extends StatelessWidget {
       accent: AppColors.primary,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
-          Icon(Icons.calendar_month_rounded, color: AppColors.primary, size: 18),
+          Icon(Symbols.calendar_month_rounded, color: AppColors.primary, size: 18),
           const SizedBox(width: AppSpace.s8),
           Expanded(
             child: Text('planningAlerts.cargasPlanificadasMacrociclo'.tr,
@@ -255,7 +256,7 @@ class MacroLoadCard extends StatelessWidget {
           MacroTag(
             label: load.matches ? 'planningAlerts.coincideConMacro'.tr : 'planningAlerts.repartoMacro'.tr,
             color: load.matches ? AppColors.success : AppColors.warning,
-            icon: load.matches ? Icons.check_circle_outline_rounded : Icons.timer_outlined,
+            icon: load.matches ? Symbols.check_circle_rounded : Symbols.timer_rounded,
           ),
         ]),
         const SizedBox(height: AppSpace.s4),
@@ -319,7 +320,7 @@ class MacroLoadCard extends StatelessWidget {
           SizedBox(
             width: 96,
             child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-              Icon(ok ? Icons.check_circle_rounded : Icons.error_outline_rounded,
+              Icon(ok ? Symbols.check_circle_rounded : Symbols.error_rounded,
                   size: 14, color: ok ? AppColors.success : AppColors.warning),
               const SizedBox(width: AppSpace.s2),
               Text('planningAlerts.dia'.trParams({'a': '$planned'}),

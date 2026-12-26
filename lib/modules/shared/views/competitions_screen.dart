@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 
@@ -127,7 +128,7 @@ class _CompetitionsScreenState extends State<CompetitionsScreen> {
               onPressed: () => _edit(null),
               backgroundColor: AppColors.primaryFill,
               foregroundColor: Colors.white,
-              icon: const Icon(Icons.add),
+              icon: const Icon(Symbols.add_rounded),
               label: Text('comp.nueva'.tr),
             ),
       body: SafeArea(child: RefreshIndicator(onRefresh: _load, child: LayoutBuilder(builder: (context, c) => _body(c.maxWidth)))),
@@ -150,7 +151,7 @@ class _CompetitionsScreenState extends State<CompetitionsScreen> {
       return ListView(padding: EdgeInsets.all(pad), children: [
         if (header != null) header,
         const SizedBox(height: AppSpace.s32),
-        Icon(Icons.emoji_events_outlined, size: 56, color: AppColors.iconMuted),
+        Icon(Symbols.emoji_events_rounded, size: 56, color: AppColors.iconMuted),
         const SizedBox(height: AppSpace.s12),
         Text(
           'comp.vacio'.tr,
@@ -216,7 +217,7 @@ class _CompetitionsScreenState extends State<CompetitionsScreen> {
           const SizedBox(width: AppSpace.s16),
           AppButton.primary(
             onPressed: () => _edit(null),
-            icon: const Icon(Icons.add, size: 18),
+            icon: const Icon(Symbols.add_rounded, size: 18),
             child: Text('comp.nueva'.tr),
           ),
         ]),
@@ -436,7 +437,7 @@ class _CompetitionsScreenState extends State<CompetitionsScreen> {
                 Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Padding(
                     padding: const EdgeInsets.only(top: 1),
-                    child: Icon(Icons.place_outlined, size: 14, color: AppColors.textSecondary),
+                    child: Icon(Symbols.place_rounded, size: 14, color: AppColors.textSecondary),
                   ),
                   const SizedBox(width: AppSpace.s4),
                   Expanded(
@@ -449,7 +450,7 @@ class _CompetitionsScreenState extends State<CompetitionsScreen> {
           if (c.status == 'scheduled')
             PopupMenuButton<String>(
               tooltip: 'comp.masOpciones'.tr,
-              icon: Icon(Icons.more_vert, color: AppColors.iconMuted),
+              icon: Icon(Symbols.more_vert_rounded, color: AppColors.iconMuted),
               onSelected: (v) {
                 if (v == 'edit') _edit(c);
                 if (v == 'cancel') _cancel(c);
@@ -488,7 +489,7 @@ class _CompetitionsScreenState extends State<CompetitionsScreen> {
                     size: AppButtonSize.sm,
                     color: AppColors.primaryStrong,
                     expand: box.maxWidth < 330,
-                    icon: const Icon(Icons.campaign_outlined, size: 18),
+                    icon: const Icon(Symbols.campaign_rounded, size: 18),
                     child: Text('comp.convocar'.tr),
                   )
                 : null;
@@ -498,7 +499,7 @@ class _CompetitionsScreenState extends State<CompetitionsScreen> {
               size: AppButtonSize.sm,
               color: AppColors.primaryStrong,
               expand: true,
-              icon: const Icon(Icons.military_tech_outlined, size: 18),
+              icon: const Icon(Symbols.military_tech_rounded, size: 18),
               child: Text(c.status == 'done' ? 'comp.corregirResultados'.tr : 'comp.registrarResultados'.tr,
                   maxLines: 1, overflow: TextOverflow.ellipsis),
             );
@@ -536,7 +537,7 @@ class _CompetitionsScreenState extends State<CompetitionsScreen> {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
               child: Row(children: [
-                Icon(Icons.link_rounded, size: 18, color: AppColors.warning),
+                Icon(Symbols.link_rounded, size: 18, color: AppColors.warning),
                 const SizedBox(width: AppSpace.s8),
                 Expanded(
                   child: Text(
@@ -760,7 +761,7 @@ class _EditDialogState extends State<_EditDialog> {
           decoration: InputDecoration(
             labelText: 'comp.fechas'.tr,
             border: const OutlineInputBorder(),
-            prefixIcon: const Icon(Icons.date_range_outlined),
+            prefixIcon: const Icon(Symbols.date_range_rounded),
           ),
           child: Text(
             has ? competitionRangeText(_start!, _end) : 'comp.fechasElegir'.tr,
@@ -934,7 +935,7 @@ class _EditDialogState extends State<_EditDialog> {
             elevation: AppElevation.none,
             leading: IconButton(
               tooltip: 'comun.cancelar'.tr,
-              icon: const Icon(Icons.close),
+              icon: const Icon(Symbols.close_rounded),
               onPressed: _saving ? null : () => Navigator.pop(context),
             ),
             title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
@@ -970,7 +971,7 @@ class _EditDialogState extends State<_EditDialog> {
               ),
               IconButton(
                 tooltip: 'comun.cerrar'.tr,
-                icon: const Icon(Icons.close),
+                icon: const Icon(Symbols.close_rounded),
                 onPressed: _saving ? null : () => Navigator.pop(context),
               ),
             ]),
@@ -1195,11 +1196,11 @@ class _ConvokeDialogState extends State<_ConvokeDialog> {
             ? ListTile(
                 dense: true,
                 contentPadding: EdgeInsets.zero,
-                leading: Icon(Icons.check_circle, color: AppColors.success, size: 22),
+                leading: Icon(Symbols.check_circle_rounded, fill: 1, color: AppColors.success, size: 22),
                 title: Text(a.name, style: TextStyle(fontSize: AppType.bodySm)),
                 subtitle: Text('comp.convocadoLabel'.tr, style: TextStyle(fontSize: AppType.caption)),
                 trailing: IconButton(
-                  icon: Icon(Icons.close, size: 18, color: AppColors.iconMuted),
+                  icon: Icon(Symbols.close_rounded, size: 18, color: AppColors.iconMuted),
                   tooltip: 'comp.quitarConv'.tr,
                   onPressed: _sending ? null : () => _remove(a.id, a.name),
                 ),
@@ -1280,7 +1281,7 @@ class _ConvokeDialogState extends State<_ConvokeDialog> {
           keyboardType: TextInputType.emailAddress,
           autocorrect: false,
           maxLength: 256,
-          decoration: deco('comp.sc.correo'.tr, icon: Icons.mail_outline)
+          decoration: deco('comp.sc.correo'.tr, icon: Symbols.mail_outline_rounded)
               .copyWith(counterText: '', helperText: 'comp.sc.correoAyuda'.tr, helperMaxLines: 3),
         ),
         if (canInvite) ...[
@@ -1304,7 +1305,7 @@ class _ConvokeDialogState extends State<_ConvokeDialog> {
           loading: _adding,
           expand: true,
           color: AppColors.primaryStrong,
-          icon: const Icon(Icons.person_add_alt_1_outlined, size: 18),
+          icon: const Icon(Symbols.person_add_rounded, size: 18),
           child: Text('comp.sc.agregar'.tr),
         ),
       ]),
@@ -1326,7 +1327,7 @@ class _ConvokeDialogState extends State<_ConvokeDialog> {
           leading: CircleAvatar(
             radius: 18,
             backgroundColor: AppColors.surfaceVariant,
-            child: Icon(Icons.person_outline, size: 18, color: AppColors.textSecondary),
+            child: Icon(Symbols.person_outline_rounded, size: 18, color: AppColors.textSecondary),
           ),
           title: Text(g.name, style: TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w600)),
           subtitle: Text(
@@ -1337,7 +1338,7 @@ class _ConvokeDialogState extends State<_ConvokeDialog> {
             style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
           ),
           trailing: IconButton(
-            icon: Icon(Icons.close, size: 18, color: AppColors.iconMuted),
+            icon: Icon(Symbols.close_rounded, size: 18, color: AppColors.iconMuted),
             tooltip: 'comp.quitarConv'.tr,
             onPressed: _adding ? null : () => _removeGuest(g),
           ),
@@ -1372,7 +1373,7 @@ class _ConvokeDialogState extends State<_ConvokeDialog> {
             elevation: AppElevation.none,
             leading: IconButton(
               tooltip: 'comun.cerrar'.tr,
-              icon: const Icon(Icons.close),
+              icon: const Icon(Symbols.close_rounded),
               onPressed: _sending ? null : () => Navigator.pop(context, _changed),
             ),
             title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600)),
@@ -1429,7 +1430,7 @@ class _ConvokeDialogState extends State<_ConvokeDialog> {
               ),
               IconButton(
                 tooltip: 'comun.cerrar'.tr,
-                icon: const Icon(Icons.close),
+                icon: const Icon(Symbols.close_rounded),
                 onPressed: _sending ? null : () => Navigator.pop(context, _changed),
               ),
             ]),

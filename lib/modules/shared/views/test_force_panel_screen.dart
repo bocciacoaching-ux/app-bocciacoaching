@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 import '../../../data/providers/force_test_provider.dart';
@@ -204,7 +205,7 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
       }),
       confirmLabel: 'dx.continuarPendiente'.tr,
       cancelLabel: 'comun.cancelar'.tr,
-      icon: Icons.assignment_late_outlined,
+      icon: Symbols.assignment_late_rounded,
     );
     if (shouldResume && mounted) {
       await provider.resumeEvaluation(activeEval);
@@ -226,7 +227,7 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
         ),
         child: Row(
           children: [
-            Icon(Icons.info_outline, color: AppColors.warning, size: 20),
+            Icon(Symbols.info_rounded, color: AppColors.warning, size: 20),
             SizedBox(width: AppSpace.s8),
             Expanded(
               child: Text(
@@ -271,7 +272,7 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
           focusNode: focusNode,
           decoration: InputDecoration(
             hintText: 'dx.buscarAtleta'.tr,
-            prefixIcon: const Icon(Icons.person_search_outlined),
+            prefixIcon: const Icon(Symbols.person_search_rounded),
             filled: true,
             fillColor: AppColors.background,
             border: OutlineInputBorder(
@@ -394,7 +395,7 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
                   borderRadius: BorderRadius.circular(AppRadius.sm),
                 ),
                 child: const Icon(
-                  Icons.bar_chart_rounded,
+                  Symbols.bar_chart_rounded,
                   color: AppColors.white,
                   size: 20,
                 ),
@@ -590,7 +591,7 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.straighten, size: 15, color: AppColors.textSecondary),
+                  Icon(Symbols.straighten_rounded, size: 15, color: AppColors.textSecondary),
                   const SizedBox(width: AppSpace.s4),
                   Flexible(
                     child: Text(
@@ -668,7 +669,7 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
               const Padding(
                 padding: EdgeInsets.only(right: AppSpace.s6),
                 child: Icon(
-                  Icons.check,
+                  Symbols.check_rounded,
                   size: 16,
                   color: AppColors.white,
                 ),

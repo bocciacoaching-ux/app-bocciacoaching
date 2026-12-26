@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import '../../core/theme/app_colors.dart';
 import 'body_muscle_shapes.dart';
 import '../../core/theme/app_dimens.dart';
@@ -141,7 +142,7 @@ class MissingBodyAsset extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.image_not_supported_outlined,
+          Icon(Symbols.image_not_supported_rounded,
               size: 40, color: AppColors.iconMuted),
           SizedBox(height: AppSpace.s12),
           Text(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:get/get.dart';
 
 import '../../core/theme/app_colors.dart';
@@ -69,11 +70,11 @@ class EvaluationHandSelector extends StatelessWidget {
           style: TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
       const SizedBox(height: AppSpace.s8),
       Row(children: [
-        option(EvaluationHandSetup.rightOnly, Icons.back_hand_outlined, 'eh.derecha'.tr, 'eh.lanz'.trParams({'n': '$zones'})),
+        option(EvaluationHandSetup.rightOnly, Symbols.back_hand_rounded, 'eh.derecha'.tr, 'eh.lanz'.trParams({'n': '$zones'})),
         const SizedBox(width: AppSpace.s8),
-        option(EvaluationHandSetup.leftOnly, Icons.front_hand_outlined, 'eh.izquierda'.tr, 'eh.lanz'.trParams({'n': '$zones'})),
+        option(EvaluationHandSetup.leftOnly, Symbols.front_hand_rounded, 'eh.izquierda'.tr, 'eh.lanz'.trParams({'n': '$zones'})),
         const SizedBox(width: AppSpace.s8),
-        option(EvaluationHandSetup.bothHands, Icons.sign_language_outlined, 'eh.ambas'.tr, 'eh.lanz'.trParams({'n': '${zones * 2}'})),
+        option(EvaluationHandSetup.bothHands, Symbols.sign_language_rounded, 'eh.ambas'.tr, 'eh.lanz'.trParams({'n': '${zones * 2}'})),
       ]),
       if (value.isBoth) ...[
         const SizedBox(height: AppSpace.s8),
@@ -81,7 +82,7 @@ class EvaluationHandSelector extends StatelessWidget {
           padding: const EdgeInsets.all(AppSpace.s8),
           decoration: BoxDecoration(color: AppColors.infoBg, borderRadius: BorderRadius.circular(AppRadius.md)),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Icon(Icons.info_outline, size: 18, color: AppColors.primary),
+            Icon(Symbols.info_rounded, size: 18, color: AppColors.primary),
             const SizedBox(width: AppSpace.s8),
             Expanded(
               child: Text(
@@ -126,7 +127,7 @@ class CurrentHandBanner extends StatelessWidget {
         border: Border.all(color: color.withValues(alpha: 0.5)),
       ),
       child: Row(children: [
-        Icon(isLeft ? Icons.front_hand_rounded : Icons.back_hand_rounded, color: color, size: 26),
+        Icon(isLeft ? Symbols.front_hand_rounded : Symbols.back_hand_rounded, color: color, size: 26),
         const SizedBox(width: AppSpace.s8),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -243,7 +244,7 @@ class HandComparisonCard extends StatelessWidget {
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
-          Icon(Icons.sign_language_outlined, color: AppColors.primary),
+          Icon(Symbols.sign_language_rounded, color: AppColors.primary),
           const SizedBox(width: AppSpace.s8),
           Expanded(child: Text(title ?? 'eh.comparacion'.tr, style: const TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.bold))),
         ]),

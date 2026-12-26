@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
 import '../../../data/models/team.dart';
 import '../../../data/providers/session_provider.dart';
@@ -55,7 +56,7 @@ class _TeamsScreenState extends State<TeamsScreen> {
         elevation: AppElevation.none,
         centerTitle: false,
         leading: IconButton(tooltip: 'bn.volver'.tr,
-          icon: Icon(Icons.arrow_back, color: AppColors.textSecondary),
+          icon: Icon(Symbols.arrow_back_rounded, color: AppColors.textSecondary),
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
@@ -115,7 +116,7 @@ class _TeamsScreenState extends State<TeamsScreen> {
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
-                      Icons.wifi_off_rounded,
+                      Symbols.wifi_off_rounded,
                       size: 36,
                       color: AppColors.error,
                     ),
@@ -142,7 +143,7 @@ class _TeamsScreenState extends State<TeamsScreen> {
                   const SizedBox(height: AppSpace.s24),
                   SizedBox(
                     width: double.infinity,
-                    child: AppButton.primary(onPressed: _loadTeams, icon: const Icon(Icons.refresh_rounded), expand: true, child: Text(
+                    child: AppButton.primary(onPressed: _loadTeams, icon: const Icon(Symbols.refresh_rounded), expand: true, child: Text(
                         'ic.reintentar'.tr,
                         style: TextStyle(fontWeight: FontWeight.bold),
                       )),
@@ -226,21 +227,21 @@ class _TeamsScreenState extends State<TeamsScreen> {
         _AdminCard(
           title: 'nav.crearEquipo'.tr,
           subtitle: 'teams.registraNuevoEquipoBoccia'.tr,
-          icon: Icons.add_circle_outline_rounded,
+          icon: Symbols.add_circle_rounded,
           onTap: () => _openTeamForm(),
         ),
         const SizedBox(height: AppSpace.s12),
         _AdminCard(
           title: 'nav.administrarEquipos'.tr,
           subtitle: 'teams.editaMiembrosConfiguracion'.tr,
-          icon: Icons.settings_outlined,
+          icon: Symbols.settings_rounded,
           onTap: () => _showManageTeamsSheet(teams),
         ),
         const SizedBox(height: AppSpace.s12),
         _AdminCard(
           title: 'teamCoaches.entrenadoresEquipo'.tr,
           subtitle: 'teams.invitaOtrosEntrenadoresTrabajar'.tr,
-          icon: Icons.sports_outlined,
+          icon: Symbols.sports_rounded,
           onTap: () => _openCoaches(teams),
         ),
         if (!context.watch<FeatureProvider>().isHidden(FeatureKeys.coachTrainingRules)) ...[
@@ -248,7 +249,7 @@ class _TeamsScreenState extends State<TeamsScreen> {
           _AdminCard(
             title: 'teamTrainingSettings.reglasEntrenamiento'.tr,
             subtitle: 'teams.ubicacionEscenarioFotosEvidencia'.tr,
-            icon: Icons.rule_rounded,
+            icon: Symbols.rule_rounded,
             onTap: () => _openTrainingRules(teams),
           ),
         ],
@@ -296,9 +297,9 @@ class _TeamsScreenState extends State<TeamsScreen> {
           ),
           for (final t in teams)
             ListTile(
-              leading: Icon(Icons.groups_rounded, color: AppColors.primary),
+              leading: Icon(Symbols.groups_rounded, color: AppColors.primary),
               title: Text(t.nameTeam),
-              trailing: const Icon(Icons.chevron_right_rounded),
+              trailing: const Icon(Symbols.chevron_right_rounded),
               onTap: () => Navigator.pop(ctx, t),
             ),
         ]),
@@ -372,7 +373,7 @@ class _TeamsScreenState extends State<TeamsScreen> {
                           fontSize: AppType.label,
                         ),
                       ),
-                      trailing: Icon(Icons.edit_outlined,
+                      trailing: Icon(Symbols.edit_rounded,
                           color: AppColors.primary, size: 20),
                       onTap: () {
                         Navigator.of(ctx).pop();
@@ -415,7 +416,7 @@ class _TeamsScreenState extends State<TeamsScreen> {
               shape: BoxShape.circle,
             ),
             child: Icon(
-              Icons.group_off_rounded,
+              Symbols.group_off_rounded,
               size: 34,
               color: AppColors.primary,
             ),
@@ -552,7 +553,7 @@ class _TeamCard extends StatelessWidget {
           const SizedBox(height: AppSpace.s2),
           Row(
             children: [
-              Icon(Icons.location_on_outlined,
+              Icon(Symbols.location_on_rounded,
                   size: 12, color: AppColors.iconMuted),
               const SizedBox(width: AppSpace.s2),
               Flexible(
@@ -586,7 +587,7 @@ class _TeamCard extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         if (isSelected)
-          Icon(Icons.check_circle_rounded,
+          Icon(Symbols.check_circle_rounded, fill: 1,
               color: AppColors.primary, size: 26)
         else ...[
           Container(
@@ -599,7 +600,7 @@ class _TeamCard extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.group_rounded,
+                Icon(Symbols.group_rounded,
                     size: 14, color: AppColors.iconMuted),
                 const SizedBox(width: AppSpace.s4),
                 Text(
@@ -711,7 +712,7 @@ class _AdminCard extends StatelessWidget {
               ),
             ),
             Icon(
-              Icons.arrow_forward_ios_rounded,
+              Symbols.arrow_forward_ios_rounded,
               size: 14,
               color: AppColors.iconMuted,
             ),

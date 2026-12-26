@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../data/models/boccia_ball.dart';
@@ -38,7 +39,7 @@ class BallPerformanceView extends StatelessWidget {
     if (data.evaluations.isEmpty && data.changes.isEmpty) {
       return _Box(
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Icon(Icons.insights_rounded, color: AppColors.primary),
+          Icon(Symbols.insights_rounded, color: AppColors.primary),
           const SizedBox(width: AppSpace.s8),
           Expanded(
             child: Text(
@@ -147,9 +148,9 @@ class _InsightCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (bg, border, fg, icon) = switch (insight.kind) {
-      'baja' => (AppColors.warningContainer, AppColors.warning.withValues(alpha: 0.35), AppColors.onTint(AppColors.warning), Icons.warning_amber_rounded),
-      'sube' => (AppColors.successContainer, AppColors.success.withValues(alpha: 0.35), AppColors.onTint(AppColors.success), Icons.trending_up_rounded),
-      _ => (AppColors.background, AppColors.surfaceVariant, AppColors.textSecondary, Icons.event_note_outlined),
+      'baja' => (AppColors.warningContainer, AppColors.warning.withValues(alpha: 0.35), AppColors.onTint(AppColors.warning), Symbols.warning_amber_rounded),
+      'sube' => (AppColors.successContainer, AppColors.success.withValues(alpha: 0.35), AppColors.onTint(AppColors.success), Symbols.trending_up_rounded),
+      _ => (AppColors.background, AppColors.surfaceVariant, AppColors.textSecondary, Symbols.event_note_rounded),
     };
     return Container(
       padding: const EdgeInsets.all(AppSpace.s12),

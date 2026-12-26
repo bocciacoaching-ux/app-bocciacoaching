@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:get/get.dart';
 
 import '../../core/features/feature_keys.dart';
@@ -90,7 +91,7 @@ abstract final class HomeTourSteps {
 
   static List<TourStep> coach(HomeTourKeys k, {required String firstName, required bool persistentMenu}) => [
         TourStep(
-          icon: Icons.waving_hand_rounded,
+          icon: Symbols.waving_hand_rounded,
           title: _hello(firstName),
           body: 'tour.coach.intro'.tr,
         ),
@@ -136,7 +137,7 @@ abstract final class HomeTourSteps {
 
   static List<TourStep> athlete(HomeTourKeys k, {required String firstName, required bool persistentMenu}) => [
         TourStep(
-          icon: Icons.waving_hand_rounded,
+          icon: Symbols.waving_hand_rounded,
           title: _hello(firstName),
           body: 'tour.atleta.intro'.tr,
         ),
@@ -184,7 +185,7 @@ abstract final class HomeTourSteps {
           {required bool coach, required String firstName, required bool persistentMenu}) =>
       [
         TourStep(
-          icon: Icons.waving_hand_rounded,
+          icon: Symbols.waving_hand_rounded,
           title: _hello(firstName),
           body: 'tour.nuevo.intro'.tr,
         ),
@@ -217,7 +218,7 @@ abstract final class HomeTourSteps {
           )
         else
           TourStep(
-            icon: Icons.menu_rounded,
+            icon: Symbols.menu_rounded,
             title: 'tour.menu.titulo'.tr,
             body: 'tour.menu.movil'.tr,
           ),

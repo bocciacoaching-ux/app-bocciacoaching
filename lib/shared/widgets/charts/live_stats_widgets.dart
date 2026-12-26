@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:fl_chart/fl_chart.dart';
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimens.dart';
@@ -252,7 +253,7 @@ class LiveEmpty extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.symmetric(vertical: AppSpace.s12),
         child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-          Icon(Icons.hourglass_empty_rounded, size: 16, color: AppColors.iconMuted),
+          Icon(Symbols.hourglass_empty_rounded, size: 16, color: AppColors.iconMuted),
           const SizedBox(width: AppSpace.s6),
           Flexible(child: Text(text, style: TextStyle(fontFamily: AppType.fontFamily, color: AppColors.textSecondary, fontSize: AppType.label))),
         ]),
@@ -647,7 +648,7 @@ class _BiasText extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s8),
       decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(AppRadius.md)),
       child: Row(children: [
-        Icon(Icons.my_location_rounded, size: 16, color: AppColors.primary),
+        Icon(Symbols.my_location_rounded, size: 16, color: AppColors.primary),
         const SizedBox(width: AppSpace.s8),
         Expanded(
           child: Text(

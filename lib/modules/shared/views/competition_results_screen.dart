@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:get/get.dart';
 
 import '../../../core/network/app_messenger.dart';
@@ -199,7 +200,7 @@ class _CompetitionResultsScreenState extends State<CompetitionResultsScreen> wit
                   child: AppButton.primary(
                     onPressed: _edit,
                     expand: true,
-                    icon: const Icon(Icons.add, size: 18),
+                    icon: const Icon(Symbols.add_rounded, size: 18),
                     child: Text(competitionAddLabel(_event)),
                   ),
                 ),
@@ -261,7 +262,7 @@ class _CompetitionResultsScreenState extends State<CompetitionResultsScreen> wit
         padding: const EdgeInsets.all(AppSpace.s12),
         decoration: BoxDecoration(color: AppColors.warningContainer, borderRadius: BorderRadius.circular(AppRadius.md)),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Icon(Icons.info_outline, size: 18, color: AppColors.warning),
+          Icon(Symbols.info_rounded, size: 18, color: AppColors.warning),
           const SizedBox(width: AppSpace.s8),
           Expanded(
             child: Text('comp.res.pendiente'.tr,
@@ -419,7 +420,7 @@ class _CompetitionResultsScreenState extends State<CompetitionResultsScreen> wit
       return Tooltip(
         message: 'comp.res.registrado'.tr,
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(Icons.check, size: 16, color: AppColors.success),
+          Icon(Symbols.check_rounded, size: 16, color: AppColors.success),
           if (!compact) ...[
             const SizedBox(width: AppSpace.s2),
             Flexible(
@@ -474,7 +475,7 @@ class _CompetitionResultsScreenState extends State<CompetitionResultsScreen> wit
               if (_canEdit && !quickAdd)
                 AppButton.secondary(
                   onPressed: _edit,
-                  icon: const Icon(Icons.add, size: 18),
+                  icon: const Icon(Symbols.add_rounded, size: 18),
                   child: Text(competitionAddLabel(_event)),
                 )
               else if (sub != null)
@@ -532,7 +533,7 @@ class _CompetitionResultsScreenState extends State<CompetitionResultsScreen> wit
                     ? IconButton(
                         onPressed: () => _edit(e),
                         tooltip: 'comp.res.editarA'.trParams({'nombre': e.names}),
-                        icon: Icon(Icons.edit_outlined, size: 18, color: AppColors.textSecondary),
+                        icon: Icon(Symbols.edit_rounded, size: 18, color: AppColors.textSecondary),
                       )
                     : null,
               ),

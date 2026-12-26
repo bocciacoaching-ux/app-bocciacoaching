@@ -1,0 +1,18 @@
+name: material_symbols_icons
+description: Material Symbols Rounded (copia recortada de material_symbols_icons 4.2960.0, solo el estilo Rounded).
+version: 4.2960.0
+publish_to: none
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+  flutter: '>=3.7.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+flutter:
+  fonts:
+    - family: MaterialSymbolsRounded
+      fonts:
+        - asset: lib/fonts/MaterialSymbolsRounded.ttf

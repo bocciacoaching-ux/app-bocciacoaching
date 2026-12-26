@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/services/team_service.dart';
@@ -249,16 +250,16 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
             child: LayoutBuilder(builder: (context, c) {
               final wide = c.maxWidth >= 860;
               final left = [
-                _section('teamForm.informacionGeneral'.tr, Icons.info_outline_rounded, _generalCard()),
-                _section('comp.nivel'.tr, Icons.account_tree_outlined, _levelCard(),
+                _section('teamForm.informacionGeneral'.tr, Symbols.info_rounded, _generalCard()),
+                _section('comp.nivel'.tr, Symbols.account_tree_rounded, _levelCard(),
                     subtitle: 'teamForm.clubLocalLigaRegional'.tr),
-                _section('editProfile.ubicacion'.tr, Icons.place_outlined, _locationCard(),
+                _section('editProfile.ubicacion'.tr, Symbols.place_rounded, _locationCard(),
                     subtitle: 'teamForm.paisDepartamentoEstadoMunicipio'.tr),
               ];
               final right = [
-                _section('eq.categorias'.tr, Icons.workspace_premium_outlined, _categoriesCard(),
+                _section('eq.categorias'.tr, Symbols.workspace_premium_rounded, _categoriesCard(),
                     subtitle: 'teamForm.clasificacionesEntrenaraEquipo'.tr),
-                _section('tf.modalidades'.tr, Icons.groups_outlined, _modalitiesCard()),
+                _section('tf.modalidades'.tr, Symbols.groups_rounded, _modalitiesCard()),
               ];
               return ListView(
                 padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s16, AppSpace.s16, AppSpace.s32),
@@ -306,16 +307,16 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
         ? [_legacyRegion, _legacyCountry].whereType<String>().where((s) => s.isNotEmpty).join(', ')
         : _location.shortDisplay;
     return MacroHeader(
-      icon: _isEditing ? Icons.edit_outlined : Icons.group_add_outlined,
+      icon: _isEditing ? Symbols.edit_rounded : Symbols.group_add_rounded,
       title: name.isEmpty ? (_isEditing ? 'eq.editarTitulo' : 'teamForm.nuevoEquipo').tr : name,
       subtitle: _isEditing
           ? 'teamForm.actualizaFotoDatosUbicacion'.tr
           : 'teamForm.registraTuEquipoBoccia'.tr,
       chips: [
-        if (categories.isNotEmpty) MacroHeaderChip(icon: Icons.workspace_premium_outlined, label: categories.join(' · '), highlight: true),
-        if (_pairs) MacroHeaderChip(icon: Icons.people_outline, label: 'comp.parejas'.tr),
-        if (_teams) MacroHeaderChip(icon: Icons.groups_outlined, label: 'menu.equipos'.tr),
-        if (place.isNotEmpty) MacroHeaderChip(icon: Icons.place_outlined, label: place),
+        if (categories.isNotEmpty) MacroHeaderChip(icon: Symbols.workspace_premium_rounded, label: categories.join(' · '), highlight: true),
+        if (_pairs) MacroHeaderChip(icon: Symbols.people_outline_rounded, label: 'comp.parejas'.tr),
+        if (_teams) MacroHeaderChip(icon: Symbols.groups_rounded, label: 'menu.equipos'.tr),
+        if (place.isNotEmpty) MacroHeaderChip(icon: Symbols.place_rounded, label: place),
       ],
       bottom: Padding(
         padding: const EdgeInsets.only(top: AppSpace.s16),
@@ -335,7 +336,7 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
                     style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: AppType.label, height: 1.35),
                   ),
                   const SizedBox(height: AppSpace.s8),
-                  AppButton.secondary(onPressed: _isSaving ? null : _pickPhoto, icon: Icon(_hasPhoto ? Icons.photo_camera_outlined : Icons.add_a_photo_outlined, size: 18), color: Colors.white, child: Text(_hasPhoto ? 'profile.cambiarFoto'.tr : 'teamForm.agregarFoto'.tr)),
+                  AppButton.secondary(onPressed: _isSaving ? null : _pickPhoto, icon: Icon(_hasPhoto ? Symbols.photo_camera_rounded : Symbols.add_a_photo_rounded, size: 18), color: Colors.white, child: Text(_hasPhoto ? 'profile.cambiarFoto'.tr : 'teamForm.agregarFoto'.tr)),
                 ],
               ),
             ),
@@ -364,7 +365,7 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
         borderRadius: radius,
       ),
       child: initials.isEmpty
-          ? const Icon(Icons.shield_outlined, color: Colors.white, size: 40)
+          ? const Icon(Symbols.shield_rounded, color: Colors.white, size: 40)
           : Text(initials, style: const TextStyle(color: Colors.white, fontSize: AppType.headlineLg, fontWeight: FontWeight.w800)),
     );
     final Widget image = _newPhoto != null
@@ -400,7 +401,7 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
                   shape: BoxShape.circle,
                   border: Border.all(color: Colors.white, width: 2.5),
                 ),
-                child: const Icon(Icons.photo_camera_rounded, color: Colors.white, size: 17),
+                child: const Icon(Symbols.photo_camera_rounded, color: Colors.white, size: 17),
               ),
             ),
           ],
@@ -451,7 +452,7 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
               textInputAction: TextInputAction.next,
               maxLength: 100,
               onChanged: (_) => setState(() {}),
-              decoration: _dec('teamForm.nombreEquipo'.tr, Icons.shield_outlined, hint: 'teamForm.ejSeleccionCordobaBoccia'.tr)
+              decoration: _dec('teamForm.nombreEquipo'.tr, Symbols.shield_rounded, hint: 'teamForm.ejSeleccionCordobaBoccia'.tr)
                   .copyWith(counterText: ''),
               validator: (v) {
                 final value = v?.trim() ?? '';
@@ -467,7 +468,7 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
               maxLines: 5,
               maxLength: _maxDescription,
               textCapitalization: TextCapitalization.sentences,
-              decoration: _dec('communityProfileEdit.descripcionOpcional'.tr, Icons.notes_rounded,
+              decoration: _dec('communityProfileEdit.descripcionOpcional'.tr, Symbols.notes_rounded,
                   hint: 'teamForm.objetivosSedeEntrenamientoLogros'.tr),
             ),
           ],
@@ -537,10 +538,10 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
 
   Widget _levelCard() {
     final items = [
-      ('club', 'tf.nivelClub'.tr, 'tf.nivelClubSub'.tr, Icons.home_work_outlined),
-      ('liga', 'tf.nivelLiga'.tr, 'tf.nivelLigaSub'.tr, Icons.emoji_events_outlined),
-      ('regional', 'tf.nivelRegional'.tr, 'tf.nivelRegionalSub'.tr, Icons.map_outlined),
-      ('federacion', 'tf.nivelFederacion'.tr, 'tf.nivelFederacionSub'.tr, Icons.flag_outlined),
+      ('club', 'tf.nivelClub'.tr, 'tf.nivelClubSub'.tr, Symbols.home_work_rounded),
+      ('liga', 'tf.nivelLiga'.tr, 'tf.nivelLigaSub'.tr, Symbols.emoji_events_rounded),
+      ('regional', 'tf.nivelRegional'.tr, 'tf.nivelRegionalSub'.tr, Symbols.map_rounded),
+      ('federacion', 'tf.nivelFederacion'.tr, 'tf.nivelFederacionSub'.tr, Symbols.flag_rounded),
     ];
     return MacroCard(
       child: Column(
@@ -572,7 +573,7 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
             _ToggleTile(
               title: 'comp.parejas'.tr,
               subtitle: 'teamForm.dosAtletasPorLado'.tr,
-              icon: Icons.people_outline,
+              icon: Symbols.people_outline_rounded,
               selected: _pairs,
               onTap: () => _set(() => _pairs = !_pairs),
               showError: _triedSave && !_hasCategory,
@@ -581,7 +582,7 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
             _ToggleTile(
               title: 'menu.equipos'.tr,
               subtitle: 'teamForm.tresAtletasPorLado'.tr,
-              icon: Icons.groups_outlined,
+              icon: Symbols.groups_rounded,
               selected: _teams,
               onTap: () => _set(() => _teams = !_teams),
               showError: _triedSave && !_hasCategory,
@@ -599,7 +600,7 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
         ),
         child: Row(
           children: [
-            Icon(Icons.error_outline, color: AppColors.error, size: 18),
+            Icon(Symbols.error_rounded, color: AppColors.error, size: 18),
             const SizedBox(width: AppSpace.s8),
             Expanded(
               child: Text(message,
@@ -612,7 +613,7 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
   Widget _actions(bool wide) {
     final save = AppButton.primary(onPressed: _isSaving ? null : _save, icon: _isSaving
           ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-          : Icon(_isEditing ? Icons.save_outlined : Icons.add_rounded), child: Text(_isEditing ? 'pf.guardarCambios'.tr : 'tablero.crearEquipo'.tr));
+          : Icon(_isEditing ? Symbols.save_rounded : Symbols.add_rounded), child: Text(_isEditing ? 'pf.guardarCambios'.tr : 'tablero.crearEquipo'.tr));
     final cancel = AppButton.secondary(onPressed: _isSaving ? null : () => Navigator.of(context).maybePop(), child: Text('comun.cancelar'.tr));
     if (wide) {
       return Row(mainAxisAlignment: MainAxisAlignment.end, children: [cancel, const SizedBox(width: AppSpace.s12), save]);
@@ -691,7 +692,7 @@ class _ToggleTile extends StatelessWidget {
                 ),
               ),
               Icon(
-                selected ? Icons.check_circle_rounded : Icons.radio_button_unchecked,
+                selected ? Symbols.check_circle_rounded : Symbols.radio_button_unchecked_rounded, fill: selected ? 1 : 0,
                 color: selected ? AppColors.primary : AppColors.iconMuted,
               ),
             ],

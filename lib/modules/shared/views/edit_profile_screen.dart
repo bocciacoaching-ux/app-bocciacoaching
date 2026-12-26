@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
@@ -437,10 +438,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       child: InputDecorator(
         decoration: _decoration(hint: hint, prefixIcon: icon).copyWith(
           suffixIcon: value == null
-              ? Icon(Icons.calendar_month_outlined, size: 20, color: AppColors.iconMuted)
+              ? Icon(Symbols.calendar_month_rounded, size: 20, color: AppColors.iconMuted)
               : IconButton(
                   tooltip: 'eq.quitar'.tr,
-                  icon: const Icon(Icons.close_rounded, size: 18),
+                  icon: const Icon(Symbols.close_rounded, size: 18),
                   onPressed: () => onPicked(null),
                 ),
         ),
@@ -522,7 +523,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.error_outline_rounded,
+          Icon(Symbols.error_rounded,
               color: AppColors.error, size: 18),
           const SizedBox(width: AppSpace.s8),
           Expanded(
@@ -599,7 +600,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       border: Border.all(color: AppColors.white, width: 2),
                     ),
                     child: Icon(
-                      Icons.close_rounded,
+                      Symbols.close_rounded,
                       size: 18,
                       color: AppColors.white,
                       semanticLabel: 'editProfile.quitarFotoElegida'.tr,
@@ -623,7 +624,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     width: 38,
                     height: 38,
                     child: Icon(
-                      Icons.photo_camera_rounded,
+                      Symbols.photo_camera_rounded,
                       size: 20,
                       color: AppColors.white,
                       semanticLabel: 'profile.cambiarFotoPerfil'.tr,
@@ -713,7 +714,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
               textStyle: const TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.bodySm, fontWeight: FontWeight.w600),
             ),
-            icon: const Icon(Icons.image_outlined, size: 18),
+            icon: const Icon(Symbols.image_rounded, size: 18),
             label: Text(_pickedImage == null ? 'profile.cambiarFotoPerfil'.tr : 'editProfile.elegirOtraImagen'.tr),
           ),
           if (_pickedImage != null) ...[
@@ -730,10 +731,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   Widget _headerWide(UserSession? session) {
     final name = '${_firstNameCtrl.text} ${_lastNameCtrl.text}'.trim();
     final chips = <(IconData, String)>[
-      if ((session?.email ?? '').isNotEmpty) (Icons.alternate_email_rounded, session!.email),
-      if (_categoryValue.isNotEmpty) (Icons.workspace_premium_outlined, _categoryValue.replaceAll(',', ' · ')),
-      if ((session?.club ?? '').isNotEmpty) (Icons.shield_outlined, session!.club!),
-      if (_birthDate != null) (Icons.cake_outlined, 'profile.anos'.trParams({'a': '${_years(_birthDate!)}'})),
+      if ((session?.email ?? '').isNotEmpty) (Symbols.alternate_email_rounded, session!.email),
+      if (_categoryValue.isNotEmpty) (Symbols.workspace_premium_rounded, _categoryValue.replaceAll(',', ' · ')),
+      if ((session?.club ?? '').isNotEmpty) (Symbols.shield_rounded, session!.club!),
+      if (_birthDate != null) (Symbols.cake_rounded, 'profile.anos'.trParams({'a': '${_years(_birthDate!)}'})),
     ];
     return Container(
       padding: const EdgeInsets.fromLTRB(AppSpace.s24, AppSpace.s20, AppSpace.s24, AppSpace.s20),
@@ -790,7 +791,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
               textStyle: const TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.bodySm, fontWeight: FontWeight.w600),
             ),
-            icon: const Icon(Icons.image_outlined, size: 18),
+            icon: const Icon(Symbols.image_rounded, size: 18),
             label: Text(_pickedImage == null ? 'profile.cambiarFotoPerfil'.tr : 'editProfile.elegirOtraImagen'.tr),
           ),
           if (_pickedImage != null) ...[
@@ -831,7 +832,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           height: 18,
                           child: CircularProgressIndicator(strokeWidth: 2.2, color: AppColors.white),
                         )
-                      : const Icon(Icons.check_rounded, size: 20), child: Text(_loading ? 'Guardando...' : 'pf.guardarCambios'.tr)),
+                      : const Icon(Symbols.check_rounded, size: 20), child: Text(_loading ? 'Guardando...' : 'pf.guardarCambios'.tr)),
               ),
             ),
           ],
@@ -857,7 +858,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: AppType.titleSm),
         ),
         leading: IconButton(tooltip: 'bn.volver'.tr,
-          icon: Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.textSecondary, size: 18),
+          icon: Icon(Symbols.arrow_back_ios_new_rounded, color: AppColors.textSecondary, size: 18),
           onPressed: _loading ? null : () => Navigator.of(context).pop(),
         ),
       ),
@@ -887,7 +888,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         // ── Datos personales ──
                         _section(
                           title: 'editProfile.datosPersonales'.tr,
-                          icon: Icons.person_outline_rounded,
+                          icon: Symbols.person_outline_rounded,
                           children: [
                             pair([
                             _label('comp.nombre'.tr),
@@ -896,7 +897,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                               textInputAction: TextInputAction.next,
                               textCapitalization: TextCapitalization.words,
                               onChanged: (_) => setState(() {}),
-                              decoration: _decoration(hint: 'editProfile.tuNombre'.tr, prefixIcon: Icons.person_outline_rounded),
+                              decoration: _decoration(hint: 'editProfile.tuNombre'.tr, prefixIcon: Symbols.person_outline_rounded),
                               validator: (v) => v == null || v.trim().isEmpty ? 'editProfile.introduceTuNombre'.tr : null,
                             ),
                             ], [
@@ -906,7 +907,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                               textInputAction: TextInputAction.next,
                               textCapitalization: TextCapitalization.words,
                               onChanged: (_) => setState(() {}),
-                              decoration: _decoration(hint: 'editProfile.tusApellidos'.tr, prefixIcon: Icons.badge_outlined),
+                              decoration: _decoration(hint: 'editProfile.tusApellidos'.tr, prefixIcon: Symbols.badge_rounded),
                               validator: (v) => v == null || v.trim().isEmpty ? 'editProfile.introduceTusApellidos'.tr : null,
                             ),
                             ]),
@@ -916,7 +917,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                               DropdownButtonFormField<String>(
                                 initialValue: _documentType,
                                 isExpanded: true,
-                                decoration: _decoration(hint: 'editProfile.selecciona'.tr, prefixIcon: Icons.badge_outlined),
+                                decoration: _decoration(hint: 'editProfile.selecciona'.tr, prefixIcon: Symbols.badge_rounded),
                                 items: [
                                   for (final e in _documentTypes.entries)
                                     DropdownMenuItem(value: e.key, child: Text('${e.key} · ${e.value}', overflow: TextOverflow.ellipsis)),
@@ -934,7 +935,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                   LengthLimitingTextInputFormatter(20),
                                 ],
                                 decoration:
-                                    _decoration(hint: 'pf.numeroDocumento'.tr, prefixIcon: Icons.credit_card_outlined),
+                                    _decoration(hint: 'pf.numeroDocumento'.tr, prefixIcon: Symbols.credit_card_rounded),
                                 validator: (v) => v == null || v.trim().isEmpty ? 'editProfile.introduceTuDocumento'.tr : null,
                               ),
                             ]),
@@ -944,7 +945,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                               _dateField(
                                 value: _birthDate,
                                 hint: 'editProfile.ddMmAaaa'.tr,
-                                icon: Icons.cake_outlined,
+                                icon: Symbols.cake_rounded,
                                 first: DateTime(1920),
                                 last: DateTime.now().subtract(const Duration(days: 365 * 3)),
                                 initial: DateTime(DateTime.now().year - 20),
@@ -969,14 +970,14 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                 FilteringTextInputFormatter.allow(RegExp(r'[0-9+\s()-]')),
                                 LengthLimitingTextInputFormatter(30),
                               ],
-                              decoration: _decoration(hint: 'editProfile.ej57300123'.tr, prefixIcon: Icons.phone_iphone_rounded),
+                              decoration: _decoration(hint: 'editProfile.ej57300123'.tr, prefixIcon: Symbols.phone_iphone_rounded),
                             ),
                             // ── Tallas y medidas (implementación deportiva) ──
                             const SizedBox(height: AppSpace.s20),
                             Divider(height: 1, color: AppColors.border),
                             const SizedBox(height: AppSpace.s16),
                             Row(children: [
-                              Icon(Icons.checkroom_outlined, size: 18, color: AppColors.primary),
+                              Icon(Symbols.checkroom_rounded, size: 18, color: AppColors.primary),
                               SizedBox(width: AppSpace.s8),
                               Text('editProfile.tallasMedidas'.tr,
                                   style: TextStyle(fontSize: AppType.body, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
@@ -988,7 +989,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                 controller: _heightCtrl,
                                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                                 textInputAction: TextInputAction.next,
-                                decoration: _decoration(hint: 'editProfile.ej165'.tr, prefixIcon: Icons.height_rounded),
+                                decoration: _decoration(hint: 'editProfile.ej165'.tr, prefixIcon: Symbols.height_rounded),
                                 validator: (v) {
                                   if ((v ?? '').trim().isEmpty) return null;
                                   final n = _parseNum(v!);
@@ -1001,7 +1002,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                 controller: _weightCtrl,
                                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                                 textInputAction: TextInputAction.next,
-                                decoration: _decoration(hint: 'editProfile.ej585'.tr, prefixIcon: Icons.monitor_weight_outlined),
+                                decoration: _decoration(hint: 'editProfile.ej585'.tr, prefixIcon: Symbols.monitor_weight_rounded),
                                 validator: (v) {
                                   if ((v ?? '').trim().isEmpty) return null;
                                   final n = _parseNum(v!);
@@ -1014,14 +1015,14 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                               _label('editProfile.camiseta'.tr, required: false),
                               _sizePicker(
                                 value: _shirtSize,
-                                icon: Icons.checkroom_outlined,
+                                icon: Symbols.checkroom_rounded,
                                 onChanged: (v) => setState(() => _shirtSize = v),
                               ),
                             ], [
                               _label('editProfile.chaquetaSudadera'.tr, required: false),
                               _sizePicker(
                                 value: _jacketSize,
-                                icon: Icons.dry_cleaning_outlined,
+                                icon: Symbols.dry_cleaning_rounded,
                                 onChanged: (v) => setState(() => _jacketSize = v),
                               ),
                             ]),
@@ -1030,7 +1031,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                               _label('editProfile.pantalon'.tr, required: false),
                               _sizePicker(
                                 value: _pantsSize,
-                                icon: Icons.straighten_rounded,
+                                icon: Symbols.straighten_rounded,
                                 onChanged: (v) => setState(() => _pantsSize = v),
                               ),
                             ], [
@@ -1040,7 +1041,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                                 textInputAction: TextInputAction.next,
                                 maxLength: 6,
-                                decoration: _decoration(hint: 'editProfile.ej38405'.tr, prefixIcon: Icons.directions_walk_rounded)
+                                decoration: _decoration(hint: 'editProfile.ej38405'.tr, prefixIcon: Symbols.directions_walk_rounded)
                                     .copyWith(counterText: ''),
                               ),
                             ]),
@@ -1053,7 +1054,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                               textCapitalization: TextCapitalization.sentences,
                               decoration: _decoration(
                                 hint: 'editProfile.ejSillaRuedasProtesis'.tr,
-                                prefixIcon: Icons.notes_rounded,
+                                prefixIcon: Symbols.notes_rounded,
                               ),
                             ),
                             Text(
@@ -1067,7 +1068,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         // ── Contacto y ubicación ──
                         _section(
                           title: 'editProfile.contactoUbicacion'.tr,
-                          icon: Icons.contact_mail_outlined,
+                          icon: Symbols.contact_mail_rounded,
                           children: [
                             _label('editProfile.correoElectronico'.tr),
                             TextFormField(
@@ -1075,7 +1076,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                               textInputAction: TextInputAction.next,
                               keyboardType: TextInputType.emailAddress,
                               decoration:
-                                  _decoration(hint: 'nombre@correo.com', prefixIcon: Icons.mail_outline_rounded),
+                                  _decoration(hint: 'nombre@correo.com', prefixIcon: Symbols.mail_outline_rounded),
                               validator: (v) {
                                 if (v == null || v.trim().isEmpty) return 'editProfile.introduceTuCorreo'.tr;
                                 final ok = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(v.trim());
@@ -1109,7 +1110,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                               textInputAction: isAthlete ? TextInputAction.next : TextInputAction.done,
                               textCapitalization: TextCapitalization.sentences,
                               decoration:
-                                  _decoration(hint: 'editProfile.calleNumeroBarrio'.tr, prefixIcon: Icons.location_on_outlined),
+                                  _decoration(hint: 'editProfile.calleNumeroBarrio'.tr, prefixIcon: Symbols.location_on_rounded),
                             ),
                           ],
                         ),
@@ -1118,7 +1119,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         const SizedBox(height: AppSpace.s16),
                         _section(
                           title: 'editProfile.contactoEmergencia'.tr,
-                          icon: Icons.health_and_safety_outlined,
+                          icon: Symbols.health_and_safety_rounded,
                           children: [
                             pair([
                               _label('comp.nombre'.tr, required: false),
@@ -1126,7 +1127,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                 controller: _emergencyNameCtrl,
                                 textCapitalization: TextCapitalization.words,
                                 textInputAction: TextInputAction.next,
-                                decoration: _decoration(hint: 'editProfile.quienRespondePorTi'.tr, prefixIcon: Icons.person_pin_outlined),
+                                decoration: _decoration(hint: 'editProfile.quienRespondePorTi'.tr, prefixIcon: Symbols.person_pin_rounded),
                               ),
                             ], [
                               _label('pf.telefono'.tr, required: false),
@@ -1138,7 +1139,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                   FilteringTextInputFormatter.allow(RegExp(r'[0-9+\s()-]')),
                                   LengthLimitingTextInputFormatter(30),
                                 ],
-                                decoration: _decoration(hint: 'editProfile.numeroContacto'.tr, prefixIcon: Icons.call_outlined),
+                                decoration: _decoration(hint: 'editProfile.numeroContacto'.tr, prefixIcon: Symbols.call_rounded),
                               ),
                             ]),
                             const SizedBox(height: AppSpace.s8),
@@ -1153,14 +1154,14 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         const SizedBox(height: AppSpace.s16),
                         _section(
                           title: 'editProfile.perfilDeportivo'.tr,
-                          icon: Icons.emoji_events_outlined,
+                          icon: Symbols.emoji_events_rounded,
                           children: [
                             pair([
                               _label(isAthlete ? 'editProfile.inicioBoccia'.tr : 'editProfile.inicioComoEntrenadorBoccia'.tr, required: false),
                               _dateField(
                                 value: _sportStart,
                                 hint: 'editProfile.ddMmAaaa'.tr,
-                                icon: Icons.flag_outlined,
+                                icon: Symbols.flag_rounded,
                                 first: _birthDate ?? DateTime(1950),
                                 last: DateTime.now(),
                                 initial: _sportStart ?? DateTime(DateTime.now().year - 1),
@@ -1173,7 +1174,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                 controller: _clubCtrl,
                                 textCapitalization: TextCapitalization.words,
                                 textInputAction: TextInputAction.next,
-                                decoration: _decoration(hint: 'editProfile.ejLigaBocciaCordoba'.tr, prefixIcon: Icons.shield_outlined),
+                                decoration: _decoration(hint: 'editProfile.ejLigaBocciaCordoba'.tr, prefixIcon: Symbols.shield_rounded),
                               ),
                             ]),
                             if (!isAthlete) ...[
@@ -1234,7 +1235,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                 textInputAction: TextInputAction.done,
                                 decoration: _decoration(
                                   hint: 'editProfile.nombreAsistenteBc1Bc3'.tr,
-                                  prefixIcon: Icons.accessibility_new_rounded,
+                                  prefixIcon: Symbols.accessibility_new_rounded,
                                 ),
                               ),
                               const SizedBox(height: AppSpace.s8),
@@ -1255,7 +1256,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(Icons.shield_outlined, size: 14, color: AppColors.iconMuted),
+                            Icon(Symbols.shield_rounded, size: 14, color: AppColors.iconMuted),
                             SizedBox(width: AppSpace.s6),
                             Flexible(
                               child: Text(

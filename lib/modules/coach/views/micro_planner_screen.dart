@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/services/availability_service.dart';
@@ -131,11 +132,11 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
       };
 
   static IconData componentIcon(String key) => switch (key) {
-        'propulsion' => Icons.sports_handball_rounded,
-        'saremas' => Icons.track_changes_rounded,
-        '2x1' => Icons.compare_arrows_rounded,
-        'escenarios' => Icons.sports_esports_outlined,
-        _ => Icons.circle_outlined,
+        'propulsion' => Symbols.sports_handball_rounded,
+        'saremas' => Symbols.track_changes_rounded,
+        '2x1' => Symbols.compare_arrows_rounded,
+        'escenarios' => Symbols.sports_esports_rounded,
+        _ => Symbols.circle_rounded,
       };
 
   /// Días de entrenamiento del atleta y sesiones que ya tiene esta semana.
@@ -169,7 +170,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
-        icon: Icon(Icons.warning_amber_rounded, color: AppColors.warning, size: 32),
+        icon: Icon(Symbols.warning_amber_rounded, color: AppColors.warning, size: 32),
         title: Text('microPlanner.fueraDisponibilidadAtleta'.tr),
         content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           for (final w in warnings) Padding(padding: const EdgeInsets.only(bottom: AppSpace.s6), child: Text('• $w')),
@@ -235,7 +236,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
-        icon: Icon(Icons.speed_rounded, color: AppColors.primary, size: 32),
+        icon: Icon(Symbols.speed_rounded, color: AppColors.primary, size: 32),
         title: Text('microPlanner.intensidadEsperas'.tr),
         content: Text(
           missing.length == 1
@@ -353,7 +354,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
-        icon: Icon(Icons.warning_amber_rounded, color: AppColors.warning),
+        icon: Icon(Symbols.warning_amber_rounded, color: AppColors.warning),
         title: Text('microPlanner.volumenDiaVieneMacrociclo'.tr),
         content: Text(
           'microPlanner.macroLeAsignaLanzamientos'.trParams({'a': diaDelServidorEnFrase(day.label), 'b': '$expected', 'c': '${_pctOfVpm(plan, expected)}', 'd': '${day.throws}', 'e': '${_pctOfVpm(plan, day.throws)}'}),
@@ -375,7 +376,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
       padding: const EdgeInsets.fromLTRB(AppSpace.s8, AppSpace.s6, AppSpace.s4, AppSpace.s6),
       decoration: BoxDecoration(color: AppColors.warningBg, borderRadius: BorderRadius.circular(AppRadius.md)),
       child: Row(children: [
-        Icon(Icons.warning_amber_rounded, size: 18, color: AppColors.warning),
+        Icon(Symbols.warning_amber_rounded, size: 18, color: AppColors.warning),
         const SizedBox(width: AppSpace.s8),
         Expanded(
           child: Text(
@@ -412,7 +413,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
-        icon: Icon(Icons.balance_rounded, color: AppColors.warning),
+        icon: Icon(Symbols.balance_rounded, color: AppColors.warning),
         title: Text('microPlanner.cambiar'.trParams({'a': '${s.name}'})),
         content: Text(
           '${'mp.unicoEjercicio'.trParams({'a': s.name, 'b': c.name, 'c': '${s.throws}', 'd': '$v'})}\n\n'
@@ -597,7 +598,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
             for (final e in microTemplateTypes.entries)
               ListTile(
                 leading: Icon(
-                  e.key == plan.templateKey ? Icons.radio_button_checked : Icons.radio_button_off,
+                  e.key == plan.templateKey ? Symbols.radio_button_checked_rounded : Symbols.radio_button_unchecked_rounded,
                   color: AppColors.primary,
                 ),
                 title: Text(e.value),
@@ -679,7 +680,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
-        icon: Icon(r.created > 0 ? Icons.check_circle_rounded : Icons.info_outline_rounded,
+        icon: Icon(r.created > 0 ? Symbols.check_circle_rounded : Symbols.info_rounded,
             color: r.created > 0 ? AppColors.success : AppColors.warning, size: 34),
         title: Text(r.created > 0 ? 'microPlanner.semanaPlanificada'.tr : 'microPlanner.sinSesionesNuevas'.tr),
         content: Column(
@@ -788,7 +789,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
           actions: [
             if (plan != null)
               PopupMenuButton<String>(
-                icon: Icon(Icons.more_vert_rounded, color: AppColors.primary),
+                icon: Icon(Symbols.more_vert_rounded, color: AppColors.primary),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
                 onSelected: (v) {
                   switch (v) {
@@ -809,14 +810,14 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                 itemBuilder: (_) => [
                   // Al editar una sesión, el día trae lo que ya tiene: las plantillas no aplican.
                   if (!_editing) ...[
-                    _menuItem('type', Icons.swap_horiz_rounded, 'mp.otraPlantilla'.tr),
-                    _menuItem('save', Icons.bookmark_add_outlined, 'microPlanner.guardarComoMiPlantilla'.trParams({'a': '${plan.templateName}'})),
+                    _menuItem('type', Symbols.swap_horiz_rounded, 'mp.otraPlantilla'.tr),
+                    _menuItem('save', Symbols.bookmark_add_rounded, 'microPlanner.guardarComoMiPlantilla'.trParams({'a': '${plan.templateName}'})),
                     if (plan.templateIsCustom)
-                      _menuItem('reset', Icons.restart_alt_rounded, 'microPlanner.restaurarPlantillaPorDefecto'.tr),
+                      _menuItem('reset', Symbols.restart_alt_rounded, 'microPlanner.restaurarPlantillaPorDefecto'.tr),
                     const PopupMenuDivider(),
                   ],
-                  _menuItem('base', Icons.tune_rounded, 'microPlanner.cambiarVpmBaseAtleta'.tr),
-                  if (!_editing) _menuItem('reload', Icons.refresh_rounded, 'microPlanner.recalcularDesdePlantilla'.tr),
+                  _menuItem('base', Symbols.tune_rounded, 'microPlanner.cambiarVpmBaseAtleta'.tr),
+                  if (!_editing) _menuItem('reload', Symbols.refresh_rounded, 'microPlanner.recalcularDesdePlantilla'.tr),
                 ],
               ),
           ],
@@ -854,11 +855,11 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
           child: MacroCard(
             padding: const EdgeInsets.all(AppSpace.s24),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Icon(Icons.cloud_off_rounded, color: AppColors.primary, size: 36),
+              Icon(Symbols.cloud_off_rounded, color: AppColors.primary, size: 36),
               const SizedBox(height: AppSpace.s8),
               Text(_error ?? 'microPlanner.noPudoGenerarPlan'.tr, textAlign: TextAlign.center),
               const SizedBox(height: AppSpace.s12),
-              AppButton.primary(onPressed: _load, icon: const Icon(Icons.refresh_rounded, size: 18), child: Text('ic.reintentar'.tr)),
+              AppButton.primary(onPressed: _load, icon: const Icon(Symbols.refresh_rounded, size: 18), child: Text('ic.reintentar'.tr)),
             ]),
           ),
         ),
@@ -903,7 +904,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
       const SizedBox(height: AppSpace.s20),
       MacroSectionTitle(
         title: '${diaDelServidor(day.label)}${day.date == null ? '' : ' · ${MacroStyle.date(day.date!)}'}',
-        icon: Icons.today_rounded,
+        icon: Symbols.today_rounded,
         subtitle: _editing
             ? 'microPlanner.cambiaVolumenEjerciciosSus'.tr
             : sameDay > 0
@@ -922,7 +923,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
             border: Border.all(color: AppColors.warning.withValues(alpha: 0.45)),
           ),
           child: Row(children: [
-            Icon(Icons.warning_amber_rounded, color: AppColors.warning, size: 20),
+            Icon(Symbols.warning_amber_rounded, color: AppColors.warning, size: 20),
             const SizedBox(width: AppSpace.s8),
             Expanded(child: Text(w, style: const TextStyle(fontSize: AppType.label))),
           ]),
@@ -954,7 +955,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
             Expanded(
               child: MacroSectionTitle(
                 title: 'ic.sesionesSemana'.tr,
-                icon: Icons.view_week_outlined,
+                icon: Symbols.view_week_rounded,
                 subtitle: 'microPlanner.tocaDiaParaAjustar'.tr,
               ),
             ),
@@ -977,7 +978,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
           const SizedBox(height: AppSpace.s20),
           MacroSectionTitle(
             title: 'microPlanner.resumenSemana'.tr,
-            icon: Icons.table_chart_outlined,
+            icon: Symbols.table_chart_rounded,
             subtitle: 'microPlanner.lanzamientosPorComponenteDia'.tr,
           ),
           _weekSummary(plan),
@@ -1031,21 +1032,21 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
         if (plan.athleteName.isNotEmpty) plan.athleteName,
         if (c.startDate != null && c.endDate != null) MacroStyle.range(c.startDate!, c.endDate!),
       ].join(' · '),
-      icon: Icons.event_note_rounded,
+      icon: Symbols.event_note_rounded,
       chips: [
-        MacroHeaderChip(icon: Icons.timeline_rounded, label: 'microPlanner.semana3'.trParams({'a': '${c.weekNumber}', 'b': '${c.totalWeeks}'})),
-        if ((c.periodName ?? '').isNotEmpty) MacroHeaderChip(icon: Icons.flag_outlined, label: c.periodName!),
+        MacroHeaderChip(icon: Symbols.timeline_rounded, label: 'microPlanner.semana3'.trParams({'a': '${c.weekNumber}', 'b': '${c.totalWeeks}'})),
+        if ((c.periodName ?? '').isNotEmpty) MacroHeaderChip(icon: Symbols.flag_rounded, label: c.periodName!),
         if ((c.mesocycleName ?? '').isNotEmpty)
           MacroHeaderChip(
-            icon: Icons.layers_outlined,
+            icon: Symbols.layers_rounded,
             label: c.mesocycleWeeks > 0
                 ? '${c.mesocycleName} · ${c.weekInMesocycle}/${c.mesocycleWeeks}'
                 : c.mesocycleName!,
           ),
         if (c.hasPeakPerformance)
-          MacroHeaderChip(icon: Icons.trending_up_rounded, label: 'microPlanner.picoRendimiento'.tr, highlight: true),
+          MacroHeaderChip(icon: Symbols.trending_up_rounded, label: 'microPlanner.picoRendimiento'.tr, highlight: true),
         MacroHeaderChip(
-          icon: Icons.description_outlined,
+          icon: Symbols.description_rounded,
           label: (plan.templateIsCustom ? 'mp.plantillaTuya' : 'mp.plantilla').trParams({'a': plan.templateName}),
         ),
       ],
@@ -1061,13 +1062,13 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(children: [
-            Icon(Icons.explore_outlined, color: AppColors.primary, size: 18),
+            Icon(Symbols.explore_rounded, color: AppColors.primary, size: 18),
             SizedBox(width: AppSpace.s8),
             Text('microPlanner.dondeEstasMacrociclo'.tr, style: TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.body)),
           ]),
           if (c.focus != null) ...[
             const SizedBox(height: AppSpace.s8),
-            MacroTag(label: 'microPlanner.enfoque'.trParams({'a': '${c.focus}'}), color: AppColors.chart2, icon: Icons.center_focus_strong_outlined),
+            MacroTag(label: 'microPlanner.enfoque'.trParams({'a': '${c.focus}'}), color: AppColors.chart2, icon: Symbols.center_focus_strong_rounded),
           ],
           for (final e in c.events) ...[
             const SizedBox(height: AppSpace.s8),
@@ -1088,7 +1089,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Padding(
                 padding: EdgeInsets.only(top: AppSpace.s2),
-                child: Icon(Icons.info_outline_rounded, size: 15, color: AppColors.textSecondary),
+                child: Icon(Symbols.info_rounded, size: 15, color: AppColors.textSecondary),
               ),
               const SizedBox(width: AppSpace.s8),
               Expanded(child: Text(n, style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary))),
@@ -1100,12 +1101,12 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
   }
 
   static IconData _eventIcon(String type) => switch (type.toLowerCase()) {
-        'competencia' => Icons.emoji_events_outlined,
-        'evaluacion' => Icons.assignment_outlined,
-        'descanso' => Icons.hotel_outlined,
-        'concentracion' => Icons.groups_outlined,
-        'campus' => Icons.school_outlined,
-        _ => Icons.event_outlined,
+        'competencia' => Symbols.emoji_events_rounded,
+        'evaluacion' => Symbols.assignment_rounded,
+        'descanso' => Symbols.hotel_rounded,
+        'concentracion' => Symbols.groups_rounded,
+        'campus' => Symbols.school_rounded,
+        _ => Symbols.event_rounded,
       };
 
   // ── VPM ───────────────────────────────────────────────────────────
@@ -1133,7 +1134,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(children: [
-            Icon(Icons.speed_rounded, color: AppColors.primary, size: 18),
+            Icon(Symbols.speed_rounded, color: AppColors.primary, size: 18),
             const SizedBox(width: AppSpace.s8),
             Expanded(
               child: Text('microPlanner.vpmVolumenMaximoPractica'.tr,
@@ -1142,7 +1143,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
             TextButton(onPressed: _editBaseVpm, child: Text('microPlanner.vpmBase'.tr)),
             IconButton(
               tooltip: 'microPlanner.pruebaTiempo10Bolas'.tr,
-              icon: Icon(Icons.timer_outlined, color: AppColors.primary),
+              icon: Icon(Symbols.timer_rounded, color: AppColors.primary),
               onPressed: () async {
                 await Navigator.of(context).push(MaterialPageRoute(
                   builder: (_) => ThrowTimeScreen(athleteId: plan.athleteId, athleteName: plan.athleteName),
@@ -1194,7 +1195,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                       style: TextStyle(fontSize: AppType.caption, color: AppColors.warning)),
               ]),
             ),
-            AppButton.secondary(onPressed: _editWeekVpm, icon: const Icon(Icons.edit_outlined, size: 16), child: Text('microPlanner.ajustar'.tr)),
+            AppButton.secondary(onPressed: _editWeekVpm, icon: const Icon(Symbols.edit_rounded, size: 16), child: Text('microPlanner.ajustar'.tr)),
           ]),
         ],
       ),
@@ -1239,11 +1240,11 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                 children: [
                   Row(mainAxisSize: MainAxisSize.min, children: [
                     if (unavailable) ...[
-                      Icon(Icons.block_rounded, size: 12, color: selected ? AppColors.white : AppColors.warning),
+                      Icon(Symbols.block_rounded, size: 12, color: selected ? AppColors.white : AppColors.warning),
                       const SizedBox(width: AppSpace.s2),
                     ],
                     if (d.mark != null) ...[
-                      Icon(d.isHoliday ? Icons.beach_access_rounded : Icons.emoji_events_rounded,
+                      Icon(d.isHoliday ? Symbols.beach_access_rounded : Symbols.emoji_events_rounded,
                           size: 12, color: selected ? AppColors.white : AppColors.chart5),
                       const SizedBox(width: AppSpace.s2),
                     ],
@@ -1316,7 +1317,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                 if (!day.blocked) ...[
                   // Hora (opcional): ordena varias sesiones del mismo día.
                   ActionChip(
-                    avatar: Icon(Icons.schedule_rounded, size: 16, color: AppColors.primary),
+                    avatar: Icon(Symbols.schedule_rounded, size: 16, color: AppColors.primary),
                     label: Text(day.scheduledTime ?? 'microPlanner.hora'.tr),
                     backgroundColor: AppColors.primary10,
                     side: BorderSide.none,
@@ -1344,7 +1345,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                 ],
                 if (!day.blocked)
                   ActionChip(
-                    avatar: Icon(Icons.timer_outlined, size: 16, color: AppColors.primary),
+                    avatar: Icon(Symbols.timer_rounded, size: 16, color: AppColors.primary),
                     label: Text('microPlanner.min'.trParams({'a': '${day.duration}'})),
                     backgroundColor: AppColors.primary10,
                     side: BorderSide.none,
@@ -1363,7 +1364,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                   padding: const EdgeInsets.all(AppSpace.s8),
                   decoration: BoxDecoration(color: AppColors.warningBg, borderRadius: BorderRadius.circular(AppRadius.md)),
                   child: Row(children: [
-                    Icon(day.blocked ? Icons.event_busy_outlined : Icons.info_outline_rounded,
+                    Icon(day.blocked ? Symbols.event_busy_rounded : Symbols.info_rounded,
                         size: 18, color: AppColors.warning),
                     const SizedBox(width: AppSpace.s8),
                     Expanded(
@@ -1411,7 +1412,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                   }),
                 ),
                 const SizedBox(height: AppSpace.s12),
-                AppButton.secondary(onPressed: () => _editDaySetup(day), icon: const Icon(Icons.tune_rounded, size: 18), child: Text('microPlanner.montajeDiaModalidadCajon'.tr)),
+                AppButton.secondary(onPressed: () => _editDaySetup(day), icon: const Icon(Symbols.tune_rounded, size: 18), child: Text('microPlanner.montajeDiaModalidadCajon'.tr)),
               ],
             ],
           ),
@@ -1425,10 +1426,10 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
           Wrap(spacing: AppSpace.s8, runSpacing: AppSpace.s8, children: [
             AppButton.secondary(
               onPressed: () => _openBank(plan, day),
-              icon: const Icon(Icons.local_library_outlined, size: 18),
+              icon: const Icon(Symbols.local_library_rounded, size: 18),
               child: Text('microPlanner.agregarBancoEjercicios'.tr),
             ),
-            AppButton.secondary(onPressed: () => _addCustomBlock(day), icon: const Icon(Icons.add_box_outlined, size: 18), child: Text('microPlanner.agregarBloqueEntrenamiento'.tr)),
+            AppButton.secondary(onPressed: () => _addCustomBlock(day), icon: const Icon(Symbols.add_box_rounded, size: 18), child: Text('microPlanner.agregarBloqueEntrenamiento'.tr)),
           ]),
         ],
       ],
@@ -1629,7 +1630,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
             Flexible(child: Text(c.name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.body))),
             if (plan.alerts?.focusComponents.contains(c.key) == true) ...[
               const SizedBox(width: AppSpace.s6),
-              MacroTag(label: 'microPlanner.reforzar'.tr, color: AppColors.chart3, icon: Icons.center_focus_strong_rounded),
+              MacroTag(label: 'microPlanner.reforzar'.tr, color: AppColors.chart3, icon: Symbols.center_focus_strong_rounded),
             ],
           ]),
           subtitle: Text(
@@ -1673,7 +1674,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
               Row(children: [
                 TextButton.icon(
                   onPressed: () => _addCustomExercise(day, c),
-                  icon: const Icon(Icons.add_rounded, size: 18),
+                  icon: const Icon(Symbols.add_rounded, size: 18),
                   label: Text('microPlanner.ejercicio'.tr),
                 ),
                 const Spacer(),
@@ -1692,7 +1693,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                     }
                   },
                   style: TextButton.styleFrom(foregroundColor: AppColors.error),
-                  icon: const Icon(Icons.delete_outline_rounded, size: 18),
+                  icon: const Icon(Symbols.delete_outline_rounded, size: 18),
                   label: Text('microPlanner.quitarBloque'.tr),
                 ),
               ]),
@@ -1737,7 +1738,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                   ? Padding(
                       padding: EdgeInsets.symmetric(vertical: AppSpace.s2),
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        Icon(Icons.tune_rounded, size: 14, color: AppColors.primary),
+                        Icon(Symbols.tune_rounded, size: 14, color: AppColors.primary),
                         SizedBox(width: AppSpace.s4),
                         Text('microPlanner.definirMontaje'.tr,
                             style: TextStyle(fontSize: AppType.caption, color: AppColors.primary, fontWeight: FontWeight.w600)),
@@ -1784,11 +1785,11 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
         padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s2),
         decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.10), borderRadius: BorderRadius.circular(AppRadius.sm)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(Icons.view_week_rounded, size: 13, color: AppColors.primary),
+          Icon(Symbols.view_week_rounded, size: 13, color: AppColors.primary),
           const SizedBox(width: AppSpace.s4),
           Text(setsLabel(sets),
               style: TextStyle(fontSize: AppType.caption, color: AppColors.primary, fontWeight: FontWeight.w700)),
-          Icon(Icons.arrow_drop_down_rounded, size: 16, color: AppColors.primary),
+          Icon(Symbols.arrow_drop_down_rounded, size: 16, color: AppColors.primary),
         ]),
       ),
     );
@@ -1821,10 +1822,10 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
         padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s2),
         decoration: BoxDecoration(color: color.withValues(alpha: 0.10), borderRadius: BorderRadius.circular(AppRadius.sm)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(low ? Icons.warning_amber_rounded : Icons.flag_rounded, size: 13, color: color),
+          Icon(low ? Symbols.warning_amber_rounded : Symbols.flag_rounded, size: 13, color: color),
           const SizedBox(width: AppSpace.s4),
           Text(text, style: TextStyle(fontSize: AppType.caption, color: color, fontWeight: FontWeight.w700)),
-          Icon(Icons.arrow_drop_down_rounded, size: 16, color: color),
+          Icon(Symbols.arrow_drop_down_rounded, size: 16, color: color),
         ]),
       ),
     );
@@ -1854,7 +1855,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                 Expanded(child: Text(label, style: const TextStyle(fontSize: AppType.bodySm))),
                 IconButton.filledTonal(tooltip: 'teamTrainingSettings.restar'.tr,
                   onPressed: value > min ? () => setSheet(() => onChanged(value - 1)) : null,
-                  icon: const Icon(Icons.remove_rounded),
+                  icon: const Icon(Symbols.remove_rounded),
                 ),
                 SizedBox(
                   width: 44,
@@ -1863,7 +1864,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                 ),
                 IconButton.filledTonal(tooltip: 'teamTrainingSettings.sumar'.tr,
                   onPressed: value < max ? () => setSheet(() => onChanged(value + 1)) : null,
-                  icon: const Icon(Icons.add_rounded),
+                  icon: const Icon(Symbols.add_rounded),
                 ),
               ]),
             );
@@ -1982,7 +1983,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                         style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
                       ),
                     ),
-                    Icon(on ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
+                    Icon(on ? Symbols.radio_button_checked_rounded : Symbols.radio_button_unchecked_rounded, fill: on ? 1 : 0,
                         color: on ? AppColors.primary : AppColors.iconMuted, size: 20),
                   ]),
                 ),
@@ -2025,7 +2026,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                           child: Text('microPlanner.escribeTamano'.tr,
                               style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
                         ),
-                        Icon(Icons.edit_rounded, color: AppColors.iconMuted, size: 18),
+                        Icon(Symbols.edit_rounded, color: AppColors.iconMuted, size: 18),
                       ]),
                     ),
                   ),
@@ -2082,14 +2083,14 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
             padding: EdgeInsets.zero,
             iconSize: 18,
             onPressed: onTap,
-            tooltip: icon == Icons.add_rounded ? 'teamTrainingSettings.sumar'.tr : 'teamTrainingSettings.restar'.tr,
+            tooltip: icon == Symbols.add_rounded ? 'teamTrainingSettings.sumar'.tr : 'teamTrainingSettings.restar'.tr,
             icon: Icon(icon, color: onTap == null ? AppColors.border : AppColors.primary),
           ),
         );
     return Container(
       decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(AppRadius.md)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        btn(Icons.remove_rounded, value > 0 ? () => onChanged(value - step < 0 ? 0 : value - step) : null),
+        btn(Symbols.remove_rounded, value > 0 ? () => onChanged(value - step < 0 ? 0 : value - step) : null),
         InkWell(
           onTap: onTapValue,
           child: SizedBox(
@@ -2097,7 +2098,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
             child: Text('$value', textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.bold)),
           ),
         ),
-        btn(Icons.add_rounded, () => onChanged(value + step)),
+        btn(Symbols.add_rounded, () => onChanged(value + step)),
       ]),
     );
   }
@@ -2216,7 +2217,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
           border: Border.all(color: AppColors.warning.withValues(alpha: 0.45)),
         ),
         child: Row(children: [
-          Icon(Icons.warning_amber_rounded, color: AppColors.warning, size: 20),
+          Icon(Symbols.warning_amber_rounded, color: AppColors.warning, size: 20),
           const SizedBox(width: AppSpace.s8),
           Expanded(child: Text(text, style: const TextStyle(fontSize: AppType.label))),
         ]),
@@ -2225,10 +2226,10 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
   // ── Doble carga (Selección) ───────────────────────────────────────
 
   static IconData _doubleLoadIcon(DoubleLoadDay d) => d.approved
-      ? Icons.check_circle_rounded
+      ? Symbols.check_circle_rounded
       : d.pending
-          ? Icons.hourglass_top_rounded
-          : Icons.lock_rounded;
+          ? Symbols.hourglass_top_rounded
+          : Symbols.lock_rounded;
 
   static Color _doubleLoadColor(DoubleLoadDay d) =>
       d.approved ? AppColors.success : d.pending ? AppColors.warning : AppColors.error;
@@ -2250,7 +2251,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
       accent: AppColors.error,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Icon(Icons.shield_outlined, color: AppColors.error, size: 20),
+          Icon(Symbols.shield_rounded, color: AppColors.error, size: 20),
           const SizedBox(width: AppSpace.s8),
           Expanded(
             child: Text('microPlanner.dobleCarga'.trParams({'a': '$team'}),
@@ -2342,7 +2343,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
         if (canRequest) ...[
           const SizedBox(height: AppSpace.s8),
           Wrap(spacing: AppSpace.s8, runSpacing: AppSpace.s8, children: [
-            AppButton.danger(onPressed: () => _requestDoubleLoad(plan, day, d), icon: const Icon(Icons.send_rounded, size: 18), child: Text(d.rejected ? 'microPlanner.pedirNuevo'.tr : 'microPlanner.pedirAutorizacion'.tr)),
+            AppButton.danger(onPressed: () => _requestDoubleLoad(plan, day, d), icon: const Icon(Symbols.send_rounded, size: 18), child: Text(d.rejected ? 'microPlanner.pedirNuevo'.tr : 'microPlanner.pedirAutorizacion'.tr)),
             if (day.throws > 0)
               AppButton.secondary(onPressed: () => setState(() {
                   day.setVolume(plan.weekVpm, 0);
@@ -2404,7 +2405,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
             padding: const EdgeInsets.all(AppSpace.s8),
             decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.07), borderRadius: BorderRadius.circular(AppRadius.md)),
             child: Row(children: [
-              Icon(Icons.info_outline_rounded, size: 18, color: AppColors.primary),
+              Icon(Symbols.info_rounded, size: 18, color: AppColors.primary),
               SizedBox(width: AppSpace.s8),
               Expanded(
                 child: Text(
@@ -2456,7 +2457,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
-        icon: Icon(Icons.lock_rounded, color: AppColors.error, size: 32),
+        icon: Icon(Symbols.lock_rounded, color: AppColors.error, size: 32),
         title: Text('microPlanner.diasConSeleccion'.tr),
         content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text('microPlanner.estosDiasNoTienen'.tr),
@@ -2502,7 +2503,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s6),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(Icons.flag_outlined, size: 18, color: AppColors.primary),
+            Icon(Symbols.flag_rounded, size: 18, color: AppColors.primary),
             const SizedBox(width: AppSpace.s4),
             Text(day.mark == null ? 'microPlanner.marcar'.trParams({'a': diaDelServidorEnFrase(day.label)}) : 'microPlanner.cambiarMarca'.tr,
                 style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700, fontSize: AppType.bodySm)),
@@ -2649,7 +2650,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                   style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
             ]),
           ),
-          AppButton.primary(onPressed: _saving || day.blocked || day.throws == 0 ? null : _create, icon: Icon(_editing ? Icons.save_rounded : Icons.add_task_rounded, size: 20), child: Text(_editing ? 'pf.guardarCambios'.tr : 'microPlanner.crearSesion'.tr)),
+          AppButton.primary(onPressed: _saving || day.blocked || day.throws == 0 ? null : _create, icon: Icon(_editing ? Symbols.save_rounded : Symbols.add_task_rounded, size: 20), child: Text(_editing ? 'pf.guardarCambios'.tr : 'microPlanner.crearSesion'.tr)),
         ]),
       ]),
     );
@@ -2693,7 +2694,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                     style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
               ]),
             ),
-            AppButton.primary(onPressed: _saving ? null : _create, icon: const Icon(Icons.playlist_add_check_rounded, size: 20), child: Text('microPlanner.crearSesiones'.tr)),
+            AppButton.primary(onPressed: _saving ? null : _create, icon: const Icon(Symbols.playlist_add_check_rounded, size: 20), child: Text('microPlanner.crearSesiones'.tr)),
           ]),
         ],
       ),

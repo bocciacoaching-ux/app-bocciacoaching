@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:get/get.dart';
 import '../../shared/widgets/stats_layout.dart';
 import 'package:provider/provider.dart';
@@ -343,7 +344,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
                     borderRadius: BorderRadius.circular(AppRadius.md),
                   ),
                   child: Icon(
-                    Icons.event_available_outlined,
+                    Symbols.event_available_rounded,
                     color: AppColors.primary,
                     size: 22,
                   ),
@@ -430,7 +431,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
                 borderRadius: BorderRadius.circular(AppRadius.md),
               ),
               child: Icon(
-                Icons.fitness_center_rounded,
+                Symbols.fitness_center_rounded,
                 color: AppColors.primary,
                 size: 20,
               ),
@@ -504,10 +505,10 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
       ),
       tip: 'tablero.tipAtleta'.tr,
       previewKpis: [
-        CoachKpi(Icons.event_available_outlined, AppColors.primary, 'tablero.sesionesDelMes'.tr, '0', 'tablero.sinSesionesTodavia'.tr),
-        CoachKpi(Icons.fitness_center_rounded, AppColors.chart3, 'tablero.fuerza'.tr, '—', later),
-        CoachKpi(Icons.explore_outlined, AppColors.chart2, 'tablero.direccion'.tr, '—', later),
-        CoachKpi(Icons.insights_rounded, AppColors.chart6, 'SAREMAS+', '—', later),
+        CoachKpi(Symbols.event_available_rounded, AppColors.primary, 'tablero.sesionesDelMes'.tr, '0', 'tablero.sinSesionesTodavia'.tr),
+        CoachKpi(Symbols.fitness_center_rounded, AppColors.chart3, 'tablero.fuerza'.tr, '—', later),
+        CoachKpi(Symbols.explore_rounded, AppColors.chart2, 'tablero.direccion'.tr, '—', later),
+        CoachKpi(Symbols.insights_rounded, AppColors.chart6, 'SAREMAS+', '—', later),
       ],
     );
   }
@@ -526,13 +527,13 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
     return SetupProgressCard(
       steps: steps,
       actions: {
-        'account': const SetupStepAction(Icons.check_circle_rounded),
+        'account': const SetupStepAction(Symbols.check_circle_rounded),
         'profile': SetupStepAction(
-          Icons.person_outline,
+          Symbols.person_outline_rounded,
           () => Navigator.of(context).pushNamed('/profile'),
         ),
         'team': SetupStepAction(
-          Icons.group_add_outlined,
+          Symbols.group_add_rounded,
           () => Navigator.of(context).pushNamed('/notifications'),
         ),
       },

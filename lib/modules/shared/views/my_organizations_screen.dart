@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 
@@ -68,7 +69,7 @@ class _MyOrganizationsScreenState extends State<MyOrganizationsScreen> {
         'c': '${m.organizationName}',
       }),
       confirmLabel: 'myOrganizations.aceptar'.tr,
-      icon: Icons.verified_user_outlined,
+      icon: Symbols.verified_user_rounded,
     );
     if (ok) await _apply(_service.accept(m.memberId), m.memberId, 'myOrganizations.yaEresParte'.trParams({'a': '${m.organizationName}'}));
   }
@@ -81,7 +82,7 @@ class _MyOrganizationsScreenState extends State<MyOrganizationsScreen> {
       title: 'myOrganizations.unirte'.trParams({'a': m.organizationName}),
       message: 'bio.mo.aceptarMsj'.trParams({'a': specialtyLabel(m.specialty).toLowerCase(), 'b': m.organizationName}),
       confirmLabel: 'myOrganizations.aceptar'.tr,
-      icon: Icons.health_and_safety_outlined,
+      icon: Symbols.health_and_safety_rounded,
     );
     if (!ok || !mounted) return;
     await _apply(_service.accept(m.memberId), m.memberId, 'myOrganizations.yaEresParte'.trParams({'a': m.organizationName}));
@@ -99,7 +100,7 @@ class _MyOrganizationsScreenState extends State<MyOrganizationsScreen> {
       message: 'bio.mo.abrirMsj'.tr,
       confirmLabel: 'bio.mo.abrir'.tr,
       cancelLabel: 'myOrganizations.masTarde'.tr,
-      icon: Icons.health_and_safety_outlined,
+      icon: Symbols.health_and_safety_rounded,
     );
     if (!open || !mounted) return;
     if (await session.switchRole(AppConstants.roleBiomedicalId) && mounted) {
@@ -113,7 +114,7 @@ class _MyOrganizationsScreenState extends State<MyOrganizationsScreen> {
       title: 'myOrganizations.salir'.trParams({'a': '${m.organizationName}'}),
       message: 'myOrganizations.dejaraVerTuRendimiento'.tr,
       confirmLabel: 'changePassword.salir'.tr,
-      icon: Icons.logout_rounded,
+      icon: Symbols.logout_rounded,
     );
     if (ok) await _apply(_service.leave(m.organizationId), m.memberId, 'myOrganizations.saliste'.trParams({'a': '${m.organizationName}'}));
   }
@@ -148,7 +149,7 @@ class _MyOrganizationsScreenState extends State<MyOrganizationsScreen> {
                 EntitySectionTitle('perfil.misEntidades'.tr),
                 if (d.memberships.isEmpty)
                   EntityEmpty(
-                    icon: Icons.account_balance_outlined,
+                    icon: Symbols.account_balance_rounded,
                     title: 'myOrganizations.noPertenecesNingunaEntidad'.tr,
                     text: 'myOrganizations.cuandoFederacionLigaClub'.tr,
                     compact: true,
@@ -247,7 +248,7 @@ abstract final class OrgInvitationPrompt {
           : 'myOrganizations.federacionesLigasClubesTe'.tr,
       confirmLabel: 'myOrganizations.verInvitacion'.tr,
       cancelLabel: 'myOrganizations.masTarde'.tr,
-      icon: Icons.account_balance_outlined,
+      icon: Symbols.account_balance_rounded,
     );
     if (open && context.mounted) {
       await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MyOrganizationsScreen()));

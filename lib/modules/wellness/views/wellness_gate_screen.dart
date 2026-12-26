@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 
@@ -143,7 +144,7 @@ class _ErrorView extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(Icons.cloud_off_rounded, size: 56, color: AppColors.iconMuted),
+        Icon(Symbols.cloud_off_rounded, size: 56, color: AppColors.iconMuted),
         const SizedBox(height: AppSpace.s16),
         Text(
           message,
@@ -154,12 +155,12 @@ class _ErrorView extends StatelessWidget {
         SizedBox(
           width: double.infinity,
           height: 52,
-          child: AppButton.primary(onPressed: onRetry, icon: const Icon(Icons.refresh_rounded), child: Text('ic.reintentar'.tr)),
+          child: AppButton.primary(onPressed: onRetry, icon: const Icon(Symbols.refresh_rounded), child: Text('ic.reintentar'.tr)),
         ),
         const SizedBox(height: AppSpace.s8),
         TextButton.icon(
           onPressed: onLogout,
-          icon: const Icon(Icons.logout_rounded),
+          icon: const Icon(Symbols.logout_rounded),
           label: Text('perfil.cerrarSesion'.tr),
         ),
       ],

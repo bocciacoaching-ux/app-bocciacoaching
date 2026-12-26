@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:get/get.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
@@ -131,7 +132,7 @@ class AppDrawer extends StatelessWidget {
                   if (!embedded)
                     IconButton(
                       onPressed: () => _close(context),
-                      icon: Icon(Icons.close,
+                      icon: Icon(Symbols.close_rounded,
                           color: AppColors.iconMuted, size: 22),
                       tooltip: 'nav.cerrarMenu'.tr,
                     )
@@ -161,8 +162,8 @@ class AppDrawer extends StatelessWidget {
                         _sectionLabel('nav.secPrincipal'.tr),
                         _item(
                           context,
-                          icon: Icons.home_outlined,
-                          activeIcon: Icons.home,
+                          icon: Symbols.home_rounded,
+                          activeIcon: Symbols.home_rounded,
                           label: 'menu.inicio'.tr,
                           active: activeRoute == AppDrawerRoute.inicio,
                           onTap: () {
@@ -178,8 +179,8 @@ class AppDrawer extends StatelessWidget {
                         // Comunidad: feed para atletas y entrenadores.
                         _item(
                           context,
-                          icon: Icons.forum_outlined,
-                          activeIcon: Icons.forum,
+                          icon: Symbols.forum_rounded,
+                          activeIcon: Symbols.forum_rounded,
                           label: 'menu.comunidad'.tr,
                           active: activeRoute == AppDrawerRoute.comunidad,
                           onTap: () {
@@ -193,8 +194,8 @@ class AppDrawer extends StatelessWidget {
                         if (isAthlete)
                           _item(
                             context,
-                            icon: Icons.calendar_month_outlined,
-                            activeIcon: Icons.calendar_month,
+                            icon: Symbols.calendar_month_rounded,
+                            activeIcon: Symbols.calendar_month_rounded,
                             label: 'menu.miCalendario'.tr,
                             featureKey: FeatureKeys.athleteCalendar,
                             active: activeRoute == AppDrawerRoute.miCalendario,
@@ -215,8 +216,8 @@ class AppDrawer extends StatelessWidget {
                         if (isAthlete)
                           _item(
                             context,
-                            icon: Icons.local_fire_department_outlined,
-                            activeIcon: Icons.local_fire_department,
+                            icon: Symbols.local_fire_department_rounded,
+                            activeIcon: Symbols.local_fire_department_rounded,
                             label: 'menu.entrenar'.tr,
                             featureKey: FeatureKeys.athleteCalendar,
                             active: activeRoute == AppDrawerRoute.entrenar,
@@ -231,8 +232,8 @@ class AppDrawer extends StatelessWidget {
                         if (isAthlete)
                           _item(
                             context,
-                            icon: Icons.insights_outlined,
-                            activeIcon: Icons.insights,
+                            icon: Symbols.insights_rounded,
+                            activeIcon: Symbols.insights_rounded,
                             label: 'menu.misEvaluaciones'.tr,
                             active: activeRoute == AppDrawerRoute.misEvaluaciones,
                             onTap: () {
@@ -250,8 +251,8 @@ class AppDrawer extends StatelessWidget {
                         ]))
                           _item(
                             context,
-                            icon: Icons.assignment_outlined,
-                            activeIcon: Icons.assignment,
+                            icon: Symbols.assignment_rounded,
+                            activeIcon: Symbols.assignment_rounded,
                             label: 'menu.evaluaciones'.tr,
                             active: activeRoute == AppDrawerRoute.evaluaciones,
                             onTap: () {
@@ -270,8 +271,8 @@ class AppDrawer extends StatelessWidget {
                         if (!isAthlete)
                           _item(
                             context,
-                            icon: Icons.group_outlined,
-                            activeIcon: Icons.group,
+                            icon: Symbols.group_rounded,
+                            activeIcon: Symbols.group_rounded,
                             label: 'menu.atletas'.tr,
                             featureKey: FeatureKeys.coachAthletes,
                             active: activeRoute == AppDrawerRoute.atletas,
@@ -295,8 +296,8 @@ class AppDrawer extends StatelessWidget {
                         _sectionLabel('nav.secAnalisis'.tr),
                         _item(
                           context,
-                          icon: Icons.bar_chart_outlined,
-                          activeIcon: Icons.bar_chart,
+                          icon: Symbols.bar_chart_rounded,
+                          activeIcon: Symbols.bar_chart_rounded,
                           label: isAthlete
                               ? 'nav.misEstadisticas'.tr
                               : 'nav.estadisticas'.tr,
@@ -317,8 +318,8 @@ class AppDrawer extends StatelessWidget {
                         // entrenador, el resumen diario de su equipo.
                         _item(
                           context,
-                          icon: Icons.favorite_outline_rounded,
-                          activeIcon: Icons.favorite_rounded,
+                          icon: Symbols.favorite_rounded,
+                          activeIcon: Symbols.favorite_rounded,
                           label: isAthlete
                               ? 'nav.miBienestar'.tr
                               : 'nav.bienestarEquipo'.tr,
@@ -341,8 +342,8 @@ class AppDrawer extends StatelessWidget {
                         if (!isAthlete)
                           _item(
                             context,
-                            icon: Icons.emoji_events_outlined,
-                            activeIcon: Icons.emoji_events,
+                            icon: Symbols.emoji_events_rounded,
+                            activeIcon: Symbols.emoji_events_rounded,
                             label: 'menu.competencias'.tr,
                             featureKey: FeatureKeys.coachCompetitions,
                             active: activeRoute == AppDrawerRoute.competencias,
@@ -361,8 +362,8 @@ class AppDrawer extends StatelessWidget {
                         if (isAthlete)
                           _item(
                             context,
-                            icon: Icons.emoji_events_outlined,
-                            activeIcon: Icons.emoji_events,
+                            icon: Symbols.emoji_events_rounded,
+                            activeIcon: Symbols.emoji_events_rounded,
                             label: 'menu.misLogros'.tr,
                             featureKey: FeatureKeys.athleteAchievements,
                             active: activeRoute == AppDrawerRoute.logros,
@@ -379,8 +380,8 @@ class AppDrawer extends StatelessWidget {
                         if (isAthlete)
                           _item(
                             context,
-                            icon: Icons.flag_outlined,
-                            activeIcon: Icons.flag,
+                            icon: Symbols.flag_rounded,
+                            activeIcon: Symbols.flag_rounded,
                             label: 'menu.misCompetencias'.tr,
                             featureKey: FeatureKeys.athleteCompetitions,
                             active: activeRoute == AppDrawerRoute.misCompetencias,
@@ -398,8 +399,8 @@ class AppDrawer extends StatelessWidget {
                         // Ranking mundial y del país: mi puesto o los de mis atletas.
                         _item(
                           context,
-                          icon: Icons.leaderboard_outlined,
-                          activeIcon: Icons.leaderboard,
+                          icon: Symbols.leaderboard_rounded,
+                          activeIcon: Symbols.leaderboard_rounded,
                           label: 'menu.ranking'.tr,
                           featureKey: FeatureKeys.ranking(isAthlete: isAthlete),
                           active: activeRoute == AppDrawerRoute.ranking,
@@ -415,8 +416,8 @@ class AppDrawer extends StatelessWidget {
                         if (isAthlete)
                           _item(
                             context,
-                            icon: Icons.event_available_outlined,
-                            activeIcon: Icons.event_available,
+                            icon: Symbols.event_available_rounded,
+                            activeIcon: Symbols.event_available_rounded,
                             label: 'menu.misDias'.tr,
                             active: activeRoute == AppDrawerRoute.disponibilidad,
                             onTap: () {
@@ -432,8 +433,8 @@ class AppDrawer extends StatelessWidget {
                         if (isAthlete)
                           _item(
                             context,
-                            icon: Icons.sports_baseball_outlined,
-                            activeIcon: Icons.sports_baseball,
+                            icon: Symbols.sports_baseball_rounded,
+                            activeIcon: Symbols.sports_baseball_rounded,
                             label: 'menu.misBoccias'.tr,
                             active: activeRoute == AppDrawerRoute.boccias,
                             onTap: () {
@@ -452,8 +453,8 @@ class AppDrawer extends StatelessWidget {
                             _sectionLabel('menu.secPlanificacion'.tr),
                           _item(
                             context,
-                            icon: Icons.calendar_month_outlined,
-                            activeIcon: Icons.calendar_month,
+                            icon: Symbols.calendar_month_rounded,
+                            activeIcon: Symbols.calendar_month_rounded,
                             label: 'menu.macrociclos'.tr,
                             featureKey: FeatureKeys.coachMacrocycles,
                             active:
@@ -469,8 +470,8 @@ class AppDrawer extends StatelessWidget {
                           ),
                           _item(
                             context,
-                            icon: Icons.fitness_center_outlined,
-                            activeIcon: Icons.fitness_center,
+                            icon: Symbols.fitness_center_rounded,
+                            activeIcon: Symbols.fitness_center_rounded,
                             label: 'menu.entrenamiento'.tr,
                             featureKey: FeatureKeys.coachTraining,
                             active:
@@ -486,8 +487,8 @@ class AppDrawer extends StatelessWidget {
                           ),
                           _item(
                             context,
-                            icon: Icons.sensors_outlined,
-                            activeIcon: Icons.sensors,
+                            icon: Symbols.sensors_rounded,
+                            activeIcon: Symbols.sensors_rounded,
                             label: 'menu.enVivo'.tr,
                             featureKey: FeatureKeys.coachTraining,
                             active: activeRoute == AppDrawerRoute.enVivo,
@@ -501,8 +502,8 @@ class AppDrawer extends StatelessWidget {
                           ),
                           _item(
                             context,
-                            icon: Icons.local_library_outlined,
-                            activeIcon: Icons.local_library,
+                            icon: Symbols.local_library_rounded,
+                            activeIcon: Symbols.local_library_rounded,
                             label: 'menu.bancoEjercicios'.tr,
                             featureKey: FeatureKeys.coachTraining,
                             active: false,
@@ -515,8 +516,8 @@ class AppDrawer extends StatelessWidget {
                           ),
                           _item(
                             context,
-                            icon: Icons.shield_outlined,
-                            activeIcon: Icons.shield,
+                            icon: Symbols.shield_rounded,
+                            activeIcon: Symbols.shield_rounded,
                             label: 'menu.dobleCarga'.tr,
                             featureKey: FeatureKeys.coachTraining,
                             active: false,
@@ -529,8 +530,8 @@ class AppDrawer extends StatelessWidget {
                           ),
                           _item(
                             context,
-                            icon: Icons.handshake_outlined,
-                            activeIcon: Icons.handshake,
+                            icon: Symbols.handshake_rounded,
+                            activeIcon: Symbols.handshake_rounded,
                             label: 'menu.compartidoConmigo'.tr,
                             active: false,
                             onTap: () {
@@ -635,7 +636,7 @@ class AppDrawer extends StatelessWidget {
                             ],
                           ),
                         ),
-                        Icon(Icons.arrow_forward_ios,
+                        Icon(Symbols.arrow_forward_ios_rounded,
                             size: 13, color: AppColors.iconMuted),
                       ],
                     ),
@@ -666,11 +667,11 @@ class AppDrawer extends StatelessWidget {
     }
 
     final items = [
-      (Icons.home_outlined, Icons.home, 'menu.inicio'.tr, AppDrawerRoute.inicio),
-      (Icons.groups_2_outlined, Icons.groups_2, 'menu.miembros'.tr, AppDrawerRoute.entidadMiembros),
-      (Icons.flag_outlined, Icons.flag, 'menu.equipos'.tr, AppDrawerRoute.entidadEquipos),
-      (Icons.insights_outlined, Icons.insights, 'menu.rendimiento'.tr, AppDrawerRoute.entidadRendimiento),
-      (Icons.badge_outlined, Icons.badge, 'menu.perfilEntidad'.tr, AppDrawerRoute.entidadPerfil),
+      (Symbols.home_rounded, Symbols.home_rounded, 'menu.inicio'.tr, AppDrawerRoute.inicio),
+      (Symbols.groups_2_rounded, Symbols.groups_2_rounded, 'menu.miembros'.tr, AppDrawerRoute.entidadMiembros),
+      (Symbols.flag_rounded, Symbols.flag_rounded, 'menu.equipos'.tr, AppDrawerRoute.entidadEquipos),
+      (Symbols.insights_rounded, Symbols.insights_rounded, 'menu.rendimiento'.tr, AppDrawerRoute.entidadRendimiento),
+      (Symbols.badge_rounded, Symbols.badge_rounded, 'menu.perfilEntidad'.tr, AppDrawerRoute.entidadPerfil),
     ];
     return SingleChildScrollView(
       padding: EdgeInsets.only(top: AppSpace.s16, bottom: AppSpace.s16),
@@ -681,8 +682,8 @@ class AppDrawer extends StatelessWidget {
         _sectionLabel('menu.secComunidad'.tr),
         _item(
           context,
-          icon: Icons.forum_outlined,
-          activeIcon: Icons.forum,
+          icon: Symbols.forum_rounded,
+          activeIcon: Symbols.forum_rounded,
           label: 'menu.comunidad'.tr,
           active: activeRoute == AppDrawerRoute.comunidad,
           onTap: () {
@@ -701,8 +702,8 @@ class AppDrawer extends StatelessWidget {
           _sectionLabel('bio.secMenu'.tr),
           _item(
             context,
-            icon: Icons.health_and_safety_outlined,
-            activeIcon: Icons.health_and_safety,
+            icon: Symbols.health_and_safety_rounded,
+            activeIcon: Symbols.health_and_safety_rounded,
             label: 'bio.misAtletas'.tr,
             active: activeRoute == AppDrawerRoute.inicio,
             onTap: () {
@@ -713,8 +714,8 @@ class AppDrawer extends StatelessWidget {
           _sectionLabel('menu.secComunidad'.tr),
           _item(
             context,
-            icon: Icons.forum_outlined,
-            activeIcon: Icons.forum,
+            icon: Symbols.forum_rounded,
+            activeIcon: Symbols.forum_rounded,
             label: 'menu.comunidad'.tr,
             active: activeRoute == AppDrawerRoute.comunidad,
             onTap: () {
@@ -783,7 +784,7 @@ class AppDrawer extends StatelessWidget {
                 child: SizedBox(
                   height: 46,
                   child: Stack(alignment: Alignment.center, children: [
-                    Icon(displayIcon, color: iconColor, size: 22),
+                    Icon(displayIcon, fill: active ? 1 : 0, color: iconColor, size: 22),
                     if (locked) Positioned(right: 4, bottom: 4, child: ExcludeSemantics(child: FeatureLockIcon(size: 12))),
                   ]),
                 ),
@@ -825,7 +826,7 @@ class AppDrawer extends StatelessWidget {
                 color: active ? AppColors.primary20 : Colors.transparent,
                 borderRadius: BorderRadius.circular(AppRadius.sm),
               ),
-              child: Icon(displayIcon, color: iconColor, size: 20),
+              child: Icon(displayIcon, fill: active ? 1 : 0, color: iconColor, size: 20),
             ),
             SizedBox(width: AppSpace.s12),
             Expanded(
@@ -865,13 +866,13 @@ class AppDrawer extends StatelessWidget {
             ] else if (!active) ...[
               Padding(
                 padding: EdgeInsets.only(right: AppSpace.s12),
-                child: Icon(Icons.arrow_forward_ios,
+                child: Icon(Symbols.arrow_forward_ios_rounded,
                     size: 12, color: AppColors.iconMuted),
               ),
             ] else ...[
               Padding(
                 padding: EdgeInsets.only(right: AppSpace.s12),
-                child: Icon(Icons.circle, size: 8, color: AppColors.primary),
+                child: Icon(Symbols.circle_rounded, fill: 1, size: 8, color: AppColors.primary),
               ),
             ],
           ],
@@ -917,7 +918,7 @@ class _CollapseButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => IconButton(
         onPressed: MenuCollapse.instance.toggle,
-        icon: Icon(collapsed ? Icons.menu : Icons.menu_open, color: AppColors.textSecondary, size: 22),
+        icon: Icon(collapsed ? Symbols.menu_rounded : Symbols.menu_open_rounded, color: AppColors.textSecondary, size: 22),
         tooltip: collapsed ? 'nav.expandirMenu'.tr : 'nav.contraerMenu'.tr,
       );
 }

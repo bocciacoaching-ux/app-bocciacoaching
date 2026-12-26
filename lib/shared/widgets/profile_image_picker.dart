@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../core/theme/app_colors.dart';
@@ -144,14 +145,14 @@ class _SourcePickerSheet extends StatelessWidget {
               ),
               const SizedBox(height: AppSpace.s20),
               _SourceOption(
-                icon: Icons.photo_camera_rounded,
+                icon: Symbols.photo_camera_rounded,
                 title: 'profileImagePicker.tomarFoto'.tr,
                 subtitle: 'profileImagePicker.usaCamaraDispositivo'.tr,
                 onTap: () => Navigator.of(context).pop(_SheetAction.camera),
               ),
               const SizedBox(height: AppSpace.s8),
               _SourceOption(
-                icon: Icons.photo_library_rounded,
+                icon: Symbols.photo_library_rounded,
                 title: 'profileImagePicker.elegirGaleria'.tr,
                 subtitle: 'profileImagePicker.seleccionaFotoExistente'.tr,
                 onTap: () => Navigator.of(context).pop(_SheetAction.gallery),
@@ -159,7 +160,7 @@ class _SourcePickerSheet extends StatelessWidget {
               if (canRemove) ...[
                 const SizedBox(height: AppSpace.s8),
                 _SourceOption(
-                  icon: Icons.delete_outline_rounded,
+                  icon: Symbols.delete_outline_rounded,
                   title: 'profileImagePicker.quitarFotoActual'.tr,
                   subtitle: removeSubtitle,
                   danger: true,
@@ -253,7 +254,7 @@ class _SourceOption extends StatelessWidget {
               ),
             ),
             Icon(
-              Icons.arrow_forward_ios_rounded,
+              Symbols.arrow_forward_ios_rounded,
               size: 14,
               color: AppColors.iconMuted,
             ),

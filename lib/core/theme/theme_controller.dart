@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app_colors.dart';
@@ -6,9 +7,9 @@ import 'app_colors.dart';
 /// Preferencia de tema de la persona.
 enum AppThemeMode {
   /// Sigue el modo claro/oscuro del teléfono o la computadora.
-  system('Automático', Icons.brightness_auto_rounded),
-  light('Claro', Icons.light_mode_outlined),
-  dark('Oscuro', Icons.dark_mode_outlined);
+  system('Automático', Symbols.brightness_auto_rounded),
+  light('Claro', Symbols.light_mode_rounded),
+  dark('Oscuro', Symbols.dark_mode_rounded);
 
   final String label;
   final IconData icon;

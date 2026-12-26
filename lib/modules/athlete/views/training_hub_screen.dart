@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../core/services/athlete_training_service.dart';
 import '../../../core/theme/app_colors.dart';
@@ -98,11 +99,11 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
         MacroCard(
           padding: const EdgeInsets.all(AppSpace.s24),
           child: Column(children: [
-            Icon(Icons.cloud_off_rounded, color: AppColors.primary, size: 36),
+            Icon(Symbols.cloud_off_rounded, color: AppColors.primary, size: 36),
             const SizedBox(height: AppSpace.s8),
             Text(_error ?? 'trainingHub.noPudoCargarTu'.tr, textAlign: TextAlign.center),
             const SizedBox(height: AppSpace.s12),
-            AppButton.primary(onPressed: _load, icon: const Icon(Icons.refresh_rounded, size: 18), child: Text('ic.reintentar'.tr)),
+            AppButton.primary(onPressed: _load, icon: const Icon(Symbols.refresh_rounded, size: 18), child: Text('ic.reintentar'.tr)),
           ]),
         ),
       ];
@@ -120,7 +121,7 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
               : s.today.length > 1
                   ? 'trainingHub.tusSesionesHoyHechas'.trParams({'a': '${s.today.where((t) => t.isDone).length}', 'b': '${s.today.length}'})
                   : 'trainingHub.tuSesionHoy'.tr,
-          icon: Icons.sports_handball_rounded,
+          icon: Symbols.sports_handball_rounded,
           subtitle: s.current!.inProgress ? 'trainingHub.retomalaDondeDejaste'.tr : 'trainingHub.deslizaCadaEjercicioMedida'.tr,
         ),
         _sessionCta(s.current!, primary: true),
@@ -130,7 +131,7 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
       if (s.upcoming.isNotEmpty) ...[
         MacroSectionTitle(
           title: 'tablero.proximasSesiones'.tr,
-          icon: Icons.upcoming_outlined,
+          icon: Symbols.upcoming_rounded,
           subtitle: 'trainingHub.programadasPorTuEntrenador'.trParams({'a': '${s.upcoming.length}'}),
         ),
         for (final u in s.upcoming) ...[
@@ -142,7 +143,7 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
       _statsRow(s),
       if (s.recent.isNotEmpty) ...[
         const SizedBox(height: AppSpace.s20),
-        MacroSectionTitle(title: 'trainingHub.completadas'.tr, icon: Icons.history_rounded),
+        MacroSectionTitle(title: 'trainingHub.completadas'.tr, icon: Symbols.history_rounded),
         for (final r in s.recent) ...[
           _sessionRow(r),
           const SizedBox(height: AppSpace.s8),
@@ -184,7 +185,7 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
                   color: onFire ? AppColors.white.withValues(alpha: 0.22) : AppColors.white.withValues(alpha: 0.12),
                   shape: BoxShape.circle,
                 ),
-                child: Icon(Icons.local_fire_department_rounded,
+                child: Icon(Symbols.local_fire_department_rounded, fill: 1,
                     size: 48, color: onFire ? AppColors.white : AppColors.white.withValues(alpha: 0.5)),
               ),
             ),
@@ -210,7 +211,7 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
           ),
           const SizedBox(height: AppSpace.s12),
           Row(children: [
-            Icon(Icons.emoji_events_outlined, size: 16, color: AppColors.onColorMuted),
+            Icon(Symbols.emoji_events_rounded, size: 16, color: AppColors.onColorMuted),
             const SizedBox(width: AppSpace.s6),
             Expanded(
               child: Text(
@@ -219,7 +220,7 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
               ),
             ),
             if (s.streakAtRisk)
-              MacroHeaderChip(icon: Icons.warning_amber_rounded, label: 'trainingHub.riesgo'.tr, highlight: true),
+              MacroHeaderChip(icon: Symbols.warning_amber_rounded, label: 'trainingHub.riesgo'.tr, highlight: true),
           ]),
         ],
       ),
@@ -230,11 +231,11 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
     final (Color bg, Widget icon) = switch (d.state) {
       // Sobre el fondo naranja, el día hecho se invierte: círculo blanco y llama naranja.
       'done' => onFire
-          ? (AppColors.white, Icon(Icons.local_fire_department_rounded, size: 18, color: AppColors.streakFlameFill))
-          : (AppColors.streakFlameFill, const Icon(Icons.local_fire_department_rounded, size: 18, color: AppColors.white)),
-      'in_progress' => (AppColors.secondary, Icon(Icons.timelapse_rounded, size: 18, color: AppColors.primaryStrong)),
-      'missed' => (AppColors.white.withValues(alpha: 0.12), Icon(Icons.close_rounded, size: 16, color: AppColors.white.withValues(alpha: 0.6))),
-      'pending' => (AppColors.white.withValues(alpha: 0.18), const Icon(Icons.sports_handball_rounded, size: 16, color: AppColors.white)),
+          ? (AppColors.white, Icon(Symbols.local_fire_department_rounded, fill: 1, size: 18, color: AppColors.streakFlameFill))
+          : (AppColors.streakFlameFill, const Icon(Symbols.local_fire_department_rounded, fill: 1, size: 18, color: AppColors.white)),
+      'in_progress' => (AppColors.secondary, Icon(Symbols.timelapse_rounded, size: 18, color: AppColors.primaryStrong)),
+      'missed' => (AppColors.white.withValues(alpha: 0.12), Icon(Symbols.close_rounded, size: 16, color: AppColors.white.withValues(alpha: 0.6))),
+      'pending' => (AppColors.white.withValues(alpha: 0.18), const Icon(Symbols.sports_handball_rounded, size: 16, color: AppColors.white)),
       _ => (Colors.transparent, Container(width: 5, height: 5, decoration: BoxDecoration(color: AppColors.white.withValues(alpha: 0.35), shape: BoxShape.circle))),
     };
     return Column(children: [
@@ -330,8 +331,8 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
         ]),
         const SizedBox(height: AppSpace.s12),
         Wrap(spacing: AppSpace.s8, runSpacing: AppSpace.s8, children: [
-          if (s.duration > 0) _pill(Icons.timer_outlined, '~${s.duration} min'),
-          _pill(Icons.checklist_rounded, 'tp.nEjercicios'.trParams({'a': '${s.sections}'})),
+          if (s.duration > 0) _pill(Symbols.timer_rounded, '~${s.duration} min'),
+          _pill(Symbols.checklist_rounded, 'tp.nEjercicios'.trParams({'a': '${s.sections}'})),
         ]),
         if (s.inProgress && s.sections > 0) ...[
           const SizedBox(height: AppSpace.s12),
@@ -351,7 +352,7 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
         const SizedBox(height: AppSpace.s12),
         SizedBox(
           height: 52,
-          child: AppButton.primary(onPressed: () => _open(s), icon: Icon(s.inProgress ? Icons.play_circle_fill_rounded : Icons.bolt_rounded), color: s.inProgress ? AppColors.inProgress : AppColors.primaryFill, child: Text(s.inProgress ? 'rc.continuar'.tr : 'trainingHub.entrenarAhora'.tr)),
+          child: AppButton.primary(onPressed: () => _open(s), icon: Icon(s.inProgress ? Symbols.play_circle_rounded : Symbols.bolt_rounded), color: s.inProgress ? AppColors.inProgress : AppColors.primaryFill, child: Text(s.inProgress ? 'rc.continuar'.tr : 'trainingHub.entrenarAhora'.tr)),
         ),
       ]),
     );
@@ -367,7 +368,7 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
             width: 46,
             height: 46,
             decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(AppRadius.md)),
-            child: Icon(Icons.self_improvement_rounded, color: AppColors.primary),
+            child: Icon(Symbols.self_improvement_rounded, color: AppColors.primary),
           ),
           const SizedBox(width: AppSpace.s12),
           Expanded(
@@ -396,7 +397,7 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
           width: 42,
           height: 42,
           decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(AppRadius.md)),
-          child: Icon(s.isDone ? Icons.local_fire_department_rounded : Icons.event_rounded, color: s.isDone ? flame : color),
+          child: Icon(s.isDone ? Symbols.local_fire_department_rounded : Symbols.event_rounded, fill: s.isDone ? 1 : 0, color: s.isDone ? flame : color),
         ),
         const SizedBox(width: AppSpace.s12),
         Expanded(
@@ -411,7 +412,7 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
             ),
           ]),
         ),
-        Icon(s.isDone ? Icons.check_circle_rounded : Icons.chevron_right_rounded,
+        Icon(s.isDone ? Symbols.check_circle_rounded : Symbols.chevron_right_rounded, fill: s.isDone ? 1 : 0,
             color: s.isDone ? AppColors.success : AppColors.iconMuted),
       ]),
     );
@@ -431,11 +432,11 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
           ),
         );
     return Row(children: [
-      tile(Icons.check_circle_outline_rounded, '${s.totalCompleted}', 'th.sesiones'.tr, AppColors.chart3),
+      tile(Symbols.check_circle_rounded, '${s.totalCompleted}', 'th.sesiones'.tr, AppColors.chart3),
       const SizedBox(width: AppSpace.s8),
-      tile(Icons.timer_outlined, '${s.totalMinutes}', 'th.minutos'.tr, AppColors.primary),
+      tile(Symbols.timer_rounded, '${s.totalMinutes}', 'th.minutos'.tr, AppColors.primary),
       const SizedBox(width: AppSpace.s8),
-      tile(Icons.sports_baseball_outlined, '${s.totalThrows}', 'th.lanzamientos'.tr, AppColors.chart3),
+      tile(Symbols.sports_baseball_rounded, '${s.totalThrows}', 'th.lanzamientos'.tr, AppColors.chart3),
     ]);
   }
 

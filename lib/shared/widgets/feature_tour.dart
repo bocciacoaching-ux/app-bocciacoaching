@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:get/get.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
@@ -136,7 +137,7 @@ class FeatureTourButton extends StatelessWidget {
   Widget build(BuildContext context) => IconButton(
         tooltip: 'tour.ver'.tr,
         onPressed: onPressed,
-        icon: Icon(Icons.help_outline_rounded, color: AppColors.primary),
+        icon: Icon(Symbols.help_rounded, color: AppColors.primary),
       );
 }
 
@@ -415,7 +416,7 @@ class _TourOverlayState extends State<_TourOverlay> {
                 tooltip: 'tour.cerrar'.tr,
                 visualDensity: VisualDensity.compact,
                 onPressed: _close,
-                icon: Icon(Icons.close_rounded, color: AppColors.textSecondary, size: 20),
+                icon: Icon(Symbols.close_rounded, color: AppColors.textSecondary, size: 20),
               ),
             ]),
             if (step.icon != null && _rect == null) ...[
