@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
@@ -385,7 +386,7 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
               final save = AppButton.primary(onPressed: _saving ? null : _save, icon: _saving
                     ? const SizedBox(
                         width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.white))
-                    : const Icon(Icons.save_outlined, size: 20), child: Text(_editing ? 'pf.guardarCambios'.tr : 'bankExerciseForm.guardarBanco'.tr));
+                    : const Icon(Symbols.save_rounded, size: 20), child: Text(_editing ? 'pf.guardarCambios'.tr : 'bankExerciseForm.guardarBanco'.tr));
               final cancel = TextButton(
                 onPressed: _saving ? null : () => Navigator.of(context).maybePop(),
                 child: Text('comun.cancelar'.tr),
@@ -451,7 +452,7 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
         Wrap(spacing: AppSpace.s6, runSpacing: AppSpace.s6, children: [
           for (final b in _blocks)
             ChoiceChip(
-              avatar: b.isCustom ? const Icon(Icons.dashboard_customize_outlined, size: 16) : null,
+              avatar: b.isCustom ? const Icon(Symbols.dashboard_customize_rounded, size: 16) : null,
               label: Text(b.name),
               selected: _component == b.key,
               onSelected: (_) => setState(() => _component = b.key),
@@ -459,7 +460,7 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
           if (!_blocks.any((b) => b.key == _component))
             ChoiceChip(label: Text(_componentName), selected: true, onSelected: (_) {}),
           ActionChip(
-            avatar: Icon(Icons.add_rounded, size: 18, color: AppColors.primary),
+            avatar: Icon(Symbols.add_rounded, size: 18, color: AppColors.primary),
             label: Text('microPlanner.nuevoBloque'.tr),
             onPressed: _newBlock,
           ),
@@ -519,7 +520,7 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
             AppButton.primary(onPressed: _drafting ? null : _draftPlay, icon: _drafting
                   ? const SizedBox(
                       width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.white))
-                  : const Icon(Icons.auto_awesome_rounded, size: 18), color: AppColors.chart3, child: Text(_drafting ? 'bankExerciseForm.generando'.tr : 'bankExerciseForm.generarAnimacion'.tr)),
+                  : const Icon(Symbols.auto_awesome_rounded, size: 18), color: AppColors.chart3, child: Text(_drafting ? 'bankExerciseForm.generando'.tr : 'bankExerciseForm.generarAnimacion'.tr)),
             if (!_play.isEmpty)
               TextButton(
                 onPressed: () => setState(() {
@@ -557,7 +558,7 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
           ],
           Align(
             alignment: Alignment.centerLeft,
-            child: AppButton.secondary(onPressed: _openPlayEditor, icon: const Icon(Icons.sports_handball_outlined, size: 18), child: Text(_play.isEmpty ? 'bankExerciseForm.armarJugadaCancha'.tr : 'bankExerciseForm.editarJugadaCancha'.tr)),
+            child: AppButton.secondary(onPressed: _openPlayEditor, icon: const Icon(Symbols.sports_handball_rounded, size: 18), child: Text(_play.isEmpty ? 'bankExerciseForm.armarJugadaCancha'.tr : 'bankExerciseForm.editarJugadaCancha'.tr)),
           ),
           if (_fromAi)
             Padding(
@@ -695,7 +696,7 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
         if (!_setup.isEmpty) ...[SectionSetupChips(setup: _setup, dense: false), const SizedBox(height: AppSpace.s8)],
         Align(
           alignment: Alignment.centerLeft,
-          child: AppButton.secondary(onPressed: _editSetup, icon: const Icon(Icons.tune_rounded, size: 18), child: Text(_setup.isEmpty ? 'bankExerciseForm.definirModalidadCajonBlanca'.tr : 'bankExerciseForm.cambiarMontaje'.tr)),
+          child: AppButton.secondary(onPressed: _editSetup, icon: const Icon(Symbols.tune_rounded, size: 18), child: Text(_setup.isEmpty ? 'bankExerciseForm.definirModalidadCajonBlanca'.tr : 'bankExerciseForm.cambiarMontaje'.tr)),
         ),
       ]),
     );

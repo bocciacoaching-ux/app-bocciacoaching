@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 
@@ -272,7 +273,7 @@ class CompetitionEntryEditorState extends State<CompetitionEntryEditor> {
             maxLength: 100,
             textCapitalization: TextCapitalization.words,
             textInputAction: TextInputAction.next,
-            decoration: _decoration('comp.res.nombre'.tr, icon: widget.inline ? null : Icons.search),
+            decoration: _decoration('comp.res.nombre'.tr, icon: widget.inline ? null : Symbols.search_rounded),
           ),
           optionsViewBuilder: (context, select, options) => _SuggestionList(
             width: math.max(box.maxWidth, 320),
@@ -308,7 +309,7 @@ class CompetitionEntryEditorState extends State<CompetitionEntryEditor> {
             textCapitalization: TextCapitalization.words,
             textInputAction: TextInputAction.next,
             decoration: _decoration(widget.inline ? 'comp.res.delegacion'.tr : 'comp.res.delegacionQue'.tr,
-                hint: 'comp.res.delegacionHint'.tr, icon: widget.inline ? null : Icons.flag_outlined),
+                hint: 'comp.res.delegacionHint'.tr, icon: widget.inline ? null : Symbols.flag_rounded),
           ),
           optionsViewBuilder: (context, select, options) => _OptionsBox(
             width: math.max(box.maxWidth, 200),
@@ -335,7 +336,7 @@ class CompetitionEntryEditorState extends State<CompetitionEntryEditor> {
       );
 
   Widget _linkedBadge(_MemberFields m) => Row(children: [
-        Icon(Icons.check, size: 16, color: AppColors.success),
+        Icon(Symbols.check_rounded, size: 16, color: AppColors.success),
         const SizedBox(width: AppSpace.s4),
         Flexible(
           child: Text('comp.res.registrado'.tr,
@@ -343,7 +344,7 @@ class CompetitionEntryEditorState extends State<CompetitionEntryEditor> {
         ),
         IconButton(
           tooltip: 'comp.res.desvincular'.tr,
-          icon: Icon(Icons.close, size: 16, color: AppColors.iconMuted),
+          icon: Icon(Symbols.close_rounded, size: 16, color: AppColors.iconMuted),
           onPressed: () => setState(() {
             m.picked = null;
             m.unlinked = true;
@@ -389,7 +390,7 @@ class CompetitionEntryEditorState extends State<CompetitionEntryEditor> {
         Wrap(spacing: AppSpace.s8, runSpacing: AppSpace.s4, children: [
           for (final s in own)
             ActionChip(
-              avatar: Icon(Icons.add, size: 16, color: AppColors.primaryStrong),
+              avatar: Icon(Symbols.add_rounded, size: 16, color: AppColors.primaryStrong),
               label: Text(s.fullName),
               onPressed: saving ? null : () => _pick(free, s),
             ),
@@ -506,7 +507,7 @@ class _SuggestionList extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12),
             decoration: BoxDecoration(border: Border(top: BorderSide(color: AppColors.border))),
             child: Row(children: [
-              Icon(Icons.edit_outlined, size: 18, color: AppColors.primaryStrong),
+              Icon(Symbols.edit_rounded, size: 18, color: AppColors.primaryStrong),
               const SizedBox(width: AppSpace.s8),
               Expanded(
                 child: Text('comp.res.aMano'.tr,
@@ -630,7 +631,7 @@ class _CompetitionEntryDialogState extends State<CompetitionEntryDialog> {
       ),
       IconButton(
         tooltip: 'comun.cerrar'.tr,
-        icon: const Icon(Icons.close),
+        icon: const Icon(Symbols.close_rounded),
         onPressed: _busy ? null : () => Navigator.pop(context),
       ),
     ]);

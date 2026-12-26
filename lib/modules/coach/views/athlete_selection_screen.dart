@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 
@@ -130,7 +131,7 @@ class _AthleteSelectionScreenState extends State<AthleteSelectionScreen> {
                   decoration: InputDecoration(
                     hintText: 'Buscar atleta...',
                     hintStyle: TextStyle(color: AppColors.textSecondary),
-                    prefixIcon: Icon(Icons.search, color: AppColors.iconMuted),
+                    prefixIcon: Icon(Symbols.search_rounded, color: AppColors.iconMuted),
                     filled: true,
                     fillColor: AppColors.background,
                     border: OutlineInputBorder(
@@ -203,7 +204,7 @@ class _AthleteSelectionScreenState extends State<AthleteSelectionScreen> {
                         ),
                         child: isSelected
                             ? const Icon(
-                                Icons.check,
+                                Symbols.check_rounded,
                                 color: AppColors.white,
                                 size: 14,
                               )

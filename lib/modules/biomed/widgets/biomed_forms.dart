@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:get/get.dart';
 
 import '../../../core/services/biomed_service.dart';
@@ -50,7 +51,7 @@ class _BioDialog extends StatelessWidget {
               IconButton(
                 tooltip: 'comun.cerrar'.tr,
                 onPressed: () => Navigator.pop(context),
-                icon: Icon(Icons.close_rounded, color: AppColors.iconMuted),
+                icon: Icon(Symbols.close_rounded, color: AppColors.iconMuted),
               ),
             ]),
           ),
@@ -158,8 +159,8 @@ class _DateField extends StatelessWidget {
             labelText: label,
             border: const OutlineInputBorder(),
             suffixIcon: clearable && value != null
-                ? IconButton(tooltip: 'bio.quitarFecha'.tr, icon: const Icon(Icons.clear_rounded), onPressed: () => onChanged(null))
-                : const Icon(Icons.calendar_today_outlined),
+                ? IconButton(tooltip: 'bio.quitarFecha'.tr, icon: const Icon(Symbols.clear_rounded), onPressed: () => onChanged(null))
+                : const Icon(Symbols.calendar_today_rounded),
           ),
           child: Text(value == null ? 'bio.sinFecha'.tr : bioDate(value!),
               style: TextStyle(fontSize: AppType.body, color: value == null ? AppColors.textSecondary : AppColors.textPrimary)),

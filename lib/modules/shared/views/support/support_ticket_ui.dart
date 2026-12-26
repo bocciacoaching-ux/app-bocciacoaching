@@ -2,6 +2,7 @@ import 'package:get/get.dart';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../../core/services/support_ticket_service.dart';
@@ -25,11 +26,11 @@ abstract final class TicketLabels {
       };
 
   static const categoryIcons = <String, IconData>{
-    'ErrorTecnico': Icons.bug_report_outlined,
-    'Evaluaciones': Icons.assignment_outlined,
-    'Cuenta': Icons.person_outline_rounded,
-    'Suscripcion': Icons.workspace_premium_outlined,
-    'Otro': Icons.help_outline_rounded,
+    'ErrorTecnico': Symbols.bug_report_rounded,
+    'Evaluaciones': Symbols.assignment_rounded,
+    'Cuenta': Symbols.person_outline_rounded,
+    'Suscripcion': Symbols.workspace_premium_rounded,
+    'Otro': Symbols.help_rounded,
   };
 
   /// Prioridades que puede elegir el usuario ("Urgente" la asigna soporte).
@@ -154,12 +155,12 @@ abstract final class TicketImagePicker {
               ),
               const SizedBox(height: AppSpace.s12),
               ListTile(
-                leading: Icon(Icons.photo_library_outlined, color: AppColors.primary),
+                leading: Icon(Symbols.photo_library_rounded, color: AppColors.primary),
                 title: Text('profileImagePicker.elegirGaleria'.tr),
                 onTap: () => Navigator.of(ctx).pop(ImageSource.gallery),
               ),
               ListTile(
-                leading: Icon(Icons.photo_camera_outlined, color: AppColors.primary),
+                leading: Icon(Symbols.photo_camera_rounded, color: AppColors.primary),
                 title: Text('profileImagePicker.tomarFoto'.tr),
                 onTap: () => Navigator.of(ctx).pop(ImageSource.camera),
               ),
@@ -294,7 +295,7 @@ class PendingImagesStrip extends StatelessWidget {
                   onTap: () => onRemove(i),
                   child: Padding(
                     padding: EdgeInsets.all(AppSpace.s2),
-                    child: Icon(Icons.close_rounded, size: 14, color: AppColors.white, semanticLabel: 'supportTicketUi.quitarImagen'.tr),
+                    child: Icon(Symbols.close_rounded, size: 14, color: AppColors.white, semanticLabel: 'supportTicketUi.quitarImagen'.tr),
                   ),
                 ),
               ),
@@ -360,7 +361,7 @@ class _TicketAttachmentThumbState extends State<TicketAttachmentThumb> {
           );
         } else if (snap.data == null) {
           child = Center(
-            child: Icon(Icons.broken_image_outlined, color: AppColors.iconMuted),
+            child: Icon(Symbols.broken_image_rounded, color: AppColors.iconMuted),
           );
           onTap = () => setState(_load);
         } else {
@@ -439,7 +440,7 @@ Future<void> showTicketImageViewer(BuildContext context, Uint8List bytes, String
             child: Row(
               children: [
                 IconButton(tooltip: 'comun.cerrar'.tr,
-                  icon: const Icon(Icons.close_rounded, color: Colors.white),
+                  icon: const Icon(Symbols.close_rounded, color: Colors.white),
                   onPressed: () => Navigator.of(ctx).pop(),
                 ),
                 Expanded(

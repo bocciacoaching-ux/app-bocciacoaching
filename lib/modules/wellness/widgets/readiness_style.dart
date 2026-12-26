@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../data/models/wellness.dart';
@@ -34,15 +35,15 @@ class ReadinessStyle {
 
   static ReadinessStyle of(ReadinessLevel level) => switch (level) {
         ReadinessLevel.green => ReadinessStyle._(green,
-            AppColors.readinessGreen.withAlpha(0x1A), Colors.white, Icons.check_circle_rounded,
+            AppColors.readinessGreen.withAlpha(0x1A), Colors.white, Symbols.check_circle_rounded,
             'rs.verde'.tr),
         ReadinessLevel.yellow => ReadinessStyle._(amber,
-            AppColors.readinessAmber.withAlpha(0x1F), Colors.black87, Icons.warning_amber_rounded,
+            AppColors.readinessAmber.withAlpha(0x1F), Colors.black87, Symbols.warning_amber_rounded,
             'rs.amarillo'.tr),
         ReadinessLevel.red => ReadinessStyle._(red, AppColors.readinessRed.withAlpha(0x1A),
-            Colors.white, Icons.error_rounded, 'rs.rojo'.tr),
+            Colors.white, Symbols.error_rounded, 'rs.rojo'.tr),
         ReadinessLevel.unknown => ReadinessStyle._(AppColors.iconMuted,
-            AppColors.background, Colors.white, Icons.history_rounded,
+            AppColors.background, Colors.white, Symbols.history_rounded,
             'ic.sinSemaforo'.tr),
       };
 

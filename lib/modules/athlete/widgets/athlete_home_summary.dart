@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import '../../../core/i18n/i18n_dates.dart';
 import 'package:get/get.dart';
 import 'package:provider/provider.dart';
@@ -200,7 +201,7 @@ class _AthleteHomeSummarySectionState extends State<AthleteHomeSummarySection> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(children: [
-                    Icon(Icons.lightbulb_outline_rounded, color: AppColors.warning, size: 18),
+                    Icon(Symbols.lightbulb_outline_rounded, color: AppColors.warning, size: 18),
                     SizedBox(width: AppSpace.s6),
                     Text('ih.consejo'.tr, style: TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.body)),
                   ]),
@@ -399,7 +400,7 @@ class _TodayCard extends StatelessWidget {
                       MaterialPageRoute(builder: (_) => TrainingPlayerScreen(sessionId: session.id)));
                   await onChanged();
                 },
-                icon: const Icon(Icons.play_arrow_rounded),
+                icon: const Icon(Symbols.play_arrow_rounded),
                 child: Text(session.isInProgress ? 'ih.continuarSesion'.tr : 'ih.iniciarSesion'.tr),
               ),
             ],
@@ -418,7 +419,7 @@ class _TodayCard extends StatelessWidget {
                   arguments: const WellnessQuestionnaireArgs.self(),
                 );
                 await onChanged();
-              }, icon: const Icon(Icons.favorite_outline_rounded, size: 18), color: Colors.white, child: Text('ih.responderBienestar'.tr)),
+              }, icon: const Icon(Symbols.favorite_rounded, size: 18), color: Colors.white, child: Text('ih.responderBienestar'.tr)),
           ],
           if (wellness != null || event != null) ...[
             const SizedBox(height: AppSpace.s12),
@@ -534,7 +535,7 @@ class _Achievements extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: AppSpace.s8),
             decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(AppRadius.md)),
             child: Column(children: [
-              Icon(Icons.emoji_events_rounded, color: color),
+              Icon(Symbols.emoji_events_rounded, color: color),
               Text('$n', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.bodyLg)),
               Text(label, style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
             ]),

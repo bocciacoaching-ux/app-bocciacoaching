@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:get/get.dart';
 
 import '../../core/theme/app_colors.dart';
@@ -59,7 +60,7 @@ class StatisticsPanel extends StatelessWidget {
               value: '${stats.generalEffectiveness.toStringAsFixed(0)}%',
               caption: 'ep.puntosDe'.trParams({'n': '$totalPoints', 'm': '${done * 5}'}),
               color: AppColors.primary,
-              icon: Icons.insights_rounded,
+              icon: Symbols.insights_rounded,
               ring: stats.generalEffectiveness / 100,
             ),
             KpiTile(
@@ -67,7 +68,7 @@ class StatisticsPanel extends StatelessWidget {
               value: '${stats.precision.toStringAsFixed(0)}%',
               caption: 'ep.precisionSub'.tr,
               color: AppColors.chart2,
-              icon: Icons.gps_fixed_rounded,
+              icon: Symbols.gps_fixed_rounded,
               ring: stats.precision / 100,
             ),
             KpiTile(
@@ -75,14 +76,14 @@ class StatisticsPanel extends StatelessWidget {
               value: '${avg.toStringAsFixed(1)} / 5',
               caption: 'ep.promedioSub'.tr,
               color: averageColor(avg),
-              icon: Icons.star_rounded,
+              icon: Symbols.star_rounded,
             ),
             KpiTile(
               label: 'ep.efectivosFallidos'.tr,
               value: '${stats.effectiveThrows} · ${stats.failedThrows}',
               caption: _streakCaption(points),
               color: AppColors.chart3,
-              icon: Icons.check_circle_outline_rounded,
+              icon: Symbols.check_circle_rounded,
             ),
           ]),
 
@@ -94,7 +95,7 @@ class StatisticsPanel extends StatelessWidget {
           // ── Últimos lanzamientos ──────────────────────────────────
           LiveSection(
             title: 'ep.ultimos'.tr,
-            icon: Icons.timeline_rounded,
+            icon: Symbols.timeline_rounded,
             caption: 'ep.ultimosSub'.tr,
             child: hasData ? RecentScoresStrip(scores: [for (final p in points) p.score]) : LiveEmpty('ep.sinLanzamientos'.tr),
           ),
@@ -102,7 +103,7 @@ class StatisticsPanel extends StatelessWidget {
           // ── Por distancia ─────────────────────────────────────────
           LiveSection(
             title: 'ep.porDistancia'.tr,
-            icon: Icons.straighten_rounded,
+            icon: Symbols.straighten_rounded,
             caption: 'ep.porDistanciaSub'.tr,
             child: Column(children: [
               _distanceRow(stats.shortStats, AppColors.distanceShort),
@@ -114,7 +115,7 @@ class StatisticsPanel extends StatelessWidget {
           // ── Puntaje por distancia objetivo ────────────────────────
           LiveSection(
             title: 'ep.porObjetivo'.tr,
-            icon: Icons.bar_chart_rounded,
+            icon: Symbols.bar_chart_rounded,
             caption: 'ep.porObjetivoSub'.tr,
             child: hasData ? _byTargetDistance(points) : LiveEmpty('ep.aparece'.tr),
           ),
@@ -122,7 +123,7 @@ class StatisticsPanel extends StatelessWidget {
           // ── Rendimiento por bloque ────────────────────────────────
           LiveSection(
             title: 'ep.porBloque'.tr,
-            icon: Icons.show_chart_rounded,
+            icon: Symbols.show_chart_rounded,
             caption: 'ep.porBloqueSub'.tr,
             child: hasData
                 ? BlockTrendChart(averages: [
@@ -135,7 +136,7 @@ class StatisticsPanel extends StatelessWidget {
           // ── Distribución ──────────────────────────────────────────
           LiveSection(
             title: 'ep.distribucion'.tr,
-            icon: Icons.stacked_bar_chart_rounded,
+            icon: Symbols.stacked_bar_chart_rounded,
             caption: 'ep.distribucionSub'.tr,
             child: ScoreDistributionChart(counts: stats.scoreDistribution),
           ),
@@ -143,7 +144,7 @@ class StatisticsPanel extends StatelessWidget {
           // ── Dispersión ────────────────────────────────────────────
           LiveSection(
             title: kind == LiveEvaluationKind.force ? 'ep.dondeCaen'.tr : 'ep.desvioLateral'.tr,
-            icon: Icons.scatter_plot_rounded,
+            icon: Symbols.scatter_plot_rounded,
             caption: kind == LiveEvaluationKind.force ? 'ep.dondeCaenSub'.tr : 'ep.desvioLateralSub'.tr,
             child: hasData
                 ? (kind == LiveEvaluationKind.force

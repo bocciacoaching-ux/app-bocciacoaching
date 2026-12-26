@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:get/get.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
@@ -157,7 +158,7 @@ class _DashboardScreenState extends State<DashboardScreen>
         'title': t['testType'] ?? 'tablero.evaluacion'.tr,
         'subtitle': '${t['athleteName'] ?? ''} · ${t['effectiveness'] ?? ''}%',
         'time': t['date'] ?? '',
-        'icon': Icons.check_circle_outline,
+        'icon': Symbols.check_circle_rounded,
         'color': AppColors.primary,
       };
     }).toList();
@@ -453,14 +454,14 @@ class _DashboardScreenState extends State<DashboardScreen>
       ),
       children: [
         _statCard(
-          icon: Icons.group_outlined,
+          icon: Symbols.group_rounded,
           label: 'menu.atletas'.tr,
           value: '$_totalAthletes',
           color: AppColors.primary,
           bgColor: AppColors.primary10,
         ),
         _statCard(
-          icon: Icons.assignment_outlined,
+          icon: Symbols.assignment_rounded,
           label: 'menu.evaluaciones'.tr,
           value: '$_totalEvaluations',
           color: AppColors.primary70,
@@ -471,7 +472,7 @@ class _DashboardScreenState extends State<DashboardScreen>
           _statCardPlaceholder(label: 'tablero.efectividad'.tr)
         else if (hasEvals)
           _statCard(
-            icon: Icons.trending_up_rounded,
+            icon: Symbols.trending_up_rounded,
             label: 'tablero.efectividad'.tr,
             value: '${_avgEffectiveness.toStringAsFixed(1)}%',
             color: AppColors.secondary,
@@ -479,13 +480,13 @@ class _DashboardScreenState extends State<DashboardScreen>
           )
         else
           _statCardLocked(
-            icon: Icons.trending_up_rounded,
+            icon: Symbols.trending_up_rounded,
             label: 'tablero.efectividad'.tr,
             color: AppColors.secondary,
             bgColor: AppColors.secondary20,
           ),
         _statCard(
-          icon: Icons.pending_actions_outlined,
+          icon: Symbols.pending_actions_rounded,
           label: 'tablero.pendientes'.tr,
           value: '$_pendingEvaluations',
           color: AppColors.info,
@@ -639,7 +640,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                     color: AppColors.surface,
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(Icons.lock_rounded,
+                  child: Icon(Symbols.lock_rounded,
                       size: 10, color: AppColors.textSecondary),
                 ),
               ),
@@ -688,7 +689,7 @@ class _DashboardScreenState extends State<DashboardScreen>
           children: [
             Expanded(
               child: _quickActionButton(
-                icon: Icons.bolt_rounded,
+                icon: Symbols.bolt_rounded,
                 label: 'tablero.nuevaEvaluacion'.tr,
                 color: AppColors.primary,
                 bgColor: AppColors.primary10,
@@ -698,7 +699,7 @@ class _DashboardScreenState extends State<DashboardScreen>
             const SizedBox(width: AppSpace.s12),
             Expanded(
               child: _quickActionButton(
-                icon: Icons.person_add_outlined,
+                icon: Symbols.person_add_rounded,
                 label: 'tablero.agregarAtleta'.tr,
                 color: AppColors.primary70,
                 bgColor: AppColors.primary20,
@@ -715,7 +716,7 @@ class _DashboardScreenState extends State<DashboardScreen>
             const SizedBox(width: AppSpace.s12),
             Expanded(
               child: _quickActionButton(
-                icon: Icons.group_outlined,
+                icon: Symbols.group_rounded,
                 label: 'tablero.verEquipo'.tr,
                 color: AppColors.info,
                 bgColor: AppColors.infoBg,
@@ -732,7 +733,7 @@ class _DashboardScreenState extends State<DashboardScreen>
             const SizedBox(width: AppSpace.s12),
             Expanded(
               child: _quickActionButton(
-                icon: Icons.fitness_center_outlined,
+                icon: Symbols.fitness_center_rounded,
                 label: 'menu.entrenamiento'.tr,
                 color: AppColors.chart2,
                 bgColor: AppColors.chart2.withValues(alpha: 0.1),
@@ -764,7 +765,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                     color: AppColors.chart4.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(AppRadius.md),
                   ),
-                  child: Icon(Icons.menu_book_rounded, color: AppColors.chart4),
+                  child: Icon(Symbols.menu_book_rounded, color: AppColors.chart4),
                 ),
                 const SizedBox(width: AppSpace.s12),
                 Expanded(
@@ -774,7 +775,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                         style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
                   ]),
                 ),
-                Icon(Icons.chevron_right_rounded, color: AppColors.iconMuted),
+                Icon(Symbols.chevron_right_rounded, color: AppColors.iconMuted),
               ]),
             ),
           ),
@@ -796,26 +797,26 @@ class _DashboardScreenState extends State<DashboardScreen>
     ].any(shown);
     final actions = <(IconData, String, VoidCallback)>[
       if (anyEvaluation)
-        (Icons.add_rounded, 'qa.nuevaEvaluacion'.tr, () => setState(() => _selectedIndex = 1)),
+        (Symbols.add_rounded, 'qa.nuevaEvaluacion'.tr, () => setState(() => _selectedIndex = 1)),
       if (shown(FeatureKeys.coachTraining)) ...[
-        (Icons.play_arrow_rounded, 'qa.enVivo'.tr, () => nav.pushNamed(AppRoutes.liveTrainings)),
-        (Icons.fitness_center_outlined, 'menu.entrenamiento'.tr, () => nav.pushNamed(AppRoutes.microcycleOverview)),
+        (Symbols.play_arrow_rounded, 'qa.enVivo'.tr, () => nav.pushNamed(AppRoutes.liveTrainings)),
+        (Symbols.fitness_center_rounded, 'menu.entrenamiento'.tr, () => nav.pushNamed(AppRoutes.microcycleOverview)),
       ],
       if (shown(FeatureKeys.coachMacrocycles))
-        (Icons.calendar_month_outlined, 'qa.planificacion'.tr, () => nav.pushNamed(AppRoutes.macrocycles)),
+        (Symbols.calendar_month_rounded, 'qa.planificacion'.tr, () => nav.pushNamed(AppRoutes.macrocycles)),
       if (shown(FeatureKeys.coachAthletes))
-        (Icons.group_outlined, 'menu.atletas'.tr, () => nav.pushNamed(AppRoutes.athletes, arguments: {
+        (Symbols.group_rounded, 'menu.atletas'.tr, () => nav.pushNamed(AppRoutes.athletes, arguments: {
               'teamName': _selectedTeam,
               'teamFlag': _selectedFlag,
               'teamSubtitle': _selectedSubtitle,
             })),
       if (shown(FeatureKeys.coachStatistics))
-        (Icons.bar_chart_rounded, 'tablero.estadisticas'.tr, () => nav.pushNamed(AppRoutes.statistics)),
+        (Symbols.bar_chart_rounded, 'tablero.estadisticas'.tr, () => nav.pushNamed(AppRoutes.statistics)),
       if (shown(FeatureKeys.coachWellnessTeam))
-        (Icons.favorite_outline_rounded, 'tablero.bienestar'.tr, () => nav.pushNamed(AppRoutes.teamWellness)),
+        (Symbols.favorite_rounded, 'tablero.bienestar'.tr, () => nav.pushNamed(AppRoutes.teamWellness)),
       if (shown(FeatureKeys.coachTheory))
       (
-        Icons.menu_book_rounded,
+        Symbols.menu_book_rounded,
         'tablero.teorico'.tr,
         () => FeatureGate.run(context, FeatureKeys.coachTheory,
             () => nav.push(MaterialPageRoute(builder: (_) => const QuizzesScreen()))),
@@ -977,8 +978,8 @@ class _DashboardScreenState extends State<DashboardScreen>
                 children: [
                   Icon(
                     isUp
-                        ? Icons.trending_up_rounded
-                        : Icons.trending_down_rounded,
+                        ? Symbols.trending_up_rounded
+                        : Symbols.trending_down_rounded,
                     size: 14,
                     color: isUp ? AppColors.trendUp : AppColors.trendDown,
                   ),
@@ -1130,7 +1131,7 @@ class _DashboardScreenState extends State<DashboardScreen>
               color: AppColors.onColorOverlay,
               borderRadius: BorderRadius.circular(AppRadius.md),
             ),
-            child: const Icon(Icons.calendar_today_rounded,
+            child: const Icon(Symbols.calendar_today_rounded,
                 color: AppColors.white, size: 22),
           ),
           const SizedBox(width: AppSpace.s12),
@@ -1192,11 +1193,11 @@ class _DashboardScreenState extends State<DashboardScreen>
       belowGreeting: const UpcomingCompetitionsCard(athlete: false),
       tip: 'tablero.tipFuerza'.tr,
       previewKpis: [
-        CoachKpi(Icons.groups_rounded, AppColors.primary, 'menu.atletas'.tr, '$_totalAthletes',
+        CoachKpi(Symbols.groups_rounded, AppColors.primary, 'menu.atletas'.tr, '$_totalAthletes',
             _totalAthletes == 0 ? 'tablero.kpiSinAtletas'.tr : 'tablero.kpiEnTuEquipo'.tr),
-        CoachKpi(Icons.assignment_turned_in_outlined, AppColors.chart3, 'menu.evaluaciones'.tr, '0', 'tablero.kpiUltimos30'.tr),
-        CoachKpi(Icons.trending_up_rounded, AppColors.chart2, 'tablero.kpiRendimientoMedio'.tr, '—', 'tablero.kpiTrasPrimera'.tr),
-        CoachKpi(Icons.event_note_outlined, AppColors.chart6, 'tablero.kpiSesiones'.tr, '0', 'tablero.kpiEstaSemana'.tr),
+        CoachKpi(Symbols.assignment_turned_in_rounded, AppColors.chart3, 'menu.evaluaciones'.tr, '0', 'tablero.kpiUltimos30'.tr),
+        CoachKpi(Symbols.trending_up_rounded, AppColors.chart2, 'tablero.kpiRendimientoMedio'.tr, '—', 'tablero.kpiTrasPrimera'.tr),
+        CoachKpi(Symbols.event_note_rounded, AppColors.chart6, 'tablero.kpiSesiones'.tr, '0', 'tablero.kpiEstaSemana'.tr),
       ],
     );
   }
@@ -1241,17 +1242,17 @@ class _DashboardScreenState extends State<DashboardScreen>
     return SetupProgressCard(
       steps: steps,
       actions: {
-        'account': const SetupStepAction(Icons.check_circle_rounded),
-        'team': SetupStepAction(Icons.group_add_outlined, _createTeamThenInvite),
+        'account': const SetupStepAction(Symbols.check_circle_rounded),
+        'team': SetupStepAction(Symbols.group_add_rounded, _createTeamThenInvite),
         'athletes': SetupStepAction(
-          Icons.person_add_alt_1_outlined,
+          Symbols.person_add_rounded,
           () => context.read<TeamProvider>().teams.isEmpty
               // Sin equipo no hay a dónde invitar: primero se crea.
               ? _createTeamThenInvite()
               : _openInviteAthlete(),
         ),
         'evaluation': SetupStepAction(
-          Icons.assignment_outlined,
+          Symbols.assignment_rounded,
           () => setState(() => _selectedIndex = 1),
         ),
       },

@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
@@ -70,7 +71,7 @@ class _TrainingSessionDetailScreenState
         backgroundColor: AppColors.surface,
         elevation: AppElevation.none,
         leading: IconButton(tooltip: 'bn.volver'.tr,
-          icon: Icon(Icons.arrow_back, color: AppColors.textSecondary),
+          icon: Icon(Symbols.arrow_back_rounded, color: AppColors.textSecondary),
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
@@ -80,14 +81,14 @@ class _TrainingSessionDetailScreenState
         centerTitle: true,
         actions: [
           PopupMenuButton<String>(
-            icon: Icon(Icons.more_vert, color: AppColors.iconMuted),
+            icon: Icon(Symbols.more_vert_rounded, color: AppColors.iconMuted),
             onSelected: (value) => _handleMenuAction(value),
             itemBuilder: (context) => [
               PopupMenuItem(
                 value: 'edit',
                 child: Row(
                   children: [
-                    Icon(Icons.edit_outlined,
+                    Icon(Symbols.edit_rounded,
                         size: 18, color: AppColors.primary),
                     SizedBox(width: AppSpace.s8),
                     Text('trainingSessionDetail.editarPlanificador'.tr),
@@ -98,7 +99,7 @@ class _TrainingSessionDetailScreenState
                 value: 'copy',
                 child: Row(
                   children: [
-                    Icon(Icons.copy_all_rounded, size: 18, color: AppColors.primary),
+                    Icon(Symbols.copy_all_rounded, size: 18, color: AppColors.primary),
                     SizedBox(width: AppSpace.s8),
                     Text('microcycleOverview.copiarOtroDia'.tr),
                   ],
@@ -108,7 +109,7 @@ class _TrainingSessionDetailScreenState
                 value: 'move',
                 child: Row(
                   children: [
-                    Icon(Icons.event_repeat_rounded, size: 18, color: AppColors.primary),
+                    Icon(Symbols.event_repeat_rounded, size: 18, color: AppColors.primary),
                     SizedBox(width: AppSpace.s8),
                     Text('microcycleOverview.moverOtraFecha'.tr),
                   ],
@@ -119,7 +120,7 @@ class _TrainingSessionDetailScreenState
                 value: 'delete',
                 child: Row(
                   children: [
-                    Icon(Icons.delete_outline,
+                    Icon(Symbols.delete_outline_rounded,
                         size: 18, color: AppColors.error),
                     SizedBox(width: AppSpace.s8),
                     Text('privacySecurity.eliminar'.tr, style: TextStyle(color: AppColors.error)),
@@ -145,7 +146,7 @@ class _TrainingSessionDetailScreenState
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.error_outline,
+                  Icon(Symbols.error_rounded,
                       size: 48, color: AppColors.iconMuted),
                   const SizedBox(height: AppSpace.s16),
                   Text(
@@ -228,7 +229,7 @@ class _TrainingSessionDetailScreenState
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
-          Icon(Icons.speed_rounded, size: 20, color: AppColors.primary),
+          Icon(Symbols.speed_rounded, size: 20, color: AppColors.primary),
           const SizedBox(width: AppSpace.s8),
           Expanded(child: Text('trainingSessionDetail.intensidadSesion'.tr, style: AppTextStyles.titleMedium.copyWith(fontSize: AppType.body))),
           if (editable)
@@ -237,7 +238,7 @@ class _TrainingSessionDetailScreenState
                 final ok = await showPlannedRpeSheet(context, sessionId: widget.sessionId, current: session.plannedRpe);
                 if (ok && mounted) await context.read<TrainingSessionProvider>().loadFullSession(widget.sessionId);
               },
-              icon: Icon(session.plannedRpe == null ? Icons.add_rounded : Icons.edit_outlined, size: 18),
+              icon: Icon(session.plannedRpe == null ? Symbols.add_rounded : Symbols.edit_rounded, size: 18),
               label: Text(session.plannedRpe == null ? 'trainingSessionDetail.indicar'.tr : 'comun.cambiar'.tr),
             ),
         ]),
@@ -297,7 +298,7 @@ class _TrainingSessionDetailScreenState
                       style: TextStyle(fontWeight: FontWeight.w800)),
                 ),
                 Text('liveTraining.verVivo'.tr, style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.inProgress)),
-                Icon(Icons.chevron_right_rounded, color: AppColors.inProgress),
+                Icon(Symbols.chevron_right_rounded, color: AppColors.inProgress),
               ]),
             ),
           ),
@@ -384,13 +385,13 @@ class _TrainingSessionDetailScreenState
       _buildStatusSection(session, provider),
       const SizedBox(height: AppSpace.s20),
       if (_hasAthleteReport(session)) ...[
-        _sectionTitle('trainingSessionDetail.loReportoAtleta'.tr, Icons.forum_outlined),
+        _sectionTitle('trainingSessionDetail.loReportoAtleta'.tr, Symbols.forum_rounded),
         const SizedBox(height: AppSpace.s8),
         _buildAthleteReport(session),
         const SizedBox(height: AppSpace.s20),
       ],
       if (session.photoEvidences.isNotEmpty) ...[
-        _sectionTitle('trainingSessionDetail.evidenciasFotograficas'.tr, Icons.photo_library_outlined),
+        _sectionTitle('trainingSessionDetail.evidenciasFotograficas'.tr, Symbols.photo_library_rounded),
         const SizedBox(height: AppSpace.s8),
         _buildPhotoEvidences(session),
         const SizedBox(height: AppSpace.s20),
@@ -402,11 +403,11 @@ class _TrainingSessionDetailScreenState
   List<Widget> _blocksChildren(TrainingSession session) {
     return [
       Row(children: [
-        Expanded(child: _sectionTitle('trainingSessionDetail.componentes'.tr, Icons.view_agenda_outlined)),
+        Expanded(child: _sectionTitle('trainingSessionDetail.componentes'.tr, Symbols.view_agenda_rounded)),
         if (_isScheduled(session) && !context.watch<FeatureProvider>().isHidden(FeatureKeys.coachTheory))
           TextButton.icon(
             onPressed: () => _addTheoryBlock(session),
-            icon: Icon(Icons.menu_book_rounded, size: 18, color: AppColors.chart4),
+            icon: Icon(Symbols.menu_book_rounded, size: 18, color: AppColors.chart4),
             label: Text('trainingPlayer.bloqueTeorico'.tr, style: TextStyle(fontWeight: FontWeight.w600)),
           ),
       ]),
@@ -437,7 +438,7 @@ class _TrainingSessionDetailScreenState
       return SizedBox(
         width: double.infinity,
         height: 48,
-        child: AppButton.primary(onPressed: () => _editInPlanner(session), icon: const Icon(Icons.edit_rounded, size: 20), child: Text('trainingSessionDetail.editarPlanificador'.tr, style: TextStyle(fontWeight: FontWeight.w700))),
+        child: AppButton.primary(onPressed: () => _editInPlanner(session), icon: const Icon(Symbols.edit_rounded, size: 20), child: Text('trainingSessionDetail.editarPlanificador'.tr, style: TextStyle(fontWeight: FontWeight.w700))),
       );
     }
     final done = _isFinished(session);
@@ -450,7 +451,7 @@ class _TrainingSessionDetailScreenState
         borderRadius: BorderRadius.circular(AppRadius.md),
       ),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Icon(Icons.lock_outline_rounded, size: 18, color: color),
+        Icon(Symbols.lock_outline_rounded, size: 18, color: color),
         const SizedBox(width: AppSpace.s8),
         Expanded(
           child: Text(
@@ -507,7 +508,7 @@ class _TrainingSessionDetailScreenState
                   borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
                 child: Icon(
-                  Icons.fitness_center,
+                  Symbols.fitness_center_rounded,
                   color: AppColors.primary,
                   size: 24,
                 ),
@@ -534,7 +535,7 @@ class _TrainingSessionDetailScreenState
                       borderRadius: BorderRadius.circular(AppRadius.sm),
                       onTap: _isFinished(session) ? null : () => _editTime(session),
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        Icon(Icons.schedule_rounded, size: 15, color: AppColors.primary),
+                        Icon(Symbols.schedule_rounded, size: 15, color: AppColors.primary),
                         const SizedBox(width: AppSpace.s4),
                         Text(
                           session.scheduledTime == null ? 'trainingSessionDetail.sinHoraAsignar'.tr : 'trainingSessionDetail.hora'.trParams({'a': '${session.scheduledTime}'}),
@@ -542,7 +543,7 @@ class _TrainingSessionDetailScreenState
                         ),
                         if (!_isFinished(session)) ...[
                           const SizedBox(width: AppSpace.s2),
-                          Icon(Icons.edit_outlined, size: 13, color: AppColors.primary),
+                          Icon(Symbols.edit_rounded, size: 13, color: AppColors.primary),
                         ],
                       ]),
                     ),
@@ -561,13 +562,13 @@ class _TrainingSessionDetailScreenState
               children: [
                 if (session.startTime != null)
                   _infoChip(
-                    Icons.play_arrow_outlined,
+                    Symbols.play_arrow_rounded,
                     'td.inicio'.trParams({'a': _formatDateTime(session.startTime!)}),
                     AppColors.primary,
                   ),
                 if (session.endTime != null)
                   _infoChip(
-                    Icons.stop_outlined,
+                    Symbols.stop_rounded,
                     'td.fin'.trParams({'a': _formatDateTime(session.endTime!)}),
                     AppColors.textSecondary,
                   ),
@@ -599,7 +600,7 @@ class _TrainingSessionDetailScreenState
         children: [
           Row(
             children: [
-              Icon(Icons.sports_baseball_outlined,
+              Icon(Symbols.sports_baseball_rounded,
                   size: 20, color: AppColors.primary),
               const SizedBox(width: AppSpace.s8),
               Text(
@@ -685,7 +686,7 @@ class _TrainingSessionDetailScreenState
         children: [
           Row(
             children: [
-              Icon(Icons.flag_outlined,
+              Icon(Symbols.flag_rounded,
                   size: 20, color: AppColors.primary),
               const SizedBox(width: AppSpace.s8),
               Text(
@@ -764,7 +765,7 @@ class _TrainingSessionDetailScreenState
                 height: 120,
                 fallback: Center(
                   child: Icon(
-                    Icons.broken_image_outlined,
+                    Symbols.broken_image_rounded,
                     color: AppColors.iconMuted,
                     size: 32,
                   ),
@@ -790,7 +791,7 @@ class _TrainingSessionDetailScreenState
       child: Center(
         child: Column(
           children: [
-            Icon(Icons.view_agenda_outlined,
+            Icon(Symbols.view_agenda_rounded,
                 size: 40, color: AppColors.iconMuted),
             const SizedBox(height: AppSpace.s8),
             Text(
@@ -826,11 +827,11 @@ class _TrainingSessionDetailScreenState
       };
 
   static IconData _componentIcon(String? key) => switch (key) {
-        'propulsion' => Icons.sports_handball_rounded,
-        'saremas' => Icons.track_changes_rounded,
-        '2x1' => Icons.compare_arrows_rounded,
-        'escenarios' => Icons.sports_esports_outlined,
-        _ => Icons.view_agenda_outlined,
+        'propulsion' => Symbols.sports_handball_rounded,
+        'saremas' => Symbols.track_changes_rounded,
+        '2x1' => Symbols.compare_arrows_rounded,
+        'escenarios' => Symbols.sports_esports_rounded,
+        _ => Symbols.view_agenda_rounded,
       };
 
   /// La sesión ya empezó: se muestra el avance de cada ejercicio.
@@ -909,7 +910,7 @@ class _TrainingSessionDetailScreenState
               Padding(
                 padding: const EdgeInsets.only(top: AppSpace.s2),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Icon(Icons.flag_rounded, size: 12, color: AppColors.success),
+                  Icon(Symbols.flag_rounded, size: 12, color: AppColors.success),
                   const SizedBox(width: AppSpace.s2),
                   Text(e.goalLabel!,
                       style: TextStyle(fontSize: AppType.caption, color: AppColors.success, fontWeight: FontWeight.w700)),
@@ -984,7 +985,7 @@ class _TrainingSessionDetailScreenState
           width: 36,
           height: 36,
           decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(AppRadius.md)),
-          child: Icon(Icons.menu_book_rounded, color: color, size: 19),
+          child: Icon(Symbols.menu_book_rounded, color: color, size: 19),
         ),
         const SizedBox(width: AppSpace.s12),
         Expanded(
@@ -995,7 +996,7 @@ class _TrainingSessionDetailScreenState
         ),
         PopupMenuButton<String>(
           tooltip: 'trainingSessionDetail.opcionesBloque'.tr,
-          icon: Icon(Icons.more_vert, size: 20, color: AppColors.iconMuted),
+          icon: Icon(Symbols.more_vert_rounded, size: 20, color: AppColors.iconMuted),
           onSelected: (v) {
             if (v == 'rename') _renameBlock(part);
             if (v == 'delete') _deleteBlock(part);
@@ -1050,21 +1051,21 @@ class _TrainingSessionDetailScreenState
         Wrap(spacing: AppSpace.s8, runSpacing: AppSpace.s8, children: [
           if (session.startFatigueRpe != null)
             _infoChip(
-                Icons.battery_charging_full_rounded,
+                Symbols.battery_charging_full_rounded,
                 'trainingSessionDetail.fatigaLlegar10'.trParams({'a': '${session.startFatigueRpe}'}),
                 session.startFatigueRpe! >= 7
                     ? AppColors.error
                     : (session.startFatigueRpe! >= 4 ? AppColors.warning : AppColors.success)),
           if (ht > 0)
-            _infoChip(Icons.gps_fixed_rounded,
+            _infoChip(Symbols.gps_fixed_rounded,
                 'td.aciertosPct'.trParams({'a': '${_hits(session)}/$ht', 'b': '${(_hits(session) * 100 / ht).round()}'}), AppColors.success),
           if (rpe != null)
-            _infoChip(Icons.fitness_center_rounded, 'lw.esfuerzo'.trParams({'a': '$rpe'}),
+            _infoChip(Symbols.fitness_center_rounded, 'lw.esfuerzo'.trParams({'a': '$rpe'}),
                 rpe >= 8 ? AppColors.error : (rpe >= 6 ? AppColors.warning : AppColors.success)),
           if (sat != null && sat >= 1 && sat <= 5)
-            _infoChip(Icons.mood_rounded, '${faces[sat - 1]} ${feelings[sat - 1]}', AppColors.primary),
+            _infoChip(Symbols.mood_rounded, '${faces[sat - 1]} ${feelings[sat - 1]}', AppColors.primary),
           if (session.startDistanceMeters != null)
-            _infoChip(Icons.location_on_outlined,
+            _infoChip(Symbols.location_on_rounded,
                 'trainingSessionDetail.inicioMEscenario'.trParams({'a': '${session.startDistanceMeters!.round()}'}), AppColors.chart3),
         ]),
         // RPE y foto de cada bloque.
@@ -1093,7 +1094,7 @@ class _TrainingSessionDetailScreenState
                             height: 520,
                             fit: BoxFit.contain,
                             fallback: const SizedBox(
-                                height: 200, child: Center(child: Icon(Icons.broken_image_outlined))),
+                                height: 200, child: Center(child: Icon(Symbols.broken_image_rounded))),
                           ),
                         ),
                       ),
@@ -1108,7 +1109,7 @@ class _TrainingSessionDetailScreenState
                             width: 56,
                             height: 56,
                             color: AppColors.background,
-                            child: Icon(Icons.broken_image_outlined, color: AppColors.iconMuted),
+                            child: Icon(Symbols.broken_image_rounded, color: AppColors.iconMuted),
                           ),
                         ),
                       ),
@@ -1118,7 +1119,7 @@ class _TrainingSessionDetailScreenState
                       width: 56,
                       height: 56,
                       decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(AppRadius.md)),
-                      child: Icon(Icons.view_agenda_outlined, color: AppColors.iconMuted),
+                      child: Icon(Symbols.view_agenda_rounded, color: AppColors.iconMuted),
                     ),
                   const SizedBox(width: AppSpace.s12),
                   Expanded(
@@ -1126,13 +1127,13 @@ class _TrainingSessionDetailScreenState
                         style: const TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodySm)),
                   ),
                   if (part.athleteRpe != null)
-                    _infoChip(Icons.fitness_center_rounded, 'RPE ${part.athleteRpe}/10',
+                    _infoChip(Symbols.fitness_center_rounded, 'RPE ${part.athleteRpe}/10',
                         part.athleteRpe! >= 8 ? AppColors.error : (part.athleteRpe! >= 6 ? AppColors.warning : AppColors.success)),
                   if (part.quizId == null && session.startTime != null)
                     IconButton(
                       tooltip: part.coachRated ? 'liveTraining.editarTuCalificacion'.tr : 'liveTraining.calificarBloque'.tr,
                       onPressed: () => _rateBlock(part),
-                      icon: Icon(part.coachRated ? Icons.star_rounded : Icons.star_outline_rounded,
+                      icon: Icon(part.coachRated ? Symbols.star_rounded : Symbols.star_rounded, fill: part.coachRated ? 1 : 0,
                           color: part.coachRated ? AppColors.rating : AppColors.primary),
                     ),
                 ]),

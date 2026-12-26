@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:get/get.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -234,7 +235,7 @@ class _LoginScreenState extends State<LoginScreen>
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.error_outline_rounded,
+          Icon(Symbols.error_rounded,
               color: AppColors.error, size: 18),
           const SizedBox(width: AppSpace.s8),
           Expanded(
@@ -421,7 +422,7 @@ class _LoginScreenState extends State<LoginScreen>
                   onFieldSubmitted: (_) => _passwordFocus.requestFocus(),
                   decoration: _inputDecoration(
                     hint: 'anagonzalez@email.com',
-                    prefixIcon: Icons.email_outlined,
+                    prefixIcon: Symbols.email_rounded,
                   ),
                   validator: Validators.email,
                 ),
@@ -440,12 +441,12 @@ class _LoginScreenState extends State<LoginScreen>
                   onFieldSubmitted: (_) => _submit(),
                   decoration: _inputDecoration(
                     hint: '••••••••',
-                    prefixIcon: Icons.lock_outline,
+                    prefixIcon: Symbols.lock_outline_rounded,
                     suffixIcon: IconButton(
                       icon: Icon(
                         _obscure
-                            ? Icons.visibility_outlined
-                            : Icons.visibility_off_outlined,
+                            ? Symbols.visibility_rounded
+                            : Symbols.visibility_off_rounded,
                         color: AppColors.iconMuted,
                         size: 20,
                       ),
@@ -462,7 +463,7 @@ class _LoginScreenState extends State<LoginScreen>
                     padding: EdgeInsets.only(top: AppSpace.s6),
                     child: Row(
                       children: [
-                        Icon(Icons.keyboard_capslock,
+                        Icon(Symbols.keyboard_capslock_rounded,
                             size: 16, color: AppColors.warning),
                         SizedBox(width: AppSpace.s6),
                         Text(
@@ -504,7 +505,7 @@ class _LoginScreenState extends State<LoginScreen>
                   const SizedBox(height: AppSpace.s12),
                 ],
                 if (_slowServer) ...[
-                  _noticeBanner(Icons.hourglass_top_rounded,
+                  _noticeBanner(Symbols.hourglass_top_rounded,
                       'login.servidor'.tr),
                   const SizedBox(height: AppSpace.s12),
                 ],

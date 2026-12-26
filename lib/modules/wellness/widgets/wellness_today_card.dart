@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_colors.dart';
@@ -38,16 +39,16 @@ class _WellnessTodayCardState extends State<WellnessTodayCard> {
 
     final (icon, text, action) = switch (provider.gateStatus) {
       WellnessGateStatus.mustComplete => (
-          Icons.assignment_outlined,
+          Symbols.assignment_rounded,
           'wellnessToday.aunNoRespondesTu'.tr,
           'wt.responder'.tr,
         ),
       WellnessGateStatus.error => (
-          Icons.cloud_off_rounded,
+          Symbols.cloud_off_rounded,
           provider.errorMessage ?? 'wellnessToday.noPudimosCargarTu'.tr,
           'ic.reintentar'.tr,
         ),
-      _ => (Icons.favorite_outline_rounded, 'wellnessToday.cargandoTuDisponibilidad'.tr, null),
+      _ => (Symbols.favorite_rounded, 'wellnessToday.cargandoTuDisponibilidad'.tr, null),
     };
 
     return _CardFrame(
@@ -132,7 +133,7 @@ class _Completed extends StatelessWidget {
                         ],
                       ),
                     ),
-                    Icon(Icons.chevron_right_rounded,
+                    Icon(Symbols.chevron_right_rounded,
                         color: AppColors.iconMuted),
                   ],
                 ),
@@ -144,7 +145,7 @@ class _Completed extends StatelessWidget {
             child: TextButton.icon(
               onPressed: () =>
                   WellnessNavigation.openHistory(context, athleteId: athleteId),
-              icon: const Icon(Icons.show_chart_rounded, size: 18),
+              icon: const Icon(Symbols.show_chart_rounded, size: 18),
               label: Text('mi.verHistorial'.tr),
             ),
           ),

@@ -2,6 +2,7 @@ import 'package:get/get.dart';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:http/http.dart' as http;
 
 import '../constants/app_config.dart';
@@ -15,9 +16,9 @@ const availabilityDayShort = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 
 /// Franjas del día en que el atleta puede entrenar.
 enum DaySlot {
-  morning(Icons.wb_twilight_rounded),
-  afternoon(Icons.wb_sunny_outlined),
-  evening(Icons.nightlight_outlined);
+  morning(Symbols.wb_twilight_rounded),
+  afternoon(Symbols.wb_sunny_rounded),
+  evening(Symbols.nightlight_rounded);
 
   final IconData icon;
   const DaySlot(this.icon);

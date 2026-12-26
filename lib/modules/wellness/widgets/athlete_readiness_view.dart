@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../data/models/wellness.dart';
@@ -67,7 +68,7 @@ class AthleteReadinessView extends StatelessWidget {
             height: 48,
             child: TextButton.icon(
               onPressed: onEdit,
-              icon: const Icon(Icons.edit_outlined, size: 20),
+              icon: const Icon(Symbols.edit_rounded, size: 20),
               label: Text('bn.corregir'.tr),
               style: TextButton.styleFrom(
                   foregroundColor: AppColors.primaryStrong),
@@ -105,7 +106,7 @@ class AthleteDayStatus {
       return AthleteDayStatus._(
         'athleteReadiness.hoyNoEntrenes'.tr,
         'athleteReadiness.tuDolorNecesitaEvaluacion'.tr,
-        Icons.do_not_disturb_on_rounded,
+        Symbols.do_not_disturb_on_rounded,
         ReadinessStyle.red,
         ReadinessStyle.red,
         Colors.white,
@@ -116,20 +117,20 @@ class AthleteDayStatus {
       ReadinessLevel.red => AthleteDayStatus._(
           'athleteReadiness.hoyNoEntrenes'.tr,
           'athleteReadiness.tuCuerpoNecesitaRecuperarse'.tr,
-          Icons.do_not_disturb_on_rounded,
+          Symbols.do_not_disturb_on_rounded,
           ReadinessStyle.red,
           ReadinessStyle.red,
           Colors.white,
           true,
         ),
       ReadinessLevel.yellow => AthleteDayStatus._('athleteReadiness.entrenaConAjustes'.tr,
-          diagnosis, Icons.tune_rounded, style.color, style.background,
+          diagnosis, Symbols.tune_rounded, style.color, style.background,
           style.onColor, false),
       ReadinessLevel.green => AthleteDayStatus._('athleteReadiness.listoParaEntrenar'.tr,
-          diagnosis, Icons.sentiment_very_satisfied_rounded, style.color,
+          diagnosis, Symbols.sentiment_very_satisfied_rounded, style.color,
           style.background, style.onColor, false),
       ReadinessLevel.unknown => AthleteDayStatus._('ar.registroGuardado'.tr,
-          diagnosis, Icons.check_circle_outline_rounded, style.color,
+          diagnosis, Symbols.check_circle_rounded, style.color,
           style.background, style.onColor, false),
     };
   }
@@ -238,11 +239,11 @@ class _AnswersRow extends StatelessWidget {
   const _AnswersRow({required this.assessment, required this.questionnaire});
 
   static IconData _face(int v) => switch (v) {
-        <= 1 => Icons.sentiment_very_dissatisfied_rounded,
-        2 => Icons.sentiment_dissatisfied_rounded,
-        3 => Icons.sentiment_neutral_rounded,
-        4 => Icons.sentiment_satisfied_rounded,
-        _ => Icons.sentiment_very_satisfied_rounded,
+        <= 1 => Symbols.sentiment_very_dissatisfied_rounded,
+        2 => Symbols.sentiment_dissatisfied_rounded,
+        3 => Symbols.sentiment_neutral_rounded,
+        4 => Symbols.sentiment_satisfied_rounded,
+        _ => Symbols.sentiment_very_satisfied_rounded,
       };
 
   @override
@@ -370,16 +371,16 @@ class _RecommendationsState extends State<_Recommendations> {
     if (f == null) return const SizedBox.shrink();
     // Primero la acción principal de entrenamiento (en rojo es la directiva
     // de descanso activo), luego las alertas y después el resto.
-    const training = Icons.sports_handball_rounded;
+    const training = Symbols.sports_handball_rounded;
     final items = <(IconData, Color, String)>[
       if (f.trainingActions.isNotEmpty)
         (training, AppColors.primaryStrong, f.trainingActions.first),
       for (final alert in f.itemAlerts)
-        (Icons.warning_amber_rounded, AppColors.warning, alert.message),
+        (Symbols.warning_amber_rounded, AppColors.warning, alert.message),
       for (final t in f.trainingActions.skip(1))
         (training, AppColors.primaryStrong, t),
       for (final l in f.lifestyleActions)
-        (Icons.spa_outlined, ReadinessStyle.green, l),
+        (Symbols.spa_rounded, ReadinessStyle.green, l),
     ];
     if (items.isEmpty) return const SizedBox.shrink();
     final shown = _expanded ? items : items.take(_visible).toList();

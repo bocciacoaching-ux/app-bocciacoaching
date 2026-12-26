@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:get/get.dart';
 import '../../../shared/widgets/feature_tour.dart';
 import 'package:provider/provider.dart';
@@ -64,7 +65,7 @@ List<_EvalInfo> get _evaluations => <_EvalInfo>[
     tag: 'ev.tagFuerza'.tr,
     title: 'ev.tituloFuerza'.tr,
     description: 'ev.descFuerza'.tr,
-    icon: Icons.fitness_center_rounded,
+    icon: Symbols.fitness_center_rounded,
     color: AppColors.distanceShort,
     bgColor: AppColors.distanceShortBg,
     totalThrows: 36,
@@ -77,7 +78,7 @@ List<_EvalInfo> get _evaluations => <_EvalInfo>[
     tag: 'ev.tagDireccion'.tr,
     title: 'ev.tituloDireccion'.tr,
     description: 'ev.descDireccion'.tr,
-    icon: Icons.explore_rounded,
+    icon: Symbols.explore_rounded,
     color: AppColors.distanceMedium,
     bgColor: AppColors.distanceMediumBg,
     totalThrows: 36,
@@ -90,7 +91,7 @@ List<_EvalInfo> get _evaluations => <_EvalInfo>[
     tag: 'SAREMAS+',
     title: 'ev.tituloSaremas'.tr,
     description: 'ev.descSaremas'.tr,
-    icon: Icons.track_changes_rounded,
+    icon: Symbols.track_changes_rounded,
     color: AppColors.distanceLong,
     bgColor: AppColors.distanceLongBg,
     totalThrows: 28,
@@ -462,7 +463,7 @@ class _EvaluationsBodyState extends State<EvaluationsBody> {
                         color: AppColors.onColorOverlay,
                         borderRadius: BorderRadius.circular(AppRadius.md),
                       ),
-                      child: const Icon(Icons.pending_actions_rounded,
+                      child: const Icon(Symbols.pending_actions_rounded,
                           color: AppColors.white),
                     ),
                     const SizedBox(width: AppSpace.s12),
@@ -485,7 +486,7 @@ class _EvaluationsBodyState extends State<EvaluationsBody> {
                     IconButton(
                       tooltip: 'comun.cerrar'.tr,
                       onPressed: () => Navigator.pop(ctx),
-                      icon: const Icon(Icons.close, color: AppColors.white),
+                      icon: const Icon(Symbols.close_rounded, color: AppColors.white),
                     ),
                   ],
                 ),
@@ -513,13 +514,13 @@ class _EvaluationsBodyState extends State<EvaluationsBody> {
                   children: [
                     Expanded(
                       child: AppButton.secondary(onPressed: () =>
-                            Navigator.pop(ctx, _PendingAction.cancelar), icon: const Icon(Icons.block_rounded, size: 18), color: AppColors.error, child: Text('ev.cancelarla'.tr)),
+                            Navigator.pop(ctx, _PendingAction.cancelar), icon: const Icon(Symbols.block_rounded, size: 18), color: AppColors.error, child: Text('ev.cancelarla'.tr)),
                     ),
                     const SizedBox(width: AppSpace.s12),
                     Expanded(
                       flex: 2,
                       child: AppButton.primary(onPressed: () =>
-                            Navigator.pop(ctx, _PendingAction.continuar), icon: const Icon(Icons.play_arrow_rounded, size: 20), expand: true, child: Text('rc.continuar'.tr,
+                            Navigator.pop(ctx, _PendingAction.continuar), icon: const Icon(Symbols.play_arrow_rounded, size: 20), expand: true, child: Text('rc.continuar'.tr,
                             style: TextStyle(fontWeight: FontWeight.bold))),
                     ),
                   ],
@@ -740,19 +741,19 @@ class _Header extends StatelessWidget {
                   runSpacing: AppSpace.s8,
                   children: [
                     _HeaderChip(
-                      icon: Icons.assignment_outlined,
+                      icon: Symbols.assignment_rounded,
                       label: 'ev.disponibles'.trParams({'n': '${_evaluations.length}'}),
                     ),
                     if (checking)
                       _HeaderChip(
-                        icon: Icons.sync_rounded,
+                        icon: Symbols.sync_rounded,
                         label: 'ev.revisando'.tr,
                       )
                     else
                       _HeaderChip(
                         icon: pendingCount > 0
-                            ? Icons.pending_actions_rounded
-                            : Icons.check_circle_outline_rounded,
+                            ? Symbols.pending_actions_rounded
+                            : Symbols.check_circle_rounded,
                         label: pendingCount == 0
                             ? 'ev.sinPendientes'.tr
                             : pendingCount == 1
@@ -773,7 +774,7 @@ class _Header extends StatelessWidget {
               color: AppColors.onColorOverlay,
               borderRadius: BorderRadius.circular(AppRadius.lg),
             ),
-            child: const Icon(Icons.analytics_outlined,
+            child: const Icon(Symbols.analytics_rounded,
                 color: AppColors.white, size: 32),
           ),
         ],
@@ -810,7 +811,7 @@ class _ImportCard extends StatelessWidget {
                   color: AppColors.primary.withValues(alpha: 0.10),
                   borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
-                child: Icon(Icons.upload_file_rounded, color: AppColors.primary),
+                child: Icon(Symbols.upload_file_rounded, color: AppColors.primary),
               ),
               const SizedBox(width: AppSpace.s12),
               Expanded(
@@ -825,7 +826,7 @@ class _ImportCard extends StatelessWidget {
                   ],
                 ),
               ),
-              Icon(Icons.chevron_right_rounded, color: AppColors.iconMuted),
+              Icon(Symbols.chevron_right_rounded, color: AppColors.iconMuted),
             ],
           ),
         ),
@@ -945,7 +946,7 @@ class _EvaluationCard extends StatelessWidget {
                                     _Tag(
                                       label: 'ev.pendienteTag'.tr,
                                       color: AppColors.warning,
-                                      icon: Icons.schedule_rounded,
+                                      icon: Symbols.schedule_rounded,
                                     ),
                                   ],
                                 ],
@@ -969,7 +970,7 @@ class _EvaluationCard extends StatelessWidget {
                           child: checking
                               ? CircularProgressIndicator(
                                   strokeWidth: 2, color: info.color)
-                              : Icon(Icons.chevron_right_rounded,
+                              : Icon(Symbols.chevron_right_rounded,
                                   color: AppColors.iconMuted),
                         ),
                       ],
@@ -1021,7 +1022,7 @@ class _EvaluationCard extends StatelessWidget {
                           const SizedBox(width: AppSpace.s8),
                           Expanded(
                             flex: 2,
-                            child: AppButton.primary(onPressed: onContinue, icon: const Icon(Icons.play_arrow_rounded,
+                            child: AppButton.primary(onPressed: onContinue, icon: const Icon(Symbols.play_arrow_rounded,
                                   size: 20), expand: true, child: Text('ag.continuar'.tr,
                                   style:
                                       const TextStyle(fontWeight: FontWeight.bold))),
@@ -1103,12 +1104,12 @@ class _PendingSummary extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (p.name.trim().isNotEmpty)
-            _row(Icons.edit_note_rounded, p.name.trim()),
-          if (date != null) _row(Icons.event_outlined, 'ev.iniciadaEl'.trParams({'fecha': date})),
+            _row(Symbols.edit_note_rounded, p.name.trim()),
+          if (date != null) _row(Symbols.event_rounded, 'ev.iniciadaEl'.trParams({'fecha': date})),
           if (p.createdBy.trim().isNotEmpty)
-            _row(Icons.person_pin_outlined, 'ev.creadaPor'.trParams({'nombre': p.createdBy})),
+            _row(Symbols.person_pin_rounded, 'ev.creadaPor'.trParams({'nombre': p.createdBy})),
           if (p.athletes.isNotEmpty)
-            _row(Icons.groups_outlined, p.athletes.join(', ')),
+            _row(Symbols.groups_rounded, p.athletes.join(', ')),
           const SizedBox(height: AppSpace.s6),
           Row(
             children: [

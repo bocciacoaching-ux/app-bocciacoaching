@@ -4,6 +4,7 @@ library;
 
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../../core/theme/app_colors.dart';
 
@@ -16,13 +17,13 @@ DateTime dayOnly(DateTime d) => DateTime(d.year, d.month, d.day);
 
 /// Tipos de actividad del entrenador.
 enum ActivityType {
-  reunion('reunion', Icons.groups_2_outlined),
-  viaje('viaje', Icons.flight_takeoff_rounded),
-  competencia('competencia', Icons.emoji_events_outlined),
-  administrativo('administrativo', Icons.folder_open_outlined),
-  formacion('formacion', Icons.school_outlined),
-  personal('personal', Icons.person_outline_rounded),
-  otro('otro', Icons.event_note_outlined);
+  reunion('reunion', Symbols.groups_2_rounded),
+  viaje('viaje', Symbols.flight_takeoff_rounded),
+  competencia('competencia', Symbols.emoji_events_rounded),
+  administrativo('administrativo', Symbols.folder_open_rounded),
+  formacion('formacion', Symbols.school_rounded),
+  personal('personal', Symbols.person_outline_rounded),
+  otro('otro', Symbols.event_note_rounded);
 
   final String key;
   final IconData icon;
@@ -156,12 +157,12 @@ class AgendaSession {
   bool get cancelled => statusKey == 'cancelada';
 
   (String, Color, IconData) get statusInfo => isDone
-      ? ('comp.estado.done'.tr, AppColors.success, Icons.check_circle_rounded)
+      ? ('comp.estado.done'.tr, AppColors.success, Symbols.check_circle_rounded)
       : inProgress
-          ? ('ic.enCurso'.tr, AppColors.inProgress, Icons.timelapse_rounded)
+          ? ('ic.enCurso'.tr, AppColors.inProgress, Symbols.timelapse_rounded)
           : cancelled
-              ? ('ic.estCancelada'.tr, AppColors.error, Icons.cancel_outlined)
-              : ('ic.estProgramada'.tr, AppColors.primary, Icons.event_available_rounded);
+              ? ('ic.estCancelada'.tr, AppColors.error, Symbols.cancel_rounded)
+              : ('ic.estProgramada'.tr, AppColors.primary, Symbols.event_available_rounded);
 
   factory AgendaSession.fromJson(Map<String, dynamic> j) => AgendaSession(
         id: _s(j['trainingSessionId']),

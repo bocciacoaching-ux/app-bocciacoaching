@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../core/services/profile_verification_service.dart';
@@ -110,12 +111,12 @@ class _ProfileVerificationScreenState extends State<ProfileVerificationScreen> {
         useSafeArea: true,
         builder: (ctx) => Column(mainAxisSize: MainAxisSize.min, children: [
           ListTile(
-            leading: const Icon(Icons.photo_camera_outlined),
+            leading: const Icon(Symbols.photo_camera_rounded),
             title: Text('profileImagePicker.tomarFoto'.tr),
             onTap: () => Navigator.pop(ctx, ImageSource.camera),
           ),
           ListTile(
-            leading: const Icon(Icons.photo_library_outlined),
+            leading: const Icon(Symbols.photo_library_rounded),
             title: Text('profileImagePicker.elegirGaleria'.tr),
             onTap: () => Navigator.pop(ctx, ImageSource.gallery),
           ),
@@ -311,7 +312,7 @@ class _ProfileVerificationScreenState extends State<ProfileVerificationScreen> {
         border: AppColors.border,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            Icon(Icons.hourglass_top_rounded, color: AppColors.warning),
+            Icon(Symbols.hourglass_top_rounded, color: AppColors.warning),
             SizedBox(width: AppSpace.s8),
             Text('profileVerification.tuVerificacionEstaRevision'.tr, style: TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.w800)),
           ]),
@@ -353,7 +354,7 @@ class _ProfileVerificationScreenState extends State<ProfileVerificationScreen> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           rejected || more
-              ? Icon(Icons.info_outline_rounded, color: AppColors.warning)
+              ? Icon(Symbols.info_rounded, color: AppColors.warning)
               : const VerifiedSeal(size: 24),
           const SizedBox(width: AppSpace.s8),
           Expanded(
@@ -442,7 +443,7 @@ class _ProfileVerificationScreenState extends State<ProfileVerificationScreen> {
                 helpText: 'editProfile.fechaNacimiento'.tr,
               );
               if (d != null) setState(() => _birth = d);
-            }, icon: const Icon(Icons.cake_outlined, size: 18), child: Text(_birth == null ? 'editProfile.fechaNacimiento'.tr : _date(_birth!))),
+            }, icon: const Icon(Symbols.cake_rounded, size: 18), child: Text(_birth == null ? 'editProfile.fechaNacimiento'.tr : _date(_birth!))),
         ),
         if (!v.isCoach) ...[
           const SizedBox(width: AppSpace.s8),
@@ -469,9 +470,9 @@ class _ProfileVerificationScreenState extends State<ProfileVerificationScreen> {
       ),
       const SizedBox(height: AppSpace.s12),
       _section('profileVerification.n2TuIdentidad'.tr, subtitle: 'profileVerification.fotosNitidasSinReflejos'.tr),
-      _slot('doc_front', 'Documento · frente', 'profileVerification.cedulaTarjetaIdentidadPasaporte'.tr, Icons.badge_outlined),
-      _slot('doc_back', 'Documento · reverso (opcional)', 'profileVerification.noHaceFaltaSi'.tr, Icons.badge_outlined),
-      _slot('selfie', 'profileVerification.selfieConDocumento'.tr, 'profileVerification.tuRostroDocumentoVisibles'.tr, Icons.face_retouching_natural),
+      _slot('doc_front', 'Documento · frente', 'profileVerification.cedulaTarjetaIdentidadPasaporte'.tr, Symbols.badge_rounded),
+      _slot('doc_back', 'Documento · reverso (opcional)', 'profileVerification.noHaceFaltaSi'.tr, Symbols.badge_rounded),
+      _slot('selfie', 'profileVerification.selfieConDocumento'.tr, 'profileVerification.tuRostroDocumentoVisibles'.tr, Symbols.face_retouching_natural_rounded),
       const SizedBox(height: AppSpace.s12),
       _section(v.isCoach ? 'profileVerification.n3TuRolComo'.tr : 'profileVerification.n3TuRolDeportivo'.tr,
           subtitle: v.isCoach ? 'profileVerification.eligeSoporteVasSubir'.tr : 'profileVerification.eligeComoDemuestrasEres'.tr),
@@ -498,7 +499,7 @@ class _ProfileVerificationScreenState extends State<ProfileVerificationScreen> {
             onChanged: (x) => setState(() => _coachId = x),
           ),
       ] else if (_proof != null)
-        _slot('proof', 'profileVerification.fotoSoporte'.tr, proofs[_proof]?.$1 ?? 'Soporte', Icons.description_outlined),
+        _slot('proof', 'profileVerification.fotoSoporte'.tr, proofs[_proof]?.$1 ?? 'Soporte', Symbols.description_rounded),
       const SizedBox(height: AppSpace.s12),
       InkWell(
         borderRadius: BorderRadius.circular(AppRadius.md),
@@ -604,7 +605,7 @@ class _ProfileVerificationScreenState extends State<ProfileVerificationScreen> {
                     ),
                   ]),
                 ),
-                Icon(on ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
+                Icon(on ? Symbols.radio_button_checked_rounded : Symbols.radio_button_unchecked_rounded, fill: on ? 1 : 0,
                     color: on ? kVerifiedBlue : AppColors.iconMuted),
               ]),
             ),
@@ -616,7 +617,7 @@ class _ProfileVerificationScreenState extends State<ProfileVerificationScreen> {
 
   Widget _privacyNote() => _box(
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Icon(Icons.lock_outline_rounded, size: 18, color: AppColors.textSecondary),
+          Icon(Symbols.lock_outline_rounded, size: 18, color: AppColors.textSecondary),
           SizedBox(width: AppSpace.s8),
           Expanded(
             child: Text(

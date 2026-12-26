@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
@@ -141,12 +142,12 @@ class _PlanPaymentScreenState extends State<PlanPaymentScreen> {
         useSafeArea: true,
         builder: (ctx) => Column(mainAxisSize: MainAxisSize.min, children: [
           ListTile(
-            leading: const Icon(Icons.photo_library_outlined),
+            leading: const Icon(Symbols.photo_library_rounded),
             title: Text('planPayment.elegirCapturaFoto'.tr),
             onTap: () => Navigator.pop(ctx, ImageSource.gallery),
           ),
           ListTile(
-            leading: const Icon(Icons.photo_camera_outlined),
+            leading: const Icon(Symbols.photo_camera_rounded),
             title: Text('profileImagePicker.tomarFoto'.tr),
             onTap: () => Navigator.pop(ctx, ImageSource.camera),
           ),
@@ -490,7 +491,7 @@ class _PlanPaymentScreenState extends State<PlanPaymentScreen> {
                 Clipboard.setData(ClipboardData(text: m.details));
                 _snack('pp.copiados'.tr);
               },
-              icon: const Icon(Icons.copy_rounded, size: 16),
+              icon: const Icon(Symbols.content_copy_rounded, size: 16),
               label: Text('planPayment.copiar'.tr),
             ),
           ]),
@@ -499,7 +500,7 @@ class _PlanPaymentScreenState extends State<PlanPaymentScreen> {
             const SizedBox(height: AppSpace.s8),
             AppButton.secondary(
               onPressed: () => launchUrl(Uri.parse(m.link!), mode: LaunchMode.externalApplication),
-              icon: const Icon(Icons.open_in_new_rounded),
+              icon: const Icon(Symbols.open_in_new_rounded),
               child: Text('planPayment.pagarCon'.trParams({'a': '${m.name}'})),
             ),
           ],
@@ -556,7 +557,7 @@ class _PlanPaymentScreenState extends State<PlanPaymentScreen> {
           onTap: _pickDate,
           borderRadius: BorderRadius.circular(AppRadius.md),
           child: InputDecorator(
-            decoration: _input('planPayment.fechaPago'.tr, suffix: const Icon(Icons.calendar_today_outlined, size: 18)),
+            decoration: _input('planPayment.fechaPago'.tr, suffix: const Icon(Symbols.calendar_today_rounded, size: 18)),
             child: Text(_date(_paidAt)),
           ),
         ),
@@ -604,7 +605,7 @@ class _PlanPaymentScreenState extends State<PlanPaymentScreen> {
         ),
         child: r == null
             ? Column(children: [
-                Icon(Icons.receipt_long_outlined, color: AppColors.primary),
+                Icon(Symbols.receipt_long_rounded, color: AppColors.primary),
                 const SizedBox(height: AppSpace.s4),
                 Text('planPayment.subirComprobante'.tr,
                     style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700, fontSize: AppType.bodySm)),
@@ -641,7 +642,7 @@ class PlanPaymentStatus extends StatelessWidget {
     if (p != null) {
       return _box(
         color: AppColors.warningContainer,
-        icon: Icon(Icons.hourglass_top_rounded, color: AppColors.warning),
+        icon: Icon(Symbols.hourglass_top_rounded, color: AppColors.warning),
         title: 'planPayment.pagoRevision'.tr,
         text: (p.submittedAt == null ? 'pp.enRevision' : 'pp.enRevisionEnviado').trParams({
           'a': '${p.planName} ${p.periodLabel} · ${p.amountLabel}',
@@ -658,7 +659,7 @@ class PlanPaymentStatus extends StatelessWidget {
     if (last.status == 'rejected') {
       return _box(
         color: AppColors.errorContainer,
-        icon: Icon(Icons.error_outline_rounded, color: AppColors.error),
+        icon: Icon(Symbols.error_rounded, color: AppColors.error),
         title: 'planPayment.noPudimosValidarTu'.tr,
         text: ((last.rejectReason ?? '').isEmpty ? 'pp.rechazado' : 'pp.rechazadoMotivo').trParams({
           'a': '${last.planName} ${last.periodLabel} · ${last.amountLabel}',
@@ -670,7 +671,7 @@ class PlanPaymentStatus extends StatelessWidget {
     if (last.status == 'approved' && reviewed != null && DateTime.now().difference(reviewed).inDays < 14) {
       return _box(
         color: AppColors.successContainer,
-        icon: Icon(Icons.check_circle_outline_rounded, color: AppColors.success),
+        icon: Icon(Symbols.check_circle_rounded, color: AppColors.success),
         title: 'planPayment.pagoValidado'.tr,
         text: (last.activatedUntil == null ? 'pp.activo' : 'pp.activoHasta').trParams({
           'a': last.planName,
@@ -753,7 +754,7 @@ class _PlanPaymentProfileCardState extends State<PlanPaymentProfileCard> {
           AppButton.primary(
             onPressed: _open,
             expand: true,
-            icon: const Icon(Icons.workspace_premium_outlined),
+            icon: const Icon(Symbols.workspace_premium_rounded),
             child: Text(hasPlan ? 'planPayment.renovarCambiarPlan'.tr : 'planPayment.mejorarPlan'.tr),
           ),
       ]),

@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme/app_colors.dart';
@@ -56,7 +57,7 @@ class FeatureLockIcon extends StatelessWidget {
         color: AppColors.chart5Bg,
         borderRadius: BorderRadius.circular(AppRadius.sm),
       ),
-      child: Icon(Icons.lock_rounded, size: size, color: AppColors.chart5),
+      child: Icon(Symbols.lock_rounded, size: size, color: AppColors.chart5),
     );
   }
 }
@@ -100,7 +101,7 @@ class FeatureLocked extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.lock_rounded, size: 16, color: AppColors.chart5),
+                  Icon(Symbols.lock_rounded, size: 16, color: AppColors.chart5),
                   SizedBox(width: AppSpace.s6),
                   Text('featureLock.bloqueado'.tr,
                       style: TextStyle(
@@ -151,7 +152,7 @@ class _UpgradeSheet extends StatelessWidget {
                     color: AppColors.chart5Bg,
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(Icons.lock_rounded, size: 32, color: AppColors.chart5),
+                  child: Icon(Symbols.lock_rounded, size: 32, color: AppColors.chart5),
                 ),
               ),
               const SizedBox(height: AppSpace.s16),
@@ -251,7 +252,7 @@ class _PlanFeaturesSheet extends StatelessWidget {
                   return ListTile(
                     contentPadding: EdgeInsets.zero,
                     leading: f.enabled
-                        ? Icon(Icons.check_circle_rounded,
+                        ? Icon(Symbols.check_circle_rounded, fill: 1,
                             color: AppColors.success)
                         : const FeatureLockIcon(size: 18),
                     title: Text(f.name,

@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../core/services/micro_plan_service.dart';
 import '../../../core/theme/app_colors.dart';
@@ -231,11 +232,11 @@ class _DoubleLoadScreenState extends State<DoubleLoadScreen> {
         child: Padding(
           padding: const EdgeInsets.all(AppSpace.s24),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Icon(Icons.cloud_off_rounded, color: AppColors.primary, size: 36),
+            Icon(Symbols.cloud_off_rounded, color: AppColors.primary, size: 36),
             const SizedBox(height: AppSpace.s8),
             Text(_error ?? 'microPlan.noPudieronCargarAutorizaciones'.tr, textAlign: TextAlign.center),
             const SizedBox(height: AppSpace.s12),
-            AppButton.primary(onPressed: _load, icon: const Icon(Icons.refresh_rounded, size: 18), child: Text('ic.reintentar'.tr)),
+            AppButton.primary(onPressed: _load, icon: const Icon(Symbols.refresh_rounded, size: 18), child: Text('ic.reintentar'.tr)),
           ]),
         ),
       );
@@ -264,7 +265,7 @@ class _DoubleLoadScreenState extends State<DoubleLoadScreen> {
               Padding(
                 padding: const EdgeInsets.only(top: AppSpace.s40),
                 child: Column(children: [
-                  Icon(incoming ? Icons.inbox_outlined : Icons.outbox_outlined, size: 40, color: AppColors.iconMuted),
+                  Icon(incoming ? Symbols.inbox_rounded : Symbols.outbox_rounded, size: 40, color: AppColors.iconMuted),
                   const SizedBox(height: AppSpace.s8),
                   Text(incoming ? 'doubleLoad.noTienesSolicitudes'.tr : 'doubleLoad.noHasEnviadoSolicitudes'.tr,
                       style: TextStyle(color: AppColors.textSecondary)),
@@ -288,7 +289,7 @@ class _DoubleLoadScreenState extends State<DoubleLoadScreen> {
         padding: const EdgeInsets.all(AppSpace.s12),
         decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.07), borderRadius: BorderRadius.circular(AppRadius.md)),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Icon(Icons.shield_outlined, size: 18, color: AppColors.primary),
+          Icon(Symbols.shield_rounded, size: 18, color: AppColors.primary),
           const SizedBox(width: AppSpace.s8),
           Expanded(child: Text(text, style: TextStyle(fontSize: AppType.label, color: AppColors.primary))),
         ]),
@@ -357,7 +358,7 @@ class _DoubleLoadScreenState extends State<DoubleLoadScreen> {
               padding: const EdgeInsets.all(AppSpace.s8),
               decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(AppRadius.md)),
               child: Row(children: [
-                Icon(Icons.event_rounded, size: 18, color: AppColors.error),
+                Icon(Symbols.event_rounded, size: 18, color: AppColors.error),
                 const SizedBox(width: AppSpace.s8),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:get/get.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../data/models/training_indicators.dart';
@@ -165,7 +166,7 @@ class _Insights extends StatelessWidget {
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Padding(
                   padding: EdgeInsets.only(top: AppSpace.s2, right: AppSpace.s8),
-                  child: Icon(Icons.lightbulb_outline_rounded, size: 16, color: AppColors.warning),
+                  child: Icon(Symbols.lightbulb_outline_rounded, size: 16, color: AppColors.warning),
                 ),
                 Expanded(
                   child: Text.rich(

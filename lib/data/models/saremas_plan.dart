@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 /// Familias de componente técnico SAREMAS+: definen la animación de cada nivel
 /// (0-5) y la descripción estándar de la rúbrica.
@@ -128,20 +129,20 @@ class SaremasComponentInfo {
 /// Catálogo de componentes. Los nombres coinciden con los de las evaluaciones
 /// anteriores para no romper las estadísticas por componente.
 const List<SaremasComponentInfo> kSaremasComponents = [
-  SaremasComponentInfo('Salida', SaremasFamily.salida, Icons.flag_outlined, 'Lanza la blanca y la primera bola de color.'),
-  SaremasComponentInfo('Arrimar', SaremasFamily.arrimar, Icons.adjust_rounded, 'Acercar la bola a la blanca.'),
-  SaremasComponentInfo('Arrima R Zona', SaremasFamily.arrimar, Icons.crop_free_rounded, 'Arrimar a una zona concreta.'),
-  SaremasComponentInfo('Romper', SaremasFamily.romper, Icons.call_split_rounded, 'Golpe por abajo para abrir el juego.'),
-  SaremasComponentInfo('Romper AE', SaremasFamily.romper, Icons.flight_takeoff_rounded, 'Golpe aéreo para abrir el juego.', lift: 0.45),
-  SaremasComponentInfo('Empujar A', SaremasFamily.empujarAdentro, Icons.keyboard_double_arrow_right_rounded, 'Empujar hacia adentro una bola propia.'),
-  SaremasComponentInfo('Empujar F', SaremasFamily.empujarAfuera, Icons.logout_rounded, 'Empujar hacia afuera la bola rival.'),
-  SaremasComponentInfo('Empujar LA', SaremasFamily.empujarBlanca, Icons.open_with_rounded, 'Empujar la blanca hacia las bolas propias.'),
-  SaremasComponentInfo('Sapito Ras', SaremasFamily.sapito, Icons.waves_rounded, 'Pique bajo por encima de una bola que tapa.', lift: 0.22),
-  SaremasComponentInfo('Sapito AE', SaremasFamily.sapito, Icons.north_east_rounded, 'Pique aéreo por encima de una bola que tapa.', lift: 0.6),
-  SaremasComponentInfo('Montar', SaremasFamily.montar, Icons.layers_outlined, 'Dejar la bola montada sobre otra.'),
-  SaremasComponentInfo('Apoyar', SaremasFamily.apoyar, Icons.join_inner_rounded, 'Dejar la bola apoyada contra otra.'),
-  SaremasComponentInfo('Penal', SaremasFamily.penal, Icons.sports_score_rounded, 'Bola de color al cuadro de 35 × 35 cm del centro; válida dentro sin tocar los bordes.'),
-  SaremasComponentInfo('Libre Entrega', SaremasFamily.libre, Icons.auto_awesome_outlined, 'El atleta decide la mejor jugada.'),
+  SaremasComponentInfo('Salida', SaremasFamily.salida, Symbols.flag_rounded, 'Lanza la blanca y la primera bola de color.'),
+  SaremasComponentInfo('Arrimar', SaremasFamily.arrimar, Symbols.adjust_rounded, 'Acercar la bola a la blanca.'),
+  SaremasComponentInfo('Arrima R Zona', SaremasFamily.arrimar, Symbols.crop_free_rounded, 'Arrimar a una zona concreta.'),
+  SaremasComponentInfo('Romper', SaremasFamily.romper, Symbols.call_split_rounded, 'Golpe por abajo para abrir el juego.'),
+  SaremasComponentInfo('Romper AE', SaremasFamily.romper, Symbols.flight_takeoff_rounded, 'Golpe aéreo para abrir el juego.', lift: 0.45),
+  SaremasComponentInfo('Empujar A', SaremasFamily.empujarAdentro, Symbols.keyboard_double_arrow_right_rounded, 'Empujar hacia adentro una bola propia.'),
+  SaremasComponentInfo('Empujar F', SaremasFamily.empujarAfuera, Symbols.logout_rounded, 'Empujar hacia afuera la bola rival.'),
+  SaremasComponentInfo('Empujar LA', SaremasFamily.empujarBlanca, Symbols.open_with_rounded, 'Empujar la blanca hacia las bolas propias.'),
+  SaremasComponentInfo('Sapito Ras', SaremasFamily.sapito, Symbols.waves_rounded, 'Pique bajo por encima de una bola que tapa.', lift: 0.22),
+  SaremasComponentInfo('Sapito AE', SaremasFamily.sapito, Symbols.north_east_rounded, 'Pique aéreo por encima de una bola que tapa.', lift: 0.6),
+  SaremasComponentInfo('Montar', SaremasFamily.montar, Symbols.layers_rounded, 'Dejar la bola montada sobre otra.'),
+  SaremasComponentInfo('Apoyar', SaremasFamily.apoyar, Symbols.join_inner_rounded, 'Dejar la bola apoyada contra otra.'),
+  SaremasComponentInfo('Penal', SaremasFamily.penal, Symbols.sports_score_rounded, 'Bola de color al cuadro de 35 × 35 cm del centro; válida dentro sin tocar los bordes.'),
+  SaremasComponentInfo('Libre Entrega', SaremasFamily.libre, Symbols.auto_awesome_rounded, 'El atleta decide la mejor jugada.'),
 ];
 
 /// Información del componente; un nombre que no está en el catálogo se trata como libre.
@@ -150,7 +151,7 @@ SaremasComponentInfo saremasComponent(String name) {
   for (final c in kSaremasComponents) {
     if (c.name.toLowerCase() == n) return c;
   }
-  return SaremasComponentInfo(name.trim(), SaremasFamily.libre, Icons.edit_note_rounded, 'saremasPlan.componentePropioEntrenador'.tr);
+  return SaremasComponentInfo(name.trim(), SaremasFamily.libre, Symbols.edit_note_rounded, 'saremasPlan.componentePropioEntrenador'.tr);
 }
 
 /// Un lanzamiento de la prueba.

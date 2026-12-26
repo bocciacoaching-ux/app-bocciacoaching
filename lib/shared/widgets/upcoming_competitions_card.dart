@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
 import 'package:get/get.dart';
 
@@ -74,14 +75,14 @@ class _UpcomingCompetitionsCardState extends State<UpcomingCompetitionsCard> {
           padding: const EdgeInsets.all(AppSpace.s12),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
-              Icon(Icons.emoji_events_outlined, size: 18, color: AppColors.primaryStrong),
+              Icon(Symbols.emoji_events_rounded, size: 18, color: AppColors.primaryStrong),
               const SizedBox(width: AppSpace.s8),
               Expanded(
                 child: Text('comp.proximasCard'.tr,
                     style: TextStyle(
                         fontSize: AppType.bodySm, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
               ),
-              Icon(Icons.chevron_right, size: 18, color: AppColors.iconMuted),
+              Icon(Symbols.chevron_right_rounded, size: 18, color: AppColors.iconMuted),
             ]),
             const SizedBox(height: AppSpace.s8),
             for (final c in _items)

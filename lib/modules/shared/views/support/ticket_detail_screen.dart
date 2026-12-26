@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../../core/services/support_ticket_service.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -185,7 +186,7 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
           leading: widget.embedded
               ? null
               : IconButton(tooltip: 'bn.volver'.tr,
-                  icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18),
+                  icon: const Icon(Symbols.arrow_back_ios_new_rounded, size: 18),
                   color: AppColors.textSecondary,
                   onPressed: () => Navigator.of(context).pop(),
                 ),
@@ -200,12 +201,12 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
           actions: [
             IconButton(
               tooltip: 'ticketDetail.actualizar'.tr,
-              icon: Icon(Icons.refresh_rounded, color: AppColors.textSecondary),
+              icon: Icon(Symbols.refresh_rounded, color: AppColors.textSecondary),
               onPressed: _loading ? null : _load,
             ),
             if (ticket != null && !ticket.isClosed)
               PopupMenuButton<String>(
-                icon: Icon(Icons.more_vert_rounded, color: AppColors.textSecondary),
+                icon: Icon(Symbols.more_vert_rounded, color: AppColors.textSecondary),
                 onSelected: (v) {
                   if (v == 'close') _close();
                 },
@@ -215,7 +216,7 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
                     child: ListTile(
                       dense: true,
                       contentPadding: EdgeInsets.zero,
-                      leading: Icon(Icons.check_circle_outline_rounded),
+                      leading: Icon(Symbols.check_circle_rounded),
                       title: Text('ticketDetail.cerrarTicket'.tr),
                     ),
                   ),
@@ -249,7 +250,7 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
                 const SizedBox(height: AppSpace.s16),
                 if (ticket.status == 'EsperandoUsuario') ...[
                   _banner(
-                    icon: Icons.reply_rounded,
+                    icon: Symbols.reply_rounded,
                     color: AppColors.warning,
                     bg: AppColors.warningBg,
                     text: 'ticketDetail.equipoSoporteEsperaTu'.tr,
@@ -258,7 +259,7 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
                 ],
                 if (ticket.status == 'Resuelto') ...[
                   _banner(
-                    icon: Icons.task_alt_rounded,
+                    icon: Symbols.task_alt_rounded,
                     color: AppColors.success,
                     bg: AppColors.successBg,
                     text: 'ticketDetail.marcamosEsteTicketComo'.tr,
@@ -323,11 +324,11 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
             spacing: AppSpace.s12,
             runSpacing: AppSpace.s6,
             children: [
-              _meta(TicketLabels.categoryIcons[t.category] ?? Icons.label_outline,
+              _meta(TicketLabels.categoryIcons[t.category] ?? Symbols.label_outline_rounded,
                   TicketLabels.category(t.category)),
-              _meta(Icons.flag_outlined, 'Prioridad ${TicketLabels.priority(t.priority)}',
+              _meta(Symbols.flag_rounded, 'Prioridad ${TicketLabels.priority(t.priority)}',
                   color: TicketLabels.priorityColor(t.priority)),
-              _meta(Icons.schedule_rounded, formatTicketDate(t.createdAt)),
+              _meta(Symbols.schedule_rounded, formatTicketDate(t.createdAt)),
             ],
           ),
           const Divider(height: 24),
@@ -404,7 +405,7 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
                         _images.length >= SupportTicketService.maxImagesPerSend
                     ? null
                     : _addImages,
-                icon: const Icon(Icons.add_photo_alternate_outlined),
+                icon: const Icon(Symbols.add_photo_alternate_rounded),
                 color: AppColors.primary,
               ),
               Expanded(
@@ -444,7 +445,7 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
                       tooltip: 'ticketDetail.enviar'.tr,
                       onPressed: _send,
                       style: IconButton.styleFrom(backgroundColor: AppColors.primaryFill),
-                      icon: const Icon(Icons.send_rounded, color: AppColors.white, size: 20),
+                      icon: const Icon(Symbols.send_rounded, color: AppColors.white, size: 20),
                     ),
             ],
           ),
@@ -461,7 +462,7 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
       color: AppColors.surface,
       child: Row(
         children: [
-          Icon(Icons.lock_outline_rounded, color: AppColors.textSecondary, size: 18),
+          Icon(Symbols.lock_outline_rounded, color: AppColors.textSecondary, size: 18),
           const SizedBox(width: AppSpace.s8),
           Expanded(
             child: Text('ticketDetail.esteTicketEstaCerrado'.tr,
@@ -481,7 +482,7 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
                 ));
               }
             },
-            icon: const Icon(Icons.add_rounded, size: 18),
+            icon: const Icon(Symbols.add_rounded, size: 18),
             label: Text('ticketDetail.nuevoTicket'.tr),
           ),
         ],
@@ -534,7 +535,7 @@ class _MessageBubble extends StatelessWidget {
             CircleAvatar(
               radius: 14,
               backgroundColor: AppColors.primary10,
-              child: Icon(Icons.support_agent_rounded, size: 16, color: AppColors.primary),
+              child: Icon(Symbols.support_agent_rounded, size: 16, color: AppColors.primary),
             ),
             const SizedBox(width: AppSpace.s8),
           ],
@@ -620,7 +621,7 @@ class _ErrorState extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.cloud_off_rounded, size: 48, color: AppColors.iconMuted),
+              Icon(Symbols.cloud_off_rounded, size: 48, color: AppColors.iconMuted),
               const SizedBox(height: AppSpace.s12),
               Text(message,
                   textAlign: TextAlign.center,

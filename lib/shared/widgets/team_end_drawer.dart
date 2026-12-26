@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 import '../../data/models/team.dart';
@@ -82,7 +83,7 @@ class TeamEndDrawer extends StatelessWidget {
                       borderRadius: BorderRadius.circular(AppRadius.sm),
                     ),
                     child: Icon(
-                      Icons.group_outlined,
+                      Symbols.group_rounded,
                       color: AppColors.primary,
                       size: 20,
                     ),
@@ -112,7 +113,7 @@ class TeamEndDrawer extends StatelessWidget {
                   IconButton(
                     tooltip: 'comun.cerrar'.tr,
                     onPressed: () => Navigator.of(context).pop(),
-                    icon: Icon(Icons.close,
+                    icon: Icon(Symbols.close_rounded,
                         color: AppColors.textPrimary, size: 20),
                   ),
                 ],
@@ -194,7 +195,7 @@ class TeamEndDrawer extends StatelessWidget {
                                 ),
                               ),
                               _AdminItem(
-                                icon: Icons.add_circle_outline,
+                                icon: Symbols.add_circle_rounded,
                                 label: 'nav.crearEquipo'.tr,
                                 onTap: () async {
                                   Navigator.of(context).pop();
@@ -212,7 +213,7 @@ class TeamEndDrawer extends StatelessWidget {
                                 },
                               ),
                               _AdminItem(
-                                icon: Icons.settings_outlined,
+                                icon: Symbols.settings_rounded,
                                 label: 'nav.administrarEquipos'.tr,
                                 onTap: () {
                                   Navigator.of(context).pop();
@@ -239,7 +240,7 @@ class TeamEndDrawer extends StatelessWidget {
                                 ),
                               ),
                               _AdminItem(
-                                icon: Icons.exit_to_app_rounded,
+                                icon: Symbols.exit_to_app_rounded,
                                 label: 'nav.abandonarEquipo'.tr,
                                 isDanger: true,
                                 onTap: () {
@@ -323,7 +324,7 @@ class TeamEndDrawer extends StatelessWidget {
                 shape: BoxShape.circle,
               ),
               child: Icon(
-                Icons.group_off_rounded,
+                Symbols.group_off_rounded,
                 size: 34,
                 color: AppColors.primary,
               ),
@@ -367,7 +368,7 @@ class TeamEndDrawer extends StatelessWidget {
                         }
                       }
                     },
-                    icon: const Icon(Icons.add, size: 18),
+                    icon: const Icon(Symbols.add_rounded, size: 18),
                     child: Text('nav.crearEquipo'.tr)),
               ),
             ],
@@ -466,9 +467,9 @@ class _TeamItem extends StatelessWidget {
                         ),
                         const SizedBox(width: AppSpace.s8),
                         isSelected
-                            ? Icon(Icons.check_circle,
+                            ? Icon(Symbols.check_circle_rounded, fill: 1,
                                 color: AppColors.primary, size: 22)
-                            : Icon(Icons.radio_button_unchecked,
+                            : Icon(Symbols.radio_button_unchecked_rounded,
                                 color: AppColors.iconMuted, size: 22),
                       ],
                     ),
@@ -484,7 +485,7 @@ class _TeamItem extends StatelessWidget {
               onPressed: onEdit,
               tooltip: 'nav.editarEquipo'.trParams({'equipo': team.nameTeam}),
               constraints: const BoxConstraints.tightFor(width: 44, height: 44),
-              icon: Icon(Icons.edit_outlined,
+              icon: Icon(Symbols.edit_rounded,
                   color: AppColors.textSecondary, size: 20),
             ),
           ],
@@ -602,7 +603,7 @@ class _AdminItem extends StatelessWidget {
                     ),
                   ),
                 ),
-                Icon(Icons.chevron_right_rounded, size: 20, color: accentColor),
+                Icon(Symbols.chevron_right_rounded, size: 20, color: accentColor),
               ],
             ),
           ),

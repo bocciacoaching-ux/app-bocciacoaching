@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../core/services/live_training_service.dart';
 import '../../../core/theme/app_colors.dart';
@@ -57,7 +58,7 @@ class IntensityPicker extends StatelessWidget {
     final hint = calibrationHint(calibration, value, athleteName: athleteName);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Row(children: [
-        Icon(Icons.speed_rounded, size: 18, color: AppColors.primary),
+        Icon(Symbols.speed_rounded, size: 18, color: AppColors.primary),
         const SizedBox(width: AppSpace.s6),
         Expanded(
           child: Text('intensity.intensidadEsperasEstaSesion'.tr,
@@ -106,7 +107,7 @@ class IntensityPicker extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s8),
           decoration: BoxDecoration(color: AppColors.infoBg, borderRadius: BorderRadius.circular(AppRadius.md)),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Icon(Icons.tune_rounded, size: 16, color: AppColors.info),
+            Icon(Symbols.tune_rounded, size: 16, color: AppColors.info),
             const SizedBox(width: AppSpace.s6),
             Expanded(child: Text(hint, style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.label, color: AppColors.info))),
           ]),
@@ -255,7 +256,7 @@ class IntensityVs extends StatelessWidget {
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8),
         child: Column(children: [
-          Icon(Icons.compare_arrows_rounded, color: gap == null ? AppColors.iconMuted : AppColors.primary),
+          Icon(Symbols.compare_arrows_rounded, color: gap == null ? AppColors.iconMuted : AppColors.primary),
           if (gap != null)
             Text(gap == 0 ? '=' : (gap > 0 ? '+$gap' : '$gap'),
                 style: TextStyle(fontFamily: AppType.fontFamily, 

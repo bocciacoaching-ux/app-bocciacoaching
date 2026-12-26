@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 
@@ -242,13 +243,13 @@ class _PostComposeScreenState extends State<PostComposeScreen> {
             TextButton.icon(
               onPressed: () => _mentions.insertSymbol('@'),
               style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
-              icon: const Icon(Icons.alternate_email_rounded, size: 17),
+              icon: const Icon(Symbols.alternate_email_rounded, size: 17),
               label: Text('postCompose.mencionar'.tr),
             ),
             TextButton.icon(
               onPressed: () => _mentions.insertSymbol('#'),
               style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
-              icon: const Icon(Icons.tag_rounded, size: 17),
+              icon: const Icon(Symbols.tag_rounded, size: 17),
               label: Text('postCompose.etiqueta'.tr),
             ),
           ]),
@@ -296,7 +297,7 @@ class _PostComposeScreenState extends State<PostComposeScreen> {
                           onTap: () => setState(() => _images.removeAt(i)),
                           child: Padding(
                             padding: EdgeInsets.all(AppSpace.s4),
-                            child: Icon(Icons.close_rounded, size: 18, color: Colors.white, semanticLabel: 'supportTicketUi.quitarImagen'.tr),
+                            child: Icon(Symbols.close_rounded, size: 18, color: Colors.white, semanticLabel: 'supportTicketUi.quitarImagen'.tr),
                           ),
                         ),
                       ),
@@ -315,13 +316,13 @@ class _PostComposeScreenState extends State<PostComposeScreen> {
           Row(children: [
             TextButton.icon(
               onPressed: _images.length >= _maxImages ? null : () => _add(ImageSource.gallery),
-              icon: const Icon(Icons.photo_library_outlined),
+              icon: const Icon(Symbols.photo_library_rounded),
               label: Text('exerciseBank.galeria'.tr),
             ),
             if (!kIsWeb)
               TextButton.icon(
                 onPressed: _images.length >= _maxImages ? null : () => _add(ImageSource.camera),
-                icon: const Icon(Icons.photo_camera_outlined),
+                icon: const Icon(Symbols.photo_camera_rounded),
                 label: Text('privacySecurity.camara'.tr),
               ),
           ]),
@@ -390,7 +391,7 @@ class _PostComposeScreenState extends State<PostComposeScreen> {
                       style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
                 ]),
               ),
-              Icon(selected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
+              Icon(selected ? Symbols.radio_button_checked_rounded : Symbols.radio_button_unchecked_rounded, fill: selected ? 1 : 0,
                   color: selected ? AppColors.primary : AppColors.iconMuted),
             ]),
           ),

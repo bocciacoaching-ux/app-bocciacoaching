@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_colors.dart';
@@ -60,7 +61,7 @@ class _HelpGuidesScreenState extends State<HelpGuidesScreen> {
         builder: (context, snap) {
           if (snap.hasError) {
             return _Message(
-              icon: Icons.cloud_off_rounded,
+              icon: Symbols.cloud_off_rounded,
               text: 'helpGuides.noPudimosAbrirGuias'.tr,
               action: 'ic.reintentar'.tr,
               onAction: () => setState(() => _content = HelpGuidesRepository.instance.load()),
@@ -86,11 +87,11 @@ class _HelpGuidesScreenState extends State<HelpGuidesScreen> {
                 segments: [
                   ButtonSegment(
                       value: HelpRole.entrenador,
-                      icon: Icon(Icons.sports_outlined, size: 18),
+                      icon: Icon(Symbols.sports_rounded, size: 18),
                       label: Text('nav.entrenador'.tr)),
                   ButtonSegment(
                       value: HelpRole.deportista,
-                      icon: Icon(Icons.sports_handball_outlined, size: 18),
+                      icon: Icon(Symbols.sports_handball_rounded, size: 18),
                       label: Text('nav.deportista'.tr)),
                 ],
                 selected: {role},
@@ -108,12 +109,12 @@ class _HelpGuidesScreenState extends State<HelpGuidesScreen> {
                 textInputAction: TextInputAction.search,
                 decoration: InputDecoration(
                   hintText: 'helpGuides.buscarEquipoSesionEvaluacion'.tr,
-                  prefixIcon: const Icon(Icons.search_rounded),
+                  prefixIcon: const Icon(Symbols.search_rounded),
                   suffixIcon: _query.isEmpty
                       ? null
                       : IconButton(
                           tooltip: 'helpGuides.borrarBusqueda'.tr,
-                          icon: const Icon(Icons.close_rounded),
+                          icon: const Icon(Symbols.close_rounded),
                           onPressed: () => setState(() {
                             _search.clear();
                             _query = '';
@@ -131,7 +132,7 @@ class _HelpGuidesScreenState extends State<HelpGuidesScreen> {
               const SizedBox(height: AppSpace.s8),
               if (guides.isEmpty)
                 _Message(
-                  icon: Icons.search_off_rounded,
+                  icon: Symbols.search_off_rounded,
                   text: 'helpGuides.noHayGuiasCon'.tr,
                 ),
               if (own.isNotEmpty) ...[
@@ -236,7 +237,7 @@ class _GuideCard extends StatelessWidget {
               ),
               Padding(
                 padding: EdgeInsets.only(top: AppSpace.s12),
-                child: Icon(Icons.arrow_forward_ios_rounded, size: 14, color: AppColors.iconMuted),
+                child: Icon(Symbols.arrow_forward_ios_rounded, size: 14, color: AppColors.iconMuted),
               ),
             ],
           ),

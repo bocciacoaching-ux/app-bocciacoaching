@@ -4,6 +4,7 @@ import 'package:fl_chart/fl_chart.dart';
 import '../../../core/i18n/i18n_dates.dart';
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../core/reports/athlete_home.dart';
 import '../../../core/reports/coach_dashboard.dart';
@@ -386,7 +387,7 @@ class CoachAttentionCard extends StatelessWidget {
       title: 'ic.atencion'.tr,
       subtitle: 'ic.atencionSub'.tr,
       child: shown.isEmpty
-          ? StatsMessage(icon: Icons.verified_outlined, text: 'ic.todoEnOrden'.tr)
+          ? StatsMessage(icon: Symbols.verified_rounded, text: 'ic.todoEnOrden'.tr)
           : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               for (final (i, a) in shown.indexed) ...[
                 if (i > 0) Divider(height: 1, color: AppColors.background),
@@ -401,10 +402,10 @@ class CoachAttentionCard extends StatelessWidget {
                         padding: const EdgeInsets.only(top: AppSpace.s2),
                         child: Icon(
                           a.level >= 2
-                              ? Icons.error_rounded
+                              ? Symbols.error_rounded
                               : a.level == 1
-                                  ? Icons.warning_amber_rounded
-                                  : Icons.trending_up_rounded,
+                                  ? Symbols.warning_amber_rounded
+                                  : Symbols.trending_up_rounded,
                           size: 16,
                           color: a.level >= 2
                               ? TeamWellnessStyle.red
@@ -458,7 +459,7 @@ class CoachSessionsChart extends StatelessWidget {
       title: 'ic.sesionesPorSemana'.tr,
       subtitle: 'ic.sesionesPorSemanaSub'.trParams({'n': '${b.length}'}),
       child: !any
-          ? StatsMessage(icon: Icons.bar_chart_rounded, text: 'ic.sinSesionesPeriodo'.tr)
+          ? StatsMessage(icon: Symbols.bar_chart_rounded, text: 'ic.sinSesionesPeriodo'.tr)
           : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               SizedBox(
                 height: 200,
@@ -556,7 +557,7 @@ class CoachPerformanceChart extends StatelessWidget {
       return StatsCard(
         title: 'ic.evolucion'.tr,
         subtitle: 'ic.evolucionSub'.tr,
-        child: StatsMessage(icon: Icons.show_chart_rounded, text: 'ic.sinEvalMeses'.tr),
+        child: StatsMessage(icon: Symbols.show_chart_rounded, text: 'ic.sinEvalMeses'.tr),
       );
     }
     final lo = math.max(0.0, ((values.reduce(math.min) - 5) / 10).floor() * 10.0);
@@ -768,7 +769,7 @@ class CoachRosterTable extends StatelessWidget {
       title: 'ic.estadoDeportistas'.tr,
       subtitle: 'ic.estadoDeportistasSub'.tr,
       child: rows.isEmpty
-          ? StatsMessage(icon: Icons.groups_outlined, text: 'ic.equipoSinDeportistas'.tr)
+          ? StatsMessage(icon: Symbols.groups_rounded, text: 'ic.equipoSinDeportistas'.tr)
           : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               LayoutBuilder(
                 builder: (context, c) => SingleChildScrollView(

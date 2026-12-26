@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../core/services/saremas_template_service.dart';
 import '../../../core/theme/app_colors.dart';
@@ -107,7 +108,7 @@ class _SaremasTemplatesScreenState extends State<SaremasTemplatesScreen> {
                 onPressed: () => _openEditor(null),
                 backgroundColor: AppColors.primaryFill,
                 foregroundColor: AppColors.white,
-                icon: const Icon(Icons.add),
+                icon: const Icon(Symbols.add_rounded),
                 label: Text('saremasTemplates.nuevaPrueba'.tr),
               ),
       ),
@@ -135,10 +136,10 @@ class _SaremasTemplatesScreenState extends State<SaremasTemplatesScreen> {
         MacroHeader(
           title: 'saremasTemplates.disenaTusPruebas'.tr,
           subtitle: 'saremasTemplates.eligeComponentesTecnicosEvaluar'.tr,
-          icon: Icons.design_services_outlined,
+          icon: Symbols.design_services_rounded,
           chips: [
-            MacroHeaderChip(icon: Icons.tune_rounded, label: 'saremasTemplates.propias'.trParams({'a': '$own'})),
-            MacroHeaderChip(icon: Icons.category_outlined, label: 'saremasTemplates.componentes'.trParams({'a': '${kSaremasComponents.length}'})),
+            MacroHeaderChip(icon: Symbols.tune_rounded, label: 'saremasTemplates.propias'.trParams({'a': '$own'})),
+            MacroHeaderChip(icon: Symbols.category_rounded, label: 'saremasTemplates.componentes'.trParams({'a': '${kSaremasComponents.length}'})),
           ],
         ),
         if (_error != null) ...[
@@ -164,7 +165,7 @@ class _SaremasTemplatesScreenState extends State<SaremasTemplatesScreen> {
       selected: _md.isSelected(t.id),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
-          Icon(t.isBuiltIn ? Icons.verified_outlined : Icons.tune_rounded, color: AppColors.primary),
+          Icon(t.isBuiltIn ? Symbols.verified_rounded : Symbols.tune_rounded, fill: t.isBuiltIn ? 1 : 0, color: AppColors.primary),
           const SizedBox(width: AppSpace.s8),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -189,11 +190,11 @@ class _SaremasTemplatesScreenState extends State<SaremasTemplatesScreen> {
         ]),
         const SizedBox(height: AppSpace.s8),
         Wrap(spacing: AppSpace.s6, runSpacing: AppSpace.s6, children: [
-          MacroTag(label: 'saremasTemplates.lanzamientos'.trParams({'a': '${t.plan.length}'}), color: AppColors.primary, icon: Icons.sports_baseball_outlined),
+          MacroTag(label: 'saremasTemplates.lanzamientos'.trParams({'a': '${t.plan.length}'}), color: AppColors.primary, icon: Symbols.sports_baseball_rounded),
           MacroTag(label: 'saremasTemplates.diagonalRoja'.trParams({'a': '$reds'}), color: _red),
           MacroTag(label: 'saremasTemplates.diagonalAzul'.trParams({'a': '${t.plan.length - reds}'}), color: _blue),
           if (t.plan.rubrics.isNotEmpty)
-            MacroTag(label: 'saremasTemplates.nivelesPropios'.tr, color: AppColors.chart4, icon: Icons.edit_note_rounded),
+            MacroTag(label: 'saremasTemplates.nivelesPropios'.tr, color: AppColors.chart4, icon: Symbols.edit_note_rounded),
           if (t.isBuiltIn) MacroTag(label: 'saremasTemplates.tocaParaDuplicarla'.tr, color: AppColors.iconMuted),
         ]),
         const SizedBox(height: AppSpace.s8),
@@ -407,7 +408,7 @@ class _SaremasTemplateEditorScreenState extends State<SaremasTemplateEditorScree
               padding: const EdgeInsets.only(right: AppSpace.s8),
               child: AppButton.primary(onPressed: _saving ? null : _save, icon: _saving
                     ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                    : const Icon(Icons.save_outlined, size: 18), child: Text('comun.guardar'.tr)),
+                    : const Icon(Symbols.save_rounded, size: 18), child: Text('comun.guardar'.tr)),
             ),
           ],
         ),
@@ -444,17 +445,17 @@ class _SaremasTemplateEditorScreenState extends State<SaremasTemplateEditorScree
               ),
               const SizedBox(height: AppSpace.s8),
               Wrap(spacing: AppSpace.s6, runSpacing: AppSpace.s6, children: [
-                MacroTag(label: 'saremasTemplates.lanzamientos'.trParams({'a': '${_items.length}'}), color: AppColors.primary, icon: Icons.sports_baseball_outlined),
+                MacroTag(label: 'saremasTemplates.lanzamientos'.trParams({'a': '${_items.length}'}), color: AppColors.primary, icon: Symbols.sports_baseball_rounded),
                 MacroTag(label: 'saremasTemplates.roja'.trParams({'a': '$reds'}), color: _red),
                 MacroTag(label: 'saremasTemplates.azul'.trParams({'a': '${_items.length - reds}'}), color: _blue),
-                MacroTag(label: 'saremasTemplates.maximoPuntos'.trParams({'a': '${_items.length * 5}'}), color: AppColors.primary, icon: Icons.emoji_events_outlined),
+                MacroTag(label: 'saremasTemplates.maximoPuntos'.trParams({'a': '${_items.length * 5}'}), color: AppColors.primary, icon: Symbols.emoji_events_rounded),
               ]),
               const SizedBox(height: AppSpace.s16),
               Row(children: [
-                Expanded(child: MacroSectionTitle(title: 'saremasTemplates.ordenEvaluacion'.tr, icon: Icons.format_list_numbered_rounded)),
+                Expanded(child: MacroSectionTitle(title: 'saremasTemplates.ordenEvaluacion'.tr, icon: Symbols.format_list_numbered_rounded)),
                 PopupMenuButton<String>(
                   tooltip: 'saremasTemplates.diagonales'.tr,
-                  icon: const Icon(Icons.swap_horiz_rounded),
+                  icon: const Icon(Symbols.swap_horiz_rounded),
                   onSelected: (v) {
                     if (v == 'mirror') _mirror();
                     if (v == 'red') _setAllDiagonal('Roja');
@@ -489,10 +490,10 @@ class _SaremasTemplateEditorScreenState extends State<SaremasTemplateEditorScree
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const SizedBox(height: AppSpace.s8),
-                AppButton.secondary(onPressed: _add, icon: const Icon(Icons.add_rounded), child: Text('saremasTemplates.agregarLanzamiento'.tr)),
+                AppButton.secondary(onPressed: _add, icon: const Icon(Symbols.add_rounded), child: Text('saremasTemplates.agregarLanzamiento'.tr)),
                 if (components.isNotEmpty) ...[
                   const SizedBox(height: AppSpace.s20),
-                  MacroSectionTitle(title: 'saremasTemplates.valeCadaNivel'.tr, icon: Icons.stairs_outlined),
+                  MacroSectionTitle(title: 'saremasTemplates.valeCadaNivel'.tr, icon: Symbols.stairs_rounded),
                   const SizedBox(height: AppSpace.s4),
                   Text('saremasTemplates.revisaReescribeDescripcionNivele'.tr,
                       style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
@@ -526,7 +527,7 @@ class _SaremasTemplateEditorScreenState extends State<SaremasTemplateEditorScree
           index: i,
           child: Padding(
             padding: EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s12),
-            child: Icon(Icons.drag_indicator_rounded, color: AppColors.iconMuted),
+            child: Icon(Symbols.drag_indicator_rounded, color: AppColors.iconMuted),
           ),
         ),
         CircleAvatar(
@@ -593,7 +594,7 @@ class _SaremasTemplateEditorScreenState extends State<SaremasTemplateEditorScree
           leading: Icon(info.icon, color: AppColors.primary),
           title: Text(component, style: const TextStyle(fontWeight: FontWeight.w700)),
           subtitle: Text('$count ${count == 1 ? 'lanzamiento' : 'lanzamientos'} · ${own ? 'Niveles propios' : 'Niveles estándar'}'),
-          trailing: const Icon(Icons.chevron_right_rounded),
+          trailing: const Icon(Symbols.chevron_right_rounded),
           onTap: () => _editRubric(component),
         ),
       ),
@@ -650,7 +651,7 @@ class _ComponentPickerState extends State<_ComponentPicker> {
                 title: Text(c.name, style: const TextStyle(fontWeight: FontWeight.w700)),
                 subtitle: Text(c.hint),
                 selected: c.name == widget.current,
-                trailing: c.name == widget.current ? Icon(Icons.check_rounded, color: AppColors.primary) : null,
+                trailing: c.name == widget.current ? Icon(Symbols.check_rounded, color: AppColors.primary) : null,
                 onTap: () => Navigator.pop(context, c.name),
               ),
             const Divider(height: 24),

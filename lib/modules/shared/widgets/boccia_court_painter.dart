@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'dart:math' as math;
 
 import '../../../core/theme/app_colors.dart';
@@ -406,7 +407,7 @@ class _BocciaCourtWidgetState extends State<BocciaCourtWidget> with SingleTicker
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.zoom_out_map_rounded, size: 16, color: AppColors.primary),
+                        Icon(Symbols.zoom_out_map_rounded, size: 16, color: AppColors.primary),
                         SizedBox(width: AppSpace.s6),
                         Text('bocciaCourtPainter.verTodaCancha'.tr,
                             style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.label, fontWeight: FontWeight.w700, color: AppColors.primary)),
@@ -425,7 +426,7 @@ class _BocciaCourtWidgetState extends State<BocciaCourtWidget> with SingleTicker
   Widget _buildZoomHint() => Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.pinch_outlined, size: 15, color: AppColors.iconMuted),
+          Icon(Symbols.pinch_rounded, size: 15, color: AppColors.iconMuted),
           SizedBox(width: AppSpace.s4),
           Flexible(
             child: Text(
@@ -442,7 +443,7 @@ class _BocciaCourtWidgetState extends State<BocciaCourtWidget> with SingleTicker
       alignment: Alignment.center,
       child: TextButton.icon(
         onPressed: _resetAll,
-        icon: const Icon(Icons.restart_alt_rounded, size: 18),
+        icon: const Icon(Symbols.restart_alt_rounded, size: 18),
         label: Text('bocciaCourtPainter.reiniciarPosiciones'.tr),
         style: TextButton.styleFrom(foregroundColor: AppColors.textSecondary),
       ),
@@ -497,7 +498,7 @@ class _BocciaCourtWidgetState extends State<BocciaCourtWidget> with SingleTicker
                     marker,
                     const SizedBox(width: AppSpace.s6),
                     Icon(
-                      placed ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
+                      placed ? Symbols.check_circle_rounded : Symbols.radio_button_unchecked_rounded, fill: placed ? 1 : 0,
                       size: 15,
                       color: placed ? AppColors.success : AppColors.iconMuted,
                     ),
@@ -531,7 +532,7 @@ class _BocciaCourtWidgetState extends State<BocciaCourtWidget> with SingleTicker
     return Row(
       children: [
         step(0, _SelectedPoint.launch, 'Lanzamiento',
-            Icon(Icons.change_history_rounded, size: 17, color: AppColors.chart4)),
+            Icon(Symbols.change_history_rounded, size: 17, color: AppColors.chart4)),
         const SizedBox(width: AppSpace.s8),
         step(1, _SelectedPoint.white, 'Blanca', dot(AppColors.white, border: AppColors.iconMuted)),
         const SizedBox(width: AppSpace.s8),
@@ -545,14 +546,14 @@ class _BocciaCourtWidgetState extends State<BocciaCourtWidget> with SingleTicker
   Widget _buildDistanceTiles({required bool vertical}) {
     final tiles = [
       _distanceTile(
-        icon: Icons.straighten_rounded,
+        icon: Symbols.straighten_rounded,
         label: 'bocciaCourtPainter.blancaBolaBordeBorde'.tr,
         meters: _edgeToEdgeDistance,
         color: widget.teamBallColor,
       ),
       if (_launchPoint != null)
         _distanceTile(
-          icon: Icons.near_me_outlined,
+          icon: Symbols.near_me_rounded,
           label: 'bocciaCourtPainter.lanzamientoBlanca'.tr,
           meters: _launchToJackDistance,
           color: AppColors.primary,
@@ -631,13 +632,13 @@ class _BocciaCourtWidgetState extends State<BocciaCourtWidget> with SingleTicker
     final IconData icon;
     if (_placingStep == 0) {
       text = 'bocciaCourtPainter.tocaDentroBoxPara'.trParams({'a': '${widget.launchBox}'});
-      icon = Icons.change_history_rounded;
+      icon = Symbols.change_history_rounded;
     } else if (_placingStep == 1) {
       text = 'bocciaCourtPainter.tocaCanchaDondeQuedo'.tr;
-      icon = Icons.touch_app_outlined;
+      icon = Symbols.touch_app_rounded;
     } else if (_placingStep == 2) {
       text = 'bocciaCourtPainter.tocaCanchaDondeQuedo2'.tr;
-      icon = Icons.touch_app_outlined;
+      icon = Symbols.touch_app_rounded;
     } else {
       final pointName = switch (_selectedPoint) {
         _SelectedPoint.launch => 'bocciaCourtPainter.puntoLanzamiento'.tr,
@@ -645,7 +646,7 @@ class _BocciaCourtWidgetState extends State<BocciaCourtWidget> with SingleTicker
         _SelectedPoint.color => 'bocciaCourtPainter.bolaColor2'.tr,
       };
       text = 'bocciaCourtPainter.listoTocaCanchaPara'.trParams({'a': '$pointName'});
-      icon = Icons.open_with_rounded;
+      icon = Symbols.open_with_rounded;
     }
 
     return Container(

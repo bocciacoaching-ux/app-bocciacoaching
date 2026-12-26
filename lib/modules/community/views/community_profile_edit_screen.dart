@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
@@ -230,7 +231,7 @@ class _CommunityProfileEditScreenState extends State<CommunityProfileEditScreen>
   Widget _introCard() => _card(
         title: 'communityProfileEdit.presentacion'.tr,
         subtitle: 'communityProfileEdit.loPrimeroVenAbrir'.tr,
-        icon: Icons.person_outline_rounded,
+        icon: Symbols.person_outline_rounded,
         children: [
           _field(_headline, 'communityProfileEdit.titularEjEntrenadorSeleccion'.tr),
           _field(_bio, 'communityProfileEdit.sobreMi'.tr, maxLength: 1000, maxLines: 8),
@@ -292,7 +293,7 @@ class _CommunityProfileEditScreenState extends State<CommunityProfileEditScreen>
               'a': (count == 1 ? 'cpe.logroMarcado1' : 'cpe.logrosMarcadosN').trParams({'a': '$count'}),
               'b': hidden > 0 ? ' · ${(hidden == 1 ? 'cpe.oculto1' : 'cpe.ocultosN').trParams({'a': '$hidden'})}' : '',
             }),
-      icon: Icons.military_tech_outlined,
+      icon: Symbols.military_tech_rounded,
       children: [
         Text('communityProfileEdit.quienVeEstaSeccion'.tr, style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
         const SizedBox(height: AppSpace.s6),
@@ -321,7 +322,7 @@ class _CommunityProfileEditScreenState extends State<CommunityProfileEditScreen>
       subtitle: achievements
           ? 'communityProfileEdit.medallasTitulosReconocimientosCe'.tr
           : 'communityProfileEdit.cargosEquiposClubesDonde'.tr,
-      icon: achievements ? Icons.emoji_events_outlined : Icons.work_outline_rounded,
+      icon: achievements ? Symbols.emoji_events_rounded : Symbols.work_outline_rounded,
       children: [
         for (final item in items)
           Container(
@@ -349,7 +350,7 @@ class _CommunityProfileEditScreenState extends State<CommunityProfileEditScreen>
               ]),
             ),
           ),
-        AppButton.secondary(onPressed: () => _editItem(kind), icon: const Icon(Icons.add_rounded), child: Text(achievements ? 'communityProfileEdit.agregarLogro'.tr : 'communityProfileEdit.agregarExperiencia'.tr)),
+        AppButton.secondary(onPressed: () => _editItem(kind), icon: const Icon(Symbols.add_rounded), child: Text(achievements ? 'communityProfileEdit.agregarLogro'.tr : 'communityProfileEdit.agregarExperiencia'.tr)),
       ],
     );
   }

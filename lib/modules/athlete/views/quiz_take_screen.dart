@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/services/theory_service.dart';
@@ -162,7 +163,7 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
   Widget _errorView() => Padding(
         padding: const EdgeInsets.all(AppSpace.s24),
         child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-          Icon(Icons.cloud_off_rounded, size: 40, color: AppColors.primary),
+          Icon(Symbols.cloud_off_rounded, size: 40, color: AppColors.primary),
           const SizedBox(height: AppSpace.s8),
           Text(_error!, textAlign: TextAlign.center),
           const SizedBox(height: AppSpace.s12),
@@ -177,7 +178,7 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Align(
             alignment: Alignment.centerLeft,
-            child: IconButton(tooltip: 'comun.cerrar'.tr, icon: const Icon(Icons.close_rounded), onPressed: () => Navigator.of(context).pop(false)),
+            child: IconButton(tooltip: 'comun.cerrar'.tr, icon: const Icon(Symbols.close_rounded), onPressed: () => Navigator.of(context).pop(false)),
           ),
           const Spacer(),
           Container(
@@ -188,7 +189,7 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
               shape: BoxShape.circle,
               gradient: LinearGradient(colors: [AppColors.headerGradientTop, AppColors.headerGradientBottom]),
             ),
-            child: const Icon(Icons.menu_book_rounded, size: 54, color: AppColors.white),
+            child: const Icon(Symbols.menu_book_rounded, size: 54, color: AppColors.white),
           ),
           const SizedBox(height: AppSpace.s20),
           Text(q.title, textAlign: TextAlign.center, style: const TextStyle(fontSize: AppType.title, fontWeight: FontWeight.w900)),
@@ -200,9 +201,9 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
           ],
           const SizedBox(height: AppSpace.s20),
           Wrap(alignment: WrapAlignment.center, spacing: AppSpace.s8, runSpacing: AppSpace.s8, children: [
-            _pill(Icons.help_outline_rounded, 'qt.nPreguntas'.trParams({'a': '${q.items.length}'})),
-            _pill(Icons.star_outline_rounded, 'qt.nPuntos'.trParams({'a': formatPoints(q.maxScore)})),
-            _pill(Icons.emoji_events_outlined, 'quizTake.apruebasCon'.trParams({'a': '${q.passPercent}'})),
+            _pill(Symbols.help_rounded, 'qt.nPreguntas'.trParams({'a': '${q.items.length}'})),
+            _pill(Symbols.star_rounded, 'qt.nPuntos'.trParams({'a': formatPoints(q.maxScore)})),
+            _pill(Symbols.emoji_events_rounded, 'quizTake.apruebasCon'.trParams({'a': '${q.passPercent}'})),
           ]),
           const Spacer(),
           SizedBox(
@@ -233,7 +234,7 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
       Padding(
         padding: const EdgeInsets.fromLTRB(AppSpace.s8, AppSpace.s8, AppSpace.s16, 0),
         child: Row(children: [
-          IconButton(tooltip: 'comun.cerrar'.tr, icon: Icon(Icons.close_rounded, color: AppColors.iconMuted), onPressed: () => Navigator.maybePop(context)),
+          IconButton(tooltip: 'comun.cerrar'.tr, icon: Icon(Symbols.close_rounded, color: AppColors.iconMuted), onPressed: () => Navigator.maybePop(context)),
           Expanded(
             child: ClipRRect(
               borderRadius: BorderRadius.circular(AppRadius.sm),
@@ -295,14 +296,14 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
         child: Row(children: [
           if (_index > 0)
             Expanded(
-              child: AppButton.secondary(onPressed: () => _go(_index - 1), icon: const Icon(Icons.arrow_back_rounded), child: Text('ag.anterior'.tr)),
+              child: AppButton.secondary(onPressed: () => _go(_index - 1), icon: const Icon(Symbols.arrow_back_rounded), child: Text('ag.anterior'.tr)),
             ),
           if (_index > 0) const SizedBox(width: AppSpace.s8),
           Expanded(
             flex: 2,
             child: AppButton.primary(onPressed: _sending ? null : (last ? _submit : () => _go(_index + 1)), icon: _sending
                   ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                  : Icon(last ? Icons.send_rounded : Icons.arrow_forward_rounded), child: Text(last ? 'quizTake.enviarRespuestas'.tr : 'ag.siguiente'.tr, style: const TextStyle(fontWeight: FontWeight.w800))),
+                  : Icon(last ? Symbols.send_rounded : Symbols.arrow_forward_rounded), child: Text(last ? 'quizTake.enviarRespuestas'.tr : 'ag.siguiente'.tr, style: const TextStyle(fontWeight: FontWeight.w800))),
           ),
         ]),
       ),
@@ -377,7 +378,7 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
           border: Border.all(color: selected ? c : AppColors.border, width: 2),
         ),
         child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-          Icon(isTrue ? Icons.check_rounded : Icons.close_rounded, size: 40, color: selected ? AppColors.white : AppColors.primary),
+          Icon(isTrue ? Symbols.check_rounded : Symbols.close_rounded, size: 40, color: selected ? AppColors.white : AppColors.primary),
           const SizedBox(height: AppSpace.s6),
           Text(o.text,
               style: TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.w900, color: selected ? AppColors.white : AppColors.textPrimary)),
@@ -413,7 +414,7 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
                 borderRadius: multi ? BorderRadius.circular(AppRadius.sm) : null,
               ),
               child: selected
-                  ? const Icon(Icons.check_rounded, size: 18, color: AppColors.white)
+                  ? const Icon(Symbols.check_rounded, size: 18, color: AppColors.white)
                   : Text(String.fromCharCode(65 + i),
                       style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.textSecondary)),
             ),
@@ -443,7 +444,7 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
       children: [
         Align(
           alignment: Alignment.centerLeft,
-          child: IconButton(tooltip: 'comun.cerrar'.tr, icon: const Icon(Icons.close_rounded), onPressed: () => Navigator.of(context).pop(true)),
+          child: IconButton(tooltip: 'comun.cerrar'.tr, icon: const Icon(Symbols.close_rounded), onPressed: () => Navigator.of(context).pop(true)),
         ),
         Center(child: PercentRing(percent: r.percent, passed: pending ? null : r.passed, size: 150, caption: 'quizTake.tuNota'.tr)),
         const SizedBox(height: AppSpace.s12),
@@ -458,7 +459,7 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
         ),
         const SizedBox(height: AppSpace.s16),
         Row(children: [
-          Icon(Icons.fact_check_outlined, color: AppColors.primary, size: 20),
+          Icon(Symbols.fact_check_rounded, color: AppColors.primary, size: 20),
           SizedBox(width: AppSpace.s8),
           Text('quizTake.revisaTusRespuestas'.tr, style: TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.bodyLg)),
         ]),

@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../core/services/profile_verification_service.dart';
 import '../../../core/theme/app_colors.dart';
@@ -96,7 +97,7 @@ class _VerificationEndorsementsScreenState extends State<VerificationEndorsement
                 margin: const EdgeInsets.only(bottom: AppSpace.s12),
                 decoration: BoxDecoration(color: AppColors.warningBg, borderRadius: BorderRadius.circular(AppRadius.md)),
                 child: Row(children: [
-                  Icon(Icons.info_outline_rounded, color: AppColors.warning),
+                  Icon(Symbols.info_rounded, color: AppColors.warning),
                   const SizedBox(width: AppSpace.s8),
                   Expanded(
                     child: Text('verificationEndorsements.paraAvalarTusAtletas'.tr,

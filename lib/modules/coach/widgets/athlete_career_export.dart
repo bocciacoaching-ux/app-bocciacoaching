@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/reports/athlete_career.dart';
@@ -52,7 +53,7 @@ Future<void> showAthleteCareerExport(BuildContext context, AthleteCareerProfile 
                     if (!ok && context.mounted) {
                       showMacroSnack(context, 'trainingIndicators.noHayAplicacionPara'.tr);
                     }
-                  }, icon: const Icon(Icons.open_in_new_rounded, size: 18), child: Text('hx.abrir'.tr)),
+                  }, icon: const Icon(Symbols.open_in_new_rounded, size: 18), child: Text('hx.abrir'.tr)),
               ),
               const SizedBox(width: AppSpace.s12),
               Expanded(
@@ -60,7 +61,7 @@ Future<void> showAthleteCareerExport(BuildContext context, AthleteCareerProfile 
                     Navigator.pop(ctx);
                     await shareReportFile(saved.path!,
                         mimeType: saved.mime, subject: 'athleteCareerExport.hojaVidaDeportiva'.trParams({'a': '${profile.name}'}));
-                  }, icon: const Icon(Icons.share_outlined, size: 18), child: Text('hx.compartir'.tr)),
+                  }, icon: const Icon(Symbols.share_rounded, size: 18), child: Text('hx.compartir'.tr)),
               ),
             ]),
           ],
@@ -155,7 +156,7 @@ class _CareerExportDialogState extends State<_CareerExportDialog> {
     return PopScope(
       canPop: !_exporting,
       child: BrandDialog(
-        icon: Icons.workspace_premium_outlined,
+        icon: Symbols.workspace_premium_rounded,
         title: 'athleteProfile.hojaVidaDeportiva'.tr,
         subtitle: widget.profile.name,
         busy: _loading || _exporting,
@@ -167,7 +168,7 @@ class _CareerExportDialogState extends State<_CareerExportDialog> {
                 padding: const EdgeInsets.all(AppSpace.s12),
                 decoration: BoxDecoration(color: AppColors.errorBg, borderRadius: BorderRadius.circular(AppRadius.md)),
                 child: Row(children: [
-                  Icon(Icons.error_outline_rounded, color: AppColors.error, size: 20),
+                  Icon(Symbols.error_rounded, color: AppColors.error, size: 20),
                   const SizedBox(width: AppSpace.s8),
                   Expanded(child: Text(_error!, style: TextStyle(color: AppColors.error, fontSize: AppType.bodySm))),
                   if (s == null) TextButton(onPressed: _load, child: Text('ic.reintentar'.tr)),
@@ -183,10 +184,10 @@ class _CareerExportDialogState extends State<_CareerExportDialog> {
             else if (s != null) ...[
               _summary(s),
               const SizedBox(height: AppSpace.s16),
-              MacroSectionTitle(title: 'athleteCareerExport.formato'.tr, icon: Icons.file_download_outlined),
+              MacroSectionTitle(title: 'athleteCareerExport.formato'.tr, icon: Symbols.file_download_rounded),
               _FormatOption(
                 selected: _format == _Format.pdf,
-                icon: Icons.picture_as_pdf_outlined,
+                icon: Symbols.picture_as_pdf_rounded,
                 color: AppColors.primary,
                 title: 'athleteCareerExport.pdfParaCompartir'.tr,
                 subtitle: 'athleteCareerExport.perfilPalmaresTrayectoriaPor'.tr,
@@ -195,7 +196,7 @@ class _CareerExportDialogState extends State<_CareerExportDialog> {
               const SizedBox(height: AppSpace.s8),
               _FormatOption(
                 selected: _format == _Format.excel,
-                icon: Icons.table_chart_outlined,
+                icon: Symbols.table_chart_rounded,
                 color: AppColors.primary,
                 title: 'athleteCareerExport.excelParaAnalizar'.tr,
                 subtitle: 'athleteCareerExport.hojasPerfilParticipacionesTempor'.tr,
@@ -219,7 +220,7 @@ class _CareerExportDialogState extends State<_CareerExportDialog> {
           AppButton.primary(onPressed: s == null || _exporting ? null : _export, icon: _exporting
                 ? const SizedBox(
                     width: 18, height: 18, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
-                : const Icon(Icons.download_rounded, size: 20), child: Text(_exporting ? 'bankExerciseForm.generando'.tr : 'athleteCareerExport.exportar'.tr)),
+                : const Icon(Symbols.download_rounded, size: 20), child: Text(_exporting ? 'bankExerciseForm.generando'.tr : 'athleteCareerExport.exportar'.tr)),
         ],
       ),
     );
@@ -336,7 +337,7 @@ class _FormatOption extends StatelessWidget {
                   Text(subtitle, style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
                 ]),
               ),
-              Icon(selected ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
+              Icon(selected ? Symbols.radio_button_checked_rounded : Symbols.radio_button_unchecked_rounded, fill: selected ? 1 : 0,
                   color: selected ? AppColors.primary : AppColors.iconMuted),
             ]),
           ),

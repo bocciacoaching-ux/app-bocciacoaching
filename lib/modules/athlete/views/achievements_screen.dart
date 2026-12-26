@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../core/services/achievement_service.dart';
 import '../../../core/theme/app_colors.dart';
@@ -109,7 +110,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
               onPressed: () => _openEditor(),
               backgroundColor: AppColors.primaryFill,
               foregroundColor: Colors.white,
-              icon: const Icon(Icons.emoji_events_outlined),
+              icon: const Icon(Symbols.emoji_events_rounded),
               label: Text('communityProfileEdit.agregarLogro'.tr),
             )
           : null,
@@ -129,12 +130,12 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
         padding: const EdgeInsets.all(AppSpace.s24),
         children: [
           const SizedBox(height: AppSpace.s64),
-          Icon(Icons.info_outline_rounded, size: 48, color: AppColors.iconMuted),
+          Icon(Symbols.info_rounded, size: 48, color: AppColors.iconMuted),
           const SizedBox(height: AppSpace.s12),
           Text(_error ?? 'bn.sinDatos'.tr, textAlign: TextAlign.center),
           const SizedBox(height: AppSpace.s16),
           Center(
-            child: AppButton.primary(onPressed: _load, icon: const Icon(Icons.refresh_rounded), child: Text('ic.reintentar'.tr)),
+            child: AppButton.primary(onPressed: _load, icon: const Icon(Symbols.refresh_rounded), child: Text('ic.reintentar'.tr)),
           ),
         ],
       );
@@ -155,12 +156,12 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
           subtitle: _isOwn
               ? 'achievements.tusMedallasTorneosCon'.tr
               : data.athleteName,
-          icon: Icons.emoji_events_outlined,
+          icon: Symbols.emoji_events_rounded,
           chips: [
-            MacroHeaderChip(icon: Icons.emoji_events_rounded, label: 'achievements.oro'.trParams({'a': '${data.gold}'}), highlight: data.gold > 0),
-            MacroHeaderChip(icon: Icons.emoji_events_rounded, label: 'achievements.plata'.trParams({'a': '${data.silver}'})),
-            MacroHeaderChip(icon: Icons.emoji_events_rounded, label: 'achievements.bronce'.trParams({'a': '${data.bronze}'})),
-            MacroHeaderChip(icon: Icons.stadium_outlined, label: 'achievements.torneos'.trParams({'a': '${data.tournaments}'})),
+            MacroHeaderChip(icon: Symbols.emoji_events_rounded, label: 'achievements.oro'.trParams({'a': '${data.gold}'}), highlight: data.gold > 0),
+            MacroHeaderChip(icon: Symbols.emoji_events_rounded, label: 'achievements.plata'.trParams({'a': '${data.silver}'})),
+            MacroHeaderChip(icon: Symbols.emoji_events_rounded, label: 'achievements.bronce'.trParams({'a': '${data.bronze}'})),
+            MacroHeaderChip(icon: Symbols.stadium_rounded, label: 'achievements.torneos'.trParams({'a': '${data.tournaments}'})),
           ],
         ),
         const SizedBox(height: AppSpace.s16),
@@ -170,7 +171,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
           const SizedBox(height: AppSpace.s8),
           MacroSectionTitle(
             title: 'achievements.porEquipo'.tr,
-            icon: Icons.shield_outlined,
+            icon: Symbols.shield_rounded,
             subtitle: _isOwn
                 ? 'achievements.tusLogrosSonTuyos'.tr
                 : 'achievements.logrosConTodosEquipos'.tr,
@@ -184,7 +185,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
           for (final y in years) ...[
             MacroSectionTitle(
               title: '$y',
-              icon: Icons.event_outlined,
+              icon: Symbols.event_rounded,
               subtitle: '${byYear[y]!.length} ${byYear[y]!.length == 1 ? 'torneo' : 'torneos'}',
             ),
             LayoutBuilder(builder: (context, c) {
@@ -264,7 +265,7 @@ class _Empty extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpace.s24),
       child: Column(
         children: [
-          Icon(Icons.emoji_events_outlined, size: 48, color: AppColors.iconMuted),
+          Icon(Symbols.emoji_events_rounded, size: 48, color: AppColors.iconMuted),
           const SizedBox(height: AppSpace.s8),
           Text(
             filtered
@@ -277,7 +278,7 @@ class _Empty extends StatelessWidget {
           ),
           if (isOwn && !filtered) ...[
             const SizedBox(height: AppSpace.s12),
-            AppButton.primary(onPressed: onAdd, icon: const Icon(Icons.add_rounded), child: Text('communityProfileEdit.agregarLogro'.tr)),
+            AppButton.primary(onPressed: onAdd, icon: const Icon(Symbols.add_rounded), child: Text('communityProfileEdit.agregarLogro'.tr)),
           ],
         ],
       ),
@@ -313,11 +314,11 @@ class MedalBadge extends StatelessWidget {
       ),
       alignment: Alignment.center,
       child: medal.isMedal
-          ? Icon(Icons.emoji_events_rounded, color: Colors.white, size: size * 0.5)
+          ? Icon(Symbols.emoji_events_rounded, color: Colors.white, size: size * 0.5)
           : position != null
               ? Text('$position.º',
                   style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w800, fontSize: size * 0.3))
-              : Icon(Icons.stadium_outlined, color: AppColors.primary, size: size * 0.46),
+              : Icon(Symbols.stadium_rounded, color: AppColors.primary, size: size * 0.46),
     );
   }
 }
@@ -370,7 +371,7 @@ class _AchievementCard extends StatelessWidget {
                   const SizedBox(height: AppSpace.s8),
                   Row(
                     children: [
-                      Icon(Icons.shield_outlined, size: 16, color: AppColors.iconMuted),
+                      Icon(Symbols.shield_rounded, size: 16, color: AppColors.iconMuted),
                       const SizedBox(width: AppSpace.s6),
                       Expanded(
                         child: Text('achievements.con'.trParams({'a': '${a.teamName}'}),
@@ -383,7 +384,7 @@ class _AchievementCard extends StatelessWidget {
                   const SizedBox(height: AppSpace.s8),
                   Row(
                     children: [
-                      Icon(Icons.sports_outlined, size: 16, color: AppColors.iconMuted),
+                      Icon(Symbols.sports_rounded, size: 16, color: AppColors.iconMuted),
                       const SizedBox(width: AppSpace.s6),
                       Expanded(
                         child: Text(
@@ -396,7 +397,7 @@ class _AchievementCard extends StatelessWidget {
               ],
             ),
           ),
-          if (onTap != null) Icon(Icons.edit_outlined, size: 18, color: AppColors.iconMuted),
+          if (onTap != null) Icon(Symbols.edit_rounded, size: 18, color: AppColors.iconMuted),
         ],
       ),
     );
@@ -609,11 +610,11 @@ class _AchievementEditorState extends State<_AchievementEditor> {
         textCapitalization: TextCapitalization.words,
         maxLength: 150,
         onFieldSubmitted: (_) => _addFreeCoach(),
-        decoration: _dec('achievements.agregarEntrenadorPorNombre'.tr, icon: Icons.person_add_alt_outlined, hint: 'achievements.siNoEstaApp'.tr).copyWith(
+        decoration: _dec('achievements.agregarEntrenadorPorNombre'.tr, icon: Symbols.person_add_alt_rounded, hint: 'achievements.siNoEstaApp'.tr).copyWith(
           counterText: '',
           suffixIcon: IconButton(
             tooltip: 'eq.agregar'.tr,
-            icon: const Icon(Icons.add_circle_outline_rounded),
+            icon: const Icon(Symbols.add_circle_rounded),
             onPressed: _addFreeCoach,
           ),
         ),
@@ -761,7 +762,7 @@ class _AchievementEditorState extends State<_AchievementEditor> {
                         IconButton(
                           tooltip: 'privacySecurity.eliminar'.tr,
                           onPressed: _saving ? null : _delete,
-                          icon: Icon(Icons.delete_outline_rounded, color: AppColors.error),
+                          icon: Icon(Symbols.delete_outline_rounded, color: AppColors.error),
                         ),
                     ],
                   ),
@@ -769,7 +770,7 @@ class _AchievementEditorState extends State<_AchievementEditor> {
                   TextFormField(
                     controller: _tournament,
                     textCapitalization: TextCapitalization.sentences,
-                    decoration: _dec('ach.torneo'.tr, icon: Icons.stadium_outlined, hint: 'achievements.ejCampeonatoNacionalBoccia'.tr),
+                    decoration: _dec('ach.torneo'.tr, icon: Symbols.stadium_rounded, hint: 'achievements.ejCampeonatoNacionalBoccia'.tr),
                     validator: (v) => (v ?? '').trim().length < 3 ? 'achievements.escribeNombreTorneo'.tr : null,
                   ),
                   const SizedBox(height: AppSpace.s12),
@@ -778,7 +779,7 @@ class _AchievementEditorState extends State<_AchievementEditor> {
                       onTap: _pickDate,
                       borderRadius: BorderRadius.circular(AppRadius.md),
                       child: InputDecorator(
-                        decoration: _dec('ae.fecha'.tr, icon: Icons.event_outlined),
+                        decoration: _dec('ae.fecha'.tr, icon: Symbols.event_rounded),
                         child: Text('${_date.day.toString().padLeft(2, '0')}/${_date.month.toString().padLeft(2, '0')}/${_date.year}'),
                       ),
                     ),
@@ -793,7 +794,7 @@ class _AchievementEditorState extends State<_AchievementEditor> {
                   TextFormField(
                     controller: _location,
                     textCapitalization: TextCapitalization.words,
-                    decoration: _dec('teamMacrocycle.sedeEscenarioOpcional'.tr, icon: Icons.stadium_outlined),
+                    decoration: _dec('teamMacrocycle.sedeEscenarioOpcional'.tr, icon: Symbols.stadium_rounded),
                   ),
                   _label('achievements.nivelTorneo'.tr),
                   Wrap(
@@ -819,7 +820,7 @@ class _AchievementEditorState extends State<_AchievementEditor> {
                     children: [
                       for (final m in Medal.values)
                         ChoiceChip(
-                          avatar: Icon(m.isMedal ? Icons.emoji_events_rounded : Icons.stadium_outlined,
+                          avatar: Icon(m.isMedal ? Symbols.emoji_events_rounded : Symbols.stadium_rounded,
                               size: 16, color: m.color),
                           label: Text(m.label),
                           selected: _medal == m,
@@ -836,7 +837,7 @@ class _AchievementEditorState extends State<_AchievementEditor> {
                     TextFormField(
                       controller: _position,
                       keyboardType: TextInputType.number,
-                      decoration: _dec('ach.puestoOpcional'.tr, icon: Icons.format_list_numbered_rounded),
+                      decoration: _dec('ach.puestoOpcional'.tr, icon: Symbols.format_list_numbered_rounded),
                       validator: (v) {
                         final t = (v ?? '').trim();
                         if (t.isEmpty) return null;
@@ -846,7 +847,7 @@ class _AchievementEditorState extends State<_AchievementEditor> {
                     ),
                     DropdownButtonFormField<String?>(
                       initialValue: _category,
-                      decoration: _dec('editProfile.categoria'.tr, icon: Icons.category_outlined),
+                      decoration: _dec('editProfile.categoria'.tr, icon: Symbols.category_rounded),
                       items: [
                         DropdownMenuItem(value: null, child: Text('achievements.sinCategoria'.tr)),
                         for (final c in kBocciaCategories) DropdownMenuItem(value: c, child: Text(c)),
@@ -871,7 +872,7 @@ class _AchievementEditorState extends State<_AchievementEditor> {
                   DropdownButtonFormField<String>(
                     initialValue: _teamChoice,
                     isExpanded: true,
-                    decoration: _dec('achievements.conEquipoCompitio'.tr, icon: Icons.shield_outlined),
+                    decoration: _dec('achievements.conEquipoCompitio'.tr, icon: Symbols.shield_rounded),
                     items: [
                       DropdownMenuItem(value: _none, child: Text('tablero.sinEquipo'.tr)),
                       for (final t in widget.teams)
@@ -889,7 +890,7 @@ class _AchievementEditorState extends State<_AchievementEditor> {
                       controller: _teamName,
                       textCapitalization: TextCapitalization.words,
                       maxLength: 150,
-                      decoration: _dec('achievements.nombreEquipoClub'.tr, icon: Icons.groups_2_outlined,
+                      decoration: _dec('achievements.nombreEquipoClub'.tr, icon: Symbols.groups_2_rounded,
                           hint: 'achievements.ejClubBocciaMonteria'.tr),
                       validator: (v) =>
                           _teamChoice == _other && (v ?? '').trim().length < 2 ? 'athleteAddDialogs.escribeNombre'.tr : null,
@@ -927,7 +928,7 @@ class _AchievementEditorState extends State<_AchievementEditor> {
                                   width: 18,
                                   height: 18,
                                   child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                              : const Icon(Icons.check_rounded), child: Text('comun.guardar'.tr)),
+                              : const Icon(Symbols.check_rounded), child: Text('comun.guardar'.tr)),
                       ),
                     ],
                   ),
@@ -965,7 +966,7 @@ class _TeamTallyList extends StatelessWidget {
                     color: teams[i].isUnassigned ? AppColors.surfaceVariant : AppColors.primary10,
                     borderRadius: BorderRadius.circular(AppRadius.md),
                   ),
-                  child: Icon(teams[i].isUnassigned ? Icons.help_outline_rounded : Icons.shield_outlined,
+                  child: Icon(teams[i].isUnassigned ? Symbols.help_rounded : Symbols.shield_rounded,
                       size: 20, color: teams[i].isUnassigned ? AppColors.iconMuted : AppColors.primary),
                 ),
                 const SizedBox(width: AppSpace.s12),

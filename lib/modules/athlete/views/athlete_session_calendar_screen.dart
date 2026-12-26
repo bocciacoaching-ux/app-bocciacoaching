@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 
@@ -207,10 +208,10 @@ class _AthleteSessionCalendarScreenState extends State<AthleteSessionCalendarScr
   Widget _toolbar(double width) {
     final compact = width < 600;
     final views = {
-      _View.day: ('athleteSessionCalendar.dia'.tr, Icons.view_day_outlined),
-      _View.week: ('cal.semana'.tr, Icons.view_week_outlined),
-      _View.month: ('cal.mes'.tr, Icons.calendar_view_month_outlined),
-      _View.agenda: ('cal.agenda'.tr, Icons.view_agenda_outlined),
+      _View.day: ('athleteSessionCalendar.dia'.tr, Symbols.view_day_rounded),
+      _View.week: ('cal.semana'.tr, Symbols.view_week_rounded),
+      _View.month: ('cal.mes'.tr, Symbols.calendar_view_month_rounded),
+      _View.agenda: ('cal.agenda'.tr, Symbols.view_agenda_rounded),
     };
 
     final nav = Row(mainAxisSize: MainAxisSize.min, children: [
@@ -218,12 +219,12 @@ class _AthleteSessionCalendarScreenState extends State<AthleteSessionCalendarScr
       const SizedBox(width: AppSpace.s4),
       IconButton(
         tooltip: 'ag.anterior'.tr,
-        icon: const Icon(Icons.chevron_left_rounded),
+        icon: const Icon(Symbols.chevron_left_rounded),
         onPressed: () => _move(-1),
       ),
       IconButton(
         tooltip: 'ag.siguiente'.tr,
-        icon: const Icon(Icons.chevron_right_rounded),
+        icon: const Icon(Symbols.chevron_right_rounded),
         onPressed: () => _move(1),
       ),
     ]);
@@ -373,7 +374,7 @@ class _AthleteSessionCalendarScreenState extends State<AthleteSessionCalendarScr
         onRefresh: _load,
         child: ListView(children: [
           const SizedBox(height: 80),
-          Icon(Icons.event_available_outlined, size: 56, color: AppColors.iconMuted),
+          Icon(Symbols.event_available_rounded, size: 56, color: AppColors.iconMuted),
           const SizedBox(height: AppSpace.s12),
           Text(
             provider.hasSessions ? 'ag.sinSesionesSemanas'.tr : 'ag.sinProgramadas'.tr,
@@ -484,13 +485,13 @@ class _AthleteSessionCalendarScreenState extends State<AthleteSessionCalendarScr
               ),
             ]),
             const SizedBox(height: AppSpace.s16),
-            _detailRow(Icons.flag_outlined, status.$1, color: status.$2),
+            _detailRow(Symbols.flag_rounded, status.$1, color: status.$2),
             if ((s.macrocycleName ?? '').isNotEmpty)
-              _detailRow(Icons.calendar_month_outlined, 'trainingPlayer.semana'.trParams({'a': '${s.macrocycleName}', 'b': '${s.microcycleNumber}'})),
-            if (s.duration > 0) _detailRow(Icons.timer_outlined, 'athleteSessionCalendar.minutosEntrenamiento'.trParams({'a': '${s.duration}'})),
-            _detailRow(Icons.checklist_rounded, 'athleteSessionCalendar.ejerciciosBloques'.trParams({'a': '${s.totalSections}', 'b': '${s.totalParts}'})),
+              _detailRow(Symbols.calendar_month_rounded, 'trainingPlayer.semana'.trParams({'a': '${s.macrocycleName}', 'b': '${s.microcycleNumber}'})),
+            if (s.duration > 0) _detailRow(Symbols.timer_rounded, 'athleteSessionCalendar.minutosEntrenamiento'.trParams({'a': '${s.duration}'})),
+            _detailRow(Symbols.checklist_rounded, 'athleteSessionCalendar.ejerciciosBloques'.trParams({'a': '${s.totalSections}', 'b': '${s.totalParts}'})),
             if (!s.isCompleted && s.statusKey != 'cancelada' && !canTrain)
-              _detailRow(Icons.lock_clock_outlined,
+              _detailRow(Symbols.lock_clock_rounded,
                   e.day.isAfter(now) ? 'ag.podrasEntrenar'.tr : 'ag.yaPaso'.tr,
                   color: AppColors.warning),
             const SizedBox(height: AppSpace.s16),
@@ -499,7 +500,7 @@ class _AthleteSessionCalendarScreenState extends State<AthleteSessionCalendarScr
                 child: AppButton.secondary(onPressed: () {
                     Navigator.pop(ctx);
                     Navigator.of(context).pushNamed('/training-session-detail', arguments: s.trainingSessionId);
-                  }, icon: const Icon(Icons.list_alt_rounded, size: 18), child: Text('profile.verDetalle'.tr)),
+                  }, icon: const Icon(Symbols.list_alt_rounded, size: 18), child: Text('profile.verDetalle'.tr)),
               ),
               if (!s.isCompleted && s.statusKey != 'cancelada' && canTrain) ...[
                 const SizedBox(width: AppSpace.s8),
@@ -509,7 +510,7 @@ class _AthleteSessionCalendarScreenState extends State<AthleteSessionCalendarScr
                       await Navigator.of(context).push(MaterialPageRoute(
                           builder: (_) => TrainingPlayerScreen(sessionId: s.trainingSessionId)));
                       if (mounted) _load();
-                    }, icon: Icon(s.statusKey == 'en_proceso' ? Icons.play_circle_fill_rounded : Icons.bolt_rounded,
+                    }, icon: Icon(s.statusKey == 'en_proceso' ? Symbols.play_circle_rounded : Symbols.bolt_rounded,
                         size: 18), child: Text(s.statusKey == 'en_proceso' ? 'ag.continuar'.tr : 'ag.entrenar'.tr)),
                 ),
               ],
@@ -835,8 +836,8 @@ class _EventBlock extends StatelessWidget {
                 maxHeight: double.infinity,
                 child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
-                if (done) Icon(Icons.check_circle_rounded, size: 12, color: fg),
-                if (inProgress) const Icon(Icons.timelapse_rounded, size: 12, color: AppColors.white),
+                if (done) Icon(Symbols.check_circle_rounded, fill: 1, size: 12, color: fg),
+                if (inProgress) const Icon(Symbols.timelapse_rounded, size: 12, color: AppColors.white),
                 if (done || inProgress) const SizedBox(width: AppSpace.s2),
                 Expanded(
                   child: Text(event.title,

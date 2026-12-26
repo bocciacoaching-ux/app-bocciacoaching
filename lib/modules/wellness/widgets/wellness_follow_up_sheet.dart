@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/theme/app_colors.dart';
@@ -218,7 +219,7 @@ class _WellnessFollowUpSheetState extends State<WellnessFollowUpSheet> {
               IconButton(
                 tooltip: 'wellnessFollowUp.volverCuestionario'.tr,
                 onPressed: () => Navigator.of(context).pop(),
-                icon: const Icon(Icons.close_rounded),
+                icon: const Icon(Symbols.close_rounded),
               ),
             ],
           ),
@@ -289,7 +290,7 @@ class _WellnessFollowUpSheetState extends State<WellnessFollowUpSheet> {
                 excludeSemantics: true,
                 onTap: () => _fillNote(phrase),
                 child: ActionChip(
-                  avatar: Icon(Icons.add_rounded,
+                  avatar: Icon(Symbols.add_rounded,
                       size: 16, color: AppColors.primary),
                   label: Text(label),
                   labelStyle:
@@ -316,7 +317,7 @@ class _WellnessFollowUpSheetState extends State<WellnessFollowUpSheet> {
         if (_muscles.isEmpty)
           SizedBox(
             height: 48,
-            child: AppButton.secondary(onPressed: _pickAreas, icon: const Icon(Icons.accessibility_new_rounded), child: Text('wellnessFollowUp.marcarMapaCorporal'.tr)),
+            child: AppButton.secondary(onPressed: _pickAreas, icon: const Icon(Symbols.accessibility_new_rounded), child: Text('wellnessFollowUp.marcarMapaCorporal'.tr)),
           )
         else ...[
           Wrap(
@@ -337,7 +338,7 @@ class _WellnessFollowUpSheetState extends State<WellnessFollowUpSheet> {
                       TextStyle(fontSize: AppType.body, color: AppColors.textPrimary),
                   backgroundColor: AppColors.primary10,
                   side: BorderSide(color: AppColors.primary30),
-                  deleteIcon: const Icon(Icons.close_rounded, size: 18),
+                  deleteIcon: const Icon(Symbols.close_rounded, size: 18),
                   deleteButtonTooltipMessage: 'wellnessFollowUp.quitar'.trParams({'a': '${zone.chipLabel}'}),
                   onDeleted: () => _removeZone(zone),
                   materialTapTargetSize: MaterialTapTargetSize.padded,
@@ -356,7 +357,7 @@ class _WellnessFollowUpSheetState extends State<WellnessFollowUpSheet> {
             alignment: AlignmentDirectional.centerStart,
             child: TextButton.icon(
               onPressed: _pickAreas,
-              icon: const Icon(Icons.edit_outlined, size: 18),
+              icon: const Icon(Symbols.edit_rounded, size: 18),
               label: Text('wellnessFollowUp.editarZonasMapa'.tr),
               style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
             ),
@@ -628,11 +629,11 @@ class _ChoiceTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final icon = single
         ? (selected
-            ? Icons.radio_button_checked_rounded
-            : Icons.radio_button_unchecked_rounded)
+            ? Symbols.radio_button_checked_rounded
+            : Symbols.radio_button_unchecked_rounded)
         : (selected
-            ? Icons.check_box_rounded
-            : Icons.check_box_outline_blank_rounded);
+            ? Symbols.check_box_rounded
+            : Symbols.check_box_outline_blank_rounded);
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpace.s6),
       child: Semantics(

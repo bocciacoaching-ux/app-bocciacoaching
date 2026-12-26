@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../../core/theme/app_colors.dart';
@@ -217,7 +218,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
       mobileHeaderExtra: Padding(
         padding: EdgeInsets.only(top: topPadding + AppSpace.s12, left: AppSpace.s16),
         child: IconButton(tooltip: 'bn.volver'.tr,
-          icon: const Icon(Icons.arrow_back, color: AppColors.white),
+          icon: const Icon(Symbols.arrow_back_rounded, color: AppColors.white),
           onPressed: () => Navigator.pop(context),
         ),
       ),
@@ -280,7 +281,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
           onChanged: (_) => setState(() {}),
           decoration: _inputDecoration(
             hint: 'ejemplo@correo.com',
-            prefixIcon: Icons.email_outlined,
+            prefixIcon: Symbols.email_rounded,
           ),
         ),
         const SizedBox(height: AppSpace.s24),
@@ -380,9 +381,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
           onChanged: (_) => setState(() {}),
           decoration: _inputDecoration(
             hint: '••••••••',
-            prefixIcon: Icons.lock_outline,
+            prefixIcon: Symbols.lock_outline_rounded,
             suffixIcon: IconButton(tooltip: 'forgotPassword.mostrarUOcultarContrasena'.tr,
-              icon: Icon(_showPassword ? Icons.visibility : Icons.visibility_off),
+              icon: Icon(_showPassword ? Symbols.visibility_rounded : Symbols.visibility_off_rounded),
               onPressed: () => setState(() => _showPassword = !_showPassword),
             ),
           ),
@@ -395,7 +396,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
           onChanged: (_) => setState(() {}),
           decoration: _inputDecoration(
             hint: '••••••••',
-            prefixIcon: Icons.lock_outline,
+            prefixIcon: Symbols.lock_outline_rounded,
           ),
         ),
         const SizedBox(height: AppSpace.s24),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:get/get.dart';
 
 import '../../../core/services/biomed_service.dart';
@@ -112,7 +113,7 @@ class _BiomedShellScreenState extends State<BiomedShellScreen> {
         child: _error == null ? CircularProgressIndicator(color: AppColors.primary) : EntityError(message: _error!, onRetry: _load),
       );
     } else if (org == null) {
-      body = EntityEmpty(icon: Icons.health_and_safety_outlined, title: 'bio.sinEntidadTitulo'.tr, text: 'bio.sinEntidadTexto'.tr);
+      body = EntityEmpty(icon: Symbols.health_and_safety_rounded, title: 'bio.sinEntidadTitulo'.tr, text: 'bio.sinEntidadTexto'.tr);
     } else {
       body = LayoutBuilder(builder: (context, c) {
         final wide = c.maxWidth >= 900;
@@ -136,7 +137,7 @@ class _BiomedShellScreenState extends State<BiomedShellScreen> {
           VerticalDivider(width: 1, color: AppColors.border),
           Expanded(
             child: selected == null
-                ? EntityEmpty(icon: Icons.person_search_outlined, title: 'bio.eligeAtleta'.tr, text: 'bio.eligeAtletaTexto'.tr)
+                ? EntityEmpty(icon: Symbols.person_search_rounded, title: 'bio.eligeAtleta'.tr, text: 'bio.eligeAtletaTexto'.tr)
                 : BiomedAthleteDetailView(
                     key: ValueKey('${org.organizationId}-${selected.athleteId}'),
                     orgId: org.organizationId,
@@ -210,7 +211,7 @@ class _OrgChip extends StatelessWidget {
                   ),
                   if (canSwitch) ...[
                     const SizedBox(width: AppSpace.s4),
-                    Icon(Icons.expand_more_rounded, size: 20, color: AppColors.iconMuted),
+                    Icon(Symbols.expand_more_rounded, size: 20, color: AppColors.iconMuted),
                   ],
                 ]),
               ),
@@ -280,14 +281,14 @@ class _AthleteList extends StatelessWidget {
           onChanged: onQuery,
           decoration: InputDecoration(
             hintText: 'bio.buscarAtleta'.tr,
-            prefixIcon: const Icon(Icons.search_rounded),
+            prefixIcon: const Icon(Symbols.search_rounded),
             isDense: true,
             border: const OutlineInputBorder(),
           ),
         ),
         const SizedBox(height: AppSpace.s12),
         if (all.isEmpty)
-          EntityEmpty(icon: Icons.groups_2_outlined, title: 'bio.sinAtletasTitulo'.tr, text: 'bio.sinAtletasTexto'.tr, compact: true)
+          EntityEmpty(icon: Symbols.groups_2_rounded, title: 'bio.sinAtletasTitulo'.tr, text: 'bio.sinAtletasTexto'.tr, compact: true)
         else
           for (final a in visible)
             Padding(
@@ -379,7 +380,7 @@ class _AthleteRow extends StatelessWidget {
                   if (a.granted && a.totalScore != null)
                     Text('${a.totalScore}/25',
                         style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w700, color: readinessColor(a.readinessLevel))),
-                  if (!a.granted) Icon(Icons.lock_outline_rounded, size: 16, color: AppColors.iconMuted),
+                  if (!a.granted) Icon(Symbols.lock_outline_rounded, size: 16, color: AppColors.iconMuted),
                 ]),
                 const SizedBox(height: AppSpace.s2),
                 Text(meta, style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),

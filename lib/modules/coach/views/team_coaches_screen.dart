@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/services/team_invitation_service.dart';
@@ -181,7 +182,7 @@ class _TeamCoachesScreenState extends State<TeamCoachesScreen> {
               _info(canManage),
               if (canManage && !_team.isOrganizationTeam) ...[
                 const SizedBox(height: AppSpace.s16),
-                AppButton.primary(onPressed: _invite, expand: true, icon: const Icon(Icons.person_add_alt_1_rounded, size: 20), child: Text('athleteAddDialogs.invitarEntrenador'.tr)),
+                AppButton.primary(onPressed: _invite, expand: true, icon: const Icon(Symbols.person_add_rounded, size: 20), child: Text('athleteAddDialogs.invitarEntrenador'.tr)),
               ],
               if (iAmInvited) ...[
                 const SizedBox(height: AppSpace.s16),
@@ -191,7 +192,7 @@ class _TeamCoachesScreenState extends State<TeamCoachesScreen> {
                       : () => _remove(d.coaches.firstWhere((c) => c.userId == me), leaving: true),
                   color: AppColors.error,
                   expand: true,
-                  icon: const Icon(Icons.logout_rounded, size: 18),
+                  icon: const Icon(Symbols.logout_rounded, size: 18),
                   child: Text('teamCoaches.salirEquipo2'.tr),
                 ),
               ],
@@ -227,7 +228,7 @@ class _TeamCoachesScreenState extends State<TeamCoachesScreen> {
               ),
           ]),
         ),
-        if (many) Icon(Icons.expand_more_rounded, color: AppColors.iconMuted),
+        if (many) Icon(Symbols.expand_more_rounded, color: AppColors.iconMuted),
       ]),
     );
     final card = Container(
@@ -249,7 +250,7 @@ class _TeamCoachesScreenState extends State<TeamCoachesScreen> {
           PopupMenuItem(
             value: t,
             child: Row(children: [
-              Icon(t.teamId == _team.teamId ? Icons.check_rounded : Icons.groups_rounded,
+              Icon(t.teamId == _team.teamId ? Symbols.check_rounded : Symbols.groups_rounded,
                   size: 18, color: AppColors.primary),
               const SizedBox(width: AppSpace.s8),
               Flexible(child: Text(t.nameTeam, overflow: TextOverflow.ellipsis)),
@@ -317,13 +318,13 @@ class _TeamCoachesScreenState extends State<TeamCoachesScreen> {
         else if (canManage)
           PopupMenuButton<String>(
             tooltip: 'mi.opciones'.tr,
-            icon: Icon(Icons.more_vert_rounded, color: AppColors.iconMuted),
+            icon: Icon(Symbols.more_vert_rounded, color: AppColors.iconMuted),
             onSelected: (_) => _remove(c, leaving: false),
             itemBuilder: (_) => [
               PopupMenuItem(
                 value: 'remove',
                 child: Row(children: [
-                  Icon(Icons.person_remove_outlined, size: 18, color: AppColors.error),
+                  Icon(Symbols.person_remove_rounded, size: 18, color: AppColors.error),
                   const SizedBox(width: AppSpace.s8),
                   Text('athleteProfile.quitarEquipo'.tr),
                 ]),
@@ -347,7 +348,7 @@ class _TeamCoachesScreenState extends State<TeamCoachesScreen> {
         CircleAvatar(
           radius: 20,
           backgroundColor: AppColors.primary10,
-          child: Icon(p.hasAccount ? Icons.notifications_active_outlined : Icons.mark_email_unread_outlined,
+          child: Icon(p.hasAccount ? Symbols.notifications_active_rounded : Symbols.mark_email_unread_rounded,
               size: 18, color: AppColors.primary),
         ),
         const SizedBox(width: AppSpace.s12),
@@ -370,12 +371,12 @@ class _TeamCoachesScreenState extends State<TeamCoachesScreen> {
           IconButton(
             tooltip: p.hasAccount ? 'athleteAddDialogs.recordarInvitacion'.tr : 'athleteAddDialogs.reenviarCorreo'.tr,
             onPressed: () => _resend(p),
-            icon: Icon(Icons.refresh_rounded, size: 20, color: AppColors.primary),
+            icon: Icon(Symbols.refresh_rounded, size: 20, color: AppColors.primary),
           ),
           IconButton(
             tooltip: 'mi.cancelarInvitacion'.tr,
             onPressed: () => _cancel(p),
-            icon: Icon(Icons.close_rounded, size: 20, color: AppColors.iconMuted),
+            icon: Icon(Symbols.close_rounded, size: 20, color: AppColors.iconMuted),
           ),
         ],
       ]),
@@ -389,7 +390,7 @@ class _TeamCoachesScreenState extends State<TeamCoachesScreen> {
           borderRadius: BorderRadius.circular(AppRadius.md),
         ),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Icon(Icons.info_outline_rounded, size: 18, color: AppColors.primary),
+          Icon(Symbols.info_rounded, size: 18, color: AppColors.primary),
           const SizedBox(width: AppSpace.s8),
           Expanded(
             child: Text(

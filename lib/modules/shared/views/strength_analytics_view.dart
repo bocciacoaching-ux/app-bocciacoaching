@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:get/get.dart';
 
 import '../../../core/reports/strength_analytics.dart';
@@ -86,13 +87,13 @@ class _StrengthAnalyticsViewState extends State<StrengthAnalyticsView> {
           if (_loading) LinearProgressIndicator(color: AppColors.primary),
           if (_failed)
             StatsMessage(
-              icon: Icons.cloud_off_rounded,
+              icon: Symbols.cloud_off_rounded,
               text: 'sa.errorLanz'.tr,
               action: TextButton(onPressed: _load, child: Text('ent.reintentar'.tr)),
             )
           else if (a != null && a.all.isEmpty)
             StatsMessage(
-              icon: Icons.fitness_center_outlined,
+              icon: Symbols.fitness_center_rounded,
               text: 'sa.sinTerminadas'.tr,
             )
           else if (a != null) ...[
@@ -100,7 +101,7 @@ class _StrengthAnalyticsViewState extends State<StrengthAnalyticsView> {
             const SizedBox(height: AppSpace.s12),
             if (a.isEmpty)
               StatsMessage(
-                icon: Icons.filter_alt_off_outlined,
+                icon: Symbols.filter_alt_off_rounded,
                 text: 'sa.sinFiltro'.tr,
               )
             else
@@ -134,7 +135,7 @@ class _StrengthAnalyticsViewState extends State<StrengthAnalyticsView> {
             initialValue: selected,
             isExpanded: true,
             decoration: const InputDecoration(
-              prefixIcon: Icon(Icons.person_outline, size: 20),
+              prefixIcon: Icon(Symbols.person_outline_rounded, size: 20),
               isDense: true,
               border: OutlineInputBorder(),
               contentPadding: EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s8),
@@ -165,7 +166,7 @@ class _StrengthAnalyticsViewState extends State<StrengthAnalyticsView> {
               initialValue: _filter.hand,
               isExpanded: true,
               decoration: const InputDecoration(
-                prefixIcon: Icon(Icons.back_hand_outlined, size: 18),
+                prefixIcon: Icon(Symbols.back_hand_rounded, size: 18),
                 isDense: true,
                 border: OutlineInputBorder(),
                 contentPadding: EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s8),
@@ -390,7 +391,7 @@ class _Insights extends StatelessWidget {
                 children: [
                   Padding(
                     padding: EdgeInsets.only(top: AppSpace.s2, right: AppSpace.s8),
-                    child: Icon(Icons.lightbulb_outline_rounded, size: 16, color: AppColors.warning),
+                    child: Icon(Symbols.lightbulb_outline_rounded, size: 16, color: AppColors.warning),
                   ),
                   Expanded(
                     child: Text.rich(

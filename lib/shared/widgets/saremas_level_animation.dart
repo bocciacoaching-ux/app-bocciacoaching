@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../data/models/saremas_plan.dart';
@@ -135,7 +136,7 @@ class _LevelCard extends StatelessWidget {
                   Positioned(
                     right: 6,
                     top: 6,
-                    child: Icon(Icons.check_circle_rounded, color: color, size: 24),
+                    child: Icon(Symbols.check_circle_rounded, fill: 1, color: color, size: 24),
                   ),
               ]),
               const SizedBox(height: AppSpace.s6),

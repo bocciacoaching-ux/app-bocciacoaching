@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../core/services/macro_collab_service.dart';
 import '../../../core/theme/app_colors.dart';
@@ -166,7 +167,7 @@ class MacroCollabCard extends StatelessWidget {
         if (collab.archived)
           Padding(
             padding: const EdgeInsets.only(bottom: AppSpace.s8),
-            child: MacroTag(icon: Icons.inventory_2_outlined, label: 'macroCollab.macroArchivadoFormaParte'.tr, color: AppColors.textSecondary),
+            child: MacroTag(icon: Symbols.inventory_2_rounded, label: 'macroCollab.macroArchivadoFormaParte'.tr, color: AppColors.textSecondary),
           ),
         LayoutBuilder(builder: (context, c) {
           // Angosto: Chat y Solicitudes como íconos con su contador.
@@ -180,13 +181,13 @@ class MacroCollabCard extends StatelessWidget {
               AppButton.primary(
                   onPressed: onPropose,
                   size: AppButtonSize.sm,
-                  icon: const Icon(Icons.edit_note_rounded, size: 16),
+                  icon: const Icon(Symbols.edit_note_rounded, size: 16),
                   child: Text(compact ? 'mcw.proponer'.tr : 'macroCollab.proponerCambio'.tr)),
               const SizedBox(width: AppSpace.s4),
             ],
             if (showActions) ...[
-            action(Icons.forum_outlined, 'macroCollab.chat'.tr, collab.comments, onOpenChat, compact: compact),
-            action(Icons.rule_rounded, 'macroCollab.solicitudes2'.tr, collab.pendingRequests, onOpenRequests,
+            action(Symbols.forum_rounded, 'macroCollab.chat'.tr, collab.comments, onOpenChat, compact: compact),
+            action(Symbols.rule_rounded, 'macroCollab.solicitudes2'.tr, collab.pendingRequests, onOpenRequests,
                 compact: compact, alert: collab.canEdit && collab.pendingRequests > 0),
             ],
           ]);
@@ -385,19 +386,19 @@ Future<bool> proposeGeneralChange(BuildContext context, Macrocycle macro, {Strin
     builder: (ctx) => Column(mainAxisSize: MainAxisSize.min, children: [
       ListTile(title: Text('macroCollab.quieresProponer'.tr, style: TextStyle(fontWeight: FontWeight.w800))),
       ListTile(
-        leading: const Icon(Icons.grid_view_rounded),
+        leading: const Icon(Symbols.grid_view_rounded),
         title: Text('macroCollab.cambiarSemana'.tr),
         subtitle: Text('macroCollab.tocaSemanaMapaTemporada'.tr),
         onTap: () => Navigator.pop(ctx, 'week'),
       ),
       ListTile(
-        leading: const Icon(Icons.event_outlined),
+        leading: const Icon(Symbols.event_rounded),
         title: Text('macroCollab.agregarEvento'.tr),
         subtitle: Text('macroCollab.competenciaConcentracionEvaluaci'.tr),
         onTap: () => Navigator.pop(ctx, 'event'),
       ),
       ListTile(
-        leading: const Icon(Icons.edit_note_rounded),
+        leading: const Icon(Symbols.edit_note_rounded),
         title: Text('macroCollab.otroCambio'.tr),
         subtitle: Text('macroCollab.describeloConTusPalabras'.tr),
         onTap: () => Navigator.pop(ctx, 'other'),
@@ -472,7 +473,7 @@ Future<bool> proposeGeneralChange(BuildContext context, Macrocycle macro, {Strin
                     helpText: 'teamMacrocycle.fechasEvento'.tr,
                   );
                   if (r != null) set(() => range = r);
-                }, icon: const Icon(Icons.date_range_outlined, size: 18), child: Text(range == null
+                }, icon: const Icon(Symbols.date_range_rounded, size: 18), child: Text(range == null
                     ? 'macroCollab.elegirFechas'.tr
                     : '${MacroStyle.date(range!.start)} – ${MacroStyle.date(range!.end)}')),
             ]),

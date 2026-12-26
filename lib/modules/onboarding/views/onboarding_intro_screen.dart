@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 
@@ -75,9 +76,9 @@ class _OnboardingIntroScreenState extends State<OnboardingIntroScreen> {
       body:
           'onboardingIntro.utilizaEscalasProfesionalesPara'.tr,
       bullets: [
-        _IntroBullet(Icons.fact_check_outlined, 'oi.estandarizadas'.tr),
-        _IntroBullet(Icons.show_chart_rounded, 'onboardingIntro.seguimientoProgreso'.tr),
-        _IntroBullet(Icons.public_rounded, 'onboardingIntro.comparacionInternacional'.tr),
+        _IntroBullet(Symbols.fact_check_rounded, 'oi.estandarizadas'.tr),
+        _IntroBullet(Symbols.show_chart_rounded, 'onboardingIntro.seguimientoProgreso'.tr),
+        _IntroBullet(Symbols.public_rounded, 'onboardingIntro.comparacionInternacional'.tr),
       ],
     ),
     _IntroSlide(
@@ -89,17 +90,17 @@ class _OnboardingIntroScreenState extends State<OnboardingIntroScreen> {
       body: '',
       steps: [
         _IntroStep(
-          icon: Icons.assignment_turned_in_outlined,
+          icon: Symbols.assignment_turned_in_rounded,
           title: 'onboardingIntro.evaluar'.tr,
           description: 'onboardingIntro.usaEscalasCoaPara'.tr,
         ),
         _IntroStep(
-          icon: Icons.compare_arrows_rounded,
+          icon: Symbols.compare_arrows_rounded,
           title: 'onboardingIntro.comparar'.tr,
           description: 'onboardingIntro.comparaContraEstandaresTu'.tr,
         ),
         _IntroStep(
-          icon: Icons.trending_up_rounded,
+          icon: Symbols.trending_up_rounded,
           title: 'onboardingIntro.mejorar'.tr,
           description: 'onboardingIntro.defineObjetivosMideAvance'.tr,
         ),
@@ -149,9 +150,9 @@ class _OnboardingIntroScreenState extends State<OnboardingIntroScreen> {
           'onboardingIntro.consultaTusResultadosTus'.tr,
       bullets: [
         _IntroBullet(
-            Icons.fact_check_outlined, 'onboardingIntro.resultadosTusEvaluaciones'.tr),
-        _IntroBullet(Icons.event_outlined, 'onboardingIntro.calendarioSesiones'.tr),
-        _IntroBullet(Icons.show_chart_rounded, 'onboardingIntro.tuEvolucionTiempo'.tr),
+            Symbols.fact_check_rounded, 'onboardingIntro.resultadosTusEvaluaciones'.tr),
+        _IntroBullet(Symbols.event_rounded, 'onboardingIntro.calendarioSesiones'.tr),
+        _IntroBullet(Symbols.show_chart_rounded, 'onboardingIntro.tuEvolucionTiempo'.tr),
       ],
     ),
     _IntroSlide(
@@ -163,17 +164,17 @@ class _OnboardingIntroScreenState extends State<OnboardingIntroScreen> {
       body: '',
       steps: [
         _IntroStep(
-          icon: Icons.group_add_outlined,
+          icon: Symbols.group_add_rounded,
           title: 'onboardingIntro.unete'.tr,
           description: 'onboardingIntro.aceptaInvitacionTuEntrenador'.tr,
         ),
         _IntroStep(
-          icon: Icons.assignment_turned_in_outlined,
+          icon: Symbols.assignment_turned_in_rounded,
           title: 'onboardingIntro.entrenaEvalua'.tr,
           description: 'onboardingIntro.tuEntrenadorRegistraTus'.tr,
         ),
         _IntroStep(
-          icon: Icons.trending_up_rounded,
+          icon: Symbols.trending_up_rounded,
           title: 'onboardingIntro.mejora'.tr,
           description: 'onboardingIntro.revisaTusResultadosSigue'.tr,
         ),
@@ -824,7 +825,7 @@ class _ChecklistRow extends StatelessWidget {
                     : Border.all(color: AppColors.borderStrong, width: 1.5),
               ),
               child: done
-                  ? const Icon(Icons.check_rounded,
+                  ? const Icon(Symbols.check_rounded,
                       color: AppColors.white, size: 18)
                   : Text(
                       '$number',
@@ -1128,7 +1129,7 @@ class _SlideVisual extends StatelessWidget {
           _ball(s, 0.58, 0.30, 0.11, _blue),
           _ball(s, 0.62, 0.55, 0.11, _red),
           _ball(s, 0.30, 0.30, 0.11, _blue),
-          _chip(s, 0.08, 0.78, Icons.emoji_events_outlined, 'oi.rendimiento'.tr),
+          _chip(s, 0.08, 0.78, Symbols.emoji_events_rounded, 'oi.rendimiento'.tr),
         ];
       case _VisualKind.uncertainty:
         return [
@@ -1137,7 +1138,7 @@ class _SlideVisual extends StatelessWidget {
           _ball(s, 0.80, 0.24, 0.11, _blue, faded: true),
           _ball(s, 0.22, 0.74, 0.11, _blue, faded: true),
           _ball(s, 0.76, 0.70, 0.11, _red, faded: true),
-          _badge(s, 0.50, 0.45, Icons.question_mark_rounded, 0.20),
+          _badge(s, 0.50, 0.45, Symbols.question_mark_rounded, 0.20),
         ];
       case _VisualKind.evaluate:
         return [
@@ -1159,9 +1160,9 @@ class _SlideVisual extends StatelessWidget {
               color: AppColors.white.withValues(alpha: 0.35),
             ),
           ),
-          _badge(s, 0.20, 0.45, Icons.assignment_turned_in_outlined, 0.16),
-          _badge(s, 0.50, 0.45, Icons.compare_arrows_rounded, 0.16),
-          _badge(s, 0.80, 0.45, Icons.trending_up_rounded, 0.16),
+          _badge(s, 0.20, 0.45, Symbols.assignment_turned_in_rounded, 0.16),
+          _badge(s, 0.50, 0.45, Symbols.compare_arrows_rounded, 0.16),
+          _badge(s, 0.80, 0.45, Symbols.trending_up_rounded, 0.16),
           _ball(s, 0.50, 0.78, 0.06, _jack),
           _ball(s, 0.44, 0.80, 0.09, _red),
           _ball(s, 0.57, 0.77, 0.09, _blue),

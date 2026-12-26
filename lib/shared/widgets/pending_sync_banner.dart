@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:get/get.dart';
 
 import '../../core/offline/offline_outbox.dart';
@@ -40,7 +41,7 @@ class PendingSyncBanner extends StatelessWidget {
                   if (outbox.syncing)
                     const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                   else
-                    Icon(hasFailed ? Icons.error_outline_rounded : Icons.cloud_upload_outlined, size: 20, color: color),
+                    Icon(hasFailed ? Symbols.error_rounded : Symbols.cloud_upload_rounded, fill: hasFailed ? 1 : 0, size: 20, color: color),
                   const SizedBox(width: AppSpace.s8),
                   Expanded(
                     child: Text(text,
@@ -97,7 +98,7 @@ class _PendingSyncDialog extends StatelessWidget {
                     ListTile(
                       contentPadding: EdgeInsets.zero,
                       dense: true,
-                      leading: Icon(Icons.schedule_rounded, color: AppColors.warning),
+                      leading: Icon(Symbols.schedule_rounded, color: AppColors.warning),
                       title: Text(g.label),
                       subtitle: Text((g.operations == 1 ? 'ps.registro1' : 'ps.registrosN').trParams({'n': '${g.operations}'})),
                     ),
@@ -111,7 +112,7 @@ class _PendingSyncDialog extends StatelessWidget {
                     ListTile(
                       contentPadding: EdgeInsets.zero,
                       dense: true,
-                      leading: Icon(Icons.error_outline_rounded, color: AppColors.error),
+                      leading: Icon(Symbols.error_rounded, color: AppColors.error),
                       title: Text(f.label),
                       subtitle: Text(f.message),
                       trailing: TextButton(

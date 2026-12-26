@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:get/get.dart';
 
 import '../../../core/i18n/i18n_dates.dart';
@@ -65,7 +66,7 @@ class _MyCompetitionsScreenState extends State<MyCompetitionsScreen> {
     if (items.isEmpty) {
       return ListView(padding: const EdgeInsets.all(AppSpace.s24), children: [
         const SizedBox(height: AppSpace.s32),
-        Icon(Icons.emoji_events_outlined, size: 56, color: AppColors.iconMuted),
+        Icon(Symbols.emoji_events_rounded, size: 56, color: AppColors.iconMuted),
         const SizedBox(height: AppSpace.s12),
         Text(
           'comp.misVacio'.tr,
@@ -143,7 +144,7 @@ class _MyCompetitionsScreenState extends State<MyCompetitionsScreen> {
           child: Text(resultText,
               style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w700, color: resultFg)),
         ),
-        if (c.status == 'done') Icon(Icons.chevron_right, size: 20, color: AppColors.iconMuted),
+        if (c.status == 'done') Icon(Symbols.chevron_right_rounded, size: 20, color: AppColors.iconMuted),
       ]),
     );
     return Padding(

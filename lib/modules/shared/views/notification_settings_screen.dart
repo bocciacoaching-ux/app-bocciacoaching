@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:get/get.dart';
 
 import '../../../data/models/notification_message.dart';
@@ -190,7 +191,7 @@ class _NotificationSettingsScreenState
         NotificationsHeader(
           title: 'notif.preferencias'.tr,
           subtitle: 'nf.preferenciasSub'.tr,
-          icon: Icons.tune_rounded,
+          icon: Symbols.tune_rounded,
           actions: [
             TextButton(
               onPressed: _saveSettings,
@@ -222,7 +223,7 @@ class _NotificationSettingsScreenState
                 )
               else ...[
                 _channelCard(
-                  icon: Icons.alarm_rounded,
+                  icon: Symbols.alarm_rounded,
                   iconColor: AppColors.primary,
                   title: 'nf.sesionProg'.tr,
                   subtitle: 'nf.sesionProgSub'.tr,
@@ -233,7 +234,7 @@ class _NotificationSettingsScreenState
                 ),
                 const SizedBox(height: AppSpace.s8),
                 _channelCard(
-                  icon: Icons.wb_sunny_outlined,
+                  icon: Symbols.wb_sunny_rounded,
                   iconColor: AppColors.primary,
                   title: 'nf.bienestarDiario'.tr,
                   subtitle: 'nf.bienestarSub'.trParams({'h': _reminders!.wellnessHour.toString().padLeft(2, '0')}),
@@ -247,10 +248,10 @@ class _NotificationSettingsScreenState
                   Container(
                     decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(AppRadius.lg)),
                     child: ListTile(
-                      leading: Icon(Icons.schedule_rounded, color: AppColors.primary),
+                      leading: Icon(Symbols.schedule_rounded, color: AppColors.primary),
                       title: Text('nf.horaBienestar'.tr),
                       subtitle: Text('notificationSettings.horaDispositivo'.trParams({'a': '${_reminders!.wellnessHour.toString().padLeft(2, '0')}:00'})),
-                      trailing: const Icon(Icons.chevron_right_rounded),
+                      trailing: const Icon(Symbols.chevron_right_rounded),
                       onTap: _savingReminders
                           ? null
                           : () => _pickTime(
@@ -267,7 +268,7 @@ class _NotificationSettingsScreenState
               _sectionTitle('nf.canales'.tr),
               const SizedBox(height: AppSpace.s12),
               _channelCard(
-                icon: Icons.notifications_active_outlined,
+                icon: Symbols.notifications_active_rounded,
                 iconColor: AppColors.primary,
                 title: 'nf.push'.tr,
                 subtitle: 'nf.pushSub'.tr,
@@ -276,7 +277,7 @@ class _NotificationSettingsScreenState
               ),
               const SizedBox(height: AppSpace.s8),
               _channelCard(
-                icon: Icons.email_outlined,
+                icon: Symbols.email_rounded,
                 iconColor: AppColors.primary,
                 title: 'nf.correo'.tr,
                 subtitle: 'nf.correoSub'.tr,
@@ -289,7 +290,7 @@ class _NotificationSettingsScreenState
               _sectionTitle('nf.sonidoVib'.tr),
               const SizedBox(height: AppSpace.s12),
               _channelCard(
-                icon: Icons.volume_up_outlined,
+                icon: Symbols.volume_up_rounded,
                 iconColor: AppColors.primary,
                 title: 'nf.sonido'.tr,
                 subtitle: 'nf.sonidoSub'.tr,
@@ -298,7 +299,7 @@ class _NotificationSettingsScreenState
               ),
               const SizedBox(height: AppSpace.s8),
               _channelCard(
-                icon: Icons.vibration_rounded,
+                icon: Symbols.vibration_rounded,
                 iconColor: AppColors.primary,
                 title: 'nf.vibracion'.tr,
                 subtitle: 'nf.vibracionSub'.tr,
@@ -352,7 +353,7 @@ class _NotificationSettingsScreenState
                 ),
                 _divider(),
                 _categoryRow(
-                  icon: Icons.bar_chart_rounded,
+                  icon: Symbols.bar_chart_rounded,
                   iconColor: NotificationStyle.color(NotificationKind.performance),
                   title: 'nf.reporteSemanal'.tr,
                   subtitle: 'nf.reporteSemanalSub'.tr,
@@ -361,7 +362,7 @@ class _NotificationSettingsScreenState
                 ),
                 _divider(),
                 _categoryRow(
-                  icon: Icons.system_update_outlined,
+                  icon: Symbols.system_update_rounded,
                   iconColor: NotificationStyle.color(NotificationKind.general),
                   title: 'nf.actApp'.tr,
                   subtitle: 'nf.actAppSub'.tr,
@@ -379,7 +380,7 @@ class _NotificationSettingsScreenState
                 ),
                 _divider(),
                 _categoryRow(
-                  icon: Icons.local_offer_outlined,
+                  icon: Symbols.local_offer_rounded,
                   iconColor: NotificationStyle.color(NotificationKind.general),
                   title: 'nf.promos'.tr,
                   subtitle: 'nf.promosSub'.tr,
@@ -396,7 +397,7 @@ class _NotificationSettingsScreenState
                   'nf.silenciosoInfo'.tr),
               const SizedBox(height: AppSpace.s12),
               _channelCard(
-                icon: Icons.bedtime_outlined,
+                icon: Symbols.bedtime_rounded,
                 iconColor: AppColors.primary,
                 title: 'nf.activarSilencioso'.tr,
                 subtitle: 'nf.activarSilenciosoSub'.tr,
@@ -413,7 +414,7 @@ class _NotificationSettingsScreenState
               Center(
                 child: TextButton.icon(
                   onPressed: _resetToDefaults,
-                  icon: Icon(Icons.refresh_rounded,
+                  icon: Icon(Symbols.refresh_rounded,
                       color: AppColors.iconMuted, size: 18),
                   label: Text(
                     'nf.restablecer'.tr,

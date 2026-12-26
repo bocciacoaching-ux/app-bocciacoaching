@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 import '../../../data/providers/direction_test_provider.dart';
@@ -181,7 +182,7 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
         message: 'dx.pendienteMsj'.tr,
         confirmLabel: 'dx.continuarPendiente'.tr,
         cancelLabel: 'comun.cancelar'.tr,
-        icon: Icons.assignment_late_outlined,
+        icon: Symbols.assignment_late_rounded,
       );
       if (!mounted || !context.mounted) return;
 
@@ -222,7 +223,7 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
         ),
         child: Row(
           children: [
-            Icon(Icons.info_outline, color: AppColors.warning, size: 20),
+            Icon(Symbols.info_rounded, color: AppColors.warning, size: 20),
             SizedBox(width: AppSpace.s8),
             Expanded(
               child: Text(
@@ -266,7 +267,7 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
           focusNode: focusNode,
           decoration: InputDecoration(
             hintText: 'dx.buscarAtleta'.tr,
-            prefixIcon: const Icon(Icons.person_search_outlined),
+            prefixIcon: const Icon(Symbols.person_search_rounded),
             filled: true,
             fillColor: AppColors.background,
             border: OutlineInputBorder(
@@ -387,7 +388,7 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
                   borderRadius: BorderRadius.circular(AppRadius.sm),
                 ),
                 child: const Icon(
-                  Icons.bar_chart_rounded,
+                  Symbols.bar_chart_rounded,
                   color: AppColors.white,
                   size: 20,
                 ),
@@ -608,7 +609,7 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.straighten,
+                  Icon(Symbols.straighten_rounded,
                       size: 15, color: AppColors.textSecondary),
                   const SizedBox(width: AppSpace.s4),
                   Flexible(
@@ -687,7 +688,7 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
               const Padding(
                 padding: EdgeInsets.only(right: AppSpace.s6),
                 child: Icon(
-                  Icons.check,
+                  Symbols.check_rounded,
                   size: 16,
                   color: AppColors.white,
                 ),
@@ -854,7 +855,7 @@ class _DeviationIndicator extends StatelessWidget {
       children: [
         Row(
           children: [
-            Icon(Icons.swap_horiz_rounded,
+            Icon(Symbols.swap_horiz_rounded,
                 size: 18, color: AppColors.primary),
             const SizedBox(width: AppSpace.s6),
             Text(
@@ -880,11 +881,11 @@ class _DeviationIndicator extends StatelessWidget {
         const SizedBox(height: AppSpace.s8),
         Row(
           children: [
-            option(DirectionDeviation.left, Icons.west_rounded, 'eh.izquierda'.tr),
+            option(DirectionDeviation.left, Symbols.west_rounded, 'eh.izquierda'.tr),
             const SizedBox(width: AppSpace.s8),
-            option(DirectionDeviation.none, Icons.adjust_rounded, 'ep.centro'.tr),
+            option(DirectionDeviation.none, Symbols.adjust_rounded, 'ep.centro'.tr),
             const SizedBox(width: AppSpace.s8),
-            option(DirectionDeviation.right, Icons.east_rounded, 'eh.derecha'.tr),
+            option(DirectionDeviation.right, Symbols.east_rounded, 'eh.derecha'.tr),
           ],
         ),
         const SizedBox(height: AppSpace.s6),

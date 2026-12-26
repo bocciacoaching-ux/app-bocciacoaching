@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/routes/app_routes.dart';
@@ -64,13 +65,13 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
 
   /// Secciones del detalle (barra de navegación superior).
   static List<(String, IconData)> get _sectionsNav => [
-        ('st.tabResumen'.tr, Icons.dashboard_outlined),
-        ('det.mapa'.tr, Icons.view_timeline_outlined),
-        ('macrocycleDetail.mesociclos'.tr, Icons.view_week_outlined),
-        ('macrocycleOverview.semanas2'.tr, Icons.grid_view_rounded),
-        ('det.distribucion'.tr, Icons.stacked_bar_chart_rounded),
-        ('macrocycleDetail.eventos'.tr, Icons.event_outlined),
-        ('macrocycleDetail.etapas'.tr, Icons.layers_outlined),
+        ('st.tabResumen'.tr, Symbols.dashboard_rounded),
+        ('det.mapa'.tr, Symbols.view_timeline_rounded),
+        ('macrocycleDetail.mesociclos'.tr, Symbols.view_week_rounded),
+        ('macrocycleOverview.semanas2'.tr, Symbols.grid_view_rounded),
+        ('det.distribucion'.tr, Symbols.stacked_bar_chart_rounded),
+        ('macrocycleDetail.eventos'.tr, Symbols.event_rounded),
+        ('macrocycleDetail.etapas'.tr, Symbols.layers_rounded),
       ];
   final _sectionKeys = List.generate(7, (_) => GlobalKey());
   final Map<int, GlobalKey> _mesoKeys = {};
@@ -257,7 +258,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
-        icon: Icon(Icons.tune_rounded, color: AppColors.primary, size: 30),
+        icon: Icon(Symbols.tune_rounded, color: AppColors.primary, size: 30),
         title: Text('macrocycleDetail.aplicarDistribucionPorMesociclo'.tr),
         content: Text(
           'det.aplicarDist'.trParams({'a': _original.name, 'b': _mesoDistributions.keys.map((t) => t.label).join(', ')}),
@@ -288,7 +289,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
-        icon: Icon(toBlocks ? Icons.view_week_rounded : Icons.timeline_rounded,
+        icon: Icon(toBlocks ? Symbols.view_week_rounded : Symbols.timeline_rounded,
             color: AppColors.primary, size: 30),
         title: Text(toBlocks ? 'macrocycleDetail.replanificarPorBloques'.tr : 'macrocycleDetail.cambiarModeloClasico'.tr),
         content: Text(
@@ -442,7 +443,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
                             child: AppButton.secondary(
                                 onPressed: _generalDialog,
                                 size: AppButtonSize.sm,
-                                icon: const Icon(Icons.edit_outlined, size: 18),
+                                icon: const Icon(Symbols.edit_rounded, size: 18),
                                 child: Text('macrocycleDetail.editarNombreFechasNotas'.tr)),
                           ),
                         ),
@@ -476,7 +477,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
       elevation: AppElevation.none,
       scrolledUnderElevation: 1,
       leading: IconButton(tooltip: 'bn.volver'.tr,
-        icon: Icon(Icons.arrow_back_ios_new_rounded, size: 18, color: AppColors.textSecondary),
+        icon: Icon(Symbols.arrow_back_ios_new_rounded, size: 18, color: AppColors.textSecondary),
         onPressed: () async {
           if (await _confirmLeave() && mounted) Navigator.of(context).pop();
         },
@@ -511,7 +512,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
           // Acceso rápido: compartir el Excel sin abrir el menú.
           if (!context.read<FeatureProvider>().isHidden(FeatureKeys.coachMacrocyclesExport))
             IconButton(
-              icon: Icon(Icons.ios_share_rounded, color: AppColors.primary),
+              icon: Icon(Symbols.ios_share_rounded, color: AppColors.primary),
               tooltip: 'macrocycleDetail.compartirExcel'.tr,
               onPressed: () => exportMacrocycleToExcel(context, _macrocycle, share: true),
             ),
@@ -525,18 +526,18 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
                 isLabelVisible: _collab!.pendingRequests > 0,
                 label: Text('${_collab!.pendingRequests}'),
                 backgroundColor: _collab!.canEdit ? AppColors.error : AppColors.primary,
-                child: Icon(Icons.forum_outlined, color: AppColors.primary),
+                child: Icon(Symbols.forum_rounded, color: AppColors.primary),
               ),
             ),
           if (_synced && !_macrocycle.isSummary && _canEdit && !_narrow)
             IconButton(
-              icon: Icon(Icons.edit_outlined, color: AppColors.primary),
+              icon: Icon(Symbols.edit_rounded, color: AppColors.primary),
               tooltip: 'comp.editar'.tr,
               onPressed: () => setState(() => _isEditing = true),
             ),
           PopupMenuButton<String>(
             tooltip: 'macrocycleDetail.exportarDistribucion'.tr,
-            icon: Icon(Icons.more_vert_rounded, color: AppColors.primary),
+            icon: Icon(Symbols.more_vert_rounded, color: AppColors.primary),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
             onSelected: (v) {
               switch (v) {
@@ -559,7 +560,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
                   child: ListTile(
                     dense: true,
                     contentPadding: EdgeInsets.zero,
-                    leading: Icon(Icons.edit_outlined, color: AppColors.primary),
+                    leading: Icon(Symbols.edit_rounded, color: AppColors.primary),
                     title: Text('comp.editar'.tr),
                   ),
                 ),
@@ -571,7 +572,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
                 child: ListTile(
                   dense: true,
                   contentPadding: EdgeInsets.zero,
-                  leading: Icon(Icons.table_view_outlined, color: AppColors.primary),
+                  leading: Icon(Symbols.table_view_rounded, color: AppColors.primary),
                   title: Text('teamMacrocycle.exportarExcel'.tr),
                 ),
               ),
@@ -582,7 +583,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
                 child: ListTile(
                   dense: true,
                   contentPadding: EdgeInsets.zero,
-                  leading: Icon(Icons.tune_rounded, color: AppColors.primary),
+                  leading: Icon(Symbols.tune_rounded, color: AppColors.primary),
                   title: Text('macrocycleDetail.distribucionPorMesociclo'.tr),
                 ),
               ),
@@ -592,7 +593,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
                   child: ListTile(
                     dense: true,
                     contentPadding: EdgeInsets.zero,
-                    leading: Icon(Icons.sync_alt_rounded, color: AppColors.primary),
+                    leading: Icon(Symbols.sync_alt_rounded, color: AppColors.primary),
                     title: Text('macrocycleDetail.aplicarMiDistribucionEste'.tr),
                   ),
                 ),
@@ -604,7 +605,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
                     dense: true,
                     contentPadding: EdgeInsets.zero,
                     leading: Icon(
-                      _macrocycle.isBlockModel ? Icons.timeline_rounded : Icons.view_week_rounded,
+                      _macrocycle.isBlockModel ? Symbols.timeline_rounded : Symbols.view_week_rounded,
                       color: AppColors.primary,
                     ),
                     title: Text(_macrocycle.isBlockModel
@@ -630,7 +631,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
       ),
       child: Row(
         children: [
-          Icon(Icons.edit_note_rounded, color: AppColors.warning),
+          Icon(Symbols.edit_note_rounded, color: AppColors.warning),
           const SizedBox(width: AppSpace.s8),
           Expanded(
             child: Text('macrocycleDetail.tienesCambiosSinGuardar'.tr,
@@ -642,7 +643,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
                     height: 16,
                     child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.white),
                   )
-                : const Icon(Icons.save_outlined, size: 18), child: Text(_saving ? 'availability.guardando'.tr : 'comun.guardar'.tr)),
+                : const Icon(Symbols.save_rounded, size: 18), child: Text(_saving ? 'availability.guardando'.tr : 'comun.guardar'.tr)),
         ],
       ),
     );
@@ -666,7 +667,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
           )
         else
           _notice(
-            Icons.cloud_off_rounded,
+            Symbols.cloud_off_rounded,
             AppColors.warning,
             'macrocycleDetail.noPudoCargarDetalle'.tr,
           ),
@@ -677,7 +678,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
     return [
       if (!_synced) ...[
         _notice(
-          Icons.cloud_off_rounded,
+          Symbols.cloud_off_rounded,
           AppColors.warning,
           'macrocycleDetail.esteMacrocicloSoloEsta'.tr,
         ),
@@ -685,7 +686,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
       ],
       if (_isEditing) ...[
         _notice(
-          Icons.touch_app_outlined,
+          Symbols.touch_app_rounded,
           AppColors.primary,
           'macrocycleDetail.tocaEtapaEventoMesociclo'.tr,
         ),
@@ -707,7 +708,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
         MacroOverview(macrocycle: m),
         if ((m.notes ?? '').trim().isNotEmpty) ...[
           const SizedBox(height: AppSpace.s16),
-          MacroSectionTitle(title: 'tmx.notas'.tr, icon: Icons.notes_outlined),
+          MacroSectionTitle(title: 'tmx.notas'.tr, icon: Symbols.notes_rounded),
           MacroCard(child: Text(m.notes!.trim(), style: AppTextStyles.bodyMedium)),
         ],
       ],
@@ -718,7 +719,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
           key: _sectionKeys[1],
           asTabIntro: true,
           title: 'macrocycleDetail.mapaTemporada'.tr,
-          icon: Icons.view_timeline_outlined,
+          icon: Symbols.view_timeline_rounded,
           subtitle: (_synced && !_macrocycle.isSummary)
               ? (_canEdit
                   ? 'macrocycleDetail.planAnualPorSemana'.tr
@@ -739,13 +740,13 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
           key: _sectionKeys[2],
           asTabIntro: true,
           title: 'macrocycleDetail.mesociclos'.tr,
-          icon: Icons.view_week_outlined,
+          icon: Symbols.view_week_rounded,
           subtitle: 'macrocycleDetail.bloques4SemanasSu'.trParams({'a': '${m.mesocycles.length}'}),
           trailing: _isEditing
               ? null
               : TextButton.icon(
                   onPressed: _openMesoDistributions,
-                  icon: const Icon(Icons.tune_rounded, size: 18),
+                  icon: const Icon(Symbols.tune_rounded, size: 18),
                   label: Text('macrocycleDetail.porcentajes'.tr),
                 ),
         ),
@@ -773,7 +774,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
           key: _sectionKeys[3],
           asTabIntro: true,
           title: 'macrocycleDetail.semanasMicrociclos'.tr,
-          icon: Icons.grid_view_rounded,
+          icon: Symbols.grid_view_rounded,
           subtitle: _isEditing ? 'macrocycleDetail.tocaTipoSemanaPara'.tr : 'macrocycleDetail.tipoCadaSemanaSus'.tr,
         ),
         _microLegend(),
@@ -787,7 +788,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
           key: _sectionKeys[4],
           asTabIntro: true,
           title: 'macrocycleDetail.distribucionEntrenamiento'.tr,
-          icon: Icons.stacked_bar_chart_rounded,
+          icon: Symbols.stacked_bar_chart_rounded,
           subtitle: 'macrocycleDetail.porcentajeCadaComponentePor'.tr,
         ),
         _distribution(),
@@ -799,14 +800,14 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
           key: _sectionKeys[5],
           asTabIntro: true,
           title: 'macrocycleDetail.eventos'.tr,
-          icon: Icons.event_outlined,
+          icon: Symbols.event_rounded,
           subtitle: events.isEmpty
               ? 'macrocycleDetail.competenciasConcentracionesEvalu'.tr
               : 'macrocycleDetail.eventosTemporada'.trParams({'a': '${events.length}'}),
           trailing: _isEditing
               ? TextButton.icon(
                   onPressed: () => _eventDialog(),
-                  icon: const Icon(Icons.add_rounded, size: 18),
+                  icon: const Icon(Symbols.add_rounded, size: 18),
                   label: Text('eq.agregar'.tr),
                 )
               : null,
@@ -823,7 +824,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
           key: _sectionKeys[6],
           asTabIntro: true,
           title: 'macrocycleDetail.etapas'.tr,
-          icon: Icons.layers_outlined,
+          icon: Symbols.layers_rounded,
           subtitle: 'macrocycleDetail.etapasTemporada'.trParams({'a': '${m.periods.length}'}),
         ),
         ...m.periods.asMap().entries.map((e) => _periodCard(e.value, e.key)),
@@ -854,7 +855,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
         MacroTag(
           label: _isEditing ? 'macrocycleDetail.editandoMacrociclo'.tr : 'tablero.macrociclo'.tr,
           color: _isEditing ? AppColors.warning : AppColors.primary,
-          icon: _isEditing ? Icons.edit_outlined : Icons.calendar_month_rounded,
+          icon: _isEditing ? Symbols.edit_rounded : Symbols.calendar_month_rounded,
         ),
         const SizedBox(width: AppSpace.s6),
         MacroStatusTag(status),
@@ -910,7 +911,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
 
   Widget _editHint() => Padding(
         padding: EdgeInsets.only(left: AppSpace.s6),
-        child: Icon(Icons.edit_outlined, size: 16, color: AppColors.iconMuted),
+        child: Icon(Symbols.edit_rounded, size: 16, color: AppColors.iconMuted),
       );
 
   // ══════════════════════════════════════════════════════════════════
@@ -1054,12 +1055,12 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
                     const SizedBox(width: AppSpace.s6),
                     Tooltip(
                       message: 'macrocycleDetail.vieneMacrocicloGeneralEquipo'.tr,
-                      child: Icon(Icons.account_tree_outlined, size: 16, color: AppColors.primary),
+                      child: Icon(Symbols.account_tree_rounded, size: 16, color: AppColors.primary),
                     ),
                   ],
                   if ((event.location ?? '').isNotEmpty) ...[
                     const SizedBox(width: AppSpace.s8),
-                    Icon(Icons.location_on_outlined, size: 13, color: AppColors.iconMuted),
+                    Icon(Symbols.location_on_rounded, size: 13, color: AppColors.iconMuted),
                     Flexible(
                       child: Text(' ${event.location}',
                           maxLines: 1,
@@ -1080,7 +1081,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
           if (_isEditing)
             IconButton(
               onPressed: () => _deleteEvent(event),
-              icon: Icon(Icons.delete_outline_rounded, color: AppColors.error, size: 20),
+              icon: Icon(Symbols.delete_outline_rounded, color: AppColors.error, size: 20),
               tooltip: 'macrocycleDetail.eliminarEvento'.tr,
             ),
         ],
@@ -1414,10 +1415,10 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
                 Wrap(spacing: AppSpace.s6, runSpacing: AppSpace.s4, children: [
                   MacroTag(label: meso.type.label, color: color),
                   if (current)
-                    MacroTag(label: 'ic.enCurso'.tr, color: AppColors.inProgress, icon: Icons.play_arrow_rounded),
+                    MacroTag(label: 'ic.enCurso'.tr, color: AppColors.inProgress, icon: Symbols.play_arrow_rounded),
                   if (_mesoDistributions.containsKey(meso.type))
                     MacroTag(
-                        label: 'macrocycleDetail.tuDistribucion'.tr, color: AppColors.primary, icon: Icons.tune_rounded),
+                        label: 'macrocycleDetail.tuDistribucion'.tr, color: AppColors.primary, icon: Symbols.tune_rounded),
                 ]),
                 const SizedBox(height: AppSpace.s8),
                 MesoWeekStrip(macrocycle: _macrocycle, meso: meso),
@@ -1428,7 +1429,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(Icons.flag_outlined, size: 14, color: AppColors.iconMuted),
+                      Icon(Symbols.flag_rounded, size: 14, color: AppColors.iconMuted),
                       const SizedBox(width: AppSpace.s4),
                       Expanded(
                         child: Text(meso.objective!,
@@ -1659,7 +1660,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
                                 color: AppColors.onTint(color, 0.12))),
                         if (_isEditing) ...[
                           const SizedBox(width: AppSpace.s4),
-                          Icon(Icons.edit, size: 11, color: AppColors.onTint(color, 0.12)),
+                          Icon(Symbols.edit_rounded, size: 11, color: AppColors.onTint(color, 0.12)),
                         ],
                       ]),
                     ),
@@ -1668,13 +1669,13 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
                 DataCell(Text(mi.periodName ?? '—', style: const TextStyle(fontSize: AppType.label))),
                 DataCell(Text(mi.mesocycleName ?? '—', style: const TextStyle(fontSize: AppType.label))),
                 DataCell(mi.hasPeakPerformance
-                    ? Icon(Icons.trending_up_rounded, size: 18, color: AppColors.chart4)
+                    ? Icon(Symbols.trending_up_rounded, size: 18, color: AppColors.chart4)
                     : Text('—', style: TextStyle(color: AppColors.textSecondary))),
                 DataCell(
                   mi.microcycleId != null
                       ? Row(mainAxisSize: MainAxisSize.min, children: [
                           TextButton.icon(
-                            icon: const Icon(Icons.fitness_center_rounded, size: 16),
+                            icon: const Icon(Symbols.fitness_center_rounded, size: 16),
                             label: Text('tablero.ver'.tr),
                             onPressed: _isEditing
                                 ? null
@@ -1683,7 +1684,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
                           ),
                           // Con nombre: el ícono solo (✨) no decía qué hacía.
                           TextButton.icon(
-                            icon: const Icon(Icons.edit_calendar_outlined, size: 16),
+                            icon: const Icon(Symbols.edit_calendar_rounded, size: 16),
                             label: Text('ml.planificar'.tr),
                             onPressed: _isEditing
                                 ? null
@@ -1697,7 +1698,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
                         ])
                       : Tooltip(
                           message: 'macrocycleDetail.disponibleGuardarMacrociclo'.tr,
-                          child: Icon(Icons.hourglass_empty_rounded, size: 16, color: AppColors.iconMuted),
+                          child: Icon(Symbols.hourglass_empty_rounded, size: 16, color: AppColors.iconMuted),
                         ),
                 ),
               ],
@@ -1744,7 +1745,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
             padding: const EdgeInsets.all(AppSpace.s8),
             decoration: BoxDecoration(color: AppColors.infoBg, borderRadius: BorderRadius.circular(AppRadius.md)),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Icon(Icons.info_outline_rounded, size: 18, color: AppColors.primary),
+              Icon(Symbols.info_rounded, size: 18, color: AppColors.primary),
               const SizedBox(width: AppSpace.s8),
               Expanded(
                 child: Text(

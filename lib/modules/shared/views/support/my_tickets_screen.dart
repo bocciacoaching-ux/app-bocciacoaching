@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../../core/services/support_ticket_service.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -129,7 +130,7 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
         elevation: AppElevation.none,
         scrolledUnderElevation: 1,
         leading: IconButton(tooltip: 'bn.volver'.tr,
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18),
+          icon: const Icon(Symbols.arrow_back_ios_new_rounded, size: 18),
           color: AppColors.textSecondary,
           onPressed: () => Navigator.of(context).pop(),
         ),
@@ -137,7 +138,7 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
           if (split)
             Padding(
               padding: const EdgeInsets.only(right: AppSpace.s12),
-              child: AppButton.primary(onPressed: _create, icon: const Icon(Icons.add_rounded, size: 18), child: Text('ticketDetail.nuevoTicket'.tr)),
+              child: AppButton.primary(onPressed: _create, icon: const Icon(Symbols.add_rounded, size: 18), child: Text('ticketDetail.nuevoTicket'.tr)),
             ),
         ],
         title: Text(
@@ -155,7 +156,7 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
         onPressed: _create,
         backgroundColor: AppColors.primaryFill,
         foregroundColor: AppColors.white,
-        icon: const Icon(Icons.add_rounded),
+        icon: const Icon(Symbols.add_rounded),
         label: Text('ticketDetail.nuevoTicket'.tr),
       ),
       body: split
@@ -181,7 +182,7 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.forum_outlined, size: 56, color: AppColors.iconMuted),
+              Icon(Symbols.forum_rounded, size: 56, color: AppColors.iconMuted),
               SizedBox(height: AppSpace.s12),
               Text('myTickets.eligeTicketParaVer'.tr,
                   textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
@@ -249,7 +250,7 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
     }
     if (_error != null && _items.isEmpty) {
       return _empty(
-        icon: Icons.cloud_off_rounded,
+        icon: Symbols.cloud_off_rounded,
         title: 'myTickets.noPudieronCargarTus'.tr,
         text: _error!,
         action: AppButton.secondary(onPressed: _reload, child: Text('ic.reintentar'.tr)),
@@ -257,11 +258,11 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
     }
     if (_items.isEmpty) {
       return _empty(
-        icon: Icons.support_agent_rounded,
+        icon: Symbols.support_agent_rounded,
         title: _status == null ? 'myTickets.aunNoTienesTickets'.tr : 'myTickets.noHayTicketsCon'.tr,
         text: 'myTickets.algoNoFuncionaComo'.tr,
         action: _status == null
-            ? AppButton.primary(onPressed: _create, icon: const Icon(Icons.bug_report_outlined), child: Text('helpSupport.reportarFalla'.tr))
+            ? AppButton.primary(onPressed: _create, icon: const Icon(Symbols.bug_report_rounded), child: Text('helpSupport.reportarFalla'.tr))
             : null,
       );
     }
@@ -377,7 +378,7 @@ class TicketSummaryCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
                 child: Icon(
-                  TicketLabels.categoryIcons[ticket.category] ?? Icons.help_outline_rounded,
+                  TicketLabels.categoryIcons[ticket.category] ?? Symbols.help_rounded,
                   color: AppColors.primary,
                   size: 22,
                 ),
@@ -408,7 +409,7 @@ class TicketSummaryCard extends StatelessWidget {
                   ],
                 ),
               ),
-              Icon(Icons.arrow_forward_ios_rounded,
+              Icon(Symbols.arrow_forward_ios_rounded,
                   size: 14, color: AppColors.iconMuted),
             ],
           ),

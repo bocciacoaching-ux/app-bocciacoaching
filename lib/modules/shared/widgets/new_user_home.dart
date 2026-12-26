@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import '../../../core/i18n/i18n_dates.dart';
 import 'package:get/get.dart';
 
@@ -105,7 +106,7 @@ class _TipCard extends StatelessWidget {
           width: 36,
           height: 36,
           decoration: BoxDecoration(color: AppColors.warningBg, borderRadius: BorderRadius.circular(AppRadius.md)),
-          child: Icon(Icons.lightbulb_outline_rounded, color: AppColors.warning, size: 20),
+          child: Icon(Symbols.lightbulb_outline_rounded, color: AppColors.warning, size: 20),
         ),
         const SizedBox(width: AppSpace.s12),
         Expanded(

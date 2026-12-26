@@ -2,6 +2,7 @@ import 'package:get/get.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../core/services/feed_service.dart';
 import '../../../core/theme/app_colors.dart';
@@ -79,7 +80,7 @@ class _PeopleScreenState extends State<PeopleScreen> {
             onSubmitted: (_) => _search(),
             decoration: InputDecoration(
               hintText: 'people.nombreAtletaEntrenadorClub'.tr,
-              prefixIcon: const Icon(Icons.search_rounded),
+              prefixIcon: const Icon(Symbols.search_rounded),
               isDense: true,
               filled: true,
               fillColor: AppColors.background,

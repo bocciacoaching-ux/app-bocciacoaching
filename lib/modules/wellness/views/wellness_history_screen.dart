@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 
@@ -201,13 +202,13 @@ class _WellnessHistoryScreenState extends State<WellnessHistoryScreen> {
         padding: EdgeInsets.all(AppSpace.s24),
         children: [
           SizedBox(height: AppSpace.s64),
-          Icon(Icons.info_outline_rounded,
+          Icon(Symbols.info_rounded,
               size: 48, color: AppColors.iconMuted),
           SizedBox(height: AppSpace.s12),
           Text(_error ?? 'bn.sinDatos'.tr, textAlign: TextAlign.center),
           SizedBox(height: AppSpace.s16),
           Center(
-            child: AppButton.primary(onPressed: _load, icon: Icon(Icons.refresh_rounded), child: Text('ic.reintentar'.tr)),
+            child: AppButton.primary(onPressed: _load, icon: Icon(Symbols.refresh_rounded), child: Text('ic.reintentar'.tr)),
           ),
         ],
       );
@@ -276,7 +277,7 @@ class _RecordTile extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Icon(Icons.calendar_today_outlined,
+                  Icon(Symbols.calendar_today_rounded,
                       size: 18, color: AppColors.iconMuted),
                   SizedBox(width: AppSpace.s8),
                   Expanded(
@@ -286,7 +287,7 @@ class _RecordTile extends StatelessWidget {
                   ),
                   ReadinessChip(assessment: record),
                   SizedBox(width: AppSpace.s6),
-                  Icon(Icons.chevron_right_rounded,
+                  Icon(Symbols.chevron_right_rounded,
                       color: AppColors.iconMuted),
                 ],
               ),

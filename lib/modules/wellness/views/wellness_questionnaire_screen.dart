@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 
@@ -259,7 +260,7 @@ class _WellnessQuestionnaireScreenState
             if (_args.mandatory)
               TextButton.icon(
                 onPressed: _logout,
-                icon: const Icon(Icons.logout_rounded, size: 20),
+                icon: const Icon(Symbols.logout_rounded, size: 20),
                 label: Text('perfil.cerrarSesion'.tr),
               ),
           ],
@@ -332,7 +333,7 @@ class _WellnessQuestionnaireScreenState
           Semantics(
             liveRegion: true,
             child: _InfoBanner(
-              icon: Icons.error_outline_rounded,
+              icon: Symbols.error_rounded,
               text: _submitError!,
               isError: true,
             ),
@@ -398,7 +399,7 @@ class _WellnessQuestionnaireScreenState
               style: const TextStyle(
                   fontSize: AppType.bodyLg, fontWeight: FontWeight.w700)),
           const SizedBox(height: AppSpace.s8),
-          AppButton.secondary(onPressed: _submitting ? null : _pickDate, icon: const Icon(Icons.event_rounded), child: Text('wellnessQuestionnaire.fecha'.trParams({'a': '$dateText'}))),
+          AppButton.secondary(onPressed: _submitting ? null : _pickDate, icon: const Icon(Symbols.event_rounded), child: Text('wellnessQuestionnaire.fecha'.trParams({'a': '$dateText'}))),
         ],
       ),
     );
@@ -510,12 +511,12 @@ class _LoadError extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.cloud_off_rounded,
+            Icon(Symbols.cloud_off_rounded,
                 size: 48, color: AppColors.iconMuted),
             const SizedBox(height: AppSpace.s12),
             Text(message, textAlign: TextAlign.center),
             const SizedBox(height: AppSpace.s16),
-            AppButton.primary(onPressed: onRetry, icon: const Icon(Icons.refresh_rounded), child: Text('ic.reintentar'.tr)),
+            AppButton.primary(onPressed: onRetry, icon: const Icon(Symbols.refresh_rounded), child: Text('ic.reintentar'.tr)),
           ],
         ),
       ),

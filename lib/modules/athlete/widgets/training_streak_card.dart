@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:get/get.dart';
 
 import '../../../core/routes/app_routes.dart';
@@ -69,7 +70,7 @@ class _TrainingStreakCardState extends State<TrainingStreakCard> {
             borderRadius: BorderRadius.circular(AppRadius.lg),
           ),
           child: Row(children: [
-            const Icon(Icons.local_fire_department_rounded, color: Colors.white, size: 40),
+            const Icon(Symbols.local_fire_department_rounded, fill: 1, color: Colors.white, size: 40),
             const SizedBox(width: AppSpace.s8),
             Text('${s.currentStreak}',
                 style: const TextStyle(color: Colors.white, fontSize: AppType.headlineLg, fontWeight: FontWeight.w900)),
@@ -130,7 +131,7 @@ class _TrainingStreakCardState extends State<TrainingStreakCard> {
                     style: TextStyle(fontSize: AppType.caption, letterSpacing: 0.4, color: Colors.white)),
                 const SizedBox(height: AppSpace.s2),
                 Row(mainAxisSize: MainAxisSize.min, children: [
-                  const Icon(Icons.local_fire_department_rounded, color: Colors.white, size: 26),
+                  const Icon(Symbols.local_fire_department_rounded, fill: 1, color: Colors.white, size: 26),
                   const SizedBox(width: AppSpace.s4),
                   Text((s.currentStreak == 1 ? 'rc.sesion1' : 'rc.sesionesN').trParams({'n': '${s.currentStreak}'}),
                       style: const TextStyle(fontSize: AppType.headline, fontWeight: FontWeight.bold, color: Colors.white)),

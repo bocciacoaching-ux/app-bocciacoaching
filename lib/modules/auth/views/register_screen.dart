@@ -2,6 +2,7 @@ import 'package:get/get.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
@@ -218,7 +219,7 @@ class _RegisterScreenState extends State<RegisterScreen>
         border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Icon(invite != null ? Icons.groups_2_outlined : Icons.info_outline_rounded, color: color, size: 22),
+        Icon(invite != null ? Symbols.groups_2_rounded : Symbols.info_rounded, color: color, size: 22),
         const SizedBox(width: AppSpace.s12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -768,7 +769,7 @@ class _RegisterScreenState extends State<RegisterScreen>
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(icon ?? Icons.error_outline, color: color, size: 18),
+            Icon(icon ?? Symbols.error_rounded, color: color, size: 18),
             const SizedBox(width: AppSpace.s8),
             Expanded(
               child: Column(
@@ -857,7 +858,7 @@ class _RegisterScreenState extends State<RegisterScreen>
             onFieldSubmitted: (_) => _sendCode(),
             decoration: _inputDecoration(
               hint: 'anagonzalez@email.com',
-              prefixIcon: Icons.email_outlined,
+              prefixIcon: Symbols.email_rounded,
             ).copyWith(errorText: emailError),
           ),
         ),
@@ -871,7 +872,7 @@ class _RegisterScreenState extends State<RegisterScreen>
           _messageBox(
             'register.yaExisteCuentaCon'.tr,
             error: false,
-            icon: Icons.info_outline_rounded,
+            icon: Symbols.info_rounded,
             action: Wrap(
               spacing: AppSpace.s16,
               children: [
@@ -994,7 +995,7 @@ class _RegisterScreenState extends State<RegisterScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _stepHeader(Icons.mark_email_read_outlined, 'register.verificaTuCorreo'.tr,
+        _stepHeader(Symbols.mark_email_read_rounded, 'register.verificaTuCorreo'.tr,
             'register.escribePegaCodigo6'.trParams({'a': '$email'})),
         // Un campo transparente encima de las casillas recibe el teclado,
         // el pegado y el autocompletado; borrar retrocede de casilla.
@@ -1067,7 +1068,7 @@ class _RegisterScreenState extends State<RegisterScreen>
                 );
               }
             },
-            icon: const Icon(Icons.content_paste_rounded, size: 18),
+            icon: const Icon(Symbols.content_paste_rounded, size: 18),
             label: Text('register.pegarCodigo'.tr),
           ),
         ),
@@ -1171,7 +1172,7 @@ class _RegisterScreenState extends State<RegisterScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _stepHeader(Icons.lock_outline, 'register.creaTuContrasena'.tr,
+          _stepHeader(Symbols.lock_outline_rounded, 'register.creaTuContrasena'.tr,
               'register.usarasParaIniciarSesion'.tr),
           // Campo oculto con el correo para que el gestor de contraseñas
           // guarde la cuenta completa.
@@ -1194,14 +1195,14 @@ class _RegisterScreenState extends State<RegisterScreen>
             onChanged: (_) => setState(() {}),
             decoration: _inputDecoration(
               hint: '••••••••',
-              prefixIcon: Icons.lock_outline,
+              prefixIcon: Symbols.lock_outline_rounded,
               suffixIcon: IconButton(
                 tooltip:
                     _showPassword ? 'login.ocultar'.tr : 'login.mostrar'.tr,
                 icon: Icon(
                   _showPassword
-                      ? Icons.visibility_off_outlined
-                      : Icons.visibility_outlined,
+                      ? Symbols.visibility_off_rounded
+                      : Symbols.visibility_rounded,
                   color: AppColors.iconMuted,
                   size: 20,
                 ),
@@ -1238,9 +1239,9 @@ class _RegisterScreenState extends State<RegisterScreen>
             },
             decoration: _inputDecoration(
               hint: '••••••••',
-              prefixIcon: Icons.lock_reset_outlined,
+              prefixIcon: Symbols.lock_reset_rounded,
               suffixIcon: _pwMatches
-                  ? Icon(Icons.check_circle_rounded,
+                  ? Icon(Symbols.check_circle_rounded, fill: 1,
                       color: AppColors.success, size: 20)
                   : IconButton(
                       tooltip: _showConfirm
@@ -1248,8 +1249,8 @@ class _RegisterScreenState extends State<RegisterScreen>
                           : 'login.mostrar'.tr,
                       icon: Icon(
                         _showConfirm
-                            ? Icons.visibility_off_outlined
-                            : Icons.visibility_outlined,
+                            ? Symbols.visibility_off_rounded
+                            : Symbols.visibility_rounded,
                         color: AppColors.iconMuted,
                         size: 20,
                       ),
@@ -1281,7 +1282,7 @@ class _RegisterScreenState extends State<RegisterScreen>
             color: met ? AppColors.successFill : AppColors.surfaceVariant,
           ),
           child: Icon(
-            met ? Icons.check : Icons.close,
+            met ? Symbols.check_rounded : Symbols.close_rounded,
             size: 12,
             color: met ? AppColors.white : AppColors.iconMuted,
           ),
@@ -1344,7 +1345,7 @@ class _RegisterScreenState extends State<RegisterScreen>
                               : AppColors.iconMuted),
                       const Spacer(),
                       if (selected)
-                        Icon(Icons.check_circle_rounded,
+                        Icon(Symbols.check_circle_rounded, fill: 1,
                             size: 18, color: AppColors.primary),
                     ],
                   ),
@@ -1476,7 +1477,7 @@ class _RegisterScreenState extends State<RegisterScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _stepHeader(Icons.person_outline, 'register.ultimoPaso'.tr,
+        _stepHeader(Symbols.person_outline_rounded, 'register.ultimoPaso'.tr,
             'register.completaTuPerfilPara'.tr),
         // Nombres y apellidos por separado: así la cuenta queda bien escrita
         // y se encuentra por apellido (convocatorias, resultados).
@@ -1492,7 +1493,7 @@ class _RegisterScreenState extends State<RegisterScreen>
               onChanged: (_) => setState(() => _nameTouched = true),
               decoration: _inputDecoration(
                 hint: 'register.ejNombres'.tr,
-                prefixIcon: Icons.person_outline,
+                prefixIcon: Symbols.person_outline_rounded,
               ).copyWith(errorText: nameError),
             ),
           ]);
@@ -1507,7 +1508,7 @@ class _RegisterScreenState extends State<RegisterScreen>
               onChanged: (_) => setState(() => _lastNameTouched = true),
               decoration: _inputDecoration(
                 hint: 'register.ejApellidos'.tr,
-                prefixIcon: Icons.badge_outlined,
+                prefixIcon: Symbols.badge_rounded,
               ).copyWith(errorText: lastNameError),
             ),
           ]);
@@ -1529,10 +1530,10 @@ class _RegisterScreenState extends State<RegisterScreen>
         _label('register.comoUsarasBocciaCoaching'.tr),
         Row(
           children: [
-            _roleCard('Deportista', Icons.sports_handball_outlined,
+            _roleCard('Deportista', Symbols.sports_handball_rounded,
                 'register.entrenoCompito'.tr),
             const SizedBox(width: AppSpace.s12),
-            _roleCard('Entrenador', Icons.sports_outlined,
+            _roleCard('Entrenador', Symbols.sports_rounded,
                 'register.dirijoDeportistas'.tr),
           ],
         ),
@@ -1541,7 +1542,7 @@ class _RegisterScreenState extends State<RegisterScreen>
           const SizedBox(height: AppSpace.s12),
           if (_showBiomed || _isBiomed)
             Row(children: [
-              _roleCard('Biomedico', Icons.health_and_safety_outlined,
+              _roleCard('Biomedico', Symbols.health_and_safety_rounded,
                   'register.bio.sub'.tr),
             ])
           else
@@ -1553,7 +1554,7 @@ class _RegisterScreenState extends State<RegisterScreen>
                   _selectedRole = 'Biomedico';
                   _selectedCategory = null;
                 }),
-                icon: const Icon(Icons.health_and_safety_outlined, size: 18),
+                icon: const Icon(Symbols.health_and_safety_rounded, size: 18),
                 label: Text('register.bio.pregunta'.tr),
               ),
             ),
@@ -1662,7 +1663,7 @@ class _RegisterScreenState extends State<RegisterScreen>
                       color: Colors.white.withOpacity(0.2),
                       shape: BoxShape.circle,
                     ),
-                    child: Icon(Icons.arrow_back,
+                    child: Icon(Symbols.arrow_back_rounded,
                         color: AppColors.white, size: 18, semanticLabel: 'bn.volver'.tr),
                   ),
                 ),

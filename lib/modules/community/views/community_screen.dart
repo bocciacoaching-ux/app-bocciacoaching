@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/services/feed_service.dart';
@@ -173,7 +174,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
         leading: AppScaffold.usesPersistentDrawer(context)
             ? null
             : IconButton(tooltip: 'athletes.abrirMenu'.tr,
-                icon: Icon(Icons.menu, color: AppColors.textSecondary),
+                icon: Icon(Symbols.menu_rounded, color: AppColors.textSecondary),
                 onPressed: () => _scaffoldKey.currentState?.openDrawer(),
               ),
         title: Text('menu.comunidad'.tr, style: AppTextStyles.titleLarge),
@@ -188,13 +189,13 @@ class _CommunityScreenState extends State<CommunityScreen> {
           else
             IconButton(
               tooltip: 'community.buscarPersonasEtiquetasPublicaci'.tr,
-              icon: Icon(Icons.search_rounded, color: AppColors.primary),
+              icon: Icon(Symbols.search_rounded, color: AppColors.primary),
               onPressed: _openSearch,
             ),
           if (session != null)
             IconButton(
               tooltip: 'publicProfile.misPublicaciones'.tr,
-              icon: Icon(Icons.account_circle_outlined, color: AppColors.primary),
+              icon: Icon(Symbols.account_circle_rounded, color: AppColors.primary),
               onPressed: () => openFeedProfile(context, session.userId),
             ),
           const ProfileMenuButton(),
@@ -205,7 +206,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
         onPressed: _compose,
         backgroundColor: AppColors.primaryFill,
         foregroundColor: Colors.white,
-        icon: const Icon(Icons.edit_outlined),
+        icon: const Icon(Symbols.edit_rounded),
         label: Text('publicProfile.publicar'.tr),
       ),
       body: LayoutBuilder(builder: (context, box) {
@@ -245,7 +246,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
               Padding(
                 padding: EdgeInsets.fromLTRB(AppSpace.s6, 0, AppSpace.s6, AppSpace.s8),
                 child: Row(children: [
-                  Icon(Icons.lock_outline_rounded, size: 14, color: AppColors.textSecondary),
+                  Icon(Symbols.lock_outline_rounded, size: 14, color: AppColors.textSecondary),
                   SizedBox(width: AppSpace.s6),
                   Expanded(
                     child: Text('community.soloTuVesLo'.tr,
@@ -256,10 +257,10 @@ class _CommunityScreenState extends State<CommunityScreen> {
             if (_loading)
               const Padding(padding: EdgeInsets.all(AppSpace.s40), child: Center(child: CircularProgressIndicator()))
             else if (_error != null)
-              _message(Icons.cloud_off_rounded, _error!, action: ('ic.reintentar'.tr, _load))
+              _message(Symbols.cloud_off_rounded, _error!, action: ('ic.reintentar'.tr, _load))
             else if (_posts.isEmpty) ...[
               _message(
-                Icons.forum_outlined,
+                Symbols.forum_rounded,
                 switch (_filter) {
                   FeedFilter.following => 'community.aunNoSiguesNadie'.tr,
                   FeedFilter.saved =>
@@ -329,7 +330,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
         IconButton(
           tooltip: 'community.publicarConImagen'.tr,
           onPressed: _compose,
-          icon: Icon(Icons.image_outlined, color: AppColors.primary),
+          icon: Icon(Symbols.image_rounded, color: AppColors.primary),
         ),
       ]),
     );
@@ -341,7 +342,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
           for (final f in FeedFilter.values) ...[
             ChoiceChip(
               avatar: f == FeedFilter.saved
-                  ? Icon(Icons.bookmark_rounded,
+                  ? Icon(Symbols.bookmark_rounded,
                       size: 15, color: _filter == f ? AppColors.white : AppColors.primary)
                   : null,
               label: Text(_chipLabel(f)),

@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../data/models/macrocycle.dart';
@@ -83,21 +84,21 @@ abstract final class MacroStyle {
       };
 
   static IconData levelIcon(EventLevel level) => switch (level) {
-        EventLevel.local => Icons.location_city_outlined,
-        EventLevel.regional => Icons.map_outlined,
-        EventLevel.nacional => Icons.flag_outlined,
-        EventLevel.internacional => Icons.public_rounded,
+        EventLevel.local => Symbols.location_city_rounded,
+        EventLevel.regional => Symbols.map_rounded,
+        EventLevel.nacional => Symbols.flag_rounded,
+        EventLevel.internacional => Symbols.public_rounded,
       };
 
   static IconData eventIcon(EventType type) => switch (type) {
-        EventType.competencia => Icons.emoji_events_outlined,
-        EventType.concentracion => Icons.groups_outlined,
-        EventType.campus => Icons.school_outlined,
-        EventType.evaluacion => Icons.assignment_outlined,
-        EventType.descanso => Icons.self_improvement_rounded,
-        EventType.controlTecnico => Icons.track_changes_rounded,
-        EventType.intercambio => Icons.swap_horiz_rounded,
-        EventType.otro => Icons.event_note_outlined,
+        EventType.competencia => Symbols.emoji_events_rounded,
+        EventType.concentracion => Symbols.groups_rounded,
+        EventType.campus => Symbols.school_rounded,
+        EventType.evaluacion => Symbols.assignment_rounded,
+        EventType.descanso => Symbols.self_improvement_rounded,
+        EventType.controlTecnico => Symbols.track_changes_rounded,
+        EventType.intercambio => Symbols.swap_horiz_rounded,
+        EventType.otro => Symbols.event_note_rounded,
       };
 
   /// Colores de las categorías de entrenamiento (tabla de distribución).
@@ -187,9 +188,9 @@ abstract final class MacroStyle {
 }
 
 enum MacroStatus {
-  upcoming(Icons.schedule_rounded),
-  active(Icons.play_circle_outline_rounded),
-  finished(Icons.check_circle_outline_rounded);
+  upcoming(Symbols.schedule_rounded),
+  active(Symbols.play_circle_rounded),
+  finished(Symbols.check_circle_rounded);
 
   final IconData icon;
   const MacroStatus(this.icon);
@@ -228,7 +229,7 @@ class MacroHeader extends StatelessWidget {
     required this.title,
     this.subtitle,
     this.chips = const [],
-    this.icon = Icons.calendar_month_outlined,
+    this.icon = Symbols.calendar_month_rounded,
     this.bottom,
     this.compact = false,
   });

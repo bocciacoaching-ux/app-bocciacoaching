@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:get/get.dart';
 
 import '../../core/theme/app_colors.dart';
@@ -156,7 +157,7 @@ class _SetupProgressCardState extends State<SetupProgressCard> {
           color: done ? AppColors.successBg : (onHighlight ? AppColors.surface : AppColors.primary10),
           borderRadius: BorderRadius.circular(AppRadius.sm),
         ),
-        child: Icon(done ? Icons.check_circle_rounded : icon, size: 24, color: done ? AppColors.success : AppColors.primary),
+        child: Icon(done ? Symbols.check_circle_rounded : icon, size: 24, color: done ? AppColors.success : AppColors.primary),
       );
 
   Widget _step(OnboardingStep step, {required bool last, required bool next}) {
@@ -198,13 +199,13 @@ class _SetupProgressCardState extends State<SetupProgressCard> {
                 // Con poco ancho, «Empezar» va debajo del texto.
                 final narrow = c.maxWidth < 360;
                 final row = Row(children: [
-                  _tile(action?.icon ?? Icons.circle_outlined, done: step.completed, onHighlight: highlight),
+                  _tile(action?.icon ?? Symbols.circle_rounded, done: step.completed, onHighlight: highlight),
                   const SizedBox(width: AppSpace.s12),
                   Expanded(child: texts),
                   if (highlight && !narrow) ...[const SizedBox(width: AppSpace.s12), start],
                   if (!highlight && onTap != null) ...[
                     const SizedBox(width: AppSpace.s8),
-                    Icon(Icons.chevron_right_rounded, size: 22, color: AppColors.primary),
+                    Icon(Symbols.chevron_right_rounded, size: 22, color: AppColors.primary),
                   ],
                 ]);
                 if (!(highlight && narrow)) return row;
@@ -225,7 +226,7 @@ class _SetupProgressCardState extends State<SetupProgressCard> {
         padding: const EdgeInsets.all(AppSpace.s16),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const SizedBox(height: AppSpace.s8),
-          _tile(Icons.check_circle_rounded, done: true),
+          _tile(Symbols.check_circle_rounded, done: true),
           const SizedBox(height: AppSpace.s16),
           Text('nu.felicitaciones'.tr,
               style: TextStyle(fontSize: AppType.titleSm, fontWeight: FontWeight.w600, height: 20 / 18, color: AppColors.textStrong)),

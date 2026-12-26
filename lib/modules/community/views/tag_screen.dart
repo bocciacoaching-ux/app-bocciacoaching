@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../core/services/feed_service.dart';
 import '../../../core/theme/app_colors.dart';
@@ -206,7 +207,7 @@ class _TagScreenState extends State<TagScreen> {
                 ]),
               ),
             ]),
-            AppButton.primary(onPressed: _compose, icon: const Icon(Icons.edit_outlined, size: 17), size: AppButtonSize.sm, child: Text('tag.publicarCon'.trParams({'a': '$name'}), maxLines: 1, overflow: TextOverflow.ellipsis)),
+            AppButton.primary(onPressed: _compose, icon: const Icon(Symbols.edit_rounded, size: 17), size: AppButtonSize.sm, child: Text('tag.publicarCon'.trParams({'a': '$name'}), maxLines: 1, overflow: TextOverflow.ellipsis)),
           ],
         ),
       );

@@ -1,6 +1,7 @@
 import 'package:get/get.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/reports/report_file_saver.dart';
@@ -197,14 +198,14 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
                       Navigator.pop(ctx);
                       final ok = await openReportFile(path);
                       if (!ok && mounted) showMacroSnack(context, 'trainingIndicators.noHayAplicacionPara'.tr);
-                    }, icon: const Icon(Icons.open_in_new_rounded, size: 18), child: Text('hx.abrir'.tr)),
+                    }, icon: const Icon(Symbols.open_in_new_rounded, size: 18), child: Text('hx.abrir'.tr)),
                 ),
                 const SizedBox(width: AppSpace.s12),
                 Expanded(
                   child: AppButton.primary(onPressed: () async {
                       Navigator.pop(ctx);
                       await shareReportFile(path, mimeType: mime, subject: 'trainingIndicators.indicadoresEntrenamiento'.tr);
-                    }, icon: const Icon(Icons.share_outlined, size: 18), child: Text('hx.compartir'.tr)),
+                    }, icon: const Icon(Symbols.share_rounded, size: 18), child: Text('hx.compartir'.tr)),
                 ),
               ]),
             ],
@@ -232,9 +233,9 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
           if (_loading && d == null)
             const Padding(padding: EdgeInsets.all(AppSpace.s48), child: Center(child: CircularProgressIndicator()))
           else if (_error != null && d == null)
-            _message(Icons.cloud_off_outlined, _error!, action: TextButton(onPressed: _load, child: Text('ic.reintentar'.tr)))
+            _message(Symbols.cloud_off_rounded, _error!, action: TextButton(onPressed: _load, child: Text('ic.reintentar'.tr)))
           else if (d == null || d.isEmpty)
-            _message(Icons.fitness_center_outlined,
+            _message(Symbols.fitness_center_rounded,
                 (_athleteId != null ? 'ti.sinSesionesAtleta' : 'ti.sinSesiones').tr)
           else
             AnimatedOpacity(
@@ -256,7 +257,7 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
       isExpanded: true,
       decoration: InputDecoration(
         labelText: 'tablero.atleta'.tr,
-        prefixIcon: const Icon(Icons.person_search_outlined, size: 20),
+        prefixIcon: const Icon(Symbols.person_search_rounded, size: 20),
         isDense: true,
         filled: true,
         fillColor: AppColors.surface,
@@ -281,7 +282,7 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
             label: Text(p == _Period.custom && _custom != null
                 ? '${formatShortDate(_custom!.start)} – ${formatShortDate(_custom!.end)}'
                 : p.label),
-            avatar: p == _Period.custom ? const Icon(Icons.date_range_rounded, size: 16) : null,
+            avatar: p == _Period.custom ? const Icon(Symbols.date_range_rounded, size: 16) : null,
             selected: _period == p,
             showCheckmark: false,
             selectedColor: AppColors.primaryFill,
@@ -305,10 +306,10 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
     final reports = Wrap(
       spacing: AppSpace.s8,
       children: [
-        AppButton.secondary(onPressed: _exporting || _data == null ? null : _exportPdf, icon: const Icon(Icons.picture_as_pdf_outlined, size: 18), child: const Text('PDF')),
+        AppButton.secondary(onPressed: _exporting || _data == null ? null : _exportPdf, icon: const Icon(Symbols.picture_as_pdf_rounded, size: 18), child: const Text('PDF')),
         AppButton.secondary(onPressed: _exporting || _data == null ? null : _exportExcel, icon: _exporting
               ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-              : const Icon(Icons.table_chart_outlined, size: 18), child: const Text('Excel')),
+              : const Icon(Symbols.table_chart_rounded, size: 18), child: const Text('Excel')),
       ],
     );
 
@@ -374,7 +375,7 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
               label: 'ep.efectividad'.tr,
               value: _pct(d.total.effectiveness),
               color: AppColors.primary,
-              icon: Icons.track_changes_rounded,
+              icon: Symbols.track_changes_rounded,
               ring: (d.total.effectiveness ?? 0) / 100,
               caption: 'trainingIndicators.aciertos'.trParams({'a': '${d.total.hits}', 'b': '${d.total.scored}'}),
             ),
@@ -382,7 +383,7 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
               label: 'ic.colCumplimiento'.tr,
               value: _pct(d.total.compliance),
               color: AppColors.chart2,
-              icon: Icons.task_alt_rounded,
+              icon: Symbols.task_alt_rounded,
               ring: (d.total.compliance ?? 0) / 100,
               caption: 'trainingIndicators.lanzamientos'.trParams({'a': '${d.total.done}', 'b': '${d.total.planned}'}),
             ),
@@ -390,14 +391,14 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
               label: 'rp.sesionesHechas'.tr,
               value: '${d.sessionsDone}/${d.sessions}',
               color: AppColors.chart3,
-              icon: Icons.event_available_rounded,
+              icon: Symbols.event_available_rounded,
               caption: d.athleteName == null ? 'trainingIndicators.atletas'.trParams({'a': '${d.athletes}'}) : 'trainingIndicators.periodo'.tr,
             ),
             KpiTile(
               label: 'trainingIndicators.esfuerzoRpe'.tr,
               value: d.avgRpe == null ? '–' : d.avgRpe!.toStringAsFixed(1),
               color: AppColors.readinessAmber,
-              icon: Icons.local_fire_department_outlined,
+              icon: Symbols.local_fire_department_rounded,
               caption: d.analysis.avgPlannedRpe == null
                   ? 'trainingIndicators.promedioReportado110'.tr
                   : 'trainingIndicators.planificado'.trParams({'a': '${d.analysis.avgPlannedRpe!.toStringAsFixed(1)}'}),
@@ -406,7 +407,7 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
               label: 'trainingIndicators.horas'.tr,
               value: '${(d.analysis.minutes / 60).toStringAsFixed(d.analysis.minutes >= 600 ? 0 : 1)} h',
               color: AppColors.primary,
-              icon: Icons.schedule_rounded,
+              icon: Symbols.schedule_rounded,
               caption: d.sessionsDone == 0
                   ? 'trainingIndicators.sinSesionesHechas'.tr
                   : 'trainingIndicators.minPorSesion'.trParams({'a': '${(d.analysis.minutes / d.sessionsDone).round()}'}),
@@ -415,14 +416,14 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
               label: 'trainingIndicators.cargaSemanal'.tr,
               value: d.analysis.weeklyLoad == null ? '–' : 'trainingIndicators.ua'.trParams({'a': '${d.analysis.weeklyLoad!.round()}'}),
               color: AppColors.chart3,
-              icon: Icons.trending_up_rounded,
+              icon: Symbols.trending_up_rounded,
               caption: 'teamOverview.porAtletaRpeMin'.tr,
             ),
             KpiTile(
               label: 'trainingIndicators.objetivosSeries'.tr,
               value: d.analysis.goals == 0 ? '–' : '${(d.analysis.goalsReached * 100 / d.analysis.goals).round()} %',
               color: AppColors.success,
-              icon: Icons.flag_outlined,
+              icon: Symbols.flag_rounded,
               ring: d.analysis.goals == 0 ? null : d.analysis.goalsReached / d.analysis.goals,
               caption: d.analysis.goals == 0 ? 'trainingIndicators.sinSeriesConMeta'.tr : 'trainingIndicators.seriesLlegaronMeta'.trParams({'a': '${d.analysis.goals}'}),
             ),
@@ -432,7 +433,7 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
                   ? '–'
                   : '${d.analysis.validationGap! > 0 ? '+' : ''}${d.analysis.validationGap!.toStringAsFixed(1)} pts',
               color: AppColors.teamRed,
-              icon: Icons.fact_check_outlined,
+              icon: Symbols.fact_check_rounded,
               caption: d.analysis.validatedSets == 0
                   ? 'trainingIndicators.sinSeriesValidadas'.tr
                   : 'trainingIndicators.atletaVsEntrenadorSeries'.trParams({'a': '${d.analysis.validatedSets}'}),
@@ -443,7 +444,7 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
           const SizedBox(height: AppSpace.s8),
           LiveSection(
             title: 'trainingIndicators.componentesTecnicos'.tr,
-            icon: Icons.category_outlined,
+            icon: Symbols.category_rounded,
             caption: 'trainingIndicators.tocaComponenteParaVer'.tr,
             child: _componentCards(d),
           ),
@@ -520,7 +521,7 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
 
     return LiveSection(
       title: 'trainingIndicators.evolucionSemanal'.tr,
-      icon: Icons.show_chart_rounded,
+      icon: Symbols.show_chart_rounded,
       caption: 'trainingIndicators.efectividadPorSemanaLinea'.tr,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -593,7 +594,7 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
   Widget _athletes(TrainingIndicators d) {
     return LiveSection(
       title: 'trainingIndicators.atletasEquipo'.tr,
-      icon: Icons.groups_outlined,
+      icon: Symbols.groups_rounded,
       caption: 'trainingIndicators.ordenadosPorEfectividadToca'.tr,
       child: Column(
         children: [
@@ -730,7 +731,7 @@ class _AthleteRow extends StatelessWidget {
                     style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
               ],
             ),
-            Icon(Icons.chevron_right_rounded, color: AppColors.iconMuted),
+            Icon(Symbols.chevron_right_rounded, color: AppColors.iconMuted),
           ],
         ),
       ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 
@@ -255,7 +256,7 @@ class _TeamWellnessSummaryScreenState extends State<TeamWellnessSummaryScreen> {
       ];
     }
     if (_forbidden) {
-      return [_Empty(message: _error ?? 'teamWellnessSummary.sinPermiso'.tr, icon: Icons.lock_outline)];
+      return [_Empty(message: _error ?? 'teamWellnessSummary.sinPermiso'.tr, icon: Symbols.lock_outline_rounded)];
     }
     final summary = _summary;
     if (summary == null) {
@@ -263,7 +264,7 @@ class _TeamWellnessSummaryScreenState extends State<TeamWellnessSummaryScreen> {
         _Empty(message: _error ?? 'teamMacrocycle.seleccionaEquipo'.tr),
         if (_error != null)
           Center(
-            child: AppButton.primary(onPressed: _load, icon: const Icon(Icons.refresh_rounded), child: Text('ic.reintentar'.tr)),
+            child: AppButton.primary(onPressed: _load, icon: const Icon(Symbols.refresh_rounded), child: Text('ic.reintentar'.tr)),
           ),
       ];
     }
@@ -336,7 +337,7 @@ class _TeamWellnessSummaryScreenState extends State<TeamWellnessSummaryScreen> {
     final historyMessage = StatsCard(
       title: 'teamWellnessSummary.historialEquipo'.tr,
       child: StatsMessage(
-        icon: Icons.cloud_off_rounded,
+        icon: Symbols.cloud_off_rounded,
         text: _historyError ?? 'teamWellnessSummary.noPudoCargarHistorial'.tr,
         action: TextButton(onPressed: _load, child: Text('ic.reintentar'.tr)),
       ),
@@ -454,7 +455,7 @@ class _Filters extends StatelessWidget {
         // Misma altura que el selector de equipo.
         SizedBox(
           height: 56,
-          child: AppButton.secondary(onPressed: onPickDate, icon: const Icon(Icons.event_rounded), child: Text('teamWellnessSummary.fecha'.trParams({'a': '$dateText'}))),
+          child: AppButton.secondary(onPressed: onPickDate, icon: const Icon(Symbols.event_rounded), child: Text('teamWellnessSummary.fecha'.trParams({'a': '$dateText'}))),
         ),
       ],
     );
@@ -525,7 +526,7 @@ class _AssessmentTile extends StatelessWidget {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(Icons.warning_amber_rounded,
+                      Icon(Symbols.warning_amber_rounded,
                           size: 16, color: AppColors.readinessAmber),
                       SizedBox(width: AppSpace.s6),
                       Expanded(
@@ -562,21 +563,21 @@ class _AttentionFilter extends StatelessWidget {
     int count(AthleteAttention a) =>
         assessments.where((x) => attentionFor(x) == a).length;
     final options = <(AthleteAttention?, String, IconData)>[
-      (null, 'tws.todos'.trParams({'a': '${assessments.length}'}), Icons.groups_rounded),
+      (null, 'tws.todos'.trParams({'a': '${assessments.length}'}), Symbols.groups_rounded),
       (
         AthleteAttention.redFlag,
         'tws.banderas'.trParams({'a': '${count(AthleteAttention.redFlag)}'}),
-        Icons.report_rounded
+        Symbols.report_rounded
       ),
       (
         AthleteAttention.caution,
         'teamWellnessSummary.precaucion'.trParams({'a': '${count(AthleteAttention.caution)}'}),
-        Icons.warning_amber_rounded
+        Symbols.warning_amber_rounded
       ),
       (
         AthleteAttention.optimal,
         'teamWellnessSummary.optimos'.trParams({'a': '${count(AthleteAttention.optimal)}'}),
-        Icons.check_circle_rounded
+        Symbols.check_circle_rounded
       ),
     ];
     return Wrap(
@@ -632,7 +633,7 @@ class _PendingTile extends StatelessWidget {
       ),
       child: LayoutBuilder(builder: (context, c) {
         final name = Row(children: [
-          Icon(Icons.schedule_rounded, color: AppColors.iconMuted),
+          Icon(Symbols.schedule_rounded, color: AppColors.iconMuted),
           SizedBox(width: AppSpace.s8),
           Expanded(
             child: Text(athlete.athleteName,
@@ -642,7 +643,7 @@ class _PendingTile extends StatelessWidget {
         final button = AppButton.secondary(
             onPressed: onRegister,
             size: AppButtonSize.sm,
-            icon: const Icon(Icons.edit_note_rounded),
+            icon: const Icon(Symbols.edit_note_rounded),
             child: Text('bn.asistido'.tr));
         // Nombre a la izquierda y botón a la derecha; si no entra, uno debajo del otro.
         return c.maxWidth >= 380
@@ -660,7 +661,7 @@ class _PendingTile extends StatelessWidget {
 class _Empty extends StatelessWidget {
   final String message;
   final IconData icon;
-  const _Empty({required this.message, this.icon = Icons.info_outline_rounded});
+  const _Empty({required this.message, this.icon = Symbols.info_rounded});
 
   @override
   Widget build(BuildContext context) {

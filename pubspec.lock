@@ -821,6 +821,13 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.13.0"
+  material_symbols_icons:
+    dependency: "direct main"
+    description:
+      path: "packages/material_symbols_icons"
+      relative: true
+    source: path
+    version: "4.2960.0"
   material_ui:
     dependency: transitive
     description:

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../data/models/play_script.dart';
@@ -552,7 +553,7 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
         ),
         TextButton.icon(
           onPressed: () => _renameElement(e),
-          icon: const Icon(Icons.edit_outlined, size: 18),
+          icon: const Icon(Symbols.edit_rounded, size: 18),
           label: Text(e.type == 'texto' ? 'playEditor.cambiarTexto'.tr : (name.isEmpty ? 'pe.ponerNombre' : 'pe.cambiarNombre').tr),
         ),
       ]),
@@ -845,7 +846,7 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
             }),
           ),
           ChoiceChip(
-            avatar: const Icon(Icons.south_east_rounded, size: 16),
+            avatar: const Icon(Symbols.south_east_rounded, size: 16),
             label: Text('playEditor.picaSigueRodando'.tr),
             selected: t.land != null,
             onSelected: (_) {
@@ -888,7 +889,7 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
         _label('playEditor.recorrido'.tr),
         Wrap(spacing: AppSpace.s6, runSpacing: AppSpace.s6, children: [
           ChoiceChip(
-            avatar: const Icon(Icons.radio_button_unchecked_rounded, size: 16),
+            avatar: const Icon(Symbols.radio_button_unchecked_rounded, size: 16),
             label: Text('playEditor.pasaPorPunto'.tr),
             selected: t.via != null,
             onSelected: (_) {
@@ -976,7 +977,7 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
                   tooltip: 'eq.quitar'.tr,
                   visualDensity: VisualDensity.compact,
                   onPressed: () => act(() => _toggleHit(i, t.hits[j].ballId, false)),
-                  icon: const Icon(Icons.close_rounded, size: 18),
+                  icon: const Icon(Symbols.close_rounded, size: 18),
                 ),
               ]),
               Wrap(spacing: AppSpace.s6, runSpacing: AppSpace.s4, crossAxisAlignment: WrapCrossAlignment.center, children: [
@@ -997,7 +998,7 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
                   ),
                 FilterChip(
                   visualDensity: VisualDensity.compact,
-                  avatar: const Icon(Icons.logout_rounded, size: 16),
+                  avatar: const Icon(Symbols.logout_rounded, size: 16),
                   label: Text('playEditor.saleCancha4'.tr),
                   selected: t.hits[j].out,
                   onSelected: (v) => act(() => _setHitOut(i, j, v)),
@@ -1022,7 +1023,7 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
                   style: const TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.bodySm))),
           FilterChip(
             visualDensity: VisualDensity.compact,
-            avatar: const Icon(Icons.logout_rounded, size: 16),
+            avatar: const Icon(Symbols.logout_rounded, size: 16),
             label: Text('playEditor.sale'.tr),
             selected: t.out,
             onSelected: (v) => act(() => _setThrowOut(i, v)),
@@ -1032,7 +1033,7 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
               close?.call();
               _place(_H(_Kind.target, i: i));
             },
-            icon: const Icon(Icons.place_outlined, size: 18),
+            icon: const Icon(Symbols.place_rounded, size: 18),
             label: Text('playEditor.ubicar'.tr),
           ),
         ]),
@@ -1045,7 +1046,7 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
         Wrap(spacing: AppSpace.s6, runSpacing: AppSpace.s6, children: [
           for (final z in zones)
             ChoiceChip(
-              avatar: const Icon(Icons.adjust_rounded, size: 16, color: BocciaCourt.zoneColor),
+              avatar: const Icon(Symbols.adjust_rounded, size: 16, color: BocciaCourt.zoneColor),
               label: Text('playEditor.queda2'.trParams({'a': PlayScript.colorLabel(t.color), 'b': '${sc.zoneLabel(z.id)}'})),
               selected: t.successZoneId == z.id,
               onSelected: (_) => act(() {
@@ -1069,7 +1070,7 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
         Wrap(spacing: AppSpace.s6, runSpacing: AppSpace.s6, children: [
           for (final z in sc.forbiddenZones)
             ChoiceChip(
-              avatar: const Icon(Icons.block_rounded, size: 16, color: BocciaCourt.forbiddenColor),
+              avatar: const Icon(Symbols.block_rounded, size: 16, color: BocciaCourt.forbiddenColor),
               label: Text('playEditor.queda2'.trParams({'a': PlayScript.colorLabel(t.color), 'b': '${sc.zoneLabel(z.id)}'})),
               selected: t.failZoneId == z.id,
               onSelected: (_) => act(() {
@@ -1145,17 +1146,17 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
               border: Border.all(color: Colors.black26),
             ),
           ),
-        _Tool.cone => const Icon(Icons.change_history_rounded, size: 18, color: BocciaCourt.coneColor),
-        _Tool.obstacle => const Icon(Icons.horizontal_rule_rounded, size: 20, color: BocciaCourt.obstacleColor),
-        _Tool.zone => const Icon(Icons.adjust_rounded, size: 18, color: BocciaCourt.zoneColor),
-        _Tool.forbidden => const Icon(Icons.block_rounded, size: 18, color: BocciaCourt.forbiddenColor),
-        _Tool.arrow => const Icon(Icons.trending_flat_rounded, size: 20, color: BocciaCourt.arrowColor),
-        _Tool.measure => const Icon(Icons.straighten_rounded, size: 18, color: BocciaCourt.measureColor),
-        _Tool.line => const Icon(Icons.more_horiz_rounded, size: 20, color: BocciaCourt.tapeColor),
-        _Tool.text => const Icon(Icons.text_fields_rounded, size: 18, color: BocciaCourt.textColor),
-        _Tool.throwBall => const Icon(Icons.call_made_rounded, size: 18),
-        _Tool.via => Icon(Icons.radio_button_unchecked_rounded, size: 18, color: AppColors.primary),
-        _Tool.select => const Icon(Icons.pan_tool_alt_outlined, size: 18),
+        _Tool.cone => const Icon(Symbols.change_history_rounded, size: 18, color: BocciaCourt.coneColor),
+        _Tool.obstacle => const Icon(Symbols.horizontal_rule_rounded, size: 20, color: BocciaCourt.obstacleColor),
+        _Tool.zone => const Icon(Symbols.adjust_rounded, size: 18, color: BocciaCourt.zoneColor),
+        _Tool.forbidden => const Icon(Symbols.block_rounded, size: 18, color: BocciaCourt.forbiddenColor),
+        _Tool.arrow => const Icon(Symbols.trending_flat_rounded, size: 20, color: BocciaCourt.arrowColor),
+        _Tool.measure => const Icon(Symbols.straighten_rounded, size: 18, color: BocciaCourt.measureColor),
+        _Tool.line => const Icon(Symbols.more_horiz_rounded, size: 20, color: BocciaCourt.tapeColor),
+        _Tool.text => const Icon(Symbols.text_fields_rounded, size: 18, color: BocciaCourt.textColor),
+        _Tool.throwBall => const Icon(Symbols.call_made_rounded, size: 18),
+        _Tool.via => Icon(Symbols.radio_button_unchecked_rounded, size: 18, color: AppColors.primary),
+        _Tool.select => const Icon(Symbols.pan_tool_alt_rounded, size: 18),
       };
 
   void _pickTool(_Tool t) => setState(() {
@@ -1271,24 +1272,24 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
 
   Widget _toolbar() => Wrap(spacing: AppSpace.s6, runSpacing: AppSpace.s6, children: [
         ActionChip(
-          avatar: Icon(_playing ? Icons.edit_rounded : Icons.play_arrow_rounded, size: 18),
+          avatar: Icon(_playing ? Symbols.edit_rounded : Symbols.play_arrow_rounded, size: 18),
           label: Text(_playing ? 'comp.editar'.tr : 'playEditor.reproducir'.tr),
           onPressed: sc.isEmpty ? null : () => setState(() => _playing = !_playing),
         ),
         ActionChip(
-          avatar: const Icon(Icons.undo_rounded, size: 18),
+          avatar: const Icon(Symbols.undo_rounded, size: 18),
           label: Text('changePassword.deshacer'.tr),
           onPressed: _undo.isEmpty || _playing ? null : _restore,
         ),
         FilterChip(
-          avatar: const Icon(Icons.grid_4x4_rounded, size: 16),
+          avatar: const Icon(Symbols.grid_4x4_rounded, size: 16),
           label: Text('playEditor.ajustarCuadricula'.tr),
           selected: _snap,
           onSelected: (v) => setState(() => _snap = v),
         ),
         if (_sel != null && !_playing)
           ActionChip(
-            avatar: Icon(Icons.delete_outline_rounded, size: 18, color: AppColors.error),
+            avatar: Icon(Symbols.delete_outline_rounded, size: 18, color: AppColors.error),
             label: Text('signatureEditor.borrar'.tr),
             onPressed: _deleteSelected,
           ),
@@ -1486,7 +1487,7 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
                   _toolbar(),
                   if (selThrow != null && !_playing) ...[
                     const SizedBox(height: AppSpace.s8),
-                    AppButton.secondary(onPressed: () => _openActionSheet(selThrow), icon: const Icon(Icons.tune_rounded, size: 18), child: Text('playEditor.accionLanzamiento'.trParams({'a': '${selThrow + 1}'}))),
+                    AppButton.secondary(onPressed: () => _openActionSheet(selThrow), icon: const Icon(Symbols.tune_rounded, size: 18), child: Text('playEditor.accionLanzamiento'.trParams({'a': '${selThrow + 1}'}))),
                   ],
                   if (_selElement != null && !_playing) ...[
                     const SizedBox(height: AppSpace.s8),

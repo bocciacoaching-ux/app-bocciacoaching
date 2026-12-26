@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:get/get.dart';
 
 import '../../../core/services/ranking_service.dart';
@@ -218,13 +219,13 @@ class RankingPager extends StatelessWidget {
           ),
         );
     return Row(children: [
-      button(Icons.chevron_left_rounded, 'ag.anterior'.tr, onPrevious),
+      button(Symbols.chevron_left_rounded, 'ag.anterior'.tr, onPrevious),
       Expanded(
         child: Text('$from–$to ${'rk.deTotal'.trParams({'n': '$total'})}',
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w500, color: AppColors.textPrimary)),
       ),
-      button(Icons.chevron_right_rounded, 'ag.siguiente'.tr, onNext),
+      button(Symbols.chevron_right_rounded, 'ag.siguiente'.tr, onNext),
     ]);
   }
 }

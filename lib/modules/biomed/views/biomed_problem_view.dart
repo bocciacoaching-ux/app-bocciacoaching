@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:get/get.dart';
 
 import '../../../core/services/biomed_service.dart';
@@ -69,7 +70,7 @@ class _BiomedProblemViewState extends State<BiomedProblemView> {
       title: 'bio.altaTitulo'.trParams({'a': p.title}),
       message: 'bio.altaMensaje'.tr,
       confirmLabel: 'bio.darAlta'.tr,
-      icon: Icons.verified_outlined,
+      icon: Symbols.verified_rounded,
     );
     if (!ok || !mounted) return;
     setState(() => _busy = true);
@@ -174,13 +175,13 @@ class _BiomedProblemViewState extends State<BiomedProblemView> {
         ),
         const SizedBox(height: AppSpace.s12),
         Wrap(spacing: AppSpace.s8, runSpacing: AppSpace.s8, children: [
-          AppButton.primary(onPressed: _busy ? null : _note, icon: const Icon(Icons.note_add_outlined), child: Text('bio.notaEvolucion'.tr)),
+          AppButton.primary(onPressed: _busy ? null : _note, icon: const Icon(Symbols.note_add_rounded), child: Text('bio.notaEvolucion'.tr)),
           if (p.isActive)
-            AppButton.secondary(onPressed: _busy ? null : _edit, icon: const Icon(Icons.edit_outlined), child: Text('bio.editar'.tr)),
+            AppButton.secondary(onPressed: _busy ? null : _edit, icon: const Icon(Symbols.edit_rounded), child: Text('bio.editar'.tr)),
           if (p.isActive)
             AppButton.secondary(
               onPressed: _busy ? null : _discharge,
-              icon: const Icon(Icons.verified_outlined),
+              icon: const Icon(Symbols.verified_rounded),
               child: Text('bio.darAlta'.tr),
             ),
         ]),
@@ -252,7 +253,7 @@ class NoteTile extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: AppSpace.s6),
               child: Row(children: [
-                Icon(n.isPrivate ? Icons.lock_outline_rounded : Icons.groups_2_outlined, size: 14, color: AppColors.textSecondary),
+                Icon(n.isPrivate ? Symbols.lock_outline_rounded : Symbols.groups_2_rounded, size: 14, color: AppColors.textSecondary),
                 const SizedBox(width: AppSpace.s4),
                 Expanded(
                   child: Text('bio.vis.${n.visibility}'.tr,

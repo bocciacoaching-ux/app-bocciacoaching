@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import '../../../shared/widgets/app_button.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
@@ -113,7 +114,7 @@ class _BiometricLockScreenState extends State<BiometricLockScreen> {
               width: 80,
               height: 80,
               decoration: BoxDecoration(color: AppColors.primary10, shape: BoxShape.circle),
-              child: Icon(Icons.fingerprint, size: 48, color: AppColors.primary),
+              child: Icon(Symbols.fingerprint_rounded, size: 48, color: AppColors.primary),
             ),
           ),
           const SizedBox(height: AppSpace.s24),
@@ -144,7 +145,7 @@ class _BiometricLockScreenState extends State<BiometricLockScreen> {
               ),
               child: Row(
                 children: [
-                  Icon(Icons.error_outline, color: AppColors.error, size: 18),
+                  Icon(Symbols.error_rounded, color: AppColors.error, size: 18),
                   const SizedBox(width: AppSpace.s8),
                   Expanded(
                     child: Text(
@@ -168,7 +169,7 @@ class _BiometricLockScreenState extends State<BiometricLockScreen> {
             onPressed: _isAuthenticating ? null : _authenticate,
             loading: _isAuthenticating,
             expand: true,
-            icon: const Icon(Icons.fingerprint),
+            icon: const Icon(Symbols.fingerprint_rounded),
             child: Text('biometricLock.usar'.trParams({'a': '$_biometricLabel'})),
           ),
           const SizedBox(height: AppSpace.s12),

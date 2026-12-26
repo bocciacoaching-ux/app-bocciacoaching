@@ -2,6 +2,7 @@ import 'package:get/get.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/services/macro_collab_service.dart';
@@ -325,7 +326,7 @@ class _MacroCollabScreenState extends State<MacroCollabScreen> with SingleTicker
             if (!_online)
               Padding(
                 padding: EdgeInsets.only(right: AppSpace.s8),
-                child: Tooltip(message: 'macroCollab.reconectandoChat'.tr, child: Icon(Icons.cloud_off_rounded, color: AppColors.warning)),
+                child: Tooltip(message: 'macroCollab.reconectandoChat'.tr, child: Icon(Symbols.cloud_off_rounded, color: AppColors.warning)),
               ),
             if (c != null && c.canEdit)
               PopupMenuButton<String>(
@@ -541,7 +542,7 @@ class _MacroCollabScreenState extends State<MacroCollabScreen> with SingleTicker
             IconButton.filled(
               onPressed: _send,
               style: IconButton.styleFrom(backgroundColor: AppColors.primaryFill),
-              icon: const Icon(Icons.send_rounded, size: 20),
+              icon: const Icon(Symbols.send_rounded, size: 20),
               tooltip: 'ticketDetail.enviar'.tr,
             ),
           ]),
@@ -648,7 +649,7 @@ class _MacroCollabScreenState extends State<MacroCollabScreen> with SingleTicker
         Wrap(alignment: WrapAlignment.end, spacing: AppSpace.s8, runSpacing: AppSpace.s6, children: [
           TextButton.icon(
             onPressed: () => _commentOn(r),
-            icon: const Icon(Icons.chat_bubble_outline_rounded, size: 16),
+            icon: const Icon(Symbols.chat_bubble_outline_rounded, size: 16),
             label: Text(r.comments > 0 ? 'macroCollab.comentar'.trParams({'a': '${r.comments}'}) : 'macroCollab.comentar2'.tr),
           ),
           if (busy)
@@ -712,7 +713,7 @@ class _MacroCollabScreenState extends State<MacroCollabScreen> with SingleTicker
             child: MacroCoachTile(
               coach,
               trailing: coach.isEditor
-                  ? Tooltip(message: 'macroCollab.editaMacro'.tr, child: Icon(Icons.edit_rounded, size: 16, color: AppColors.primary))
+                  ? Tooltip(message: 'macroCollab.editaMacro'.tr, child: Icon(Symbols.edit_rounded, size: 16, color: AppColors.primary))
                   : null,
             ),
           ),

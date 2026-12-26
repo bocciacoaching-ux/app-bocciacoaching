@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../data/models/athlete_sizes.dart';
@@ -32,12 +33,12 @@ class AthleteSizesCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = sizes;
     final items = <(IconData, String, String)>[
-      (Icons.checkroom_outlined, 'Camiseta', s.shirtSize ?? '—'),
-      (Icons.dry_cleaning_outlined, 'Chaqueta', s.jacketSize ?? '—'),
-      (Icons.straighten_rounded, 'editProfile.pantalon'.tr, s.pantsSize ?? '—'),
-      (Icons.directions_walk_rounded, 'Calzado', s.shoeSize ?? '—'),
-      (Icons.height_rounded, 'Estatura', AthleteSizes.fmt(s.heightCm, 'cm')),
-      (Icons.monitor_weight_outlined, 'Peso', AthleteSizes.fmt(s.weightKg, 'kg')),
+      (Symbols.checkroom_rounded, 'Camiseta', s.shirtSize ?? '—'),
+      (Symbols.dry_cleaning_rounded, 'Chaqueta', s.jacketSize ?? '—'),
+      (Symbols.straighten_rounded, 'editProfile.pantalon'.tr, s.pantsSize ?? '—'),
+      (Symbols.directions_walk_rounded, 'Calzado', s.shoeSize ?? '—'),
+      (Symbols.height_rounded, 'Estatura', AthleteSizes.fmt(s.heightCm, 'cm')),
+      (Symbols.monitor_weight_rounded, 'Peso', AthleteSizes.fmt(s.weightKg, 'kg')),
     ];
     return Container(
       padding: flat ? EdgeInsets.zero : const EdgeInsets.all(AppSpace.s16),
@@ -50,7 +51,7 @@ class AthleteSizesCard extends StatelessWidget {
             ),
       child: s.isEmpty
           ? Row(children: [
-              Icon(Icons.checkroom_outlined, color: AppColors.iconMuted),
+              Icon(Symbols.checkroom_rounded, color: AppColors.iconMuted),
               const SizedBox(width: AppSpace.s8),
               Expanded(child: Text(emptyText, style: TextStyle(color: AppColors.textSecondary, fontSize: AppType.bodySm))),
               if (onEdit != null) TextButton(onPressed: onEdit, child: Text('athleteSizes.completar'.tr)),
@@ -75,7 +76,7 @@ class AthleteSizesCard extends StatelessWidget {
                   padding: const EdgeInsets.all(AppSpace.s8),
                   decoration: BoxDecoration(color: AppColors.infoBg, borderRadius: BorderRadius.circular(AppRadius.md)),
                   child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Icon(Icons.notes_rounded, size: 16, color: AppColors.primary),
+                    Icon(Symbols.notes_rounded, size: 16, color: AppColors.primary),
                     const SizedBox(width: AppSpace.s8),
                     Expanded(
                         child: Text(s.notes!, style: TextStyle(fontSize: AppType.label, color: AppColors.textPrimary))),
@@ -87,7 +88,7 @@ class AthleteSizesCard extends StatelessWidget {
                   alignment: Alignment.centerRight,
                   child: TextButton.icon(
                     onPressed: onEdit,
-                    icon: const Icon(Icons.edit_outlined, size: 16),
+                    icon: const Icon(Symbols.edit_rounded, size: 16),
                     label: Text('ticketDetail.actualizar'.tr),
                   ),
                 ),

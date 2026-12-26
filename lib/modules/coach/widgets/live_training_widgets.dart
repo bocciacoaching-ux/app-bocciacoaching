@@ -2,6 +2,7 @@ import 'package:get/get.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/services/live_training_service.dart';
@@ -115,10 +116,10 @@ class LiveStateChip extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: AppSpace.s4),
             child: Icon(
                 idle
-                    ? Icons.hourglass_bottom_rounded
+                    ? Symbols.hourglass_bottom_rounded
                     : state == LiveState.finished
-                        ? Icons.check_circle_rounded
-                        : Icons.schedule_rounded,
+                        ? Symbols.check_circle_rounded
+                        : Symbols.schedule_rounded,
                 size: 13,
                 color: color),
           ),
@@ -269,7 +270,7 @@ class LiveTrainingCard extends StatelessWidget {
               ]),
               const SizedBox(height: AppSpace.s8),
               Row(children: [
-                Icon(Icons.rate_review_outlined,
+                Icon(Symbols.rate_review_rounded,
                     size: 15, color: s.partsRated > 0 ? AppColors.primary : AppColors.iconMuted),
                 const SizedBox(width: AppSpace.s4),
                 Text('liveTraining.calificasteBloques'.trParams({'a': '${s.partsRated}', 'b': '${s.partsTotal}'}),
@@ -298,7 +299,7 @@ class LiveTrainingCard extends StatelessWidget {
               const SizedBox(height: AppSpace.s8),
               SizedBox(
                 width: double.infinity,
-                child: AppButton.secondary(onPressed: onConduct, icon: Icon(s.state == LiveState.scheduled ? Icons.play_arrow_rounded : Icons.edit_note_rounded, size: 18), child: Text(s.state == LiveState.scheduled ? 'liveTraining.iniciarPorAtleta'.tr : 'liveTraining.registrarDesdeAqui'.tr)),
+                child: AppButton.secondary(onPressed: onConduct, icon: Icon(s.state == LiveState.scheduled ? Symbols.play_arrow_rounded : Symbols.edit_note_rounded, size: 18), child: Text(s.state == LiveState.scheduled ? 'liveTraining.iniciarPorAtleta'.tr : 'liveTraining.registrarDesdeAqui'.tr)),
               ),
             ],
           ]),
@@ -416,7 +417,7 @@ class _RatingSheetState extends State<_RatingSheet> {
               width: 44,
               height: 44,
               decoration: BoxDecoration(color: color.withValues(alpha: 0.14), shape: BoxShape.circle),
-              child: Icon(Icons.rate_review_rounded, color: color),
+              child: Icon(Symbols.rate_review_rounded, color: color),
             ),
             const SizedBox(width: AppSpace.s12),
             Expanded(
@@ -502,7 +503,7 @@ class _RatingSheetState extends State<_RatingSheet> {
             const SizedBox(width: AppSpace.s8),
             AppButton.primary(onPressed: _saving ? null : _save, icon: _saving
                   ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                  : const Icon(Icons.check_rounded, size: 18), child: Text('comun.guardar'.tr)),
+                  : const Icon(Symbols.check_rounded, size: 18), child: Text('comun.guardar'.tr)),
           ]),
         ]),
       ),
@@ -741,7 +742,7 @@ class _LiveTrainingPanelState extends State<LiveTrainingPanel> with WidgetsBindi
           child: _error == null
               ? CircularProgressIndicator(color: AppColors.primary)
               : Column(mainAxisSize: MainAxisSize.min, children: [
-                  Icon(Icons.cloud_off_rounded, size: 40, color: AppColors.iconMuted),
+                  Icon(Symbols.cloud_off_rounded, size: 40, color: AppColors.iconMuted),
                   const SizedBox(height: AppSpace.s8),
                   Text(_error!, textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
                   const SizedBox(height: AppSpace.s8),
@@ -761,19 +762,19 @@ class _LiveTrainingPanelState extends State<LiveTrainingPanel> with WidgetsBindi
           Padding(
             padding: const EdgeInsets.only(bottom: AppSpace.s8),
             child: Row(children: [
-              Icon(Icons.sync_problem_rounded, size: 16, color: AppColors.warning),
+              Icon(Symbols.sync_problem_rounded, size: 16, color: AppColors.warning),
               const SizedBox(width: AppSpace.s6),
               Expanded(child: Text(_error!, style: TextStyle(fontSize: AppType.label, color: AppColors.warning))),
             ]),
           ),
         if (s.state == LiveState.scheduled) ...[
-          _info(Icons.schedule_rounded, 'liveTraining.aunNoEmpieza'.tr,
+          _info(Symbols.schedule_rounded, 'liveTraining.aunNoEmpieza'.tr,
               'liveTraining.cuandoAtletaInicieSesion'.tr),
           const SizedBox(height: AppSpace.s8),
           AppButton.primary(onPressed: () async {
               await openCoachConducted(context, sessionId: widget.sessionId, athleteName: s.athleteName);
               if (mounted) _load(silent: true);
-            }, icon: const Icon(Icons.play_arrow_rounded), child: Text('liveTraining.iniciarPorAtletaNo'.tr)),
+            }, icon: const Icon(Symbols.play_arrow_rounded), child: Text('liveTraining.iniciarPorAtletaNo'.tr)),
         ]
         else ...[
           for (var i = 0; i < d.parts.length; i++) ...[
@@ -826,20 +827,20 @@ class _LiveTrainingPanelState extends State<LiveTrainingPanel> with WidgetsBindi
                 await openCoachConducted(context, sessionId: widget.sessionId, athleteName: s.athleteName);
                 if (mounted) _load(silent: true);
               },
-              icon: Icon(s.state == LiveState.scheduled ? Icons.play_circle_outline_rounded : Icons.edit_note_rounded,
+              icon: Icon(s.state == LiveState.scheduled ? Symbols.play_circle_rounded : Symbols.edit_note_rounded,
                   size: 22, color: AppColors.primary),
             ),
           if (widget.onOpenDetail != null)
             IconButton(
               tooltip: 'liveTraining.abrirDetalleSesion'.tr,
               onPressed: widget.onOpenDetail,
-              icon: Icon(Icons.open_in_new_rounded, size: 20, color: AppColors.iconMuted),
+              icon: Icon(Symbols.open_in_new_rounded, size: 20, color: AppColors.iconMuted),
             ),
           if (widget.onClose != null)
             IconButton(
               tooltip: 'liveTraining.dejarSeguir'.tr,
               onPressed: widget.onClose,
-              icon: Icon(Icons.close_rounded, size: 20, color: AppColors.iconMuted),
+              icon: Icon(Symbols.close_rounded, size: 20, color: AppColors.iconMuted),
             ),
         ]),
         const SizedBox(height: AppSpace.s8),
@@ -880,7 +881,7 @@ class _LiveTrainingPanelState extends State<LiveTrainingPanel> with WidgetsBindi
           ]),
           if (s.idle) ...[
             const SizedBox(height: AppSpace.s8),
-            _banner(Icons.hourglass_bottom_rounded, AppColors.warning,
+            _banner(Symbols.hourglass_bottom_rounded, AppColors.warning,
                 'liveTraining.noRegistraNadaHace'.trParams({'a': '${s.minutesSinceActivity(_now) ?? 15}'})),
           ],
         ],
@@ -924,10 +925,10 @@ class _LiveTrainingPanelState extends State<LiveTrainingPanel> with WidgetsBindi
                 decoration: BoxDecoration(color: color.withValues(alpha: 0.13), borderRadius: BorderRadius.circular(AppRadius.md)),
                 child: Icon(
                     p.isTheory
-                        ? Icons.menu_book_rounded
+                        ? Symbols.menu_book_rounded
                         : p.finished
-                            ? Icons.check_rounded
-                            : Icons.sports_handball_rounded,
+                            ? Symbols.check_rounded
+                            : Symbols.sports_handball_rounded,
                     color: color,
                     size: 19),
               ),
@@ -962,10 +963,10 @@ class _LiveTrainingPanelState extends State<LiveTrainingPanel> with WidgetsBindi
                 IconButton(
                   tooltip: p.coachRated ? 'liveTraining.editarTuCalificacion'.tr : 'liveTraining.calificarBloque'.tr,
                   onPressed: () => _rate(p),
-                  icon: Icon(p.coachRated ? Icons.star_rounded : Icons.star_outline_rounded,
+                  icon: Icon(p.coachRated ? Symbols.star_rounded : Symbols.star_rounded, fill: p.coachRated ? 1 : 0,
                       color: p.coachRated ? AppColors.rating : AppColors.primary),
                 ),
-              Icon(open ? Icons.expand_less_rounded : Icons.expand_more_rounded, color: AppColors.iconMuted),
+              Icon(open ? Symbols.expand_less_rounded : Symbols.expand_more_rounded, color: AppColors.iconMuted),
             ]),
           ),
         ),
@@ -1007,7 +1008,7 @@ class _LiveTrainingPanelState extends State<LiveTrainingPanel> with WidgetsBindi
               if (canRate && !p.coachRated && (p.finished || p.athleteReported))
                 Padding(
                   padding: const EdgeInsets.only(top: AppSpace.s8),
-                  child: AppButton.secondary(onPressed: () => _rate(p), icon: const Icon(Icons.star_outline_rounded, size: 18), child: Text('liveTraining.calificarEsteBloque'.tr)),
+                  child: AppButton.secondary(onPressed: () => _rate(p), icon: const Icon(Symbols.star_rounded, size: 18), child: Text('liveTraining.calificarEsteBloque'.tr)),
                 ),
             ]),
           ),
@@ -1032,7 +1033,7 @@ class _LiveTrainingPanelState extends State<LiveTrainingPanel> with WidgetsBindi
             Row(mainAxisAlignment: MainAxisAlignment.center, children: [
               IconButton.filledTonal(tooltip: 'teamTrainingSettings.restar'.tr,
                 onPressed: value > 0 ? () => set(() => value--) : null,
-                icon: const Icon(Icons.remove_rounded),
+                icon: const Icon(Symbols.remove_rounded),
               ),
               SizedBox(
                 width: 90,
@@ -1041,7 +1042,7 @@ class _LiveTrainingPanelState extends State<LiveTrainingPanel> with WidgetsBindi
               ),
               IconButton.filledTonal(tooltip: 'teamTrainingSettings.sumar'.tr,
                 onPressed: value < x.throws ? () => set(() => value++) : null,
-                icon: const Icon(Icons.add_rounded),
+                icon: const Icon(Symbols.add_rounded),
               ),
             ]),
             Slider(
@@ -1086,12 +1087,12 @@ class _LiveTrainingPanelState extends State<LiveTrainingPanel> with WidgetsBindi
 
   Widget _section(LiveSection x, Color color, {bool canCount = false}) {
     final icon = x.done
-        ? Icons.check_circle_rounded
+        ? Symbols.check_circle_rounded
         : x.skipped
-            ? Icons.cancel_rounded
+            ? Symbols.cancel_rounded
             : x.current
-                ? Icons.play_circle_fill_rounded
-                : Icons.radio_button_unchecked_rounded;
+                ? Symbols.play_circle_rounded
+                : Symbols.radio_button_unchecked_rounded;
     final c = x.done
         ? AppColors.success
         : x.skipped
@@ -1128,7 +1129,7 @@ class _LiveTrainingPanelState extends State<LiveTrainingPanel> with WidgetsBindi
           _badge('liveTraining.tu2'.trParams({'a': '${x.coachHits}', 'b': '${x.throws}'}), AppColors.primary, tooltip: 'liveTraining.aciertosContaste'.tr),
         ] else if (canCount) ...[
           const SizedBox(width: AppSpace.s4),
-          Icon(Icons.add_task_rounded, size: 16, color: AppColors.primary.withValues(alpha: 0.7)),
+          Icon(Symbols.add_task_rounded, size: 16, color: AppColors.primary.withValues(alpha: 0.7)),
         ],
         if (x.seconds > 0) ...[
           const SizedBox(width: AppSpace.s8),
@@ -1157,7 +1158,7 @@ class _LiveTrainingPanelState extends State<LiveTrainingPanel> with WidgetsBindi
               width: 520,
               height: 520,
               fit: BoxFit.contain,
-              fallback: const SizedBox(height: 200, child: Center(child: Icon(Icons.broken_image_outlined))),
+              fallback: const SizedBox(height: 200, child: Center(child: Icon(Symbols.broken_image_rounded))),
             ),
           ),
         ),
@@ -1167,7 +1168,7 @@ class _LiveTrainingPanelState extends State<LiveTrainingPanel> with WidgetsBindi
           width: 44,
           height: 44,
           borderRadius: BorderRadius.circular(AppRadius.sm),
-          fallback: const SizedBox(width: 44, height: 44, child: Icon(Icons.broken_image_outlined, size: 18)),
+          fallback: const SizedBox(width: 44, height: 44, child: Icon(Symbols.broken_image_rounded, size: 18)),
         ),
       );
 
@@ -1305,7 +1306,7 @@ class _LiveNowBannerState extends State<LiveNowBanner> {
                 ]),
               ),
               Text('liveTraining.verVivo'.tr, style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.inProgress)),
-              Icon(Icons.chevron_right_rounded, color: AppColors.inProgress),
+              Icon(Symbols.chevron_right_rounded, color: AppColors.inProgress),
             ]),
           ),
         ),

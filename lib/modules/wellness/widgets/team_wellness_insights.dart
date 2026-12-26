@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:fl_chart/fl_chart.dart';
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../core/reports/athlete_home.dart';
 import '../../../core/reports/team_wellness.dart';
@@ -151,7 +152,7 @@ class TeamWellnessHeatmap extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (rows.isEmpty)
-            StatsMessage(icon: Icons.groups_outlined, text: 'teamWellnessInsights.equipoNoTieneAtletas'.tr)
+            StatsMessage(icon: Symbols.groups_rounded, text: 'teamWellnessInsights.equipoNoTieneAtletas'.tr)
           else
             // Las celdas se achican un poco (hasta 32) para que entre todo en
             // iPad; si aun así no entra, se desplaza de lado.
@@ -295,7 +296,7 @@ class TeamWellnessTrend extends StatelessWidget {
       title: 'teamWellnessInsights.tendenciaEquipo'.tr,
       subtitle: 'teamWellnessInsights.puntajePromedioDiario1'.tr,
       child: answered == 0
-          ? StatsMessage(icon: Icons.show_chart_rounded, text: 'teamWellnessInsights.aunNoHayRespuestas'.tr)
+          ? StatsMessage(icon: Symbols.show_chart_rounded, text: 'teamWellnessInsights.aunNoHayRespuestas'.tr)
           : Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -323,7 +324,7 @@ class TeamWellnessAlerts extends StatelessWidget {
       title: 'teamWellnessInsights.atletasVigilar'.tr,
       subtitle: 'teamWellnessInsights.segunSusUltimos7'.tr,
       child: alerts.isEmpty
-          ? StatsMessage(icon: Icons.verified_outlined, text: 'teamWellnessInsights.nadieNecesitaAtencionEspecial'.tr)
+          ? StatsMessage(icon: Symbols.verified_rounded, text: 'teamWellnessInsights.nadieNecesitaAtencionEspecial'.tr)
           : Column(children: [
               for (final (i, a) in alerts.take(8).indexed) ...[
                 if (i > 0) Divider(height: 1, color: AppColors.background),
@@ -337,7 +338,7 @@ class TeamWellnessAlerts extends StatelessWidget {
                       Padding(
                         padding: const EdgeInsets.only(top: AppSpace.s2),
                         child: Icon(
-                          a.severity >= 2 ? Icons.error_rounded : Icons.warning_amber_rounded,
+                          a.severity >= 2 ? Symbols.error_rounded : Symbols.warning_amber_rounded,
                           size: 16,
                           color: a.severity >= 2 ? TeamWellnessStyle.red : AppColors.warning,
                         ),
@@ -373,7 +374,7 @@ class TeamWellnessDimensions extends StatelessWidget {
       title: 'teamWellnessInsights.dimensionesEquipo'.tr,
       subtitle: 'teamWellnessInsights.promedioDia15'.tr,
       child: !any
-          ? StatsMessage(icon: Icons.tune_rounded, text: 'teamWellnessInsights.nadieHaRespondidoEste'.tr)
+          ? StatsMessage(icon: Symbols.tune_rounded, text: 'teamWellnessInsights.nadieHaRespondidoEste'.tr)
           : Column(children: [
               for (final d in dimensions)
                 Padding(

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -222,8 +223,8 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
     List<Widget> fields(BuildContext ctx, StateSetter set) => [
           SegmentedButton<bool>(
             segments: [
-              ButtonSegment(value: true, icon: Icon(Icons.circle, color: _red, size: 16), label: Text('bocciaCalibration.roja'.tr)),
-              ButtonSegment(value: false, icon: Icon(Icons.circle, color: _blue, size: 16), label: Text('bocciaCalibration.azul'.tr)),
+              ButtonSegment(value: true, icon: Icon(Symbols.circle_rounded, fill: 1, color: _red, size: 16), label: Text('bocciaCalibration.roja'.tr)),
+              ButtonSegment(value: false, icon: Icon(Symbols.circle_rounded, fill: 1, color: _blue, size: 16), label: Text('bocciaCalibration.azul'.tr)),
             ],
             selected: {color},
             showSelectedIcon: false,
@@ -258,7 +259,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
             ),
           ]),
           Row(children: [
-            Icon(Icons.verified_outlined, size: 15, color: _licensedColor),
+            Icon(Symbols.verified_rounded, size: 15, color: _licensedColor),
             const SizedBox(width: AppSpace.s4),
             Expanded(
               child: Text('bocciaCalibration.marcasConLicenciaWorld'.trParams({'a': '$ballLicensePeriod'}),
@@ -289,7 +290,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
               padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s8),
               decoration: BoxDecoration(color: AppColors.warningBg, borderRadius: BorderRadius.circular(AppRadius.md)),
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Icon(Icons.info_outline_rounded, size: 16, color: AppColors.warning),
+                Icon(Symbols.info_rounded, size: 16, color: AppColors.warning),
                 SizedBox(width: AppSpace.s8),
                 Expanded(
                   child: Text(
@@ -499,7 +500,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
                 subtitle: f.description,
                 onTap: () => set(() => floor = f),
                 trailing: Icon(
-                  f == floor ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
+                  f == floor ? Symbols.radio_button_checked_rounded : Symbols.radio_button_unchecked_rounded,
                   color: f == floor ? floorColor(f) : AppColors.iconMuted,
                 ),
               ),
@@ -539,7 +540,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
             contentPadding: EdgeInsets.zero,
             value: isOut,
             onChanged: (v) => set(() => isOut = v),
-            secondary: Icon(Icons.logout_rounded, color: isOut ? AppColors.error : AppColors.iconMuted),
+            secondary: Icon(Symbols.logout_rounded, color: isOut ? AppColors.error : AppColors.iconMuted),
             title: Text('bocciaCalibration.bolaFuera'.tr, style: TextStyle(fontWeight: FontWeight.w700)),
             subtitle: Text(
               'bocciaCalibration.salioCanchaNoCuenta'.tr,
@@ -705,7 +706,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
               if (trailing != null)
                 trailing
               else if (selected && !compact)
-                Icon(Icons.check_rounded, color: c, size: 18),
+                Icon(Symbols.check_rounded, color: c, size: 18),
             ]),
           ),
         ),
@@ -737,7 +738,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
       padding: const EdgeInsets.all(AppSpace.s12),
       decoration: BoxDecoration(color: c.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(AppRadius.md)),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Icon(Icons.info_outline_rounded, size: 18, color: c),
+        Icon(Symbols.info_rounded, size: 18, color: c),
         const SizedBox(width: AppSpace.s8),
         Expanded(
           child: Text.rich(
@@ -948,13 +949,13 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
         // pantalla (perfil o modo entrenador), sí se puede volver.
         leading: _readOnly || Navigator.of(context).canPop() && !AppScaffold.usesPersistentDrawer(context)
             ? IconButton(tooltip: 'bn.volver'.tr,
-                icon: Icon(Icons.arrow_back, color: AppColors.textSecondary),
+                icon: Icon(Symbols.arrow_back_rounded, color: AppColors.textSecondary),
                 onPressed: () => Navigator.of(context).maybePop(),
               )
             : (AppScaffold.usesPersistentDrawer(context)
                 ? null
                 : IconButton(tooltip: 'athletes.abrirMenu'.tr,
-                    icon: Icon(Icons.menu, color: AppColors.textSecondary),
+                    icon: Icon(Symbols.menu_rounded, color: AppColors.textSecondary),
                     onPressed: () => _scaffoldKey.currentState?.openDrawer(),
                   )),
         title: Text(
@@ -972,7 +973,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
               onPressed: _exporting ? null : _export,
               icon: _exporting
                   ? SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary))
-                  : Icon(Icons.picture_as_pdf_outlined, color: AppColors.primary),
+                  : Icon(Symbols.picture_as_pdf_rounded, color: AppColors.primary),
             ),
           const ProfileMenuButton(),
           const SizedBox(width: AppSpace.s8),
@@ -985,7 +986,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
                   : Padding(
                       padding: const EdgeInsets.all(AppSpace.s24),
                       child: Column(mainAxisSize: MainAxisSize.min, children: [
-                        Icon(Icons.cloud_off_rounded, size: 40, color: AppColors.iconMuted),
+                        Icon(Symbols.cloud_off_rounded, size: 40, color: AppColors.iconMuted),
                         const SizedBox(height: AppSpace.s8),
                         Text(_error!, textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
                         const SizedBox(height: AppSpace.s8),
@@ -1124,8 +1125,8 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
 
   Widget _tabs() {
     final items = [
-      (Icons.sports_baseball_outlined, 'bc.misBolas'.tr),
-      (Icons.insights_rounded, 'bc.rendimientoCambios'.tr),
+      (Symbols.sports_baseball_rounded, 'bc.misBolas'.tr),
+      (Symbols.insights_rounded, 'bc.rendimientoCambios'.tr),
     ];
     return Container(
       padding: const EdgeInsets.all(AppSpace.s2),
@@ -1178,7 +1179,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
         padding: const EdgeInsets.all(AppSpace.s12),
         decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(AppRadius.md)),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Icon(Icons.info_outline_rounded, size: 18, color: AppColors.primary),
+          Icon(Symbols.info_rounded, size: 18, color: AppColors.primary),
           const SizedBox(width: AppSpace.s8),
           Expanded(
             child: Text(
@@ -1224,7 +1225,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
           padding: const EdgeInsets.symmetric(horizontal: AppSpace.s6, vertical: AppSpace.s2),
           decoration: BoxDecoration(color: AppColors.chart2Bg, borderRadius: BorderRadius.circular(AppRadius.sm)),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(Icons.verified_rounded, size: 11, color: _licensedColor),
+            Icon(Symbols.verified_rounded, fill: 1, size: 11, color: _licensedColor),
             SizedBox(width: AppSpace.s2),
             Text('bocciaCalibration.licenciaWb'.tr,
                 style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w800, color: _licensedColor)),
@@ -1259,7 +1260,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
         Align(
           alignment: Alignment.centerLeft,
           child: Row(children: [
-            Icon(Icons.event_outlined, size: 15, color: AppColors.iconMuted),
+            Icon(Symbols.event_rounded, size: 15, color: AppColors.iconMuted),
             const SizedBox(width: AppSpace.s6),
             Expanded(
               child: Text(
@@ -1278,14 +1279,14 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
           Row(children: [
             TextButton.icon(
               onPressed: () => _editBall(ball: b),
-              icon: const Icon(Icons.edit_outlined, size: 17),
+              icon: const Icon(Symbols.edit_rounded, size: 17),
               label: Text('bocciaCalibration.editarFicha'.tr),
             ),
             const Spacer(),
             IconButton(
               tooltip: 'bocciaCalibration.eliminarBola'.tr,
               onPressed: () => _deleteBall(b),
-              icon: Icon(Icons.delete_outline_rounded, color: AppColors.error, size: 20),
+              icon: Icon(Symbols.delete_outline_rounded, color: AppColors.error, size: 20),
             ),
           ]),
         ],
@@ -1312,7 +1313,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
         if (!_readOnly)
           TextButton.icon(
             onPressed: () => _editBall(red: red),
-            icon: const Icon(Icons.add_rounded, size: 18),
+            icon: const Icon(Symbols.add_rounded, size: 18),
             label: Text('eq.agregar'.tr),
           ),
       ]),
@@ -1458,16 +1459,16 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
               (b.selected
                   ? Tooltip(
                       message: 'bocciaCalibration.elegidaParaJugar'.tr,
-                      child: Icon(Icons.star_rounded, color: AppColors.rating))
+                      child: Icon(Symbols.star_rounded, fill: 1, color: AppColors.rating))
                   : const SizedBox.shrink())
             else
               IconButton(
                 tooltip: b.selected ? 'bocciaCalibration.quitarJuego'.tr : 'bocciaCalibration.elegirParaJugarMax'.tr,
                 onPressed: () => _toggleSelected(b),
-                icon: Icon(b.selected ? Icons.star_rounded : Icons.star_outline_rounded,
+                icon: Icon(b.selected ? Symbols.star_rounded : Symbols.star_rounded, fill: b.selected ? 1 : 0,
                     color: b.selected ? AppColors.rating : AppColors.iconMuted),
               ),
-            Icon(Icons.expand_more_rounded, color: AppColors.iconMuted),
+            Icon(Symbols.expand_more_rounded, color: AppColors.iconMuted),
           ]),
           children: !_isBc3 ? _plainChildren(b) : [
             if ((b.notes ?? '').isNotEmpty)
@@ -1483,7 +1484,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s8),
                 decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(AppRadius.md)),
                 child: Row(children: [
-                  Icon(Icons.warning_amber_rounded, size: 17, color: AppColors.warning),
+                  Icon(Symbols.warning_amber_rounded, size: 17, color: AppColors.warning),
                   const SizedBox(width: AppSpace.s8),
                   Expanded(
                     child: Text(
@@ -1505,7 +1506,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
                 Padding(
                   padding: const EdgeInsets.only(bottom: AppSpace.s2),
                   child: Row(children: [
-                    Icon(p.isOut ? Icons.logout_rounded : Icons.straighten_rounded,
+                    Icon(p.isOut ? Symbols.logout_rounded : Symbols.straighten_rounded,
                         size: 15, color: p.isOut ? AppColors.error : AppColors.iconMuted),
                     const SizedBox(width: AppSpace.s6),
                     Expanded(
@@ -1529,7 +1530,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
                         iconSize: 17,
                         visualDensity: VisualDensity.compact,
                         onPressed: () => _pointForm(b, point: p),
-                        icon: Icon(Icons.edit_outlined, color: AppColors.primary),
+                        icon: Icon(Symbols.edit_rounded, color: AppColors.primary),
                       ),
                     if (!_readOnly)
                       IconButton(
@@ -1541,7 +1542,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
                           if (!mounted) return;
                           r.ok ? _apply(r.data!) : _snack(r.error!, error: true);
                         },
-                        icon: Icon(Icons.close_rounded, color: AppColors.iconMuted),
+                        icon: Icon(Symbols.close_rounded, color: AppColors.iconMuted),
                       ),
                   ]),
                 ),
@@ -1576,14 +1577,14 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
             if (!_readOnly) ...[
               const SizedBox(height: AppSpace.s8),
               Row(children: [
-                AppButton.secondary(onPressed: () => _addPoint(b), icon: const Icon(Icons.add_rounded, size: 18), child: Text(missingHere ? 'bocciaCalibration.medicion2'.trParams({'a': '$floorName'}) : 'bocciaCalibration.medicion3'.tr)),
+                AppButton.secondary(onPressed: () => _addPoint(b), icon: const Icon(Symbols.add_rounded, size: 18), child: Text(missingHere ? 'bocciaCalibration.medicion2'.trParams({'a': '$floorName'}) : 'bocciaCalibration.medicion3'.tr)),
                 const SizedBox(width: AppSpace.s8),
                 TextButton(onPressed: () => _editBall(ball: b), child: Text('comp.editar'.tr)),
                 const Spacer(),
                 IconButton(
                   tooltip: 'bocciaCalibration.eliminarBola'.tr,
                   onPressed: () => _deleteBall(b),
-                  icon: Icon(Icons.delete_outline_rounded, color: AppColors.error, size: 20),
+                  icon: Icon(Symbols.delete_outline_rounded, color: AppColors.error, size: 20),
                 ),
               ]),
             ],

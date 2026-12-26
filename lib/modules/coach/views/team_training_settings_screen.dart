@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../core/services/location_service.dart';
 import '../../../core/services/training_rules_service.dart';
@@ -159,7 +160,7 @@ class _TeamTrainingSettingsScreenState extends State<TeamTrainingSettingsScreen>
         child: Padding(
           padding: const EdgeInsets.all(AppSpace.s24),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Icon(Icons.cloud_off_rounded, size: 40, color: AppColors.primary),
+            Icon(Symbols.cloud_off_rounded, size: 40, color: AppColors.primary),
             const SizedBox(height: AppSpace.s8),
             Text(_error!, textAlign: TextAlign.center),
             const SizedBox(height: AppSpace.s12),
@@ -175,10 +176,10 @@ class _TeamTrainingSettingsScreenState extends State<TeamTrainingSettingsScreen>
         MacroHeader(
           title: widget.team.nameTeam,
           subtitle: 'teamTrainingSettings.comoDebenRealizarAtletas'.tr,
-          icon: Icons.rule_rounded,
+          icon: Symbols.rule_rounded,
           chips: [
             if (_updatedAt != null)
-              MacroHeaderChip(icon: Icons.update_rounded, label: 'teamTrainingSettings.actualizado'.trParams({'a': '${MacroStyle.date(_updatedAt!)}'})),
+              MacroHeaderChip(icon: Symbols.update_rounded, label: 'teamTrainingSettings.actualizado'.trParams({'a': '${MacroStyle.date(_updatedAt!)}'})),
           ],
         ),
         const SizedBox(height: AppSpace.s16),
@@ -188,7 +189,7 @@ class _TeamTrainingSettingsScreenState extends State<TeamTrainingSettingsScreen>
           accent: _requireLocation ? AppColors.primary : null,
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             _switchRow(
-              icon: Icons.location_on_outlined,
+              icon: Symbols.location_on_rounded,
               title: 'teamTrainingSettings.verificarAtletaEsteEscenario'.tr,
               subtitle: 'teamTrainingSettings.iniciarSesionPideUbicacion'.tr,
               value: _requireLocation,
@@ -202,7 +203,7 @@ class _TeamTrainingSettingsScreenState extends State<TeamTrainingSettingsScreen>
                 decoration: InputDecoration(
                   labelText: 'teamTrainingSettings.nombreEscenario'.tr,
                   hintText: 'teamTrainingSettings.ejColiseoHappyLora'.tr,
-                  prefixIcon: Icon(Icons.stadium_outlined),
+                  prefixIcon: Icon(Symbols.stadium_rounded),
                   border: OutlineInputBorder(),
                 ),
               ),
@@ -214,7 +215,7 @@ class _TeamTrainingSettingsScreenState extends State<TeamTrainingSettingsScreen>
                   borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
                 child: Row(children: [
-                  Icon(_lat == null ? Icons.location_off_outlined : Icons.my_location_rounded,
+                  Icon(_lat == null ? Symbols.location_off_rounded : Symbols.my_location_rounded,
                       color: _lat == null ? AppColors.warning : AppColors.success),
                   const SizedBox(width: AppSpace.s8),
                   Expanded(
@@ -232,7 +233,7 @@ class _TeamTrainingSettingsScreenState extends State<TeamTrainingSettingsScreen>
                 alignment: Alignment.centerLeft,
                 child: AppButton.secondary(onPressed: _locating ? null : _useCurrentLocation, icon: _locating
                       ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-                      : const Icon(Icons.my_location_rounded, size: 18), child: Text(_lat == null ? 'teamTrainingSettings.usarMiUbicacion'.tr : 'teamTrainingSettings.actualizarConMiUbicacion'.tr)),
+                      : const Icon(Symbols.my_location_rounded, size: 18), child: Text(_lat == null ? 'teamTrainingSettings.usarMiUbicacion'.tr : 'teamTrainingSettings.actualizarConMiUbicacion'.tr)),
               ),
               const SizedBox(height: AppSpace.s12),
               Text('teamTrainingSettings.radioPermitidoM'.trParams({'a': '$_radius'}),
@@ -259,7 +260,7 @@ class _TeamTrainingSettingsScreenState extends State<TeamTrainingSettingsScreen>
           accent: _requirePhotos ? AppColors.primary : null,
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             _switchRow(
-              icon: Icons.photo_camera_outlined,
+              icon: Symbols.photo_camera_rounded,
               title: 'teamTrainingSettings.fotosEvidenciaObligatorias'.tr,
               subtitle: _requirePhotos
                   ? 'teamTrainingSettings.atletaNoPuedeTerminar'.tr
@@ -290,7 +291,7 @@ class _TeamTrainingSettingsScreenState extends State<TeamTrainingSettingsScreen>
         MacroCard(
           accent: _enforcePace ? AppColors.primary : null,
           child: _switchRow(
-            icon: Icons.speed_rounded,
+            icon: Symbols.speed_rounded,
             title: 'teamTrainingSettings.limitarVelocidadSegunVpm'.tr,
             subtitle: 'teamTrainingSettings.cadaTandaTieneTiempo'.tr,
             value: _enforcePace,
@@ -308,7 +309,7 @@ class _TeamTrainingSettingsScreenState extends State<TeamTrainingSettingsScreen>
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(AppRadius.md)),
-                child: Icon(Icons.view_week_rounded, color: AppColors.primary),
+                child: Icon(Symbols.view_week_rounded, color: AppColors.primary),
               ),
               const SizedBox(width: AppSpace.s12),
               Expanded(
@@ -324,7 +325,7 @@ class _TeamTrainingSettingsScreenState extends State<TeamTrainingSettingsScreen>
             Row(children: [
               IconButton.filledTonal(tooltip: 'teamTrainingSettings.restar'.tr,
                 onPressed: _throwsPerSet <= 0 ? null : () => setState(() => _throwsPerSet = _throwsPerSet <= 1 ? 0 : _throwsPerSet - 1),
-                icon: const Icon(Icons.remove_rounded),
+                icon: const Icon(Symbols.remove_rounded),
               ),
               Expanded(
                 child: Text(
@@ -335,7 +336,7 @@ class _TeamTrainingSettingsScreenState extends State<TeamTrainingSettingsScreen>
               ),
               IconButton.filledTonal(tooltip: 'teamTrainingSettings.sumar'.tr,
                 onPressed: _throwsPerSet >= 100 ? null : () => setState(() => _throwsPerSet = _throwsPerSet == 0 ? 10 : _throwsPerSet + 1),
-                icon: const Icon(Icons.add_rounded),
+                icon: const Icon(Symbols.add_rounded),
               ),
             ]),
             const SizedBox(height: AppSpace.s6),
@@ -352,7 +353,7 @@ class _TeamTrainingSettingsScreenState extends State<TeamTrainingSettingsScreen>
           height: 50,
           child: AppButton.primary(onPressed: _saving ? null : _save, icon: _saving
                 ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                : const Icon(Icons.save_outlined), child: Text('teamTrainingSettings.guardarReglas'.tr, style: TextStyle(fontWeight: FontWeight.w800))),
+                : const Icon(Symbols.save_rounded), child: Text('teamTrainingSettings.guardarReglas'.tr, style: TextStyle(fontWeight: FontWeight.w800))),
         ),
       ],
     );

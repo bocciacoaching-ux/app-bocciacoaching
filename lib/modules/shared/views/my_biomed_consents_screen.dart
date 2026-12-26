@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:get/get.dart';
 
 import '../../../core/services/biomed_service.dart';
@@ -45,7 +46,7 @@ class _MyBiomedConsentsScreenState extends State<MyBiomedConsentsScreen> {
         title: 'bio.cons.quitarTitulo'.trParams({'a': c.professionalName}),
         message: 'bio.cons.quitarMensaje'.tr,
         confirmLabel: 'bio.cons.quitar'.tr,
-        icon: Icons.lock_outline_rounded,
+        icon: Symbols.lock_outline_rounded,
       );
       if (!ok || !mounted) return;
     }
@@ -84,7 +85,7 @@ class _MyBiomedConsentsScreenState extends State<MyBiomedConsentsScreen> {
                 const SizedBox(height: AppSpace.s12),
                 if (items.isEmpty)
                   EntityEmpty(
-                    icon: Icons.health_and_safety_outlined,
+                    icon: Symbols.health_and_safety_rounded,
                     title: 'bio.cons.vacioTitulo'.tr,
                     text: 'bio.cons.vacioTexto'.tr,
                     compact: true,
@@ -122,7 +123,7 @@ class _MyBiomedConsentsScreenState extends State<MyBiomedConsentsScreen> {
                   Padding(
                     padding: const EdgeInsets.only(top: AppSpace.s4),
                     child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Icon(Icons.check_rounded, size: 18, color: AppColors.success),
+                      Icon(Symbols.check_rounded, size: 18, color: AppColors.success),
                       const SizedBox(width: AppSpace.s6),
                       Expanded(child: Text(k.tr, style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textPrimary))),
                     ]),
@@ -173,7 +174,7 @@ abstract final class BiomedConsentPrompt {
       message: 'bio.cons.promptMsj'.trParams({'a': first.organizationName}),
       confirmLabel: 'bio.cons.revisar'.tr,
       cancelLabel: 'myOrganizations.masTarde'.tr,
-      icon: Icons.health_and_safety_outlined,
+      icon: Symbols.health_and_safety_rounded,
     );
     if (open && context.mounted) {
       await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MyBiomedConsentsScreen()));

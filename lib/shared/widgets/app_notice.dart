@@ -1,15 +1,16 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_dimens.dart';
 
 /// Tipo de aviso: define el color, el ícono y el título.
 enum NoticeType {
-  success(Icons.check_circle_rounded, 'throwTime.listo'),
-  error(Icons.error_rounded, 'an.mal'),
-  warning(Icons.warning_amber_rounded, 'an.atencion'),
-  info(Icons.info_rounded, 'an.aviso');
+  success(Symbols.check_circle_rounded, 'throwTime.listo'),
+  error(Symbols.error_rounded, 'an.mal'),
+  warning(Symbols.warning_amber_rounded, 'an.atencion'),
+  info(Symbols.info_rounded, 'an.aviso');
 
   final IconData icon;
   final String _titleKey;
@@ -174,7 +175,7 @@ class _NoticeCard extends StatelessWidget {
                 IconButton(
                   tooltip: 'Cerrar',
                   visualDensity: VisualDensity.compact,
-                  icon: Icon(Icons.close_rounded, size: 18, color: AppColors.iconMuted),
+                  icon: Icon(Symbols.close_rounded, size: 18, color: AppColors.iconMuted),
                   onPressed: () => ScaffoldMessenger.maybeOf(context)?.hideCurrentSnackBar(),
                 ),
               ]),

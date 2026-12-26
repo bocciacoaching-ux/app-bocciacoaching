@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../core/services/auth_service.dart';
 import '../../../core/services/google_auth_service.dart';
@@ -153,7 +154,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
         border: Border.all(color: AppColors.success.withAlpha((0.35 * 255).round())),
       ),
       child: Row(children: [
-        Icon(Icons.verified_user_outlined, color: AppColors.success, size: 20),
+        Icon(Symbols.verified_user_rounded, color: AppColors.success, size: 20),
         const SizedBox(width: AppSpace.s8),
         Expanded(
           child: Text(
@@ -190,7 +191,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
             onPressed: _loading || _googleLoading ? null : _confirmWithGoogle,
             icon: _googleLoading
                 ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-                : const Icon(Icons.g_mobiledata_rounded, size: 22),
+                : const Icon(Symbols.g_mobiledata_rounded, size: 22),
             label: Text('changePassword.confirmarConGoogle'.tr),
           ),
         ],
@@ -276,7 +277,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.error_outline_rounded,
+          Icon(Symbols.error_rounded,
               color: AppColors.error, size: 18),
           const SizedBox(width: AppSpace.s8),
           Expanded(
@@ -310,7 +311,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.check_circle_outline_rounded,
+          Icon(Symbols.check_circle_rounded,
               color: AppColors.success, size: 18),
           SizedBox(width: AppSpace.s8),
           Expanded(
@@ -335,7 +336,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
       mainAxisSize: MainAxisSize.min,
       children: [
         Icon(
-          met ? Icons.check_circle_rounded : Icons.radio_button_unchecked,
+          met ? Symbols.check_circle_rounded : Symbols.radio_button_unchecked_rounded, fill: met ? 1 : 0,
           size: 14,
           color: met ? AppColors.success : AppColors.iconMuted,
         ),
@@ -381,7 +382,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
         leading: forced
             ? null
             : IconButton(tooltip: 'bn.volver'.tr,
-                icon: Icon(Icons.arrow_back_ios_new_rounded,
+                icon: Icon(Symbols.arrow_back_ios_new_rounded,
                     color: AppColors.textSecondary, size: 20),
                 onPressed: () => Navigator.of(context).pop(),
               ),
@@ -389,7 +390,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
           if (forced)
             TextButton.icon(
               onPressed: _loading ? null : _logout,
-              icon: const Icon(Icons.logout_rounded, size: 18),
+              icon: const Icon(Symbols.logout_rounded, size: 18),
               label: Text('changePassword.salir'.tr),
               style: TextButton.styleFrom(
                   foregroundColor: AppColors.textSecondary),
@@ -425,7 +426,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
                             color: AppColors.primary20,
                             borderRadius: BorderRadius.circular(AppRadius.md),
                           ),
-                          child: Icon(Icons.lock_reset_rounded,
+                          child: Icon(Symbols.lock_reset_rounded,
                               color: AppColors.primary, size: 24),
                         ),
                         const SizedBox(width: AppSpace.s12),
@@ -489,12 +490,12 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
                               textInputAction: TextInputAction.next,
                               decoration: _inputDecoration(
                                 hint: '••••••••',
-                                prefixIcon: Icons.lock_outline_rounded,
+                                prefixIcon: Symbols.lock_outline_rounded,
                                 suffixIcon: IconButton(tooltip: 'forgotPassword.mostrarUOcultarContrasena'.tr,
                                   icon: Icon(
                                     _obscureCurrent
-                                        ? Icons.visibility_outlined
-                                        : Icons.visibility_off_outlined,
+                                        ? Symbols.visibility_rounded
+                                        : Symbols.visibility_off_rounded,
                                     color: AppColors.iconMuted,
                                     size: 20,
                                   ),
@@ -523,12 +524,12 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
                               onChanged: (_) => setState(() {}),
                               decoration: _inputDecoration(
                                 hint: '••••••••',
-                                prefixIcon: Icons.lock_outline_rounded,
+                                prefixIcon: Symbols.lock_outline_rounded,
                                 suffixIcon: IconButton(tooltip: 'forgotPassword.mostrarUOcultarContrasena'.tr,
                                   icon: Icon(
                                     _obscureNew
-                                        ? Icons.visibility_outlined
-                                        : Icons.visibility_off_outlined,
+                                        ? Symbols.visibility_rounded
+                                        : Symbols.visibility_off_rounded,
                                     color: AppColors.iconMuted,
                                     size: 20,
                                   ),
@@ -584,12 +585,12 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
                                   _loading ? null : _submit(),
                               decoration: _inputDecoration(
                                 hint: '••••••••',
-                                prefixIcon: Icons.lock_outline_rounded,
+                                prefixIcon: Symbols.lock_outline_rounded,
                                 suffixIcon: IconButton(tooltip: 'forgotPassword.mostrarUOcultarContrasena'.tr,
                                   icon: Icon(
                                     _obscureConfirm
-                                        ? Icons.visibility_outlined
-                                        : Icons.visibility_off_outlined,
+                                        ? Symbols.visibility_rounded
+                                        : Symbols.visibility_off_rounded,
                                     color: AppColors.iconMuted,
                                     size: 20,
                                   ),
@@ -655,7 +656,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(Icons.shield_outlined,
+                      Icon(Symbols.shield_rounded,
                           size: 14, color: AppColors.iconMuted),
                       SizedBox(width: AppSpace.s6),
                       Text(

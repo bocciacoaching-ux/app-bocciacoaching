@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:get/get.dart';
 
 import '../../../core/reports/report_file_saver.dart';
@@ -77,7 +78,7 @@ class _AthleteEvaluationHistoryScreenState extends State<AthleteEvaluationHistor
             onPressed: _downloading ? null : _downloadReport,
             icon: _downloading
                 ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                : Icon(Icons.picture_as_pdf_outlined, color: AppColors.textPrimary),
+                : Icon(Symbols.picture_as_pdf_rounded, color: AppColors.textPrimary),
           ),
         ],
       ),
@@ -91,7 +92,7 @@ class _AthleteEvaluationHistoryScreenState extends State<AthleteEvaluationHistor
               padding: const EdgeInsets.all(AppSpace.s12),
               decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(AppRadius.md)),
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Icon(Icons.history_rounded, size: 18, color: AppColors.primary),
+                Icon(Symbols.history_rounded, size: 18, color: AppColors.primary),
                 const SizedBox(width: AppSpace.s8),
                 Expanded(
                   child: Text(
@@ -186,7 +187,7 @@ class _AthleteEvaluationHistoryScreenState extends State<AthleteEvaluationHistor
                     style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
               ]),
             ),
-            Icon(Icons.chevron_right_rounded, color: AppColors.iconMuted),
+            Icon(Symbols.chevron_right_rounded, color: AppColors.iconMuted),
           ]),
         ),
       );
@@ -229,7 +230,7 @@ class _AthleteEvaluationHistoryScreenState extends State<AthleteEvaluationHistor
           ),
           const SizedBox(height: AppSpace.s8),
           ListTile(
-            leading: Icon(Icons.open_in_new_rounded, color: AppColors.primary),
+            leading: Icon(Symbols.open_in_new_rounded, color: AppColors.primary),
             title: Text('hx.abrir'.tr),
             onTap: () async {
               Navigator.pop(ctx);
@@ -237,7 +238,7 @@ class _AthleteEvaluationHistoryScreenState extends State<AthleteEvaluationHistor
             },
           ),
           ListTile(
-            leading: Icon(Icons.share_outlined, color: AppColors.primary),
+            leading: Icon(Symbols.share_rounded, color: AppColors.primary),
             title: Text('hx.compartir'.tr),
             onTap: () {
               Navigator.pop(ctx);
