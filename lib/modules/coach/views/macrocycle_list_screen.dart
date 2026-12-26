@@ -6,7 +6,6 @@ import 'package:provider/provider.dart';
 import '../../../core/routes/app_routes.dart';
 import '../../../core/services/planning_names_service.dart';
 import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/responsive_utils.dart';
 import '../../../data/models/macrocycle.dart';
 import '../../../data/providers/macrocycle_provider.dart';
