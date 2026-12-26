@@ -1643,26 +1643,23 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
   }
 
   Widget _weekGroupHeader(String? name, Microcycle first, Microcycle last, int count) {
+    // Nombre y cantidad en una línea; etapa y fechas debajo (no se cortan).
     return Padding(
       padding: const EdgeInsets.only(left: AppSpace.s4, bottom: AppSpace.s8),
-      child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-        Expanded(
-          child: Text.rich(
-            TextSpan(children: [
-              TextSpan(
-                text: name ?? 'macrocycleDetail.mesociclo'.tr,
-                style: TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w700, color: AppColors.textStrong),
-              ),
-              TextSpan(
-                text: '  ·  ${first.periodName != null ? '${first.periodName} · ' : ''}'
-                    '${MacroStyle.range(first.startDate, last.endDate)}',
-                style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
-              ),
-            ]),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Expanded(
+            child: Text(name ?? 'macrocycleDetail.mesociclo'.tr,
+                style: TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w700, color: AppColors.textStrong)),
           ),
+          Text(count == 1 ? 'ml.n1Semana'.tr : 'ml.nSemanas'.trParams({'a': '$count'}),
+              style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
+        ]),
+        const SizedBox(height: AppSpace.s2),
+        Text(
+          '${first.periodName != null ? '${first.periodName} · ' : ''}${MacroStyle.range(first.startDate, last.endDate)}',
+          style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
         ),
-        Text(count == 1 ? 'ml.n1Semana'.tr : 'ml.nSemanas'.trParams({'a': '$count'}),
-            style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
       ]),
     );
   }
