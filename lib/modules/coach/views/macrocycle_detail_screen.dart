@@ -729,19 +729,15 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
 
       // ── Mapa de la temporada ──
       if (tab == 1) ...[
-        MacroSectionTitle(
+        // Plan anual como el Excel: tocar una semana abre el editor de sus cargas.
+        // La ayuda va dentro del mapa, en la línea del zoom.
+        MacroPlanChart(
           key: _sectionKeys[1],
-          asTabIntro: true,
-          title: 'macrocycleDetail.mapaTemporada'.tr,
-          icon: Symbols.view_timeline_rounded,
-          subtitle: (_synced && !_macrocycle.isSummary)
+          caption: (_synced && !_macrocycle.isSummary)
               ? (_canEdit
                   ? 'macrocycleDetail.planAnualPorSemana'.tr
                   : 'macrocycleDetail.planAnualPorSemana2'.tr)
               : 'macrocycleDetail.planAnualPorSemana3'.tr,
-        ),
-        // Plan anual como el Excel: tocar una semana abre el editor de sus cargas.
-        MacroPlanChart(
           macrocycle: m,
           highlightedWeek: _editingWeek,
           onWeekTap: (_synced && !_macrocycle.isSummary) ? _editWeekFromPlan : null,
@@ -791,8 +787,11 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
           icon: Symbols.grid_view_rounded,
           subtitle: _isEditing ? 'macrocycleDetail.tocaTipoSemanaPara'.tr : 'macrocycleDetail.tipoCadaSemanaSus'.tr,
         ),
-        _microLegend(),
-        const SizedBox(height: AppSpace.s8),
+        // Cada semana ya muestra su tipo; la lista de tipos solo al editar.
+        if (_isEditing) ...[
+          _microLegend(),
+          const SizedBox(height: AppSpace.s8),
+        ],
         _microTable(),
       ],
 
@@ -1603,121 +1602,204 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
     );
   }
 
+  /// Semanas agrupadas por mesociclo: cada semana en una fila con su tipo,
+  /// la distribución en una barra y las acciones. La semana actual resalta y
+  /// las pasadas quedan atenuadas. En pantallas angostas la fila se apila.
   Widget _microTable() {
     final micros = _macrocycle.microcycles;
     if (micros.isEmpty) return _empty('macrocycleDetail.sinSemanasCalculadas'.tr);
-    final today = DateTime.now();
-    bool isCurrent(Microcycle mi) {
-      final d = DateTime(today.year, today.month, today.day);
-      return !d.isBefore(DateTime(mi.startDate.year, mi.startDate.month, mi.startDate.day)) &&
-          !d.isAfter(DateTime(mi.endDate.year, mi.endDate.month, mi.endDate.day));
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    DateTime day(DateTime d) => DateTime(d.year, d.month, d.day);
+    bool isCurrent(Microcycle mi) => !today.isBefore(day(mi.startDate)) && !today.isAfter(day(mi.endDate));
+    bool isPast(Microcycle mi) => today.isAfter(day(mi.endDate));
+
+    // Grupos consecutivos por mesociclo (en el orden de las semanas).
+    final groups = <(String?, List<(int, Microcycle)>)>[];
+    for (final e in micros.asMap().entries) {
+      final name = e.value.mesocycleName;
+      if (groups.isEmpty || groups.last.$1 != name) groups.add((name, []));
+      groups.last.$2.add((e.key, e.value));
     }
 
-    final head = TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.label, color: AppColors.primaryStrong);
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: AppColors.border),
-        boxShadow: MacroStyle.cardShadow,
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: DataTable(
-          headingRowColor: WidgetStateProperty.all(AppColors.primary10),
-          columnSpacing: 18,
-          horizontalMargin: 14,
-          dataRowMinHeight: 44,
-          dataRowMaxHeight: 56,
-          columns: [
-            DataColumn(label: Text('#', style: head)),
-            DataColumn(label: Text('macrocycleDetail.fechas'.tr, style: head)),
-            DataColumn(label: Text('tmx.tipo'.tr, style: head)),
-            DataColumn(label: Text('mp.etapa'.tr, style: head)),
-            DataColumn(label: Text('macrocycleDetail.mesociclo'.tr, style: head)),
-            DataColumn(label: Text('macrocycleDetail.pico'.tr, style: head)),
-            DataColumn(label: Text('tablero.kpiSesiones'.tr, style: head)),
-          ],
-          rows: micros.asMap().entries.map((entry) {
-            final mi = entry.value;
-            final color = MacroStyle.micro(mi.type);
-            final current = isCurrent(mi);
-            return DataRow(
-              color: current ? WidgetStateProperty.all(AppColors.secondary20) : null,
-              cells: [
-                DataCell(Row(mainAxisSize: MainAxisSize.min, children: [
-                  Text('${mi.number}', style: const TextStyle(fontWeight: FontWeight.w600)),
-                  if (current) ...[
-                    const SizedBox(width: AppSpace.s6),
-                    MacroTag(label: 'tablero.hoy'.tr, color: AppColors.primaryStrong),
-                  ],
-                ])),
-                DataCell(Text(MacroStyle.range(mi.startDate, mi.endDate),
-                    style: const TextStyle(fontSize: AppType.label))),
-                DataCell(
-                  InkWell(
-                    onTap: _isEditing ? () => _microDialog(mi, entry.key) : null,
-                    borderRadius: BorderRadius.circular(AppRadius.xl),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s4),
-                      decoration: BoxDecoration(
-                        color: color.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(AppRadius.xl),
-                        border: _isEditing ? Border.all(color: color.withValues(alpha: 0.6)) : null,
-                      ),
-                      child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        Text(mi.type.label,
-                            style: TextStyle(
-                                fontSize: AppType.caption,
-                                fontWeight: FontWeight.bold,
-                                color: AppColors.onTint(color, 0.12))),
-                        if (_isEditing) ...[
-                          const SizedBox(width: AppSpace.s4),
-                          Icon(Symbols.edit_rounded, size: 11, color: AppColors.onTint(color, 0.12)),
-                        ],
-                      ]),
-                    ),
-                  ),
-                ),
-                DataCell(Text(mi.periodName ?? '—', style: const TextStyle(fontSize: AppType.label))),
-                DataCell(Text(mi.mesocycleName ?? '—', style: const TextStyle(fontSize: AppType.label))),
-                DataCell(mi.hasPeakPerformance
-                    ? Icon(Symbols.trending_up_rounded, size: 18, color: AppColors.chart4)
-                    : Text('—', style: TextStyle(color: AppColors.textSecondary))),
-                DataCell(
-                  mi.microcycleId != null
-                      ? Row(mainAxisSize: MainAxisSize.min, children: [
-                          TextButton.icon(
-                            icon: const Icon(Symbols.fitness_center_rounded, size: 16),
-                            label: Text('tablero.ver'.tr),
-                            onPressed: _isEditing
-                                ? null
-                                : () => Navigator.of(context)
-                                    .pushNamed(AppRoutes.trainingSessions, arguments: mi),
-                          ),
-                          // Con nombre: el ícono solo (✨) no decía qué hacía.
-                          TextButton.icon(
-                            icon: const Icon(Symbols.edit_calendar_rounded, size: 16),
-                            label: Text('ml.planificar'.tr),
-                            onPressed: _isEditing
-                                ? null
-                                : () => Navigator.of(context).push(MaterialPageRoute(
-                                      builder: (_) => MicroPlannerScreen(
-                                        microcycleId: mi.microcycleId!,
-                                        title: 'macrocycleDetail.semana2'.trParams({'a': '${mi.number}'}),
-                                      ),
-                                    )),
-                          ),
-                        ])
-                      : Tooltip(
-                          message: 'macrocycleDetail.disponibleGuardarMacrociclo'.tr,
-                          child: Icon(Symbols.hourglass_empty_rounded, size: 16, color: AppColors.iconMuted),
-                        ),
-                ),
+    return LayoutBuilder(builder: (context, c) {
+      final narrow = c.maxWidth < 640;
+      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        for (final g in groups) ...[
+          _weekGroupHeader(g.$1, g.$2.first.$2, g.$2.last.$2, g.$2.length),
+          MacroCard(
+            padding: EdgeInsets.zero,
+            child: Column(children: [
+              for (final (k, (i, mi)) in g.$2.indexed) ...[
+                if (k > 0) Divider(height: 1, color: AppColors.border),
+                _weekRow(mi, i, current: isCurrent(mi), past: isPast(mi), narrow: narrow),
               ],
-            );
-          }).toList(),
+            ]),
+          ),
+          const SizedBox(height: AppSpace.s16),
+        ],
+      ]);
+    });
+  }
+
+  Widget _weekGroupHeader(String? name, Microcycle first, Microcycle last, int count) {
+    return Padding(
+      padding: const EdgeInsets.only(left: AppSpace.s4, bottom: AppSpace.s8),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+        Expanded(
+          child: Text.rich(
+            TextSpan(children: [
+              TextSpan(
+                text: name ?? 'macrocycleDetail.mesociclo'.tr,
+                style: TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w700, color: AppColors.textStrong),
+              ),
+              TextSpan(
+                text: '  ·  ${first.periodName != null ? '${first.periodName} · ' : ''}'
+                    '${MacroStyle.range(first.startDate, last.endDate)}',
+                style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
+              ),
+            ]),
+          ),
+        ),
+        Text(count == 1 ? 'ml.n1Semana'.tr : 'ml.nSemanas'.trParams({'a': '$count'}),
+            style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
+      ]),
+    );
+  }
+
+  Widget _weekRow(Microcycle mi, int index, {required bool current, required bool past, required bool narrow}) {
+    final color = MacroStyle.micro(mi.type);
+    final fg = AppColors.onTint(color, 0.12);
+
+    // Número de semana; la actual en color.
+    final number = Container(
+      width: 36,
+      height: 36,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: current ? AppColors.primaryFill : AppColors.primary10,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+      ),
+      child: Text('${mi.number}',
+          style: TextStyle(
+            fontWeight: FontWeight.w700,
+            fontSize: AppType.bodySm,
+            color: current ? AppColors.white : AppColors.primaryStrong,
+          )),
+    );
+
+    final type = Semantics(
+      button: _isEditing,
+      label: _isEditing ? 'macrocycleDetail.tocaTipoSemanaPara'.tr : null,
+      child: InkWell(
+        onTap: _isEditing ? () => _microDialog(mi, index) : null,
+        borderRadius: BorderRadius.circular(AppRadius.xl),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s4),
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.12),
+            borderRadius: BorderRadius.circular(AppRadius.xl),
+            border: _isEditing ? Border.all(color: color.withValues(alpha: 0.6)) : null,
+          ),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Text(mi.type.label, style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.bold, color: fg)),
+            if (_isEditing) ...[
+              const SizedBox(width: AppSpace.s4),
+              Icon(Symbols.edit_rounded, size: 11, color: fg),
+            ],
+          ]),
+        ),
+      ),
+    );
+
+    final info = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Wrap(spacing: AppSpace.s6, runSpacing: AppSpace.s4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+        Text(MacroStyle.range(mi.startDate, mi.endDate),
+            style: TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w600, color: AppColors.textStrong)),
+        if (current) MacroTag(label: 'tablero.hoy'.tr, color: AppColors.primaryStrong),
+        type,
+        if (mi.hasPeakPerformance)
+          MacroTag(icon: Symbols.trending_up_rounded, label: 'macrocycleDetail.pico'.tr, color: AppColors.chart4),
+      ]),
+      const SizedBox(height: AppSpace.s8),
+      _weekDistributionBar(mi),
+    ]);
+
+    final Widget actions = mi.microcycleId == null
+        ? Tooltip(
+            message: 'macrocycleDetail.disponibleGuardarMacrociclo'.tr,
+            child: Icon(Symbols.hourglass_empty_rounded, size: 18, color: AppColors.iconMuted),
+          )
+        : Wrap(spacing: AppSpace.s4, children: [
+            TextButton.icon(
+              icon: const Icon(Symbols.fitness_center_rounded, size: 16),
+              label: Text('ml.sesiones'.tr),
+              onPressed: _isEditing
+                  ? null
+                  : () => Navigator.of(context).pushNamed(AppRoutes.trainingSessions, arguments: mi),
+            ),
+            TextButton.icon(
+              icon: const Icon(Symbols.edit_calendar_rounded, size: 16),
+              label: Text('ml.planificar'.tr),
+              onPressed: _isEditing
+                  ? null
+                  : () => Navigator.of(context).push(MaterialPageRoute(
+                        builder: (_) => MicroPlannerScreen(
+                          microcycleId: mi.microcycleId!,
+                          title: 'macrocycleDetail.semana2'.trParams({'a': '${mi.number}'}),
+                        ),
+                      )),
+            ),
+          ]);
+
+    final row = Container(
+      color: current ? AppColors.secondary20 : null,
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s12),
+      child: narrow
+          ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                number,
+                const SizedBox(width: AppSpace.s12),
+                Expanded(child: info),
+              ]),
+              Padding(padding: const EdgeInsets.only(left: 40), child: actions),
+            ])
+          : Row(children: [
+              number,
+              const SizedBox(width: AppSpace.s12),
+              Expanded(child: info),
+              const SizedBox(width: AppSpace.s12),
+              actions,
+            ]),
+    );
+    // Semanas pasadas, atenuadas (siguen accesibles).
+    return past && !current ? Opacity(opacity: 0.6, child: row) : row;
+  }
+
+  /// Distribución de la semana en una barra, con el detalle al pasar el cursor.
+  Widget _weekDistributionBar(Microcycle mi) {
+    final values = MacroStyle.distributionValues(mi.trainingDistribution);
+    final total = values.fold<double>(0, (a, b) => a + b);
+    if (total <= 0) return const SizedBox.shrink();
+    final parts = MacroStyle.distribution;
+    return Tooltip(
+      message: [
+        for (var i = 0; i < parts.length; i++)
+          if (values[i] > 0) '${parts[i].$1}: ${(values[i] * 100).round()} %',
+      ].join('\n'),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 320),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(AppRadius.xs),
+          child: SizedBox(
+            height: 8,
+            child: Row(children: [
+              for (var i = 0; i < parts.length; i++)
+                if (values[i] > 0) Expanded(
+                    flex: (values[i] * 1000).round().clamp(1, 100000),
+                    child: ColoredBox(color: parts[i].$2, child: const SizedBox.expand())),
+            ]),
+          ),
         ),
       ),
     );
