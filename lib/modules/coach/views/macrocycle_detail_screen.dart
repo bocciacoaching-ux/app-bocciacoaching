@@ -508,6 +508,26 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
             child: Text('comun.cancelar'.tr),
           )
         else ...[
+          // Acceso rápido: compartir el Excel sin abrir el menú.
+          if (!context.read<FeatureProvider>().isHidden(FeatureKeys.coachMacrocyclesExport))
+            IconButton(
+              icon: Icon(Icons.ios_share_rounded, color: AppColors.primary),
+              tooltip: 'macrocycleDetail.compartirExcel'.tr,
+              onPressed: () => exportMacrocycleToExcel(context, _macrocycle, share: true),
+            ),
+          // Chat y solicitudes del macrociclo; el número son las solicitudes pendientes.
+          if (_synced && _collab != null)
+            IconButton(
+              tooltip: 'ml.chatSolicitudes'.tr,
+              onPressed: () => _openCollab(
+                  tab: _collab!.canEdit && _collab!.pendingRequests > 0 ? 1 : 0),
+              icon: Badge(
+                isLabelVisible: _collab!.pendingRequests > 0,
+                label: Text('${_collab!.pendingRequests}'),
+                backgroundColor: _collab!.canEdit ? AppColors.error : AppColors.primary,
+                child: Icon(Icons.forum_outlined, color: AppColors.primary),
+              ),
+            ),
           if (_synced && !_macrocycle.isSummary && _canEdit && !_narrow)
             IconButton(
               icon: Icon(Icons.edit_outlined, color: AppColors.primary),
@@ -553,15 +573,6 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
                   contentPadding: EdgeInsets.zero,
                   leading: Icon(Icons.table_view_outlined, color: AppColors.primary),
                   title: Text('teamMacrocycle.exportarExcel'.tr),
-                ),
-              ),
-              PopupMenuItem(
-                value: 'share',
-                child: ListTile(
-                  dense: true,
-                  contentPadding: EdgeInsets.zero,
-                  leading: Icon(Icons.share_outlined),
-                  title: Text('macrocycleDetail.compartirExcel'.tr),
                 ),
               ),
               ],
@@ -689,6 +700,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
             onOpenChat: () => _openCollab(),
             onOpenRequests: () => _openCollab(tab: 1),
             onPropose: _proposeGeneral,
+            showActions: false,
           ),
         // Sin título «Resumen»: ya lo dice la pestaña elegida.
         SizedBox(key: _sectionKeys[0]),

@@ -82,12 +82,16 @@ class MacroCollabCard extends StatelessWidget {
   final VoidCallback onOpenRequests;
   final VoidCallback? onPropose;
 
+  /// `false` cuando Chat y Solicitudes ya están en la barra de arriba.
+  final bool showActions;
+
   const MacroCollabCard({
     super.key,
     required this.collab,
     required this.onOpenChat,
     required this.onOpenRequests,
     this.onPropose,
+    this.showActions = true,
   });
 
   String _explain(MacroCoach? editor, int others) => collab.canEdit
@@ -180,9 +184,11 @@ class MacroCollabCard extends StatelessWidget {
                   child: Text(compact ? 'mcw.proponer'.tr : 'macroCollab.proponerCambio'.tr)),
               const SizedBox(width: AppSpace.s4),
             ],
+            if (showActions) ...[
             action(Icons.forum_outlined, 'macroCollab.chat'.tr, collab.comments, onOpenChat, compact: compact),
             action(Icons.rule_rounded, 'macroCollab.solicitudes2'.tr, collab.pendingRequests, onOpenRequests,
                 compact: compact, alert: collab.canEdit && collab.pendingRequests > 0),
+            ],
           ]);
         }),
         if (collab.transferOfferedToMe)
