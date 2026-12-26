@@ -38,7 +38,10 @@ RUN /flutter/bin/dart --version
 RUN /flutter/bin/flutter precache --web --no-android --no-ios --no-linux --no-macos --no-windows --no-fuchsia
 
 # Dependencias en su propia capa: solo se vuelven a bajar si cambia pubspec.
+# packages/ tiene el paquete local de íconos (Material Symbols Rounded), que
+# pubspec usa por ruta: tiene que estar antes del pub get.
 COPY pubspec.yaml pubspec.lock ./
+COPY packages ./packages
 RUN /flutter/bin/flutter pub get --no-example
 
 COPY . .
@@ -49,8 +52,10 @@ COPY . .
 # de prueba (que no se publica) en paralelo con la de JavaScript; duplica el
 # trabajo y la memoria del paso más largo.
 # --no-pub: las dependencias ya se resolvieron en la capa anterior.
+# Sin --no-tree-shake-icons: la fuente de íconos (Material Symbols Rounded)
+# se recorta a los que usa la app (~1 MB en vez de ~15 MB).
 RUN BUILD_ID=$(date +%Y%m%d%H%M%S) && \
-    /flutter/bin/flutter build web --release --no-pub --no-wasm-dry-run --no-tree-shake-icons \
+    /flutter/bin/flutter build web --release --no-pub --no-wasm-dry-run \
       --dart-define=BUILD_ID=$BUILD_ID && \
     sh tool/web/cache_bust.sh build/web $BUILD_ID
 
