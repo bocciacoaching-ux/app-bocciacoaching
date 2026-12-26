@@ -63,6 +63,22 @@
    commits de ese cambio (nunca `lib/demo/`, `demo-tools/` ni las
    herramientas), y subirla.
 
+## Reglas de diseño en toda la app (pedido de Jesica)
+
+- **Mismo concepto, mismo componente.** Un estado, etiqueta o chip que
+  aparece en varios lugares (lista, detalle, inicio, notificaciones) usa
+  el mismo widget y se ve igual en todos: p. ej. el estado del macrociclo es
+  siempre `MacroStatusTag`. Antes de crear un chip nuevo, buscar si ya hay
+  uno para ese concepto y reutilizarlo; al tocar una pantalla, revisar que
+  sus chips coincidan con los de las otras.
+- **Sin mayúsculas forzadas** en chips, etiquetas y botones («En curso», no
+  «EN CURSO»). Las mayúsculas quedan solo para las sobrelíneas de sección
+  (los títulos chiquitos tipo «ETAPA», «MESOCICLO»).
+- **Textos traducidos** (nada escrito a mano como `'ARCHIVADO'`) y **colores
+  que se lean en claro y oscuro** (texto con `AppColors.onTint` sobre su
+  fondo teñido).
+- Aplicarlo también a lo que suba Oscar al pasarle el tema.
+
 ## Antes de subir cambios a GitHub
 
 - Siempre, antes de cada `git push`, revisar si `main` tiene cambios nuevos
