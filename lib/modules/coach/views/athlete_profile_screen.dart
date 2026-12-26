@@ -31,6 +31,7 @@ import '../../athlete/views/availability_screen.dart' show AvailabilityWeekStrip
 import '../widgets/athlete_availability_dialog.dart' show availabilityTotals;
 import '../../../core/theme/app_dimens.dart';
 import '../widgets/athlete_health_restrictions.dart';
+import '../../../shared/widgets/app_button.dart';
 
 // ---------------------------------------------------------------------------
 // Perfil de un atleta: encabezado con la marca, información, rendimiento
@@ -116,11 +117,7 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
         ),
         actions: [
           TextButton(onPressed: () => Navigator.of(c).pop(false), child: Text('bn.volver'.tr)),
-          FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: AppColors.error),
-            onPressed: () => Navigator.of(c).pop(true),
-            child: Text('eq.quitar'.tr),
-          ),
+          AppButton.danger(onPressed: () => Navigator.of(c).pop(true), child: Text('eq.quitar'.tr)),
         ],
       ),
     );
@@ -379,17 +376,17 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
           itemBuilder: (_) => [
             PopupMenuItem(
               value: 'share',
-              child: Row(children: [Icon(Icons.share_outlined, size: 18), SizedBox(width: 10), Text('athleteProfile.compartirInformacion'.tr)]),
+              child: Row(children: [Icon(Icons.share_outlined, size: 18), SizedBox(width: AppSpace.s8), Text('athleteProfile.compartirInformacion'.tr)]),
             ),
             PopupMenuItem(
               value: 'history',
-              child: Row(children: [Icon(Icons.history_rounded, size: 18), SizedBox(width: 10), Text('athleteProfile.historialEvaluaciones'.tr)]),
+              child: Row(children: [Icon(Icons.history_rounded, size: 18), SizedBox(width: AppSpace.s8), Text('athleteProfile.historialEvaluaciones'.tr)]),
             ),
             PopupMenuItem(
               value: 'remove',
               child: Row(children: [
                 Icon(Icons.person_remove_outlined, size: 18, color: AppColors.error),
-                const SizedBox(width: 10),
+                const SizedBox(width: AppSpace.s8),
                 Text('athleteProfile.quitarEquipo'.tr, style: TextStyle(color: AppColors.error)),
               ]),
             ),

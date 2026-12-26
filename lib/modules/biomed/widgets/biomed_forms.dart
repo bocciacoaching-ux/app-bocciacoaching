@@ -42,7 +42,7 @@ class _BioDialog extends StatelessWidget {
                   Text(title, style: TextStyle(fontSize: AppType.titleSm, fontWeight: FontWeight.w700, color: AppColors.textStrong)),
                   if (subtitle != null)
                     Padding(
-                      padding: const EdgeInsets.only(top: 2),
+                      padding: const EdgeInsets.only(top: AppSpace.s2),
                       child: Text(subtitle!, style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary)),
                     ),
                 ]),

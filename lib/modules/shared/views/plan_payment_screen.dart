@@ -389,7 +389,7 @@ class _PlanPaymentScreenState extends State<PlanPaymentScreen> {
             decoration: BoxDecoration(
               color: on ? AppColors.surface : Colors.transparent,
               borderRadius: BorderRadius.circular(AppRadius.sm),
-              boxShadow: on ? [BoxShadow(color: Colors.black.withValues(alpha: 0.08), blurRadius: 2)] : null,
+              boxShadow: on ? AppShadow.sm : null,
             ),
             child: Text(label,
                 textAlign: TextAlign.center,
@@ -404,7 +404,7 @@ class _PlanPaymentScreenState extends State<PlanPaymentScreen> {
     }
 
     return Container(
-      padding: const EdgeInsets.all(3),
+      padding: const EdgeInsets.all(AppSpace.s2),
       decoration: BoxDecoration(color: AppColors.surfaceVariant, borderRadius: BorderRadius.circular(AppRadius.md)),
       child: Row(children: [
         seg('monthly', 'pp.mensual'.tr),

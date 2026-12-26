@@ -86,7 +86,7 @@ class _UpcomingCompetitionsCardState extends State<UpcomingCompetitionsCard> {
             const SizedBox(height: AppSpace.s8),
             for (final c in _items)
               Padding(
-                padding: const EdgeInsets.only(bottom: 4),
+                padding: const EdgeInsets.only(bottom: AppSpace.s4),
                 child: Row(children: [
                   SizedBox(
                     width: 56,

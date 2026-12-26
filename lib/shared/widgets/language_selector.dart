@@ -65,7 +65,7 @@ class _Option extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: AppSpace.s8),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               Icon(language.icon, size: 20, color: fg),
-              const SizedBox(height: 2),
+              const SizedBox(height: AppSpace.s2),
               Text(
                 label,
                 maxLines: 1,
