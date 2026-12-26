@@ -483,7 +483,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
       ),
       // «Macrociclo» como etiqueta y el nombre de la temporada como título:
       // la barra queda fija al bajar y siempre se sabe qué macro se mira.
-      toolbarHeight: 64,
+      toolbarHeight: 76,
       titleSpacing: 0,
       centerTitle: false,
       title: _navTitle(),
@@ -841,11 +841,12 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
         const SizedBox(width: AppSpace.s6),
         MacroStatusTag(status),
       ]),
-      const SizedBox(height: AppSpace.s2),
+      const SizedBox(height: AppSpace.s6),
       Text(m.name,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w800, color: AppColors.textStrong, height: 1.2)),
+      const SizedBox(height: AppSpace.s2),
       Text(meta,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
