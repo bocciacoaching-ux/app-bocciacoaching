@@ -20,6 +20,7 @@ import '../../modules/coach/views/double_load_screen.dart';
 import '../../modules/coach/views/exercise_bank_screen.dart';
 import '../../modules/coach/views/shared_with_me_screen.dart';
 import '../../core/theme/app_dimens.dart';
+import 'app_menu.dart';
 
 /// Rutas que tienen entrada en el menú lateral.
 enum AppDrawerRoute {
@@ -932,21 +933,14 @@ class _CollapsedThemeButton extends StatelessWidget {
         listenable: ThemeController.instance,
         builder: (context, _) {
           final mode = ThemeController.instance.mode;
-          return PopupMenuButton<AppThemeMode>(
+          return AppMenu<AppThemeMode>(
             tooltip: 'theme.semantica'.tr,
-            icon: Icon(mode.icon, color: AppColors.textSecondary, size: 22),
-            initialValue: mode,
+            icon: mode.icon,
+            iconColor: AppColors.textSecondary,
+            iconSize: 22,
             onSelected: ThemeController.instance.setMode,
-            itemBuilder: (_) => [
-              for (final m in AppThemeMode.values)
-                PopupMenuItem(
-                  value: m,
-                  child: Row(children: [
-                    Icon(m.icon, size: 18, color: AppColors.textSecondary),
-                    const SizedBox(width: AppSpace.s12),
-                    Text(themeModeLabel(m)),
-                  ]),
-                ),
+            items: [
+              for (final m in AppThemeMode.values) AppMenuItem(m, themeModeLabel(m), icon: m.icon, selected: m == mode),
             ],
           );
         },

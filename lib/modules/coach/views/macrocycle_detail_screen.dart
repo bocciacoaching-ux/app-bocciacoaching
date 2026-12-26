@@ -32,6 +32,7 @@ import '../../../core/theme/app_dimens.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../core/features/feature_keys.dart';
 import '../../../data/providers/feature_provider.dart';
+import '../../../shared/widgets/app_menu.dart';
 
 /// Detalle de un macrociclo: resumen con la línea de tiempo de etapas,
 /// eventos, mesociclos, semanas y distribución del entrenamiento.
@@ -548,10 +549,9 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
               tooltip: 'comp.editar'.tr,
               onPressed: () => setState(() => _isEditing = true),
             ),
-          PopupMenuButton<String>(
+          AppMenu<String>(
             tooltip: 'macrocycleDetail.exportarDistribucion'.tr,
-            icon: Icon(Symbols.more_vert_rounded, color: AppColors.primary),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
+            iconColor: AppColors.primary,
             onSelected: (v) {
               switch (v) {
                 case 'meso':
@@ -566,65 +566,25 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
                   exportMacrocycleToExcel(context, _macrocycle, share: v == 'share');
               }
             },
-            itemBuilder: (_) => [
+            items: [
               if (_synced && !_macrocycle.isSummary && _canEdit && _narrow) ...[
-                PopupMenuItem(
-                  value: 'edit',
-                  child: ListTile(
-                    dense: true,
-                    contentPadding: EdgeInsets.zero,
-                    leading: Icon(Symbols.edit_rounded, color: AppColors.primary),
-                    title: Text('comp.editar'.tr),
-                  ),
-                ),
-                const PopupMenuDivider(),
+                AppMenuItem('edit', 'comp.editar'.tr, icon: Symbols.edit_rounded),
+                AppMenuDivider(),
               ],
-              if (!context.read<FeatureProvider>().isHidden(FeatureKeys.coachMacrocyclesExport)) ...[
-              PopupMenuItem(
-                value: 'export',
-                child: ListTile(
-                  dense: true,
-                  contentPadding: EdgeInsets.zero,
-                  leading: Icon(Symbols.table_view_rounded, color: AppColors.primary),
-                  title: Text('teamMacrocycle.exportarExcel'.tr),
-                ),
-              ),
-              ],
-              const PopupMenuDivider(),
-              PopupMenuItem(
-                value: 'meso',
-                child: ListTile(
-                  dense: true,
-                  contentPadding: EdgeInsets.zero,
-                  leading: Icon(Symbols.tune_rounded, color: AppColors.primary),
-                  title: Text('macrocycleDetail.distribucionPorMesociclo'.tr),
-                ),
-              ),
+              if (!context.read<FeatureProvider>().isHidden(FeatureKeys.coachMacrocyclesExport))
+                AppMenuItem('export', 'teamMacrocycle.exportarExcel'.tr, icon: Symbols.table_view_rounded),
+              AppMenuDivider(),
+              AppMenuItem('meso', 'macrocycleDetail.distribucionPorMesociclo'.tr, icon: Symbols.tune_rounded),
               if (_synced && _canEdit)
-                PopupMenuItem(
-                  value: 'apply',
-                  child: ListTile(
-                    dense: true,
-                    contentPadding: EdgeInsets.zero,
-                    leading: Icon(Symbols.sync_alt_rounded, color: AppColors.primary),
-                    title: Text('macrocycleDetail.aplicarMiDistribucionEste'.tr),
-                  ),
-                ),
+                AppMenuItem('apply', 'macrocycleDetail.aplicarMiDistribucionEste'.tr, icon: Symbols.sync_alt_rounded),
               if (_synced && !_macrocycle.isSummary && _canEdit) ...[
-                const PopupMenuDivider(),
-                PopupMenuItem(
-                  value: 'model',
-                  child: ListTile(
-                    dense: true,
-                    contentPadding: EdgeInsets.zero,
-                    leading: Icon(
-                      _macrocycle.isBlockModel ? Symbols.timeline_rounded : Symbols.view_week_rounded,
-                      color: AppColors.primary,
-                    ),
-                    title: Text(_macrocycle.isBlockModel
-                        ? 'macrocycleDetail.cambiarModeloClasico'.tr
-                        : 'macrocycleDetail.replanificarPorBloquesAtr'.tr),
-                  ),
+                AppMenuDivider(),
+                AppMenuItem(
+                  'model',
+                  _macrocycle.isBlockModel
+                      ? 'macrocycleDetail.cambiarModeloClasico'.tr
+                      : 'macrocycleDetail.replanificarPorBloquesAtr'.tr,
+                  icon: _macrocycle.isBlockModel ? Symbols.timeline_rounded : Symbols.view_week_rounded,
                 ),
               ],
             ],

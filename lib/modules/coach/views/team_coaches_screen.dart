@@ -13,6 +13,7 @@ import '../../../shared/widgets/user_avatar.dart';
 import '../widgets/athlete_add_dialogs.dart';
 import '../widgets/macrocycle_style.dart';
 import '../../../shared/widgets/app_button.dart';
+import '../../../shared/widgets/app_menu.dart';
 
 const _months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 String _date(DateTime d) => '${d.day} ${_months[d.month - 1]} ${d.year}';
@@ -241,21 +242,13 @@ class _TeamCoachesScreenState extends State<TeamCoachesScreen> {
       child: body,
     );
     if (!many) return card;
-    return PopupMenuButton<Team>(
+    return AppMenu<Team>(
       tooltip: 'teamCoaches.cambiarEquipo'.tr,
       onSelected: _pickTeam,
-      position: PopupMenuPosition.under,
-      itemBuilder: (_) => [
+      below: true,
+      items: [
         for (final t in widget.teams)
-          PopupMenuItem(
-            value: t,
-            child: Row(children: [
-              Icon(t.teamId == _team.teamId ? Symbols.check_rounded : Symbols.groups_rounded,
-                  size: 18, color: AppColors.primary),
-              const SizedBox(width: AppSpace.s8),
-              Flexible(child: Text(t.nameTeam, overflow: TextOverflow.ellipsis)),
-            ]),
-          ),
+          AppMenuItem(t, t.nameTeam, icon: Symbols.groups_rounded, selected: t.teamId == _team.teamId),
       ],
       child: card,
     );
@@ -316,19 +309,10 @@ class _TeamCoachesScreenState extends State<TeamCoachesScreen> {
         else if (busy)
           const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
         else if (canManage)
-          PopupMenuButton<String>(
-            tooltip: 'mi.opciones'.tr,
-            icon: Icon(Symbols.more_vert_rounded, color: AppColors.iconMuted),
+          AppMenu<String>(
             onSelected: (_) => _remove(c, leaving: false),
-            itemBuilder: (_) => [
-              PopupMenuItem(
-                value: 'remove',
-                child: Row(children: [
-                  Icon(Symbols.person_remove_rounded, size: 18, color: AppColors.error),
-                  const SizedBox(width: AppSpace.s8),
-                  Text('athleteProfile.quitarEquipo'.tr),
-                ]),
-              ),
+            items: [
+              AppMenuItem('remove', 'athleteProfile.quitarEquipo'.tr, icon: Symbols.person_remove_rounded, destructive: true),
             ],
           ),
       ]),

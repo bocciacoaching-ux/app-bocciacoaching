@@ -25,6 +25,7 @@ import '../../../shared/widgets/profile_menu_button.dart';
 import '../../../shared/widgets/team_end_drawer.dart';
 import '../../../shared/widgets/team_selector_chip.dart';
 import '../../../data/providers/team_provider.dart';
+import '../../../shared/widgets/app_menu.dart';
 
 // Etiquetas de nivel, estado y medalla en el idioma de la app.
 String _nivelTr(String level) => 'comp.nivel.$level'.tr;
@@ -448,16 +449,15 @@ class _CompetitionsScreenState extends State<CompetitionsScreen> {
             ]),
           ),
           if (c.status == 'scheduled')
-            PopupMenuButton<String>(
+            AppMenu<String>(
               tooltip: 'comp.masOpciones'.tr,
-              icon: Icon(Symbols.more_vert_rounded, color: AppColors.iconMuted),
               onSelected: (v) {
                 if (v == 'edit') _edit(c);
                 if (v == 'cancel') _cancel(c);
               },
-              itemBuilder: (_) => [
-                PopupMenuItem(value: 'edit', child: Text('comp.editar'.tr)),
-                PopupMenuItem(value: 'cancel', child: Text('comp.cancelarComp'.tr)),
+              items: [
+                AppMenuItem('edit', 'comp.editar'.tr, icon: Symbols.edit_rounded),
+                AppMenuItem('cancel', 'comp.cancelarComp'.tr, icon: Symbols.event_busy_rounded, destructive: true),
               ],
             ),
         ]),

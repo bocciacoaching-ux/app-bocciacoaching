@@ -31,6 +31,7 @@ import '../../../shared/widgets/app_modal.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../core/i18n/i18n_dates.dart';
+import '../../../shared/widgets/app_menu.dart';
 
 /// "Planificar semana": genera las sesiones de un microciclo con el formato
 /// de la Selección (VPM → % del día → componentes → ejercicios), teniendo en
@@ -788,9 +789,8 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
           ),
           actions: [
             if (plan != null)
-              PopupMenuButton<String>(
-                icon: Icon(Symbols.more_vert_rounded, color: AppColors.primary),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
+              AppMenu<String>(
+                iconColor: AppColors.primary,
                 onSelected: (v) {
                   switch (v) {
                     case 'type':
@@ -807,17 +807,18 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                       });
                   }
                 },
-                itemBuilder: (_) => [
+                items: [
                   // Al editar una sesión, el día trae lo que ya tiene: las plantillas no aplican.
                   if (!_editing) ...[
-                    _menuItem('type', Symbols.swap_horiz_rounded, 'mp.otraPlantilla'.tr),
-                    _menuItem('save', Symbols.bookmark_add_rounded, 'microPlanner.guardarComoMiPlantilla'.trParams({'a': '${plan.templateName}'})),
+                    AppMenuItem('type', 'mp.otraPlantilla'.tr, icon: Symbols.swap_horiz_rounded),
+                    AppMenuItem('save', 'microPlanner.guardarComoMiPlantilla'.trParams({'a': '${plan.templateName}'}),
+                        icon: Symbols.bookmark_add_rounded),
                     if (plan.templateIsCustom)
-                      _menuItem('reset', Symbols.restart_alt_rounded, 'microPlanner.restaurarPlantillaPorDefecto'.tr),
-                    const PopupMenuDivider(),
+                      AppMenuItem('reset', 'microPlanner.restaurarPlantillaPorDefecto'.tr, icon: Symbols.restart_alt_rounded),
+                    AppMenuDivider(),
                   ],
-                  _menuItem('base', Symbols.tune_rounded, 'microPlanner.cambiarVpmBaseAtleta'.tr),
-                  if (!_editing) _menuItem('reload', Symbols.refresh_rounded, 'microPlanner.recalcularDesdePlantilla'.tr),
+                  AppMenuItem('base', 'microPlanner.cambiarVpmBaseAtleta'.tr, icon: Symbols.tune_rounded),
+                  if (!_editing) AppMenuItem('reload', 'microPlanner.recalcularDesdePlantilla'.tr, icon: Symbols.refresh_rounded),
                 ],
               ),
           ],
@@ -832,16 +833,6 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
       ),
     );
   }
-
-  PopupMenuItem<String> _menuItem(String value, IconData icon, String text) => PopupMenuItem(
-        value: value,
-        child: ListTile(
-          dense: true,
-          contentPadding: EdgeInsets.zero,
-          leading: Icon(icon, color: AppColors.primary),
-          title: Text(text),
-        ),
-      );
 
   Widget _body() {
     final plan = _plan;
@@ -2491,14 +2482,18 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
         Expanded(child: Text(day.note!, style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)))
       else
         const Spacer(),
-      PopupMenuButton<String>(
+      AppMenu<String>(
         tooltip: 'microPlanner.marcarDia'.tr,
+        below: true,
         onSelected: (v) => _setMark(plan, day, v == 'none' ? null : v),
-        itemBuilder: (_) => [
-          PopupMenuItem(value: 'festivo', child: Text('microPlanner.festivoDiaPerdidoSecuencia'.tr)),
-          PopupMenuItem(value: 'partido_simulado', child: Text('microPlanner.partidoSimulado'.tr)),
-          PopupMenuItem(value: 'evaluacion', child: Text('tablero.evaluacion'.tr)),
-          if (day.mark != null) PopupMenuItem(value: 'none', child: Text('microPlanner.quitarMarca'.tr)),
+        items: [
+          AppMenuItem('festivo', 'microPlanner.festivoDiaPerdidoSecuencia'.tr, selected: day.mark == 'festivo'),
+          AppMenuItem('partido_simulado', 'microPlanner.partidoSimulado'.tr, selected: day.mark == 'partido_simulado'),
+          AppMenuItem('evaluacion', 'tablero.evaluacion'.tr, selected: day.mark == 'evaluacion'),
+          if (day.mark != null) ...[
+            AppMenuDivider(),
+            AppMenuItem('none', 'microPlanner.quitarMarca'.tr),
+          ],
         ],
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s6),

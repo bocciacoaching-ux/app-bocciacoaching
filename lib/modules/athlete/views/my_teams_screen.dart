@@ -12,6 +12,7 @@ import '../../../shared/widgets/app_scaffold.dart';
 import '../../coach/widgets/macrocycle_style.dart';
 import '../../../core/i18n/i18n_dates.dart';
 import '../../../shared/widgets/app_button.dart';
+import '../../../shared/widgets/app_menu.dart';
 
 
 /// Deportista: los equipos de los que hace parte y salir de uno. Sus
@@ -168,19 +169,10 @@ class _MyTeamsScreenState extends State<MyTeamsScreen> {
         if (_busy.contains(t.teamId))
           const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
         else
-          PopupMenuButton<String>(
-            tooltip: 'mi.opciones'.tr,
-            icon: Icon(Symbols.more_vert_rounded, color: AppColors.iconMuted),
+          AppMenu<String>(
             onSelected: (_) => _leave(t),
-            itemBuilder: (_) => [
-              PopupMenuItem(
-                value: 'leave',
-                child: Row(children: [
-                  Icon(Symbols.logout_rounded, size: 18, color: AppColors.error),
-                  const SizedBox(width: AppSpace.s8),
-                  Text('teamCoaches.salirEquipo2'.tr),
-                ]),
-              ),
+            items: [
+              AppMenuItem('leave', 'teamCoaches.salirEquipo2'.tr, icon: Symbols.logout_rounded, destructive: true),
             ],
           ),
       ]),

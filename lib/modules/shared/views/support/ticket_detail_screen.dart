@@ -11,6 +11,7 @@ import 'support_flow.dart';
 import '../../../../shared/widgets/app_notice.dart';
 import '../../../../core/theme/app_dimens.dart';
 import '../../../../shared/widgets/app_button.dart';
+import '../../../../shared/widgets/app_menu.dart';
 /// Seguimiento de un ticket: descripción, conversación con soporte,
 /// imágenes adjuntas y respuesta con imágenes.
 class TicketDetailScreen extends StatefulWidget {
@@ -205,21 +206,12 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
               onPressed: _loading ? null : _load,
             ),
             if (ticket != null && !ticket.isClosed)
-              PopupMenuButton<String>(
-                icon: Icon(Symbols.more_vert_rounded, color: AppColors.textSecondary),
+              AppMenu<String>(
                 onSelected: (v) {
                   if (v == 'close') _close();
                 },
-                itemBuilder: (_) => [
-                  PopupMenuItem<String>(
-                    value: 'close',
-                    child: ListTile(
-                      dense: true,
-                      contentPadding: EdgeInsets.zero,
-                      leading: Icon(Symbols.check_circle_rounded),
-                      title: Text('ticketDetail.cerrarTicket'.tr),
-                    ),
-                  ),
+                items: [
+                  AppMenuItem('close', 'ticketDetail.cerrarTicket'.tr, icon: Symbols.check_circle_rounded),
                 ],
               ),
           ],

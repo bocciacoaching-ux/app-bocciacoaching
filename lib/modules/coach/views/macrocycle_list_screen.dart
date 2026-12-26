@@ -27,6 +27,7 @@ import '../../../core/theme/app_dimens.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../core/features/feature_keys.dart';
 import '../../../data/providers/feature_provider.dart';
+import '../../../shared/widgets/app_menu.dart';
 
 /// Lista de macrociclos del equipo seleccionado, agrupados por atleta.
 /// Permite crear, ver, exportar a Excel y eliminar.
@@ -575,21 +576,7 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
   }
 
   Widget _menu(Macrocycle macro, MacrocycleProvider provider) {
-    PopupMenuItem<String> item(String value, IconData icon, String label, {Color? color}) =>
-        PopupMenuItem<String>(
-          value: value,
-          child: Row(
-            children: [
-              Icon(icon, size: 18, color: color ?? AppColors.textSecondary),
-              const SizedBox(width: AppSpace.s8),
-              Text(label, style: TextStyle(color: color)),
-            ],
-          ),
-        );
-    return PopupMenuButton<String>(
-      tooltip: 'mi.opciones'.tr,
-      icon: Icon(Symbols.more_vert_rounded, color: AppColors.iconMuted),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
+    return AppMenu<String>(
       onSelected: (value) {
         switch (value) {
           case 'view':
@@ -602,16 +589,14 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
             _confirmDelete(macro, provider);
         }
       },
-      itemBuilder: (_) => [
-        item('view', Symbols.visibility_rounded, 'profile.verDetalle'.tr),
+      items: [
+        AppMenuItem('view', 'profile.verDetalle'.tr, icon: Symbols.visibility_rounded),
         if (!context.read<FeatureProvider>().isHidden(FeatureKeys.coachMacrocyclesExport)) ...[
-          item('export', Symbols.table_view_rounded, 'teamMacrocycle.exportarExcel'.tr, color: AppColors.primary),
-          item('share', Symbols.share_rounded, 'macrocycleDetail.compartirExcel'.tr),
+          AppMenuItem('export', 'teamMacrocycle.exportarExcel'.tr, icon: Symbols.table_view_rounded),
+          AppMenuItem('share', 'macrocycleDetail.compartirExcel'.tr, icon: Symbols.ios_share_rounded),
         ],
-        if (!provider.isOffline && !_editedByOther(macro)) ...[
-          const PopupMenuDivider(),
-          item('delete', Symbols.delete_outline_rounded, 'privacySecurity.eliminar'.tr, color: AppColors.error),
-        ],
+        if (!provider.isOffline && !_editedByOther(macro))
+          AppMenuItem('delete', 'privacySecurity.eliminar'.tr, icon: Symbols.delete_rounded, destructive: true),
       ],
     );
   }

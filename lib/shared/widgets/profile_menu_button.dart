@@ -11,6 +11,7 @@ import '../../core/services/auth_service.dart';
 import '../../core/routes/app_routes.dart';
 import 'user_avatar.dart';
 import '../../core/theme/app_dimens.dart';
+import 'app_menu.dart';
 
 /// Botón de menú de perfil compartido por todas las pantallas.
 ///
@@ -58,26 +59,17 @@ class _ProfileMenuButtonState extends State<ProfileMenuButton> {
     // Plan real del usuario (GET /v1/features/me), no un texto fijo.
     final features = context.watch<FeatureProvider>();
 
-    return PopupMenuButton<String>(
+    return AppMenu<String>(
       tooltip: 'nav.menuPerfil'.tr,
       // Se abre debajo del avatar (sin taparlo), alineado a su borde derecho.
-      position: PopupMenuPosition.under,
+      below: true,
       offset: const Offset(0, AppSpace.s8),
       onSelected: _onSelected,
       onOpened: () => features.load(maxAge: const Duration(minutes: 1)),
-      color: AppColors.surface,
-      elevation: AppElevation.md,
-      shadowColor: AppColors.shadow.withValues(alpha: 0.10),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        side: BorderSide(color: AppColors.border),
-      ),
-      itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
-        // ── Encabezado: info del usuario ─────────────────────────────
-        PopupMenuItem<String>(
-          enabled: false,
-          padding: EdgeInsets.zero,
-          child: SizedBox(
+      items: [
+        // ── Encabezado: la cuenta ────────────────────────────────────
+        AppMenuHeader(
+          SizedBox(
             width: 260,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s12),
@@ -117,13 +109,11 @@ class _ProfileMenuButtonState extends State<ProfileMenuButton> {
                 ],
               ),
             ),
-          ),
+          )
         ),
         // ── Plan activo ──────────────────────────────────────────────
-        PopupMenuItem<String>(
-          enabled: false,
-          padding: EdgeInsets.zero,
-          child: Container(
+        AppMenuHeader(
+          Container(
             margin: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s4),
             padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
             decoration: BoxDecoration(
@@ -153,64 +143,11 @@ class _ProfileMenuButtonState extends State<ProfileMenuButton> {
                 ),
               ],
             ),
-          ),
+          )
         ),
-        const PopupMenuDivider(height: 12),
-        // ── Mi Perfil ────────────────────────────────────────────────
-        PopupMenuItem<String>(
-          value: 'profile',
-          padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s4),
-          child: Row(
-            children: [
-              Container(
-                width: 32,
-                height: 32,
-                decoration: BoxDecoration(
-                  color: AppColors.surfaceVariant,
-                  borderRadius: BorderRadius.circular(AppRadius.sm),
-                ),
-                child: Icon(Symbols.person_outline_rounded, size: 18, color: AppColors.textPrimary),
-              ),
-              const SizedBox(width: AppSpace.s12),
-              Text(
-                'nav.miPerfil'.tr,
-                style: TextStyle(
-                  fontWeight: FontWeight.w600,
-                  fontSize: AppType.bodySm,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-            ],
-          ),
-        ),
-        const PopupMenuDivider(height: 12),
-        // ── Cerrar sesión ────────────────────────────────────────────
-        PopupMenuItem<String>(
-          value: 'logout',
-          padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s4),
-          child: Row(
-            children: [
-              Container(
-                width: 32,
-                height: 32,
-                decoration: BoxDecoration(
-                  color: AppColors.errorBg,
-                  borderRadius: BorderRadius.circular(AppRadius.sm),
-                ),
-                child: Icon(Symbols.logout_rounded, size: 18, color: AppColors.error),
-              ),
-              const SizedBox(width: AppSpace.s12),
-              Text(
-                'nav.cerrarSesion'.tr,
-                style: TextStyle(
-                  fontWeight: FontWeight.w600,
-                  fontSize: AppType.bodySm,
-                  color: AppColors.error,
-                ),
-              ),
-            ],
-          ),
-        ),
+        AppMenuDivider(),
+        AppMenuItem('profile', 'nav.miPerfil'.tr, icon: Symbols.person_rounded),
+        AppMenuItem('logout', 'nav.cerrarSesion'.tr, icon: Symbols.logout_rounded, destructive: true),
       ],
       // ── Avatar del botón (trigger) ───────────────────────────────
       // Área táctil de 44 px alrededor del avatar de 36.

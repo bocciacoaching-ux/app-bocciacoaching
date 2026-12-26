@@ -18,6 +18,7 @@ import '../../../shared/widgets/app_modal.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../core/i18n/i18n_dates.dart';
+import '../../../shared/widgets/app_menu.dart';
 
 /// Semana de entrenamiento (microciclo) del entrenador: cada día con sus
 /// sesiones, su estado y accesos directos para verlas, editarlas, duplicarlas
@@ -377,9 +378,7 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
             ]),
           ]),
         ),
-        PopupMenuButton<String>(
-          tooltip: 'mi.opciones'.tr,
-          icon: Icon(Symbols.more_vert_rounded, color: AppColors.iconMuted),
+        AppMenu<String>(
           onSelected: (v) {
             switch (v) {
               case 'open':
@@ -394,28 +393,13 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
                 _delete(s);
             }
           },
-          itemBuilder: (_) => [
-            PopupMenuItem(
-                value: 'open',
-                child: ListTile(
-                    dense: true, leading: Icon(Symbols.edit_note_rounded), title: Text('trainingSessionList.verEditarTandas'.tr))),
-            PopupMenuItem(
-                value: 'edit',
-                child: ListTile(dense: true, leading: Icon(Symbols.tune_rounded), title: Text('trainingSessionList.cambiarDiaDuracion'.tr))),
-            PopupMenuItem(
-                value: 'copy',
-                child: ListTile(dense: true, leading: Icon(Symbols.copy_all_rounded), title: Text('microcycleOverview.copiarOtroDia'.tr))),
+          items: [
+            AppMenuItem('open', 'trainingSessionList.verEditarTandas'.tr, icon: Symbols.edit_note_rounded),
+            AppMenuItem('edit', 'trainingSessionList.cambiarDiaDuracion'.tr, icon: Symbols.tune_rounded),
+            AppMenuItem('copy', 'microcycleOverview.copiarOtroDia'.tr, icon: Symbols.copy_all_rounded),
             if ((s.status ?? 'programada').toLowerCase() == 'programada')
-              PopupMenuItem(
-                  value: 'move',
-                  child: ListTile(
-                      dense: true, leading: Icon(Symbols.event_repeat_rounded), title: Text('microcycleOverview.moverOtraFecha'.tr))),
-            PopupMenuItem(
-                value: 'delete',
-                child: ListTile(
-                    dense: true,
-                    leading: Icon(Symbols.delete_outline_rounded, color: AppColors.error),
-                    title: Text('privacySecurity.eliminar'.tr, style: TextStyle(color: AppColors.error)))),
+              AppMenuItem('move', 'microcycleOverview.moverOtraFecha'.tr, icon: Symbols.event_repeat_rounded),
+            AppMenuItem('delete', 'privacySecurity.eliminar'.tr, icon: Symbols.delete_rounded, destructive: true),
           ],
         ),
       ]),

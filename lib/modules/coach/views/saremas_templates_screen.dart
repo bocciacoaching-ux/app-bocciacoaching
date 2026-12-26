@@ -13,6 +13,7 @@ import '../../../shared/widgets/master_detail.dart';
 import '../../../shared/widgets/app_modal.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../shared/widgets/app_button.dart';
+import '../../../shared/widgets/app_menu.dart';
 
 Color get _red => AppColors.teamRed;
 Color get _blue => AppColors.teamBlue;
@@ -174,17 +175,17 @@ class _SaremasTemplatesScreenState extends State<SaremasTemplatesScreen> {
                 Text(t.description!, style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
             ]),
           ),
-          PopupMenuButton<String>(
+          AppMenu<String>(
             onSelected: (v) {
               if (v == 'edit') _openEditor(t);
               if (v == 'copy') _openEditor(t, copy: true);
               if (v == 'delete') _delete(t);
             },
-            itemBuilder: (_) => [
-              if (!t.isBuiltIn) PopupMenuItem(value: 'edit', child: Text('comp.editar'.tr)),
-              PopupMenuItem(value: 'copy', child: Text('saremasTemplates.duplicarEditar'.tr)),
+            items: [
+              if (!t.isBuiltIn) AppMenuItem('edit', 'comp.editar'.tr, icon: Symbols.edit_rounded),
+              AppMenuItem('copy', 'saremasTemplates.duplicarEditar'.tr, icon: Symbols.content_copy_rounded),
               if (!t.isBuiltIn)
-                PopupMenuItem(value: 'delete', child: Text('privacySecurity.eliminar'.tr, style: TextStyle(color: AppColors.error))),
+                AppMenuItem('delete', 'privacySecurity.eliminar'.tr, icon: Symbols.delete_rounded, destructive: true),
             ],
           ),
         ]),
@@ -687,7 +688,7 @@ class _SaremasTemplateEditorScreenState extends State<SaremasTemplateEditorScree
             icon: _grouped ? Symbols.category_rounded : Symbols.format_list_numbered_rounded,
           ),
         ),
-        PopupMenuButton<String>(
+        AppMenu<String>(
           tooltip: 'comun.masOpciones'.tr,
           onSelected: (v) {
             if (v == 'single') setState(() => _grouped = false);
@@ -697,15 +698,16 @@ class _SaremasTemplateEditorScreenState extends State<SaremasTemplateEditorScree
             if (v == 'blue') _grouped ? _allGroups('Azul') : _setAllDiagonal('Azul');
             if (v == 'blocks') _setAllDiagonal(null);
           },
-          itemBuilder: (_) => [
+          items: [
             if (_grouped)
-              PopupMenuItem(value: 'single', child: Text('saremasTemplates.editarUnoPorUno'.tr))
+              AppMenuItem('single', 'saremasTemplates.editarUnoPorUno'.tr)
             else
-              PopupMenuItem(value: 'group', child: Text('saremasTemplates.agruparComponente'.tr)),
-            PopupMenuItem(value: 'mirror', child: Text('saremasTemplates.repetirTodoOtraDiagonal'.tr)),
-            if (!_grouped) PopupMenuItem(value: 'blocks', child: Text('saremasTemplates.alternarDiagonalCada7'.tr)),
-            PopupMenuItem(value: 'red', child: Text('saremasTemplates.todoDiagonalRoja'.tr)),
-            PopupMenuItem(value: 'blue', child: Text('saremasTemplates.todoDiagonalAzul'.tr)),
+              AppMenuItem('group', 'saremasTemplates.agruparComponente'.tr),
+            AppMenuDivider(),
+            AppMenuItem('mirror', 'saremasTemplates.repetirTodoOtraDiagonal'.tr),
+            if (!_grouped) AppMenuItem('blocks', 'saremasTemplates.alternarDiagonalCada7'.tr),
+            AppMenuItem('red', 'saremasTemplates.todoDiagonalRoja'.tr),
+            AppMenuItem('blue', 'saremasTemplates.todoDiagonalAzul'.tr),
           ],
         ),
       ]);
@@ -790,16 +792,16 @@ class _SaremasTemplateEditorScreenState extends State<SaremasTemplateEditorScree
                   style: TextStyle(fontSize: AppType.titleSm, fontWeight: FontWeight.w800, color: AppColors.primary))
             else if (inline)
               stepper,
-            PopupMenuButton<String>(
+            AppMenu<String>(
               onSelected: (v) {
                 if (v == 'change') _changeGroup(i);
                 if (v == 'levels') _editRubric(g.component);
                 if (v == 'delete') _setGroups([..._groups]..removeAt(i));
               },
-              itemBuilder: (_) => [
-                PopupMenuItem(value: 'change', child: Text('saremasTemplates.cambiarComponente'.tr)),
-                PopupMenuItem(value: 'levels', child: Text('saremasTemplates.verEditarNiveles'.tr)),
-                PopupMenuItem(value: 'delete', child: Text('eq.quitar'.tr, style: TextStyle(color: AppColors.error))),
+              items: [
+                AppMenuItem('change', 'saremasTemplates.cambiarComponente'.tr, icon: Symbols.swap_horiz_rounded),
+                AppMenuItem('levels', 'saremasTemplates.verEditarNiveles'.tr, icon: Symbols.stairs_rounded),
+                AppMenuItem('delete', 'eq.quitar'.tr, icon: Symbols.delete_rounded, destructive: true),
               ],
             ),
           ]),
@@ -872,18 +874,18 @@ class _SaremasTemplateEditorScreenState extends State<SaremasTemplateEditorScree
             child: Text(it.diagonal, style: const TextStyle(color: AppColors.white, fontWeight: FontWeight.w800, fontSize: AppType.label)),
           ),
         ),
-        PopupMenuButton<String>(
+        AppMenu<String>(
           onSelected: (v) {
             if (v == 'change') _change(i);
             if (v == 'dup') _duplicate(i);
             if (v == 'levels') _editRubric(it.component);
             if (v == 'delete') _remove(i);
           },
-          itemBuilder: (_) => [
-            PopupMenuItem(value: 'change', child: Text('saremasTemplates.cambiarComponente'.tr)),
-            PopupMenuItem(value: 'dup', child: Text('saremasTemplates.duplicar'.tr)),
-            PopupMenuItem(value: 'levels', child: Text('saremasTemplates.verEditarNiveles'.tr)),
-            PopupMenuItem(value: 'delete', child: Text('eq.quitar'.tr, style: TextStyle(color: AppColors.error))),
+          items: [
+            AppMenuItem('change', 'saremasTemplates.cambiarComponente'.tr, icon: Symbols.swap_horiz_rounded),
+            AppMenuItem('dup', 'saremasTemplates.duplicar'.tr, icon: Symbols.content_copy_rounded),
+            AppMenuItem('levels', 'saremasTemplates.verEditarNiveles'.tr, icon: Symbols.stairs_rounded),
+            AppMenuItem('delete', 'eq.quitar'.tr, icon: Symbols.delete_rounded, destructive: true),
           ],
         ),
       ]),

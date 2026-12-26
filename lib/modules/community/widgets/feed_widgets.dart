@@ -18,6 +18,7 @@ import 'youtube_embed.dart';
 import '../../../shared/widgets/app_modal.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../shared/widgets/app_button.dart';
+import '../../../shared/widgets/app_menu.dart';
 
 void feedSnack(BuildContext context, String msg, {bool error = false}) => ScaffoldMessenger.of(context)
     .showSnackBar(SnackBar(content: Text(msg), backgroundColor: error ? AppColors.error : null));
@@ -825,36 +826,23 @@ class _FeedPostCardState extends State<FeedPostCard> {
               ]),
             ),
           ),
-          PopupMenuButton<String>(
-            tooltip: 'mi.opciones'.tr,
-            icon: Icon(Symbols.more_horiz_rounded, color: AppColors.iconMuted),
+          AppMenu<String>(
+            icon: Symbols.more_horiz_rounded,
             onSelected: _menu,
-            itemBuilder: (_) => [
+            items: [
               if (p.mine) ...[
-                PopupMenuItem(value: 'edit', child: _MenuRow(Symbols.edit_rounded, 'comp.editar'.tr)),
-                PopupMenuItem(
-                  value: 'delete',
-                  child: _MenuRow(Symbols.delete_outline_rounded, 'signatureEditor.borrar'.tr, color: AppColors.error),
-                ),
+                AppMenuItem('edit', 'comp.editar'.tr, icon: Symbols.edit_rounded),
+                AppMenuItem('delete', 'signatureEditor.borrar'.tr, icon: Symbols.delete_rounded, destructive: true),
               ],
               if (!p.hidden)
-                PopupMenuItem(
-                  value: 'save',
-                  child: _MenuRow(
-                    p.saved ? Symbols.bookmark_rounded : Symbols.bookmark_rounded,
-                    p.saved ? 'feed.quitarGuardados'.tr : 'feed.guardarPublicacion'.tr,
-                  ),
-                ),
-              if (p.text.isNotEmpty)
-                PopupMenuItem(value: 'copy', child: _MenuRow(Symbols.content_copy_rounded, 'fw.copiarTexto'.tr)),
-              PopupMenuItem(value: 'share', child: _MenuRow(Symbols.ios_share_rounded, 'hx.compartir'.tr)),
+                AppMenuItem('save', p.saved ? 'feed.quitarGuardados'.tr : 'feed.guardarPublicacion'.tr,
+                    icon: p.saved ? Symbols.bookmark_remove_rounded : Symbols.bookmark_rounded),
+              if (p.text.isNotEmpty) AppMenuItem('copy', 'fw.copiarTexto'.tr, icon: Symbols.content_copy_rounded),
+              AppMenuItem('share', 'hx.compartir'.tr, icon: Symbols.ios_share_rounded),
               if (!p.mine) ...[
-                const PopupMenuDivider(),
-                PopupMenuItem(value: 'report', child: _MenuRow(Symbols.flag_rounded, 'feed.reportarPublicacion'.tr)),
-                PopupMenuItem(
-                  value: 'block',
-                  child: _MenuRow(Symbols.block_rounded, 'fw.bloquearA'.trParams({'a': p.author.name}), color: AppColors.error),
-                ),
+                AppMenuDivider(),
+                AppMenuItem('report', 'feed.reportarPublicacion'.tr, icon: Symbols.flag_rounded),
+                AppMenuItem('block', 'fw.bloquearA'.trParams({'a': p.author.name}), icon: Symbols.block_rounded, destructive: true),
               ],
             ],
           ),
@@ -1019,22 +1007,6 @@ class _FeedPostCardState extends State<FeedPostCard> {
 }
 
 /// Opción de menú con ícono.
-class _MenuRow extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final Color? color;
-  const _MenuRow(this.icon, this.label, {this.color});
-
-  @override
-  Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
-        Icon(icon, size: 19, color: color ?? AppColors.textPrimary),
-        const SizedBox(width: AppSpace.s12),
-        Flexible(
-          child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: color)),
-        ),
-      ]);
-}
-
 /// Fila de una persona con botón Seguir.
 class FeedPersonTile extends StatefulWidget {
   final FeedPerson person;

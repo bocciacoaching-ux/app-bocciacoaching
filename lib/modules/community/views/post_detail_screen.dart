@@ -14,6 +14,7 @@ import '../widgets/feed_widgets.dart';
 import '../../../shared/widgets/app_modal.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../shared/widgets/app_button.dart';
+import '../../../shared/widgets/app_menu.dart';
 
 /// Publicación con sus reacciones y comentarios. Devuelve la publicación
 /// actualizada, o 'deleted' si se borró.
@@ -434,27 +435,14 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
               ),
           ]),
         ),
-          PopupMenuButton<String>(
+          AppMenu<String>(
             tooltip: 'postDetail.opcionesComentario'.tr,
-            padding: EdgeInsets.zero,
+            compact: true,
             iconSize: 18,
-            icon: Icon(Symbols.more_horiz_rounded, color: AppColors.iconMuted),
+            icon: Symbols.more_horiz_rounded,
             onSelected: (action) => _commentAction(action, c),
-            itemBuilder: (_) => [
-              for (final o in _commentOptions(c))
-                PopupMenuItem(
-                  value: o.$1,
-                  child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    Icon(o.$2, size: 19, color: o.$4 ? AppColors.error : AppColors.textPrimary),
-                    const SizedBox(width: AppSpace.s12),
-                    Flexible(
-                      child: Text(o.$3,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(color: o.$4 ? AppColors.error : null)),
-                    ),
-                  ]),
-                ),
+            items: [
+              for (final o in _commentOptions(c)) AppMenuItem(o.$1, o.$3, icon: o.$2, destructive: o.$4),
             ],
           ),
         ]),

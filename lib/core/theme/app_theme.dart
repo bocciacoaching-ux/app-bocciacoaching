@@ -5,6 +5,7 @@ import 'app_colors.dart';
 import 'app_text_styles.dart';
 import 'app_dimens.dart';
 import '../../shared/widgets/app_button.dart';
+import '../../shared/widgets/app_menu.dart';
 
 /// Tema centralizado de la aplicación.
 ///
@@ -121,6 +122,22 @@ abstract final class AppTheme {
         ),
         textButtonTheme: TextButtonThemeData(
           style: AppButton.styleFor(AppButtonVariant.tertiary, size: AppButtonSize.sm),
+        ),
+        // Menús desplegables: el mismo estilo que AppMenu, por si alguno se
+        // arma directo con PopupMenuButton.
+        popupMenuTheme: PopupMenuThemeData(
+          color: AppColors.surface,
+          surfaceTintColor: Colors.transparent,
+          elevation: AppElevation.md,
+          shadowColor: AppColors.shadow.withValues(alpha: 0.12),
+          shape: AppMenu.shape,
+          menuPadding: const EdgeInsets.symmetric(vertical: AppSpace.s4),
+          textStyle: TextStyle(
+            fontFamily: fontFamily,
+            fontSize: AppType.body,
+            fontWeight: FontWeight.w500,
+            color: AppColors.textPrimary,
+          ),
         ),
         textTheme: const TextTheme(
           headlineLarge: AppTextStyles.headlineLarge,

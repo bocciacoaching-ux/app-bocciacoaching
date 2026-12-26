@@ -24,6 +24,7 @@ import '../../../shared/widgets/app_modal.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../core/i18n/i18n_dates.dart';
+import '../../../shared/widgets/app_menu.dart';
 /// Modo entrenamiento estilo Duolingo: cada ejercicio de la sesión es una
 /// tarjeta. Deslizar a la derecha = lo hice; a la izquierda = no lo hice.
 /// Arriba, el avance y el cronómetro (desde que el atleta inició la sesión);
@@ -1426,15 +1427,14 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
               icon: Icon((_player?.isPaused ?? false) ? Symbols.play_arrow_rounded : Symbols.pause_rounded,
                   color: AppColors.primary),
             ),
-            PopupMenuButton<String>(
-              icon: Icon(Symbols.more_vert_rounded, color: AppColors.iconMuted),
+            AppMenu<String>(
               onSelected: (v) {
                 if (v == 'finish') _finish(early: true);
                 if (v == 'order') _showOrderSheet();
               },
-              itemBuilder: (_) => [
-                PopupMenuItem(value: 'order', child: Text('trainingPlayer.cambiarOrdenBloques'.tr)),
-                PopupMenuItem(value: 'finish', child: Text('trainingPlayer.terminarSesionAhora'.tr)),
+              items: [
+                AppMenuItem('order', 'trainingPlayer.cambiarOrdenBloques'.tr, icon: Symbols.swap_vert_rounded),
+                AppMenuItem('finish', 'trainingPlayer.terminarSesionAhora'.tr, icon: Symbols.stop_circle_rounded),
               ],
             ),
           ]),

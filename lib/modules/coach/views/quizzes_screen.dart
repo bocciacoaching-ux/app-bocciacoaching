@@ -15,6 +15,7 @@ import '../../../shared/widgets/master_detail.dart';
 import '../../../shared/widgets/app_modal.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../shared/widgets/app_button.dart';
+import '../../../shared/widgets/app_menu.dart';
 
 /// Entrenamiento teórico del entrenador: cuestionarios sobre el reglamento
 /// World Boccia. Se crean a mano, desde el banco de preguntas o generados al
@@ -268,8 +269,7 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
           ]),
         ),
         if (!widget.pickMode)
-          PopupMenuButton<String>(
-            icon: Icon(Symbols.more_vert_rounded, color: AppColors.iconMuted),
+          AppMenu<String>(
             onSelected: (v) {
               switch (v) {
                 case 'edit':
@@ -280,16 +280,10 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
                   _delete(q);
               }
             },
-            itemBuilder: (_) => [
-              PopupMenuItem(value: 'edit', child: ListTile(dense: true, leading: Icon(Symbols.edit_rounded), title: Text('comp.editar'.tr))),
-              PopupMenuItem(
-                  value: 'results', child: ListTile(dense: true, leading: Icon(Symbols.bar_chart_rounded), title: Text('quizEditor.resultados'.tr))),
-              PopupMenuItem(
-                  value: 'delete',
-                  child: ListTile(
-                      dense: true,
-                      leading: Icon(Symbols.delete_outline_rounded, color: AppColors.error),
-                      title: Text('privacySecurity.eliminar'.tr, style: TextStyle(color: AppColors.error)))),
+            items: [
+              AppMenuItem('edit', 'comp.editar'.tr, icon: Symbols.edit_rounded),
+              AppMenuItem('results', 'quizEditor.resultados'.tr, icon: Symbols.bar_chart_rounded),
+              AppMenuItem('delete', 'privacySecurity.eliminar'.tr, icon: Symbols.delete_rounded, destructive: true),
             ],
           )
         else

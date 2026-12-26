@@ -33,6 +33,7 @@ import '../widgets/athlete_availability_dialog.dart' show availabilityTotals;
 import '../../../core/theme/app_dimens.dart';
 import '../widgets/athlete_health_restrictions.dart';
 import '../../../shared/widgets/app_button.dart';
+import '../../../shared/widgets/app_menu.dart';
 
 // ---------------------------------------------------------------------------
 // Perfil de un atleta: encabezado con la marca, información, rendimiento
@@ -365,32 +366,18 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
             color: AppColors.white, size: 20),
       ),
       actions: [
-        PopupMenuButton<String>(
-          tooltip: 'mi.opciones'.tr,
-          icon: const Icon(Symbols.more_vert_rounded, color: AppColors.white),
+        AppMenu<String>(
+          iconColor: AppColors.white,
           onSelected: (v) => switch (v) {
             'share' => showDataShareSheet(context,
                 athleteId: athlete.id, athleteName: athlete.name, mode: DataShareMode.coachShare),
             'history' => _openHistory(),
             _ => _removeFromTeam(),
           },
-          itemBuilder: (_) => [
-            PopupMenuItem(
-              value: 'share',
-              child: Row(children: [Icon(Symbols.share_rounded, size: 18), SizedBox(width: AppSpace.s8), Text('athleteProfile.compartirInformacion'.tr)]),
-            ),
-            PopupMenuItem(
-              value: 'history',
-              child: Row(children: [Icon(Symbols.history_rounded, size: 18), SizedBox(width: AppSpace.s8), Text('athleteProfile.historialEvaluaciones'.tr)]),
-            ),
-            PopupMenuItem(
-              value: 'remove',
-              child: Row(children: [
-                Icon(Symbols.person_remove_rounded, size: 18, color: AppColors.error),
-                const SizedBox(width: AppSpace.s8),
-                Text('athleteProfile.quitarEquipo'.tr, style: TextStyle(color: AppColors.error)),
-              ]),
-            ),
+          items: [
+            AppMenuItem('share', 'athleteProfile.compartirInformacion'.tr, icon: Symbols.ios_share_rounded),
+            AppMenuItem('history', 'athleteProfile.historialEvaluaciones'.tr, icon: Symbols.history_rounded),
+            AppMenuItem('remove', 'athleteProfile.quitarEquipo'.tr, icon: Symbols.person_remove_rounded, destructive: true),
           ],
         ),
       ],

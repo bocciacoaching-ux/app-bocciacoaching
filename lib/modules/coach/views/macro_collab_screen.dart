@@ -14,6 +14,7 @@ import '../../../shared/widgets/verified_badge.dart';
 import '../widgets/macro_collab_widgets.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../shared/widgets/app_button.dart';
+import '../../../shared/widgets/app_menu.dart';
 
 const _months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
@@ -329,12 +330,13 @@ class _MacroCollabScreenState extends State<MacroCollabScreen> with SingleTicker
                 child: Tooltip(message: 'macroCollab.reconectandoChat'.tr, child: Icon(Symbols.cloud_off_rounded, color: AppColors.warning)),
               ),
             if (c != null && c.canEdit)
-              PopupMenuButton<String>(
+              AppMenu<String>(
                 onSelected: (v) => v == 'transfer' ? _offerEdit() : _toggleArchive(),
-                itemBuilder: (_) => [
+                items: [
                   if (!c.archived)
-                    PopupMenuItem(value: 'transfer', child: Text('macroCollab.pasarEdicionOtroEntrenador'.tr)),
-                  PopupMenuItem(value: 'archive', child: Text(c.archived ? 'macroCollab.activarMacro'.tr : 'macroCollab.archivarFinTemporada'.tr)),
+                    AppMenuItem('transfer', 'macroCollab.pasarEdicionOtroEntrenador'.tr, icon: Symbols.swap_horiz_rounded),
+                  AppMenuItem('archive', c.archived ? 'macroCollab.activarMacro'.tr : 'macroCollab.archivarFinTemporada'.tr,
+                      icon: c.archived ? Symbols.unarchive_rounded : Symbols.archive_rounded),
                 ],
               ),
           ],

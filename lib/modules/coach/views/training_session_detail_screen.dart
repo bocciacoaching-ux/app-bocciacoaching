@@ -29,6 +29,7 @@ import '../../../shared/widgets/feature_lock.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../data/providers/feature_provider.dart';
+import '../../../shared/widgets/app_menu.dart';
 /// Abre el detalle de una sesión sin perder la pantalla de origen: en
 /// escritorio como ventana amplia (con sus dos paneles), en el celular y la
 /// tablet vertical como pantalla completa.
@@ -80,53 +81,13 @@ class _TrainingSessionDetailScreenState
         ),
         centerTitle: true,
         actions: [
-          PopupMenuButton<String>(
-            icon: Icon(Symbols.more_vert_rounded, color: AppColors.iconMuted),
+          AppMenu<String>(
             onSelected: (value) => _handleMenuAction(value),
-            itemBuilder: (context) => [
-              PopupMenuItem(
-                value: 'edit',
-                child: Row(
-                  children: [
-                    Icon(Symbols.edit_rounded,
-                        size: 18, color: AppColors.primary),
-                    SizedBox(width: AppSpace.s8),
-                    Text('trainingSessionDetail.editarPlanificador'.tr),
-                  ],
-                ),
-              ),
-              PopupMenuItem(
-                value: 'copy',
-                child: Row(
-                  children: [
-                    Icon(Symbols.copy_all_rounded, size: 18, color: AppColors.primary),
-                    SizedBox(width: AppSpace.s8),
-                    Text('microcycleOverview.copiarOtroDia'.tr),
-                  ],
-                ),
-              ),
-              PopupMenuItem(
-                value: 'move',
-                child: Row(
-                  children: [
-                    Icon(Symbols.event_repeat_rounded, size: 18, color: AppColors.primary),
-                    SizedBox(width: AppSpace.s8),
-                    Text('microcycleOverview.moverOtraFecha'.tr),
-                  ],
-                ),
-              ),
-              const PopupMenuDivider(),
-              PopupMenuItem(
-                value: 'delete',
-                child: Row(
-                  children: [
-                    Icon(Symbols.delete_outline_rounded,
-                        size: 18, color: AppColors.error),
-                    SizedBox(width: AppSpace.s8),
-                    Text('privacySecurity.eliminar'.tr, style: TextStyle(color: AppColors.error)),
-                  ],
-                ),
-              ),
+            items: [
+              AppMenuItem('edit', 'trainingSessionDetail.editarPlanificador'.tr, icon: Symbols.edit_rounded),
+              AppMenuItem('copy', 'microcycleOverview.copiarOtroDia'.tr, icon: Symbols.copy_all_rounded),
+              AppMenuItem('move', 'microcycleOverview.moverOtraFecha'.tr, icon: Symbols.event_repeat_rounded),
+              AppMenuItem('delete', 'privacySecurity.eliminar'.tr, icon: Symbols.delete_rounded, destructive: true),
             ],
           ),
           const SizedBox(width: AppSpace.s4),
@@ -994,9 +955,9 @@ class _TrainingSessionDetailScreenState
             Text('trainingSessionDetail.cuestionarioReglamento'.tr, style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
           ]),
         ),
-        PopupMenuButton<String>(
+        AppMenu<String>(
           tooltip: 'trainingSessionDetail.opcionesBloque'.tr,
-          icon: Icon(Symbols.more_vert_rounded, size: 20, color: AppColors.iconMuted),
+          iconSize: 20,
           onSelected: (v) {
             if (v == 'rename') _renameBlock(part);
             if (v == 'delete') _deleteBlock(part);
@@ -1005,11 +966,10 @@ class _TrainingSessionDetailScreenState
                   builder: (_) => QuizResultsScreen(quizId: part.quizId!, title: part.name ?? 'trainingSessionDetail.cuestionario'.tr)));
             }
           },
-          itemBuilder: (_) => [
-            PopupMenuItem(value: 'results', child: Text('trainingSessionDetail.verResultadosCuestionario'.tr)),
-            PopupMenuItem(value: 'rename', child: Text('trainingSessionDetail.renombrarBloque'.tr)),
-            PopupMenuItem(
-                value: 'delete', child: Text('trainingSessionDetail.eliminarBloque'.tr, style: TextStyle(color: AppColors.error))),
+          items: [
+            AppMenuItem('results', 'trainingSessionDetail.verResultadosCuestionario'.tr, icon: Symbols.bar_chart_rounded),
+            AppMenuItem('rename', 'trainingSessionDetail.renombrarBloque'.tr, icon: Symbols.edit_rounded),
+            AppMenuItem('delete', 'trainingSessionDetail.eliminarBloque'.tr, icon: Symbols.delete_rounded, destructive: true),
           ],
         ),
       ]),

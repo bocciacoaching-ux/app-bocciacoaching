@@ -13,6 +13,7 @@ import '../widgets/community_about_view.dart';
 import '../widgets/feed_widgets.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../shared/widgets/app_button.dart';
+import '../../../shared/widgets/app_menu.dart';
 
 /// Edición del perfil propio de la comunidad: presentación, logros y experiencia,
 /// cada parte con quién puede verla. Devuelve el perfil actualizado al cerrar.
@@ -339,12 +340,11 @@ class _CommunityProfileEditScreenState extends State<CommunityProfileEditScreen>
               onTap: () => _editItem(kind, item),
               trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                 VisibilityPill(item.visibility ?? ProfileVisibility.public),
-                PopupMenuButton<String>(
-                  tooltip: 'mi.opciones'.tr,
+                AppMenu<String>(
                   onSelected: (v) => v == 'edit' ? _editItem(kind, item) : _deleteItem(item),
-                  itemBuilder: (_) => [
-                    PopupMenuItem(value: 'edit', child: Text('comp.editar'.tr)),
-                    PopupMenuItem(value: 'delete', child: Text('privacySecurity.eliminar'.tr, style: TextStyle(color: AppColors.error))),
+                  items: [
+                    AppMenuItem('edit', 'comp.editar'.tr, icon: Symbols.edit_rounded),
+                    AppMenuItem('delete', 'privacySecurity.eliminar'.tr, icon: Symbols.delete_rounded, destructive: true),
                   ],
                 ),
               ]),

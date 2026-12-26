@@ -18,6 +18,7 @@ import 'community_profile_edit_screen.dart';
 import 'post_compose_screen.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../shared/widgets/app_button.dart';
+import '../../../shared/widgets/app_menu.dart';
 
 /// Perfil público en la comunidad: seguir, contadores y sus publicaciones visibles.
 class PublicProfileScreen extends StatefulWidget {
@@ -235,18 +236,15 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> with TickerPr
                   athleteId: p.author.userId, athleteName: p.author.name, mode: DataShareMode.request),
             ),
           if (p != null && !p.isMe && (p.blocked || p.canBlock))
-            PopupMenuButton<String>(
-              tooltip: 'mi.opciones'.tr,
-              icon: Icon(Symbols.more_horiz_rounded, color: AppColors.textSecondary),
+            AppMenu<String>(
+              icon: Symbols.more_horiz_rounded,
               onSelected: (v) => v == 'unblock' ? _unblock() : _block(),
-              itemBuilder: (_) => [
+              items: [
                 if (p.blocked)
-                  PopupMenuItem(value: 'unblock', child: Text('publicProfile.desbloquear'.tr))
+                  AppMenuItem('unblock', 'publicProfile.desbloquear'.tr, icon: Symbols.lock_open_rounded)
                 else
-                  PopupMenuItem(
-                    value: 'block',
-                    child: Text('publicProfile.bloquear'.trParams({'a': '${p.author.name}'}), style: TextStyle(color: AppColors.error)),
-                  ),
+                  AppMenuItem('block', 'publicProfile.bloquear'.trParams({'a': '${p.author.name}'}),
+                      icon: Symbols.block_rounded, destructive: true),
               ],
             ),
         ],

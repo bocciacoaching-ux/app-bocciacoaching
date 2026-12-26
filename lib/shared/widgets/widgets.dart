@@ -1,5 +1,6 @@
 // Barrel file — re-exporta los widgets compartidos a nivel de app.
 export 'app_button.dart';
+export 'app_menu.dart';
 export 'app_dialog.dart';
 export 'app_modal.dart';
 export 'app_drawer.dart';

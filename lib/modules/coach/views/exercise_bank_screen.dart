@@ -19,6 +19,7 @@ import '../../../shared/widgets/app_modal.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../core/i18n/i18n_dates.dart';
+import '../../../shared/widgets/app_menu.dart';
 
 /// Agrega [exercise] con [throws] lanzamientos al [day] del plan.
 typedef BankAddCallback = void Function(BankExercise exercise, MicroPlanDay day, int throws);
@@ -600,12 +601,13 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
   Widget _toolbar(_View view) {
     // Filtro de un valor: '' = todos (el menú no avisa cuando el valor es null).
     Widget dropdown(String hint, String? value, Map<String, String> items, ValueChanged<String?> onChanged) =>
-        PopupMenuButton<String>(
+        AppMenu<String>(
           tooltip: hint,
+          below: true,
           onSelected: (v) => onChanged(v.isEmpty ? null : v),
-          itemBuilder: (_) => [
-            PopupMenuItem<String>(value: '', child: Text('exerciseBank.todos'.trParams({'a': '$hint'}))),
-            for (final e in items.entries) PopupMenuItem<String>(value: e.key, child: Text(e.value)),
+          items: [
+            AppMenuItem('', 'exerciseBank.todos'.trParams({'a': '$hint'}), selected: value == null),
+            for (final e in items.entries) AppMenuItem(e.key, e.value, selected: value == e.key),
           ],
           child: Chip(
             label: Text(value == null ? hint : items[value] ?? value),
@@ -760,14 +762,14 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
                 icon: const Icon(Symbols.add_rounded, size: 18),
               ),
               if (block.isCustom)
-                PopupMenuButton<String>(
+                AppMenu<String>(
                   tooltip: 'trainingSessionDetail.opcionesBloque'.tr,
-                  padding: EdgeInsets.zero,
-                  icon: const Icon(Symbols.more_vert_rounded, size: 18),
+                  compact: true,
+                  iconSize: 18,
                   onSelected: (v) => v == 'rename' ? _renameBlock(block) : _deleteBlock(block),
-                  itemBuilder: (_) => [
-                    PopupMenuItem(value: 'rename', child: Text('exerciseBank.renombrar'.tr)),
-                    PopupMenuItem(value: 'delete', child: Text('exerciseBank.borrarBloque'.tr, style: TextStyle(color: AppColors.error))),
+                  items: [
+                    AppMenuItem('rename', 'exerciseBank.renombrar'.tr, icon: Symbols.edit_rounded),
+                    AppMenuItem('delete', 'exerciseBank.borrarBloque'.tr, icon: Symbols.delete_rounded, destructive: true),
                   ],
                 ),
             ],

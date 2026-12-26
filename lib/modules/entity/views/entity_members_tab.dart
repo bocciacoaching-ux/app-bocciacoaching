@@ -10,6 +10,7 @@ import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_dialog.dart';
 import '../../shared/views/athlete_evaluation_history_screen.dart';
 import 'entity_widgets.dart';
+import '../../../shared/widgets/app_menu.dart';
 
 /// Invitar a un entrenador o atleta por correo (modal centrado).
 Future<void> showInviteMemberDialog(BuildContext context, OrgSummary org, {VoidCallback? onDone, String? teamId}) async {
@@ -366,8 +367,7 @@ class _EntityMembersTabState extends State<EntityMembersTab> {
                       EntityTag(text: specialtyLabel(m.specialty), tone: EntityTone.success)
                     else if (m.teams.isEmpty)
                       EntityTag(text: 'tablero.sinEquipo'.tr, tone: EntityTone.warning),
-                    PopupMenuButton<String>(
-                      tooltip: 'mi.opciones'.tr,
+                    AppMenu<String>(
                       onSelected: (v) {
                         if (v == 'remove') _remove(m);
                         if (v == 'resend') _resend(m);
@@ -376,11 +376,12 @@ class _EntityMembersTabState extends State<EntityMembersTab> {
                               builder: (_) => AthleteEvaluationHistoryScreen(athleteId: m.userId!, athleteName: m.name)));
                         }
                       },
-                      itemBuilder: (_) => [
+                      items: [
                         if (!m.isPending && m.role == 'athlete' && m.userId != null)
-                          PopupMenuItem(value: 'history', child: Text('mi.verEvaluaciones'.tr)),
-                        if (m.isPending) PopupMenuItem(value: 'resend', child: Text('mi.reenviarInvitacion'.tr)),
-                        PopupMenuItem(value: 'remove', child: Text(m.isPending ? 'mi.cancelarInvitacion'.tr : 'mi.retirarDeEntidad'.tr)),
+                          AppMenuItem('history', 'mi.verEvaluaciones'.tr, icon: Symbols.history_rounded),
+                        if (m.isPending) AppMenuItem('resend', 'mi.reenviarInvitacion'.tr, icon: Symbols.send_rounded),
+                        AppMenuItem('remove', m.isPending ? 'mi.cancelarInvitacion'.tr : 'mi.retirarDeEntidad'.tr,
+                            icon: m.isPending ? Symbols.cancel_rounded : Symbols.person_remove_rounded, destructive: true),
                       ],
                     ),
                   ]),
