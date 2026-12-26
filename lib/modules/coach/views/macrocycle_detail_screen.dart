@@ -467,6 +467,9 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
     );
   }
 
+  /// Móvil: menos íconos en la barra (Editar pasa al menú ⋮).
+  bool get _narrow => MediaQuery.sizeOf(context).width < 600;
+
   PreferredSizeWidget _appBar() {
     return AppBar(
       backgroundColor: AppColors.surface,
@@ -505,17 +508,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
             child: Text('comun.cancelar'.tr),
           )
         else ...[
-          if (_synced && _collab != null)
-            IconButton(
-              icon: Badge(
-                isLabelVisible: _collab!.pendingRequests > 0 || _collab!.transferOfferedToMe,
-                label: Text('${_collab!.pendingRequests}'),
-                child: Icon(Icons.forum_outlined, color: AppColors.primary),
-              ),
-              tooltip: 'macrocycleDetail.chatSolicitudes'.tr,
-              onPressed: () => _openCollab(tab: _collab!.canEdit && _collab!.pendingRequests > 0 ? 1 : 0),
-            ),
-          if (_synced && !_macrocycle.isSummary && _canEdit)
+          if (_synced && !_macrocycle.isSummary && _canEdit && !_narrow)
             IconButton(
               icon: Icon(Icons.edit_outlined, color: AppColors.primary),
               tooltip: 'comp.editar'.tr,
@@ -531,6 +524,8 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
                   _openMesoDistributions();
                 case 'apply':
                   _applyMesoDistributions();
+                case 'edit':
+                  setState(() => _isEditing = true);
                 case 'model':
                   _changePlanningModel();
                 default:
@@ -538,6 +533,18 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
               }
             },
             itemBuilder: (_) => [
+              if (_synced && !_macrocycle.isSummary && _canEdit && _narrow) ...[
+                PopupMenuItem(
+                  value: 'edit',
+                  child: ListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(Icons.edit_outlined, color: AppColors.primary),
+                    title: Text('comp.editar'.tr),
+                  ),
+                ),
+                const PopupMenuDivider(),
+              ],
               if (!context.read<FeatureProvider>().isHidden(FeatureKeys.coachMacrocyclesExport)) ...[
               PopupMenuItem(
                 value: 'export',
@@ -819,9 +826,10 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
     final week = MacroStyle.currentWeek(m);
     final meta = [
       m.athleteName.isEmpty ? 'macrocycleList.sinAtleta'.tr : m.athleteName,
-      MacroStyle.range(m.startDate, m.endDate),
+      // En móvil, sin fechas ni porcentaje (el avance es la línea de abajo).
+      if (!_narrow) MacroStyle.range(m.startDate, m.endDate),
       if (week != null) 'macrocycleDetail.semana'.trParams({'a': '$week', 'b': '${m.weekCount}'}),
-      '${(MacroStyle.progress(m) * 100).round()}%',
+      if (!_narrow) '${(MacroStyle.progress(m) * 100).round()}%',
     ].join(' · ');
     return Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
       Row(mainAxisSize: MainAxisSize.min, children: [
