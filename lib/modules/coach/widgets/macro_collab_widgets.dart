@@ -102,78 +102,57 @@ class MacroCollabCard extends StatelessWidget {
     final others = collab.coaches.where((c) => !c.isEditor).length;
     final firstName = editor?.name.trim().split(' ').first ?? 'mcw.quienLoEdita'.tr;
 
-    final title = collab.canEdit
-        ? Text('macroCollab.tuEditas'.tr,
-            style: TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w800, color: AppColors.textStrong))
-        : VerifiedName('${'macroCollab.loEdita'.tr} ${editor?.name ?? ''}'.trim(),
-            verified: editor?.verified ?? false,
-            maxLines: 1,
-            sealSize: 14,
-            style: TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w800, color: AppColors.textStrong));
     final subtitle = collab.canEdit
         ? (others == 0
-            ? 'macroCollab.eresUnicoEntrenadorPor'.trParams({'a': collab.athleteName})
+            ? null
             : (others == 1 ? 'mcw.compartido1' : 'mcw.compartidoN').trParams({'a': '$others'}))
         : 'mcw.soloLectura'.trParams({'a': firstName});
 
-    final info = Tooltip(
+    // Una sola línea: quién edita (toca para ver cómo funciona) y accesos.
+    final who = Tooltip(
       message: _explain(editor, others),
       triggerMode: TooltipTriggerMode.tap,
       showDuration: const Duration(seconds: 6),
       child: Semantics(
         button: true,
-        label: 'mcw.comoFunciona'.tr,
-        child: SizedBox(
-          width: 32,
-          height: 32,
-          child: Icon(Icons.info_outline_rounded, size: 18, color: AppColors.iconMuted),
+        hint: 'mcw.comoFunciona'.tr,
+        child: Text.rich(
+          TextSpan(children: [
+            TextSpan(
+              text: collab.canEdit ? 'macroCollab.tuEditas'.tr : '${'macroCollab.loEdita'.tr} $firstName',
+              style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.textStrong),
+            ),
+            if (subtitle != null)
+              TextSpan(text: ' · $subtitle', style: TextStyle(color: AppColors.textSecondary)),
+          ]),
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(fontSize: AppType.label, height: 1.3),
         ),
       ),
     );
 
-    Widget action(IconData icon, String label, int count, VoidCallback onTap, {bool alert = false}) => Badge(
-          isLabelVisible: count > 0,
-          label: Text('$count'),
-          backgroundColor: alert ? AppColors.errorFill : AppColors.primaryFill,
-          child: AppButton.secondary(
-            onPressed: onTap,
-            size: AppButtonSize.sm,
-            icon: Icon(icon, size: 16),
-            child: Text(label),
-          ),
-        );
-
-    final actions = Wrap(spacing: AppSpace.s12, runSpacing: AppSpace.s8, crossAxisAlignment: WrapCrossAlignment.center, children: [
-      if (!collab.canEdit && !collab.archived && onPropose != null)
-        AppButton.primary(
-            onPressed: onPropose,
-            size: AppButtonSize.sm,
-            icon: const Icon(Icons.edit_note_rounded, size: 16),
-            child: Text('macroCollab.proponerCambio'.tr)),
-      action(Icons.forum_outlined, 'macroCollab.chat'.tr, collab.comments, onOpenChat),
-      action(Icons.rule_rounded, 'macroCollab.solicitudes2'.tr, collab.pendingRequests, onOpenRequests,
-          alert: collab.canEdit && collab.pendingRequests > 0),
-    ]);
-
-    final who = Row(children: [
-      _Avatars(editor: editor, others: others),
-      const SizedBox(width: AppSpace.s12),
-      Expanded(
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-          title,
-          const SizedBox(height: AppSpace.s2),
-          Text(subtitle,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary, height: 1.3)),
-        ]),
-      ),
-      info,
-    ]);
+    Widget action(IconData icon, String label, int count, VoidCallback onTap, {required bool compact, bool alert = false}) {
+      final badge = count > 0 ? '$count' : null;
+      final btn = compact
+          ? IconButton(
+              tooltip: label,
+              onPressed: onTap,
+              icon: Icon(icon, size: 20, color: AppColors.primary),
+            )
+          : AppButton.tertiary(onPressed: onTap, size: AppButtonSize.sm, icon: Icon(icon, size: 16), child: Text(label));
+      return Badge(
+        isLabelVisible: badge != null,
+        label: Text(badge ?? ''),
+        offset: compact ? const Offset(-4, 4) : null,
+        backgroundColor: alert ? AppColors.errorFill : AppColors.primaryFill,
+        child: btn,
+      );
+    }
 
     return Container(
       margin: const EdgeInsets.only(bottom: AppSpace.s16),
-      padding: const EdgeInsets.fromLTRB(AppSpace.s12, AppSpace.s12, AppSpace.s12, AppSpace.s12),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.lg),
@@ -185,12 +164,27 @@ class MacroCollabCard extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: AppSpace.s8),
             child: MacroTag(icon: Icons.inventory_2_outlined, label: 'macroCollab.macroArchivadoFormaParte'.tr, color: AppColors.textSecondary),
           ),
-        // Ancho: todo en una línea. Angosto: acciones debajo.
-        LayoutBuilder(
-          builder: (context, c) => c.maxWidth >= 620
-              ? Row(children: [Expanded(child: who), const SizedBox(width: AppSpace.s12), actions])
-              : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [who, const SizedBox(height: AppSpace.s12), actions]),
-        ),
+        LayoutBuilder(builder: (context, c) {
+          // Angosto: Chat y Solicitudes como íconos con su contador.
+          final compact = c.maxWidth < 520;
+          return Row(children: [
+            _Avatars(editor: editor, others: others, size: 28),
+            const SizedBox(width: AppSpace.s8),
+            Expanded(child: who),
+            const SizedBox(width: AppSpace.s4),
+            if (!collab.canEdit && !collab.archived && onPropose != null) ...[
+              AppButton.primary(
+                  onPressed: onPropose,
+                  size: AppButtonSize.sm,
+                  icon: const Icon(Icons.edit_note_rounded, size: 16),
+                  child: Text(compact ? 'mcw.proponer'.tr : 'macroCollab.proponerCambio'.tr)),
+              const SizedBox(width: AppSpace.s4),
+            ],
+            action(Icons.forum_outlined, 'macroCollab.chat'.tr, collab.comments, onOpenChat, compact: compact),
+            action(Icons.rule_rounded, 'macroCollab.solicitudes2'.tr, collab.pendingRequests, onOpenRequests,
+                compact: compact, alert: collab.canEdit && collab.pendingRequests > 0),
+          ]);
+        }),
         if (collab.transferOfferedToMe)
           Padding(
             padding: const EdgeInsets.only(top: AppSpace.s8),
@@ -206,28 +200,29 @@ class MacroCollabCard extends StatelessWidget {
 class _Avatars extends StatelessWidget {
   final MacroCoach? editor;
   final int others;
-  const _Avatars({required this.editor, required this.others});
+  final double size;
+  const _Avatars({required this.editor, required this.others, this.size = 36});
 
   @override
   Widget build(BuildContext context) {
     final name = editor?.name.trim() ?? '';
     final main = CircleAvatar(
-      radius: 18,
+      radius: size / 2,
       backgroundColor: AppColors.primaryFill,
       child: Text(name.isEmpty ? '?' : name[0].toUpperCase(),
-          style: const TextStyle(fontWeight: FontWeight.w800, color: Colors.white)),
+          style: TextStyle(fontSize: size * 0.42, fontWeight: FontWeight.w800, color: Colors.white)),
     );
     if (others == 0) return main;
     return SizedBox(
-      width: 36 + 26,
-      height: 36,
+      width: size * 1.7,
+      height: size,
       child: Stack(children: [
         main,
         Positioned(
-          left: 26,
+          left: size * 0.7,
           child: Container(
-            width: 36,
-            height: 36,
+            width: size,
+            height: size,
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: AppColors.primaryContainer,
