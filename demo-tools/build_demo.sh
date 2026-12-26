@@ -6,7 +6,7 @@ REPO="$(cd "$(dirname "$0")/.." && pwd)"
 OUT="${1:-$REPO/build/demo-artifact}"
 export PATH=/opt/flutter/bin:$PATH
 cd "$REPO"
-flutter build web --release --no-tree-shake-icons --no-web-resources-cdn -t lib/demo/demo_main.dart 2>&1 | grep -E "Built|Error|error:" | head -20
+flutter build web --release --no-web-resources-cdn -t lib/demo/demo_main.dart 2>&1 | grep -E "Built|Error|error:" | head -20
 # La compilación con Flutter nuevo modifica estos archivos; se descartan.
 git checkout -q -- analysis_options.yaml macos windows linux pubspec.lock 2>/dev/null || true
 rm -rf "$OUT" && cp -r build/web "$OUT" && cd "$OUT"

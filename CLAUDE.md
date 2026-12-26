@@ -77,6 +77,11 @@
 - **Textos traducidos** (nada escrito a mano como `'ARCHIVADO'`) y **colores
   que se lean en claro y oscuro** (texto con `AppColors.onTint` sobre su
   fondo teñido).
+- **Íconos: Material Symbols Rounded** (`Symbols.<nombre>_rounded`, paquete
+  `material_symbols_icons`) en toda la app, de contorno; relleno (`fill: 1`)
+  solo para marcar un estado (activo, elegido, hecho). Nada de `Icons.…`.
+  `aplicar_tema.sh` convierte lo nuevo con `demo-tools/diseno/simbolos.py`;
+  si avisa de un ícono que no existe en Symbols, consultarlo con Jesica.
 - Aplicarlo también a lo que suba Oscar al pasarle el tema.
 
 ## Antes de subir cambios a GitHub
