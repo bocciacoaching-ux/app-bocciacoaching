@@ -679,3 +679,15 @@ class EventLevelPicker extends StatelessWidget {
     ]);
   }
 }
+
+
+/// Estado del macrociclo (En curso, Próximo, Finalizado): el mismo chip en la
+/// lista y en el detalle.
+class MacroStatusTag extends StatelessWidget {
+  final MacroStatus status;
+  const MacroStatusTag(this.status, {super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      MacroTag(icon: status.icon, label: status.label, color: AppColors.onTint(status.color, 0.15));
+}
