@@ -121,3 +121,4 @@
 | 20 | `feature/20-iconos-material-symbols` | Material Symbols Rounded en toda la app (copia del paquete solo con Rounded en `packages/material_symbols_icons`). Aprobado 2026-12-26; en main. |
 | 21 | `feature/21-macrociclos-lista-mapa-semanas` | Macrociclos: ocultar la lista, zoom en el mapa y Semanas agrupadas por mesociclo. Aprobado 2026-12-26; en main. |
 | 22 | `feature/22-arreglo-analisis-macrociclos` | Quita dos imports sin usar en Macrociclos (el análisis del CI fallaba tras integrar 19-21). Aprobado 2026-12-26; en main. |
+| 23 | `feature/23-docker-paquete-iconos` | Docker: copia `packages/` antes del pub get (el despliegue en Render fallaba desde los íconos) y quita `--no-tree-shake-icons` (la web baja ~1 MB de íconos en vez de 15 MB). Aprobado 2026-12-26; en main. |
