@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import '../../../shared/widgets/master_detail.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
 
@@ -476,7 +477,20 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
       backgroundColor: AppColors.surface,
       elevation: AppElevation.none,
       scrolledUnderElevation: 1,
-      leading: IconButton(tooltip: 'bn.volver'.tr,
+      // Junto a la lista (iPad horizontal y escritorio): ocultar o mostrar la
+      // lista para ver el macrociclo a todo el ancho. Si no, volver.
+      leading: MasterDetail.canCollapseMaster(context)
+          ? IconButton(
+              tooltip: MasterDetail.isMasterCollapsed(context) ? 'ml.mostrarLista'.tr : 'ml.ocultarLista'.tr,
+              icon: Icon(
+                MasterDetail.isMasterCollapsed(context)
+                    ? Symbols.left_panel_open_rounded
+                    : Symbols.left_panel_close_rounded,
+                color: AppColors.primary,
+              ),
+              onPressed: () => MasterDetail.toggleMaster(context),
+            )
+          : IconButton(tooltip: 'bn.volver'.tr,
         icon: Icon(Symbols.arrow_back_ios_new_rounded, size: 18, color: AppColors.textSecondary),
         onPressed: () async {
           if (await _confirmLeave() && mounted) Navigator.of(context).pop();
