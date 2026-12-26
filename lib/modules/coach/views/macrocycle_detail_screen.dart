@@ -807,7 +807,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
             ]),
           ),
           const SizedBox(width: AppSpace.s8),
-          MacroTag(icon: status.icon, label: status.label, color: AppColors.onTint(status.color, 0.15)),
+          MacroStatusTag(status),
         ]),
         const SizedBox(height: AppSpace.s12),
         // Avance de la temporada en una línea.

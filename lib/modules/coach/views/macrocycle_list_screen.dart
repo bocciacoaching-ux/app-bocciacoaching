@@ -432,7 +432,7 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Wrap(spacing: AppSpace.s6, runSpacing: AppSpace.s4, children: [
-                      MacroTag(label: status.label.toUpperCase(), color: status.color, icon: status.icon),
+                      MacroStatusTag(status),
                       if (macro.isArchived)
                         MacroTag(label: 'ARCHIVADO', color: AppColors.iconMuted, icon: Icons.inventory_2_outlined),
                       if (byOther)
