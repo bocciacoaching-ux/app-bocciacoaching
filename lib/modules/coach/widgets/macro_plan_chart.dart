@@ -30,9 +30,13 @@ class MacroPlanChart extends StatefulWidget {
   /// Semanas con cargas editadas a mano (se marcan con un punto).
   final Set<int> customWeeks;
 
+  /// Texto de ayuda: va en la misma línea que el control de zoom.
+  final String? caption;
+
   const MacroPlanChart({
     super.key,
     required this.macrocycle,
+    this.caption,
     this.onWeekTap,
     this.highlightedWeek,
     this.customWeeks = const {},
@@ -46,19 +50,44 @@ class _MacroPlanChartState extends State<MacroPlanChart> {
   final _scroll = ScrollController();
   int? _hover;
 
-  /// Abre el mapa en la semana actual (con dos semanas de contexto antes),
-  /// en vez de siempre en la semana 1.
+  /// Zoom elegido con el control (null: el inicial, que muestra todo el mapa
+  /// si entra con letra legible). Escala la tabla entera, etiquetas incluidas.
+  double? _zoom;
+
+  /// Escala con la que se dibujó la última vez (para anclar el zoom).
+  double _scale = 1;
+  static const _maxZoom = 1.6;
+
+  /// Al abrir, si el mapa no entra entero, se ve desde la semana actual (con
+  /// dos semanas de contexto antes), no desde la semana 1.
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !_scroll.hasClients) return;
-      final weeks = [...widget.macrocycle.microcycles]..sort((a, b) => a.startDate.compareTo(b.startDate));
-      final now = DateTime.now();
-      final i = weeks.indexWhere((w) => !now.isBefore(w.startDate) && !now.isAfter(w.endDate.add(const Duration(days: 1))));
-      if (i <= 2) return;
-      _scroll.jumpTo(((i - 2) * _cellW).clamp(0.0, _scroll.position.maxScrollExtent));
-    });
+    WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToToday());
+  }
+
+  void _scrollToToday() {
+    if (!mounted || !_scroll.hasClients) return;
+    final weeks = [...widget.macrocycle.microcycles]..sort((a, b) => a.startDate.compareTo(b.startDate));
+    final now = DateTime.now();
+    final i = weeks.indexWhere((w) => !now.isBefore(w.startDate) && !now.isAfter(w.endDate.add(const Duration(days: 1))));
+    if (i <= 2) return;
+    _scroll.jumpTo(((i - 2) * _cellW * _scale).clamp(0.0, _scroll.position.maxScrollExtent));
+  }
+
+  /// Cambia el zoom manteniendo en su lugar lo que está en el centro.
+  void _setZoom(double z, double min) {
+    final next = z.clamp(min, _maxZoom);
+    if (_scroll.hasClients) {
+      final pos = _scroll.position;
+      final center = (pos.pixels + pos.viewportDimension / 2) / _scale;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || !_scroll.hasClients) return;
+        final p = _scroll.position;
+        _scroll.jumpTo((center * next - p.viewportDimension / 2).clamp(0.0, p.maxScrollExtent));
+      });
+    }
+    setState(() => _zoom = next);
   }
 
   // Medidas
@@ -112,7 +141,32 @@ class _MacroPlanChartState extends State<MacroPlanChart> {
 
     return LayoutBuilder(builder: (context, c) {
       final labelW = c.maxWidth < 520 ? 104.0 : 150.0;
+      // Escala que hace entrar todo el mapa en el ancho disponible.
+      final naturalW = labelW + weeks.length * _cellW;
+      final fit = ((c.maxWidth - 2) / naturalW).clamp(0.2, 1.0);
+      // Al abrir: todo el mapa, salvo que la letra quede demasiado chica.
+      final initial = fit >= 0.6 ? fit : 0.8;
+      final scale = (_zoom ?? initial).clamp(fit, _maxZoom);
+      _scale = scale;
+      // Dibuja [child] a su tamaño natural de [w] de ancho y lo escala.
+      Widget scaled(double w, Widget child) => SizedBox(
+            width: w * scale,
+            child: FittedBox(
+              fit: BoxFit.fitWidth,
+              alignment: Alignment.topLeft,
+              child: SizedBox(width: w, child: child),
+            ),
+          );
       return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          Expanded(
+            child: Text(widget.caption ?? '',
+                style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary, height: 1.35)),
+          ),
+          const SizedBox(width: AppSpace.s8),
+          _zoomBar(scale, fit),
+        ]),
+        const SizedBox(height: AppSpace.s8),
         Container(
           decoration: BoxDecoration(
             color: AppColors.surface,
@@ -121,7 +175,7 @@ class _MacroPlanChartState extends State<MacroPlanChart> {
           ),
           clipBehavior: Clip.antiAlias,
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            _labels(labelW, eventRows, showPeriods),
+            scaled(labelW, _labels(labelW, eventRows, showPeriods)),
             Expanded(
               child: Scrollbar(
                 controller: _scroll,
@@ -130,12 +184,15 @@ class _MacroPlanChartState extends State<MacroPlanChart> {
                   controller: _scroll,
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.only(bottom: AppSpace.s8),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    _monthRow(weeks),
-                    Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      for (var i = 0; i < weeks.length; i++) _weekColumn(m, weeks, i, eventRows, showPeriods),
+                  child: scaled(
+                    weeks.length * _cellW,
+                    Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      _monthRow(weeks),
+                      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        for (var i = 0; i < weeks.length; i++) _weekColumn(m, weeks, i, eventRows, showPeriods),
+                      ]),
                     ]),
-                  ]),
+                  ),
                 ),
               ),
             ),
@@ -145,6 +202,47 @@ class _MacroPlanChartState extends State<MacroPlanChart> {
         _legend(),
       ]);
     });
+  }
+
+  // ── Zoom ─────────────────────────────────────────────────────────────
+
+  /// Control de zoom compacto: − porcentaje + y «ver todo» (el mapa entero
+  /// en el ancho disponible).
+  Widget _zoomBar(double scale, double fit) {
+    final atFit = (scale - fit).abs() < 0.01;
+    Widget btn(IconData icon, String tip, VoidCallback? onTap) => IconButton(
+          tooltip: tip,
+          onPressed: onTap,
+          iconSize: 18,
+          visualDensity: VisualDensity.compact,
+          constraints: const BoxConstraints(minWidth: 40, minHeight: 36),
+          icon: Icon(icon, color: onTap == null ? AppColors.iconMuted : AppColors.primary),
+        );
+    return Align(
+      alignment: Alignment.centerRight,
+      child: Container(
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          border: Border.all(color: AppColors.border),
+        ),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          btn(Symbols.remove_rounded, 'ml.alejar'.tr, atFit ? null : () => _setZoom(scale - 0.15, fit)),
+          Semantics(
+            label: 'ml.zoom'.tr,
+            child: SizedBox(
+              width: 48,
+              child: Text('${(scale * 100).round()} %',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w600, color: AppColors.textStrong)),
+            ),
+          ),
+          btn(Symbols.add_rounded, 'ml.acercar'.tr, scale >= _maxZoom ? null : () => _setZoom(scale + 0.15, fit)),
+          Container(width: 1, height: 20, color: AppColors.border),
+          btn(Symbols.fit_screen_rounded, 'ml.verTodo'.tr, atFit ? null : () => _setZoom(fit, fit)),
+        ]),
+      ),
+    );
   }
 
   // ── Etiquetas (columna fija) ────────────────────────────────────────

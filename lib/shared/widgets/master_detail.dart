@@ -37,12 +37,17 @@ class MasterDetailLayout extends StatefulWidget {
   /// Ancho de la lista cuando hay un detalle abierto.
   final double masterWidth;
 
+  /// Con un detalle abierto, la lista se puede ocultar para que el detalle use
+  /// todo el ancho (el detalle pone el botón con [MasterDetail.toggleMaster]).
+  final bool collapsible;
+
   const MasterDetailLayout({
     super.key,
     required this.master,
     this.breakpoint = 980,
     this.masterWidth = 380,
     this.controller,
+    this.collapsible = false,
   });
 
   @override
@@ -63,6 +68,12 @@ class _MasterDetailLayoutState extends State<MasterDetailLayout> {
   /// Hay un detalle abierto en el panel (la pila tiene más que el vacío).
   bool _hasDetail = false;
   bool _split = false;
+
+  /// Lista oculta (solo si [MasterDetailLayout.collapsible]). Se mantiene al
+  /// abrir otro elemento.
+  bool _collapsed = false;
+
+  void _toggleCollapsed() => setState(() => _collapsed = !_collapsed);
 
   /// Estados con detalle abierto: el "atrás" del menú los consulta primero.
   static final Set<_MasterDetailLayoutState> _open = {};
@@ -135,20 +146,32 @@ class _MasterDetailLayoutState extends State<MasterDetailLayout> {
     final width = _width ?? mq.size.width;
     _split = width >= widget.breakpoint;
     final showPane = _split && _hasDetail;
-    final paneWidth = showPane ? (width - widget.masterWidth).clamp(1.0, double.infinity) : 1.0;
+    final collapsed = showPane && widget.collapsible && _collapsed;
+    final shownMaster = collapsed ? 0.0 : widget.masterWidth;
 
     return _MasterDetailScope(
       state: this,
       selected: _selected,
       split: _split,
+      collapsible: showPane && widget.collapsible,
+      collapsed: collapsed,
       child: PopScope(
         canPop: !showPane,
         onPopInvokedWithResult: (didPop, _) {
           if (!didPop) _navKey.currentState?.maybePop();
         },
-        child: CustomMultiChildLayout(
+        // Al ocultar o mostrar la lista, su ancho se anima y el panel la acompaña.
+        child: TweenAnimationBuilder<double>(
+          tween: Tween(end: shownMaster),
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
+          builder: (context, mw, _) {
+          final paneWidth = showPane ? (width - mw).clamp(1.0, double.infinity) : 1.0;
+          // Recorta la lista mientras sale hacia la izquierda (no pisa el menú).
+          return ClipRect(child: CustomMultiChildLayout(
           delegate: _SplitDelegate(
-            masterWidth: showPane ? widget.masterWidth : null,
+            masterWidth: showPane ? mw : null,
+            fullMasterWidth: widget.masterWidth,
             onMeasured: _onMeasured,
           ),
           children: [
@@ -158,7 +181,11 @@ class _MasterDetailLayoutState extends State<MasterDetailLayout> {
                   // La lista se adapta a su ancho real (no al de la pantalla).
                   ? MediaQuery(
                       data: mq.copyWith(size: Size(widget.masterWidth, mq.size.height)),
-                      child: widget.master,
+                      // Oculta: fuera de la vista y sin foco ni lector de pantalla.
+                      child: ExcludeFocus(
+                        excluding: collapsed,
+                        child: ExcludeSemantics(excluding: collapsed, child: widget.master),
+                      ),
                     )
                   : widget.master,
             ),
@@ -192,6 +219,8 @@ class _MasterDetailLayoutState extends State<MasterDetailLayout> {
               ),
             ),
           ],
+        ));
+          },
         ),
       ),
     );
@@ -204,22 +233,28 @@ enum _Slot { master, pane }
 /// lista de [masterWidth] y panel con el resto; sin detalle, lista a todo el ancho.
 class _SplitDelegate extends MultiChildLayoutDelegate {
   final double? masterWidth;
+
+  /// Ancho de la lista abierta: mientras se oculta, conserva ese ancho y se
+  /// corre hacia la izquierda (así su contenido no se aprieta).
+  final double fullMasterWidth;
   final void Function(double width) onMeasured;
 
-  _SplitDelegate({required this.masterWidth, required this.onMeasured});
+  _SplitDelegate({required this.masterWidth, required this.fullMasterWidth, required this.onMeasured});
 
   @override
   void performLayout(Size size) {
     onMeasured(size.width);
     final mw = masterWidth == null ? size.width : masterWidth!.clamp(0.0, size.width);
-    layoutChild(_Slot.master, BoxConstraints.tight(Size(mw, size.height)));
-    positionChild(_Slot.master, Offset.zero);
+    final lw = masterWidth == null ? mw : fullMasterWidth.clamp(0.0, size.width);
+    layoutChild(_Slot.master, BoxConstraints.tight(Size(lw, size.height)));
+    positionChild(_Slot.master, Offset(mw - lw, 0));
     layoutChild(_Slot.pane, BoxConstraints.tight(Size(size.width - mw, size.height)));
     positionChild(_Slot.pane, Offset(mw, 0));
   }
 
   @override
-  bool shouldRelayout(_SplitDelegate old) => old.masterWidth != masterWidth;
+  bool shouldRelayout(_SplitDelegate old) =>
+      old.masterWidth != masterWidth || old.fullMasterWidth != fullMasterWidth;
 }
 
 /// Controla una [MasterDetailLayout] desde fuera (el `State` de la pantalla).
@@ -269,6 +304,19 @@ abstract final class MasterDetail {
     return scope.selected.value;
   }
 
+  /// La lista del lado se puede ocultar (hay detalle abierto lado a lado y
+  /// la pantalla lo permite).
+  static bool canCollapseMaster(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_MasterDetailScope>()?.collapsible ?? false;
+
+  /// La lista del lado está oculta.
+  static bool isMasterCollapsed(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_MasterDetailScope>()?.collapsed ?? false;
+
+  /// Oculta o muestra la lista del lado.
+  static void toggleMaster(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<_MasterDetailScope>()?.state._toggleCollapsed();
+
   /// Hay lista y detalle lado a lado.
   static bool isSplit(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_MasterDetailScope>()?.split ?? false;
@@ -285,16 +333,24 @@ class _MasterDetailScope extends InheritedNotifier<ValueNotifier<Object?>> {
   final _MasterDetailLayoutState state;
   final ValueNotifier<Object?> selected;
   final bool split;
+  final bool collapsible;
+  final bool collapsed;
 
   const _MasterDetailScope({
     required this.state,
     required this.selected,
     required this.split,
+    required this.collapsible,
+    required this.collapsed,
     required super.child,
   }) : super(notifier: selected);
 
   @override
-  bool updateShouldNotify(_MasterDetailScope oldWidget) => oldWidget.split != split || super.updateShouldNotify(oldWidget);
+  bool updateShouldNotify(_MasterDetailScope oldWidget) =>
+      oldWidget.split != split ||
+      oldWidget.collapsible != collapsible ||
+      oldWidget.collapsed != collapsed ||
+      super.updateShouldNotify(oldWidget);
 }
 
 class _PaneObserver extends NavigatorObserver {

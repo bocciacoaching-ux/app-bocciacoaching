@@ -151,6 +151,7 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
       body: MasterDetailLayout(
         controller: _md,
         masterWidth: 320,
+        collapsible: true,
         master: ResponsiveUtils.constrainedContainer(
         maxWidth: AppContentWidth.medium,
         child: RefreshIndicator(
