@@ -18,6 +18,7 @@ import '../../../shared/widgets/evaluation_hand_widgets.dart';
 import '../../../data/models/evaluation_hands.dart';
 
 import '../../../shared/widgets/app_notice.dart';
+import '../../../shared/widgets/saremas_component_card.dart';
 import '../../../shared/widgets/saremas_score_slider.dart';
 import '../../../shared/widgets/saremas_live_stats.dart';
 import '../../../shared/widgets/evaluation_workspace.dart';
@@ -580,7 +581,12 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                     borderRadius: BorderRadius.circular(AppRadius.md),
                   ),
                   child: Text(
-                    'sx.bloqueDe'.trParams({'a': '${provider.currentBlock}', 'b': '${provider.blockCount}'}),
+                    provider.plan.isGrouped
+                        ? 'sx.componenteDe'.trParams({
+                            'a': '${provider.plan.runOf(provider.zoneThrowNumber)}',
+                            'b': '${provider.plan.runs.length}',
+                          })
+                        : 'sx.bloqueDe'.trParams({'a': '${provider.currentBlock}', 'b': '${provider.blockCount}'}),
                     style: TextStyle(
                       fontSize: AppType.label,
                       fontWeight: FontWeight.w600,
@@ -618,15 +624,6 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                   ),
                   const SizedBox(height: AppSpace.s16),
                   // ── Componente técnico (etiqueta fija) ──────────────
-                  Text(
-                    'sx.componente'.tr,
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: AppType.bodyLg,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpace.s8),
                   _buildComponentBadge(provider),
 
                   const SizedBox(height: AppSpace.s24),
@@ -796,21 +793,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
   /// Componente técnico y pregunta de la mano: uno al lado del otro en tablet y
   /// computador, uno debajo del otro en celular.
   Widget _buildChooseHandBanner(SaremasProvider provider) {
-    final component = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          'sx.componente'.tr,
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: AppType.bodyLg,
-            color: AppColors.textPrimary,
-          ),
-        ),
-        const SizedBox(height: AppSpace.s8),
-        _buildComponentBadge(provider),
-      ],
-    );
+    final component = _buildComponentBadge(provider);
     final hand = ThrowHandPicker(
       value: provider.currentHand,
       onChanged: provider.setThrowHand,
@@ -847,51 +830,8 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
   // ── Etiqueta fija de componente técnico ───────────────────────────
 
   Widget _buildComponentBadge(SaremasProvider provider) {
-    final component = provider.selectedComponent ?? '—';
-    final info = saremasComponent(component);
-
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s16),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Row(
-        children: [
-          Icon(
-            info.icon,
-            color: AppColors.primary,
-            size: 22,
-          ),
-          const SizedBox(width: AppSpace.s12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  component,
-                  style: TextStyle(
-                    fontSize: AppType.bodyLg,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-                Text(
-                  info.hint,
-                  style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
-                ),
-              ],
-            ),
-          ),
-          Text(
-            '${provider.zoneThrowNumber}/${provider.planLength}',
-            style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.primary),
-          ),
-        ],
-      ),
-    );
+    final (done, total) = provider.plan.componentProgress(provider.zoneThrowNumber);
+    return SaremasComponentCard(component: provider.selectedComponent ?? '—', number: done, total: total);
   }
 
   // ── Posición de la cancha (cada 6 lanzamientos) ───────────────────

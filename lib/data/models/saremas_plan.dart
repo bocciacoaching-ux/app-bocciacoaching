@@ -181,6 +181,24 @@ class SaremasPlanItem {
   Map<String, dynamic> toJson() => {'number': number, 'component': component, 'diagonal': diagonal};
 }
 
+/// Lanzamientos seguidos de un mismo componente en la misma diagonal.
+class SaremasGroup {
+  final String component;
+  final String diagonal;
+  final int count;
+
+  const SaremasGroup({required this.component, this.diagonal = 'Roja', this.count = 1});
+
+  bool get isRed => diagonal != 'Azul';
+  String get key => '${component.toLowerCase()}|$diagonal';
+
+  SaremasGroup copyWith({String? component, String? diagonal, int? count}) => SaremasGroup(
+        component: component ?? this.component,
+        diagonal: diagonal ?? this.diagonal,
+        count: count ?? this.count,
+      );
+}
+
 /// Diseño de una prueba SAREMAS+: lanzamientos en orden + descripción propia de los niveles.
 class SaremasPlan {
   final List<SaremasPlanItem> items;
@@ -202,6 +220,71 @@ class SaremasPlan {
         for (var i = 0; i < _standard.length; i++)
           SaremasPlanItem(number: i + 1, component: _standard[i], diagonal: (i ~/ 7).isEven ? 'Roja' : 'Azul'),
       ]);
+
+  /// Máximo de lanzamientos de una prueba (el mismo de la API).
+  static const int maxThrows = 150;
+
+  /// Prueba por componente: cada grupo se lanza completo antes del siguiente.
+  factory SaremasPlan.fromGroups(List<SaremasGroup> groups, {Map<String, List<String>> rubrics = const {}}) {
+    final items = <SaremasPlanItem>[];
+    for (final g in groups) {
+      for (var i = 0; i < g.count; i++) {
+        items.add(SaremasPlanItem(number: items.length + 1, component: g.component, diagonal: g.diagonal));
+      }
+    }
+    return SaremasPlan(items: items, rubrics: rubrics);
+  }
+
+  /// Tramos seguidos con el mismo componente y diagonal, en orden.
+  List<SaremasGroup> get runs {
+    final out = <SaremasGroup>[];
+    for (final it in items) {
+      if (out.isNotEmpty && out.last.component == it.component && out.last.diagonal == it.diagonal) {
+        out.last = out.last.copyWith(count: out.last.count + 1);
+      } else {
+        out.add(SaremasGroup(component: it.component, diagonal: it.diagonal));
+      }
+    }
+    return out;
+  }
+
+  /// true si ningún componente vuelve a aparecer más adelante en la misma
+  /// diagonal: la prueba se puede editar por componente sin cambiar su orden.
+  bool get isGrouped {
+    final r = runs;
+    return r.map((g) => g.key).toSet().length == r.length;
+  }
+
+  /// Junta los lanzamientos de cada componente y diagonal (cambia el orden).
+  List<SaremasGroup> get merged {
+    final out = <String, SaremasGroup>{};
+    for (final g in runs) {
+      final old = out[g.key];
+      out[g.key] = old == null ? g : old.copyWith(count: old.count + g.count);
+    }
+    return out.values.toList();
+  }
+
+  /// Tramo (desde 1) en el que está el lanzamiento [number].
+  int runOf(int number) {
+    var end = 0;
+    final r = runs;
+    for (var i = 0; i < r.length; i++) {
+      end += r[i].count;
+      if (number <= end) return i + 1;
+    }
+    return r.length;
+  }
+
+  /// Qué lanzamiento de su componente es [number] y cuántos tiene la prueba. En
+  /// una prueba por componente se cuenta dentro de su grupo.
+  (int, int) componentProgress(int number) {
+    final it = item(number);
+    if (it == null) return (0, 0);
+    final grouped = isGrouped;
+    bool same(SaremasPlanItem o) => o.component == it.component && (!grouped || o.diagonal == it.diagonal);
+    return (items.take(number).where(same).length, items.where(same).length);
+  }
 
   int get length => items.length;
 
