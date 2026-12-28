@@ -1,0 +1,24 @@
+# Alertas revisadas el 28/12/2026. Todo lo demás se sigue revisando.
+title = "Boccia Coaching app"
+
+[extend]
+useDefault = true
+
+# Claves de Firebase del cliente: van dentro de la app y de la web por diseño.
+# Se protegen con restricciones en Google Cloud, no ocultándolas.
+[[allowlists]]
+description = "Configuración pública de Firebase"
+targetRules = ["gcp-api-key", "generic-api-key"]
+condition = "AND"
+regexes = ['''^AIza[\w-]{35}$''']
+paths = [
+  '''(^|/)lib/firebase_options\.dart$''',
+  '''(^|/)android/app/google-services\.json$''',
+  '''(^|/)web/firebase-messaging-sw\.js$''',
+]
+
+# Identificador de una conversación de Android Studio, no es una clave.
+[[allowlists]]
+description = "Identificador de Android Studio"
+targetRules = ["generic-api-key"]
+paths = ['''(^|/)\.idea/planningMode\.xml$''']
