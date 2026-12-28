@@ -214,10 +214,12 @@ class _CourtPainter extends CustomPainter {
     canvas.drawCircle(w, 0.5, _line(const Color(0xFF8FB37A), zoomed ? 0.005 : 0.02));
     canvas.drawCircle(w, 0.25, Paint()..color = _inner.withValues(alpha: 0.85));
     if (zoomed) {
-      // Línea de tiro del rival, del ancho de una bola.
-      final eye = boxPoint(rivalBox(diagonal));
-      canvas.drawLine(eye, w, _line(Colors.white.withValues(alpha: 0.45), kBallDiameterM));
-      _dashed(canvas, eye, w, _line(_ink, 0.007), 0.03, 0.02);
+      // Cono de tiro del rival: hasta las dos esquinas del frente de su box.
+      final cone = rivalCone(w, diagonal);
+      canvas.drawPath(Path()..addPolygon(cone, true), Paint()..color = Colors.white.withValues(alpha: 0.5));
+      final edge = _line(const Color(0xFF123F87), 0.007);
+      _dashed(canvas, cone[0], cone[1], edge, 0.03, 0.02);
+      _dashed(canvas, cone[3], cone[2], edge, 0.03, 0.02);
     }
     // A escala real al acercar; en la cancha completa, un mínimo para que se vean.
     final r = zoomed ? kBallDiameterM / 2 : math.max(kBallDiameterM / 2, 4.5 / k);
@@ -583,7 +585,6 @@ class SalidaScoreCard extends StatelessWidget {
                 style: TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
           ]),
         );
-    final pct = r == null ? '' : '${(r.cover * 100).round()}';
     return Container(
       padding: const EdgeInsets.all(AppSpace.s12),
       decoration: BoxDecoration(
@@ -625,7 +626,7 @@ class SalidaScoreCard extends StatelessWidget {
             'sx.lineaRival'.trParams({'b': '${rivalBox(diagonal)}'}),
             r.cover == 0
                 ? 'sx.lineaLibre'.tr
-                : (r.blocks ? 'sx.lineaBloqueada' : 'sx.lineaParcial').trParams({'p': pct}),
+                : (r.blocks ? 'sx.lineaBloqueada' : 'sx.lineaParcial').tr,
           ),
           if (offset != null) row('sx.blancaPosicion'.tr, '${(offset! * 100).round()} cm'),
         ],

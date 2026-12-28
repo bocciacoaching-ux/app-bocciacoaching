@@ -14,7 +14,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 const _white = Offset(3.8, 7.4);
 
-/// Bola de color en la línea de tiro del rival, a [gapCm] borde a borde.
+/// Bola de color en el centro del cono de tiro del rival, a [gapCm] borde a borde.
 Offset _blocking(double gapCm, {String diagonal = 'Roja'}) {
   final eye = boxPoint(rivalBox(diagonal));
   final dir = (eye - _white) / (eye - _white).distance;
@@ -63,14 +63,41 @@ void main() {
     });
 
     test('bloquea por completo si tapa más de 2/3 de la blanca', () {
-      final eye = boxPoint(rivalBox('Roja'));
-      final dir = (eye - _white) / (eye - _white).distance;
-      final side = Offset(-dir.dy, dir.dx);
-      expect(_score(_blocking(5) + side * (kBallDiameterM * 0.28)), 5);
-      expect(_score(_blocking(5) + side * (kBallDiameterM * 0.40)), 0);
+      // Desde cada esquina del cono, corriendo la bola hacia afuera.
+      final (a, b) = boxFront(rivalBox('Roja'));
+      for (final (corner, out) in [(a, 1.0), (b, -1.0)]) {
+        final dir = (corner - _white) / (corner - _white).distance;
+        final side = Offset(-dir.dy, dir.dx) * out;
+        final ball = _white + dir * (0.05 + kBallDiameterM);
+        expect(_score(ball + side * (kBallDiameterM * 0.28)), 5, reason: 'esquina $corner');
+        expect(_score(ball + side * (kBallDiameterM * 0.40)), 0, reason: 'esquina $corner');
+      }
     });
 
-    test('la línea sale del box del rival: 4 para la roja y 3 para la azul', () {
+    test('todo el cono bloquea, no solo la recta del centro', () {
+      for (final d in ['Roja', 'Azul']) {
+        final (a, b) = boxFront(rivalBox(d));
+        for (var i = 0; i <= 10; i++) {
+          final to = Offset.lerp(a, b, i / 10)!;
+          final ball = _white + (to - _white) / (to - _white).distance * (0.35 + kBallDiameterM);
+          expect(_score(ball, diagonal: d), 2, reason: 'diagonal $d, punto $i');
+        }
+      }
+    });
+
+    test('el cono va de los bordes de la blanca a las esquinas del box rival', () {
+      for (final (d, left) in [('Roja', 2.0), ('Azul', 3.0)]) {
+        final c = rivalCone(_white, d);
+        expect(c[1], Offset(left, kThrowLineM));
+        expect(c[2], Offset(left + 1, kThrowLineM));
+        expect(c[0].dx, lessThan(c[3].dx), reason: 'los lados no se cruzan');
+        for (final e in [c[0], c[3]]) {
+          expect((e - _white).distance, closeTo(kBallDiameterM / 2, 1e-9));
+        }
+      }
+    });
+
+    test('el centro del cono sale del box del rival: 4 para la roja y 3 para la azul', () {
       expect(boxPoint(rivalBox('Roja')).dx, 2.5);
       expect(boxPoint(rivalBox('Azul')).dx, 3.5);
     });
