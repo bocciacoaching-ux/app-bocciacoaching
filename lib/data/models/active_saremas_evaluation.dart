@@ -134,6 +134,10 @@ class SaremasThrowApiDto {
   final double? launchPointY;
   final double? distanceToLaunchPoint;
 
+  /// Posición de la cancha marcada para su grupo de 6 lanzamientos (metros).
+  final double? positionX;
+  final double? positionY;
+
   /// derecha | izquierda (null = sin especificar).
   final String? hand;
 
@@ -157,6 +161,8 @@ class SaremasThrowApiDto {
     this.launchPointX,
     this.launchPointY,
     this.distanceToLaunchPoint,
+    this.positionX,
+    this.positionY,
     this.hand,
   });
 
@@ -188,6 +194,8 @@ class SaremasThrowApiDto {
       launchPointY: (json['launchPointY'] as num?)?.toDouble(),
       distanceToLaunchPoint:
           (json['distanceToLaunchPoint'] as num?)?.toDouble(),
+      positionX: (json['positionX'] as num?)?.toDouble(),
+      positionY: (json['positionY'] as num?)?.toDouble(),
       hand: json['hand'] as String?,
     );
   }
@@ -212,5 +220,7 @@ class SaremasThrowApiDto {
         'launchPointX': launchPointX,
         'launchPointY': launchPointY,
         'distanceToLaunchPoint': distanceToLaunchPoint,
+        'positionX': positionX,
+        'positionY': positionY,
       };
 }

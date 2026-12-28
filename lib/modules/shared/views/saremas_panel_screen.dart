@@ -12,7 +12,7 @@ import '../../../data/models/athlete.dart';
 import '../../../data/models/team_member.dart';
 import '../../../shared/widgets/app_dialog.dart';
 import '../../../shared/widgets/user_avatar.dart';
-import '../widgets/boccia_court_painter.dart';
+import '../widgets/saremas_court.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/evaluation_hand_widgets.dart';
 import '../../../data/models/evaluation_hands.dart';
@@ -595,13 +595,20 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
           // ── Contenido: una columna en celular; animaciones | calificación en
           //    tablet; y estadísticas fijas a la derecha en computador.
           Expanded(
-            child: EvaluationWorkspace(
+            child: provider.needsPosition || (_changingPosition && provider.positionGroup != null)
+                ? _buildPositionPicker(provider)
+                : EvaluationWorkspace(
           step: provider.currentThrowNumber,
-              banner: provider.hands.choosesHand
-                  ? _buildChooseHandBanner(provider)
-                  : Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              banner: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  if (provider.currentPosition != null) ...[
+                    _buildPositionChip(provider),
+                    const SizedBox(height: AppSpace.s12),
+                  ],
+                  if (provider.hands.choosesHand)
+                    _buildChooseHandBanner(provider)
+                  else ...[
                   // ── Mano con la que se lanza ahora ──────────────────
                   CurrentHandBanner(
                     setup: provider.hands,
@@ -622,13 +629,8 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                   const SizedBox(height: AppSpace.s8),
                   _buildComponentBadge(provider),
 
-                  // ── Botón de cancha para componente "Salida" ────
-                  if (provider.isSalidaComponent) ...[
-                    const SizedBox(height: AppSpace.s12),
-                    _buildCourtButton(provider),
-                  ],
-
                   const SizedBox(height: AppSpace.s24),
+                  ],
 
                 ],
               ),
@@ -640,7 +642,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                     children: [
                       Expanded(
                         child: Text(
-                          'sx.queHizo'.tr,
+                          provider.isSalidaComponent ? 'sx.comoQuedoSalida'.tr : 'sx.queHizo'.tr,
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: AppType.bodyLg,
@@ -648,7 +650,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                           ),
                         ),
                       ),
-                      if (provider.currentScore != null)
+                      if (provider.currentScore != null && !provider.isSalidaComponent)
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s4),
                           decoration: BoxDecoration(
@@ -663,11 +665,14 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                     ],
                   ),
                   const SizedBox(height: AppSpace.s4),
-                  Text(
-                    provider.needsHand ? 'sx.primeroMano'.tr : 'sx.tocaJugada'.tr,
-                    style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
-                  ),
-                  const SizedBox(height: AppSpace.s8),
+                  // En la salida, la propia cancha dice qué bola ubicar.
+                  if (provider.needsHand || !provider.isSalidaComponent) ...[
+                    Text(
+                      provider.needsHand ? 'sx.primeroMano'.tr : 'sx.tocaJugada'.tr,
+                      style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
+                    ),
+                    const SizedBox(height: AppSpace.s8),
+                  ],
                   // Con ambas manos no se califica hasta elegir la mano.
                   AbsorbPointer(
                     absorbing: provider.needsHand,
@@ -675,13 +680,23 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                       excluding: provider.needsHand,
                       child: Opacity(
                         opacity: provider.needsHand ? 0.45 : 1,
-                        child: SaremasLevelPicker(
-                          component: provider.selectedComponent ?? '',
-                          diagonal: provider.currentDiagonal,
-                          rubric: provider.currentRubric,
-                          selected: provider.currentScore,
-                          onSelected: provider.setScore,
-                        ),
+                        child: provider.isSalidaComponent
+                            ? SalidaCourt(
+                                key: ValueKey('salida-${provider.currentThrowNumber}'),
+                                white: provider.whiteBall,
+                                color: provider.colorBall,
+                                position: provider.currentPosition,
+                                diagonal: provider.currentDiagonal,
+                                onWhite: provider.placeWhiteBall,
+                                onColor: provider.placeColorBall,
+                              )
+                            : SaremasLevelPicker(
+                                component: provider.selectedComponent ?? '',
+                                diagonal: provider.currentDiagonal,
+                                rubric: provider.currentRubric,
+                                selected: provider.currentScore,
+                                onSelected: provider.setScore,
+                              ),
                       ),
                     ),
                   ),
@@ -693,6 +708,18 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
               leadFlex: 13,
               controlsFlex: 8,
               controls: [
+                  // ── Calificación automática de la salida ────────
+                  if (provider.isSalidaComponent) ...[
+                    SalidaScoreCard(
+                      result: provider.salidaResult,
+                      score: provider.currentScore,
+                      diagonal: provider.currentDiagonal,
+                      offset: provider.whiteBall == null || provider.currentPosition == null
+                          ? null
+                          : (provider.whiteBall! - provider.currentPosition!).distance,
+                    ),
+                    const SizedBox(height: AppSpace.s24),
+                  ],
                   // ── Tags de fallo ───────────────────────────────
                   Row(
                     children: [
@@ -800,10 +827,6 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
         ),
         const SizedBox(height: AppSpace.s8),
         _buildComponentBadge(provider),
-        if (provider.isSalidaComponent) ...[
-          const SizedBox(height: AppSpace.s12),
-          _buildCourtButton(provider),
-        ],
       ],
     );
     final hand = ThrowHandPicker(
@@ -889,300 +912,41 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
     );
   }
 
-  // ── Botón y resultado de cancha de boccia (Salida) ────────────────
+  // ── Posición de la cancha (cada 6 lanzamientos) ───────────────────
 
-  Widget _buildCourtButton(SaremasProvider provider) {
-    final hasData = provider.estimatedDistance != null;
-    final isDiagonalRoja = provider.currentDiagonal == 'Roja';
-    final teamColor =
-        isDiagonalRoja ? AppColors.teamRed : AppColors.teamBlue;
+  /// El entrenador tocó «Cambiar» en la posición marcada.
+  bool _changingPosition = false;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        AppButton.secondary(
-          onPressed: () => _openBocciaCourt(context, provider, teamColor),
-          expand: true,
-          color: hasData ? AppColors.success : null,
-          icon: Icon(
-            hasData ? Symbols.edit_location_alt_rounded : Symbols.place_rounded,
-            size: 20,
-          ),
-          child: Text(
-            hasData
-                ? 'sx.editarPosicion'.tr
-                : 'sx.marcarPosicion'.tr,
-          ),
-        ),
-        if (hasData) ...[
-          const SizedBox(height: AppSpace.s8),
-          Container(
-            padding: const EdgeInsets.all(AppSpace.s12),
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(AppRadius.md),
-              border: Border.all(color: AppColors.success.withValues(alpha: 0.3)),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: AppColors.success.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(AppRadius.md),
-                  ),
-                  child: Icon(
-                    Symbols.straighten_rounded,
-                    color: AppColors.success,
-                    size: 20,
-                  ),
-                ),
-                const SizedBox(width: AppSpace.s12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'sx.distanciaEstimada'.tr,
-                        style: TextStyle(
-                          fontSize: AppType.caption,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                      const SizedBox(height: AppSpace.s2),
-                      Text(
-                        '${provider.estimatedDistance!.toStringAsFixed(2)} m (${(provider.estimatedDistance! * 100).toStringAsFixed(1)} cm)',
-                        style: TextStyle(
-                          fontSize: AppType.bodyLg,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                IconButton(
-                  onPressed: () {
-                    provider.clearBallPositions();
-                  },
-                  icon: const Icon(Symbols.close_rounded, size: 18),
-                  color: AppColors.iconMuted,
-                  tooltip: 'sx.borrarPosiciones'.tr,
-                ),
-              ],
-            ),
-          ),
-        ],
-      ],
-    );
-  }
-
-  Future<void> _openBocciaCourt(
-    BuildContext context,
-    SaremasProvider provider,
-    Color teamColor,
-  ) async {
-    // Preparar posiciones iniciales si ya existen
-    Offset? initialWhite;
-    Offset? initialColor;
-    Offset? initialLaunch;
-    if (provider.whiteBallX != null && provider.whiteBallY != null) {
-      initialWhite = Offset(provider.whiteBallX!, provider.whiteBallY!);
-    }
-    if (provider.colorBallX != null && provider.colorBallY != null) {
-      initialColor = Offset(provider.colorBallX!, provider.colorBallY!);
-    }
-    if (provider.launchPointX != null && provider.launchPointY != null) {
-      initialLaunch = Offset(provider.launchPointX!, provider.launchPointY!);
-    }
-
-    // Determinar box de lanzamiento: Roja → Box 3, Azul → Box 4
-    final launchBox = provider.currentDiagonal == 'Roja' ? 3 : 4;
-
-    BocciaCourtResult? result;
-
-    void confirm(BuildContext dialogContext) {
-      if (result != null) {
-        provider.setBallPositions(
-          whiteBallX: result!.whiteBallPosition.dx,
-          whiteBallY: result!.whiteBallPosition.dy,
-          colorBallX: result!.colorBallPosition.dx,
-          colorBallY: result!.colorBallPosition.dy,
-          estimatedDistance: result!.edgeToEdgeDistance,
-          launchPointX: result!.launchPoint.dx,
-          launchPointY: result!.launchPoint.dy,
-          distanceToLaunchPoint: result!.launchToJackDistance,
-        );
-      }
-      Navigator.of(dialogContext).pop();
-    }
-
-    Widget court({bool wide = false}) => BocciaCourtWidget(
-          initialWhiteBall: initialWhite,
-          initialColorBall: initialColor,
-          initialLaunchPoint: initialLaunch,
-          teamBallColor: teamColor,
-          launchBox: launchBox,
-          wideLayout: wide,
-          onResult: (r) => result = r,
-        );
-
-    // Ventana centrada con la marca de la app (no sale desde abajo).
-    await showDialog<void>(
-      context: context,
-      builder: (dialogContext) {
-        final screen = MediaQuery.of(dialogContext).size;
-        return Dialog(
-          insetPadding: const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s24),
-          backgroundColor: AppColors.background,
-          surfaceTintColor: Colors.transparent,
-          clipBehavior: Clip.antiAlias,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.xl)),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: 1200, maxHeight: screen.height * 0.94),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // ── Encabezado con el degradado de la marca ─────────
-                Container(
-                  padding: const EdgeInsets.fromLTRB(AppSpace.s20, AppSpace.s16, AppSpace.s8, AppSpace.s16),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [AppColors.headerGradientTop, AppColors.headerGradientBottom],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 42,
-                        height: 42,
-                        decoration: BoxDecoration(
-                          color: AppColors.onColorOverlay,
-                          borderRadius: BorderRadius.circular(AppRadius.md),
-                        ),
-                        child: const Icon(Symbols.my_location_rounded, color: AppColors.white),
-                      ),
-                      const SizedBox(width: AppSpace.s12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'sx.posicionSalida'.tr,
-                              style: const TextStyle(color: AppColors.white, fontSize: AppType.titleSm, fontWeight: FontWeight.w900),
-                            ),
-                            const SizedBox(height: AppSpace.s4),
-                            Wrap(
-                              spacing: AppSpace.s6,
-                              runSpacing: AppSpace.s4,
-                              children: [
-                                _headerChip(Symbols.circle_rounded, provider.currentDiagonal == 'Roja' ? 'sx.diagonalRoja'.tr : 'sx.diagonalAzul'.tr, dot: teamColor),
-                                _headerChip(Symbols.grid_view_rounded, 'sx.boxN'.trParams({'a': '$launchBox'})),
-                                _headerChip(Symbols.tag_rounded,
-                                    'sx.lanzamientoDe'.trParams({'a': '${provider.zoneThrowNumber}', 'b': '${provider.planLength}'})),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                      IconButton(
-                        tooltip: 'comun.cerrar'.tr,
-                        onPressed: () => Navigator.of(dialogContext).pop(),
-                        icon: const Icon(Symbols.close_rounded, color: AppColors.white),
-                      ),
-                    ],
-                  ),
-                ),
-
-                // ── Cancha: al lado del panel en pantallas anchas ────
-                Flexible(
-                  child: LayoutBuilder(
-                    builder: (context, c) {
-                      final wide = c.maxWidth >= 640 && c.maxHeight.isFinite && c.maxHeight >= 380;
-                      if (wide) {
-                        // La cancha acostada ocupa todo el espacio disponible.
-                        return SizedBox(
-                          height: c.maxHeight,
-                          child: Padding(
-                            padding: const EdgeInsets.fromLTRB(AppSpace.s20, AppSpace.s16, AppSpace.s20, AppSpace.s12),
-                            child: court(wide: true),
-                          ),
-                        );
-                      }
-                      return SingleChildScrollView(
-                        padding: const EdgeInsets.all(AppSpace.s16),
-                        child: Center(
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 460),
-                            child: court(),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-
-                // ── Acciones ────────────────────────────────────────
-                Container(
-                  padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s12, AppSpace.s16, AppSpace.s12),
-                  decoration: BoxDecoration(
-                    color: AppColors.surface,
-                    border: Border(top: BorderSide(color: AppColors.border)),
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: AppButton.secondary(onPressed: () => Navigator.of(dialogContext).pop(), color: AppColors.textSecondary, child: Text('comun.cancelar'.tr)),
-                      ),
-                      const SizedBox(width: AppSpace.s12),
-                      Expanded(
-                        flex: 2,
-                        child: AppButton.primary(onPressed: () => confirm(dialogContext), icon: const Icon(Symbols.check_rounded), child: Text('sx.confirmarPosiciones'.tr, style: const TextStyle(fontWeight: FontWeight.w800))),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
+  Widget _buildPositionPicker(SaremasProvider provider) {
+    final plan = provider.plan;
+    final group = provider.positionGroup!;
+    final next = plan.positionThrows(group + 1);
+    final canGoBack = provider.currentThrowNumber > 1;
+    return CourtPositionPicker(
+      key: ValueKey('posicion-$group'),
+      initial: provider.currentPosition,
+      diagonal: provider.currentDiagonal,
+      throwsLabel: plan.positionThrowsLabel(group),
+      nextAt: next.isEmpty ? null : next.first,
+      hasPenalty: plan.hasPenalties,
+      onConfirm: (p) {
+        provider.setCourtPosition(p);
+        setState(() => _changingPosition = false);
       },
+      secondaryLabel: _changingPosition ? 'comun.cancelar'.tr : 'dx.anterior'.tr,
+      onSecondary: _changingPosition
+          ? () => setState(() => _changingPosition = false)
+          : canGoBack
+              ? provider.previousShot
+              : null,
     );
   }
 
-  /// Chip translúcido del encabezado del diálogo de la cancha.
-  Widget _headerChip(IconData icon, String label, {Color? dot}) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s2),
-      decoration: BoxDecoration(
-        color: AppColors.onColorOverlay,
-        borderRadius: BorderRadius.circular(AppRadius.xl),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (dot != null)
-            Container(
-              width: 10,
-              height: 10,
-              decoration: BoxDecoration(
-                color: dot,
-                shape: BoxShape.circle,
-                border: Border.all(color: AppColors.white, width: 1.2),
-              ),
-            )
-          else
-            Icon(icon, size: 13, color: AppColors.white),
-          const SizedBox(width: AppSpace.s4),
-          Text(label, style: const TextStyle(color: AppColors.white, fontSize: AppType.caption, fontWeight: FontWeight.w700)),
-        ],
-      ),
-    );
-  }
+  Widget _buildPositionChip(SaremasProvider provider) => CourtPositionChip(
+        position: provider.currentPosition!,
+        throwsLabel: provider.plan.positionThrowsLabel(provider.positionGroup!),
+        onChange: () => setState(() => _changingPosition = true),
+      );
 
   // ── Chips de causa de fallo ────────────────────────────────────────
 

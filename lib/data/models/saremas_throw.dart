@@ -27,6 +27,10 @@ class SaremasThrow {
   /// Distancia del punto de lanzamiento al jack (bola blanca) en metros.
   final double? distanceToLaunchPoint;
 
+  /// Posición de la cancha (metros) marcada para su grupo de 6 lanzamientos.
+  final double? positionX;
+  final double? positionY;
+
   /// derecha | izquierda (null = sin especificar).
   final String? hand;
 
@@ -45,6 +49,8 @@ class SaremasThrow {
     this.launchPointX,
     this.launchPointY,
     this.distanceToLaunchPoint,
+    this.positionX,
+    this.positionY,
     this.hand,
     DateTime? timestamp,
   }) : timestamp = timestamp ?? DateTime.now();
@@ -65,6 +71,8 @@ class SaremasThrow {
         'launchPointX': launchPointX,
         'launchPointY': launchPointY,
         'distanceToLaunchPoint': distanceToLaunchPoint,
+        'positionX': positionX,
+        'positionY': positionY,
         'hand': hand,
       };
 
@@ -91,6 +99,8 @@ class SaremasThrow {
       launchPointY: (json['launchPointY'] as num?)?.toDouble(),
       distanceToLaunchPoint:
           (json['distanceToLaunchPoint'] as num?)?.toDouble(),
+      positionX: (json['positionX'] as num?)?.toDouble(),
+      positionY: (json['positionY'] as num?)?.toDouble(),
       hand: json['hand'] as String?,
     );
   }
@@ -129,6 +139,8 @@ class SaremasThrow {
       launchPointY: launchPointY ?? this.launchPointY,
       distanceToLaunchPoint:
           distanceToLaunchPoint ?? this.distanceToLaunchPoint,
+      positionX: positionX,
+      positionY: positionY,
       hand: hand,
     );
   }

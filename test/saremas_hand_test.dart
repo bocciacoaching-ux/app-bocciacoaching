@@ -45,6 +45,7 @@ void main() {
   test('Con ambas manos siguen siendo 28 lanzamientos y se elige la mano en cada uno', () async {
     final p = await _start('elegir');
     expect(p.totalShotsCount, 28);
+    p.setCourtPosition(const Offset(3.9, 7.5));
     p.setScore(4);
     expect(p.canGoNext, isFalse, reason: 'falta la mano');
     p.setThrowHand(EvaluationHandSetup.left);
@@ -59,6 +60,7 @@ void main() {
 
   test('Corregir la mano reemplaza el lanzamiento, no agrega otro', () async {
     final p = await _start('elegir');
+    p.setCourtPosition(const Offset(3.9, 7.5));
     p.setThrowHand(EvaluationHandSetup.left);
     p.setScore(4);
     await p.nextShot();
@@ -73,6 +75,7 @@ void main() {
   test('Si el servidor rechaza el lanzamiento, avisa y no avanza', () async {
     final p = await _start('una', hand: 'derecha');
     OfflineOutbox.sender = (m, u, h, b) async => http.Response('{}', 400);
+    p.setCourtPosition(const Offset(3.9, 7.5));
     p.setScore(5);
     expect(await p.nextShot(), 'No se pudo guardar el lanzamiento. Inténtalo de nuevo.');
     expect(p.currentThrowNumber, 1);
@@ -83,6 +86,7 @@ void main() {
   test('Sin conexión el lanzamiento queda en el teléfono y avanza', () async {
     final p = await _start('una', hand: 'derecha');
     OfflineOutbox.sender = (m, u, h, b) async => throw http.ClientException('sin red');
+    p.setCourtPosition(const Offset(3.9, 7.5));
     p.setScore(5);
     expect(await p.nextShot(), isNull);
     expect(p.currentThrowNumber, 2);
