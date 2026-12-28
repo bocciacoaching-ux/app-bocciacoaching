@@ -65,7 +65,7 @@ void main() {
     test('bloquea por completo si tapa más de 2/3 de la blanca', () {
       // Desde cada esquina del cono, corriendo la bola hacia afuera.
       final (a, b) = boxFront(rivalBox('Roja'));
-      for (final (corner, out) in [(a, 1.0), (b, -1.0)]) {
+      for (final (corner, out) in [(a, -1.0), (b, 1.0)]) {
         final dir = (corner - _white) / (corner - _white).distance;
         final side = Offset(-dir.dy, dir.dx) * out;
         final ball = _white + dir * (0.05 + kBallDiameterM);
