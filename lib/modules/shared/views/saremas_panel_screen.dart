@@ -189,6 +189,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
               EvaluationHandSelector(
                 value: provider.hands,
                 zones: provider.planLength,
+                choosePerThrow: true,
                 onChanged: provider.setHands,
               ),
               const SizedBox(height: AppSpace.s32),
@@ -266,8 +267,6 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
               ),
           ],
         ),
-        const SizedBox(height: AppSpace.s8),
-        SaremasPlanStrip(plan: provider.plan),
       ],
     );
   }
@@ -454,7 +453,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
         isDiagonalRoja ? AppColors.teamRed : AppColors.teamBlue;
     final diagonalBgColor = isDiagonalRoja
         ? AppColors.teamRedBg
-        : AppColors.teamBlue;
+        : AppColors.teamBlueBg;
 
     final athleteName = provider.currentAthleteName;
     final evalTitle = athleteName.isNotEmpty
@@ -598,7 +597,9 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
           Expanded(
             child: EvaluationWorkspace(
           step: provider.currentThrowNumber,
-              banner: Column(
+              banner: provider.hands.choosesHand
+                  ? _buildChooseHandBanner(provider)
+                  : Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // ── Mano con la que se lanza ahora ──────────────────
@@ -663,16 +664,26 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                   ),
                   const SizedBox(height: AppSpace.s4),
                   Text(
-                    'sx.tocaJugada'.tr,
+                    provider.needsHand ? 'sx.primeroMano'.tr : 'sx.tocaJugada'.tr,
                     style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
                   ),
                   const SizedBox(height: AppSpace.s8),
-                  SaremasLevelPicker(
-                    component: provider.selectedComponent ?? '',
-                    diagonal: provider.currentDiagonal,
-                    rubric: provider.currentRubric,
-                    selected: provider.currentScore,
-                    onSelected: provider.setScore,
+                  // Con ambas manos no se califica hasta elegir la mano.
+                  AbsorbPointer(
+                    absorbing: provider.needsHand,
+                    child: ExcludeFocus(
+                      excluding: provider.needsHand,
+                      child: Opacity(
+                        opacity: provider.needsHand ? 0.45 : 1,
+                        child: SaremasLevelPicker(
+                          component: provider.selectedComponent ?? '',
+                          diagonal: provider.currentDiagonal,
+                          rubric: provider.currentRubric,
+                          selected: provider.currentScore,
+                          onSelected: provider.setScore,
+                        ),
+                      ),
+                    ),
                   ),
 
                   const SizedBox(height: AppSpace.s24),
@@ -770,6 +781,61 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
           ),
         ],
       ),
+    );
+  }
+
+  /// Componente técnico y pregunta de la mano: uno al lado del otro en tablet y
+  /// computador, uno debajo del otro en celular.
+  Widget _buildChooseHandBanner(SaremasProvider provider) {
+    final component = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          'sx.componente'.tr,
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: AppType.bodyLg,
+            color: AppColors.textPrimary,
+          ),
+        ),
+        const SizedBox(height: AppSpace.s8),
+        _buildComponentBadge(provider),
+        if (provider.isSalidaComponent) ...[
+          const SizedBox(height: AppSpace.s12),
+          _buildCourtButton(provider),
+        ],
+      ],
+    );
+    final hand = ThrowHandPicker(
+      value: provider.currentHand,
+      onChanged: provider.setThrowHand,
+      rightThrows: provider.throwsForHand(EvaluationHandSetup.right).length,
+      leftThrows: provider.throwsForHand(EvaluationHandSetup.left).length,
+    );
+    return LayoutBuilder(builder: (context, c) {
+      if (c.maxWidth < 660) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [component, const SizedBox(height: AppSpace.s16), hand],
+        );
+      }
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(child: component),
+          const SizedBox(width: AppSpace.s16),
+          Expanded(child: hand),
+        ],
+      );
+    });
+  }
+
+  /// Guarda el lanzamiento; si no se pudo, lo dice y no avanza.
+  Future<void> _saveThrow(SaremasProvider provider) async {
+    final error = await provider.nextShot();
+    if (error == null || !mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      AppNotice.snackBar(error, type: NoticeType.error),
     );
   }
 
@@ -1207,7 +1273,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
         ),
         const SizedBox(width: AppSpace.s16),
         Expanded(
-          child: AppButton.primary(onPressed: provider.canGoNext && !provider.isLoading ? () => provider.nextShot() : null, expand: true, child: provider.isLoading
+          child: AppButton.primary(onPressed: provider.canGoNext && !provider.isLoading ? () => _saveThrow(provider) : null, expand: true, child: provider.isLoading
                 ? const SizedBox(
                     width: 18,
                     height: 18,
@@ -1315,7 +1381,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
               const SizedBox(height: AppSpace.s24),
 
               // ── Detalle por diagonal ────────────────────────────
-              if (provider.hands.isBoth) ...[
+              if (provider.hands.usesBothHands) ...[
                 HandComparisonCard(
                   rows: [
                     HandComparisonRow(
@@ -1476,7 +1542,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
       templateName: provider.templateName,
       totalShots: provider.totalShotsCount,
       blockSize: SaremasProvider.throwsPerBlock,
-      handComparison: provider.hands.isBoth
+      handComparison: provider.hands.usesBothHands
           ? HandComparisonCard(
               rows: [
                 HandComparisonRow(

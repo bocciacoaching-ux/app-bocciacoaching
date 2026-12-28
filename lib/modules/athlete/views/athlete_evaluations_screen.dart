@@ -621,7 +621,7 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
     final rows = <(String, String)>[
       ('ae.fecha'.tr, _fmtDate(e.date)),
       if (e.coachName.isNotEmpty) ('ent.rolCoachM'.tr, e.coachName),
-      if (e.handSetup.isBoth || e.handSetup.hand != null) ('ae.mano'.tr, e.handSetup.label),
+      if (e.handSetup.usesBothHands || e.handSetup.hand != null) ('ae.mano'.tr, e.handSetup.label),
     ];
     Widget? extra;
     switch (e) {
@@ -846,12 +846,12 @@ class _ResultCard extends StatelessWidget {
                 const SizedBox(height: AppSpace.s4),
                 Wrap(spacing: AppSpace.s6, runSpacing: AppSpace.s4, crossAxisAlignment: WrapCrossAlignment.center, children: [
                   MacroTag(label: result.kind.short, color: color),
-                  if (result.handSetup.isBoth || result.handSetup.hand != null)
+                  if (result.handSetup.usesBothHands || result.handSetup.hand != null)
                     MacroTag(
-                      label: result.handSetup.isBoth
+                      label: result.handSetup.usesBothHands
                           ? 'ae.ambasManos'.tr
                           : EvaluationHandSetup.shortHand(result.handSetup.hand),
-                      color: handColor(result.handSetup.isBoth ? null : result.handSetup.hand),
+                      color: handColor(result.handSetup.usesBothHands ? null : result.handSetup.hand),
                     ),
                   Text(_fmtDate(result.date), style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
                   if (result.coachName.isNotEmpty)
