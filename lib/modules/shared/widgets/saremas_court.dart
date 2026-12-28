@@ -184,21 +184,24 @@ class _CourtPainter extends CustomPainter {
     }
     final ink = _line(_ink, zoomed ? 0.02 : 0.05);
     canvas.drawPath(v, ink);
-    canvas.drawLine(const Offset(2.75, 7.5), const Offset(3.25, 7.5), ink);
-    canvas.drawLine(const Offset(3, 7.25), const Offset(3, 7.75), ink);
-    canvas.drawRect(Rect.fromCenter(center: const Offset(3, 7.5), width: 0.35, height: 0.35), _line(_grey, 0.02));
+    if (!zoomed) {
+      canvas.drawLine(const Offset(2.75, 7.5), const Offset(3.25, 7.5), ink);
+      canvas.drawLine(const Offset(3, 7.25), const Offset(3, 7.75), ink);
+      canvas.drawRect(Rect.fromCenter(center: const Offset(3, 7.5), width: 0.35, height: 0.35), _line(_grey, 0.02));
+    }
     canvas.drawRect(court, ink);
   }
 
   void _paintBalls(Canvas canvas, double k) {
-    final m = marker;
+    // Al acercar solo quedan las bolas y sus zonas.
+    final m = zoomed ? null : marker;
     if (m != null) {
       if (showZones) {
         canvas.drawLine(Offset(0.42, m.dy), Offset(kCourtWidthM, m.dy), _line(_mark, 0.06));
         _dashed(canvas, boxPoint(ownBox(diagonal)), m, _line(const Color(0xFF3F6F8D), 0.04), 0.14, 0.1);
       }
       canvas.drawCircle(m, 0.45, Paint()..color = _mark.withValues(alpha: 0.16));
-      canvas.drawCircle(m, 0.45, _line(_mark, zoomed ? 0.008 : 0.05));
+      canvas.drawCircle(m, 0.45, _line(_mark, 0.05));
       if (showZones) {
         canvas.drawCircle(m, 0.12, Paint()..color = Colors.white);
         canvas.drawCircle(m, 0.12, _line(_ink, 0.05));
@@ -522,7 +525,7 @@ class _SalidaCourtState extends State<SalidaCourt> {
           });
         },
       );
-      final width = whole && !horizontal ? math.min(c.maxWidth, 280.0) : math.min(c.maxWidth, 560.0);
+      final width = math.min(c.maxWidth, whole ? (horizontal ? 560.0 : 280.0) : 440.0);
       return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text(_moveWhite ? 'sx.tocaBlanca'.tr : 'sx.tocaColor'.tr,
             style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary)),
