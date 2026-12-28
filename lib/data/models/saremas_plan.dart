@@ -21,12 +21,12 @@ enum SaremasFamily {
 /// Descripción estándar de los 6 niveles (0 a 5) de cada familia.
 const Map<SaremasFamily, List<String>> kSaremasDefaultRubrics = {
   SaremasFamily.salida: [
-    'No bloquea la línea de tiro del rival, o queda a más de 50 cm de la blanca.',
+    'Fuera del cono de tiro del rival, o queda a más de 50 cm de la blanca.',
     'Dentro del cono de tiro del rival, a 40–50 cm de la blanca.',
     'Dentro del cono de tiro del rival, a 30–40 cm de la blanca.',
     'Dentro del cono de tiro del rival, a 20–30 cm de la blanca.',
     'Dentro del cono de tiro del rival, a 10–20 cm de la blanca.',
-    'Bloquea por completo la línea de tiro del rival, a 10 cm o menos de la blanca.',
+    'Dentro del cono de tiro del rival, a 10 cm o menos de la blanca.',
   ],
   SaremasFamily.arrimar: [
     'Sale de la cancha o queda a más de 1 m de la blanca.',
