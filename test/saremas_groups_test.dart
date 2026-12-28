@@ -62,7 +62,7 @@ void main() {
   });
 
   group('Editor', () {
-    for (final size in const [Size(320, 1400), Size(834, 1100), Size(1440, 1000)]) {
+    for (final size in const [Size(320, 2600), Size(834, 1100), Size(1440, 1000)]) {
       testWidgets('el número se repite en todos (${size.width.toInt()} px)', (tester) async {
         tester.view.physicalSize = size;
         tester.view.devicePixelRatio = 1;
