@@ -417,7 +417,12 @@ class BlockTrendChart extends StatelessWidget {
   final List<double?> averages;
   final String prefix;
 
-  const BlockTrendChart({super.key, required this.averages, this.prefix = 'B'});
+  /// Muestra los promedios en porcentaje (SAREMAS+) en vez de sobre 5.
+  final bool percent;
+
+  const BlockTrendChart({super.key, required this.averages, this.prefix = 'B', this.percent = false});
+
+  String _value(double avg) => percent ? '${(avg * 20).round()}%' : avg.toStringAsFixed(1);
 
   @override
   Widget build(BuildContext context) {
@@ -448,8 +453,8 @@ class BlockTrendChart extends StatelessWidget {
               sideTitles: SideTitles(
                 showTitles: true,
                 interval: 1,
-                reservedSize: 22,
-                getTitlesWidget: (v, _) => Text('${v.toInt()}', style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.caption, color: AppColors.textSecondary)),
+                reservedSize: percent ? 34 : 22,
+                getTitlesWidget: (v, _) => Text(percent ? '${v.toInt() * 20}%' : '${v.toInt()}', style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.caption, color: AppColors.textSecondary)),
               ),
             ),
             bottomTitles: AxisTitles(
@@ -476,7 +481,7 @@ class BlockTrendChart extends StatelessWidget {
                   show: true,
                   alignment: Alignment.topRight,
                   style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.caption, color: AppColors.textSecondary, fontWeight: FontWeight.w700),
-                  labelResolver: (l) => 'ep.prom'.trParams({'n': l.y.toStringAsFixed(1)}),
+                  labelResolver: (l) => 'ep.prom'.trParams({'n': _value(l.y)}),
                 ),
               ),
           ]),
@@ -485,7 +490,7 @@ class BlockTrendChart extends StatelessWidget {
               tooltipRoundedRadius: 8,
               getTooltipItems: (spots) => [
                 for (final s in spots)
-                  LineTooltipItem('$prefix${s.x.toInt() + 1}: ${s.y.toStringAsFixed(1)} / 5',
+                  LineTooltipItem('$prefix${s.x.toInt() + 1}: ${percent ? _value(s.y) : '${_value(s.y)} / 5'}',
                       const TextStyle(fontFamily: AppType.fontFamily, color: AppColors.white, fontWeight: FontWeight.w700, fontSize: AppType.caption)),
               ],
             ),
@@ -525,7 +530,10 @@ class BlockTrendChart extends StatelessWidget {
 /// Cuántos lanzamientos hubo de cada puntaje (0 a 5).
 class ScoreDistributionChart extends StatelessWidget {
   final List<int> counts; // 6 valores
-  const ScoreDistributionChart({super.key, required this.counts});
+
+  /// Rotula los niveles en porcentaje (0 %, 20 %… 100 %) en vez de 0 a 5.
+  final bool percent;
+  const ScoreDistributionChart({super.key, required this.counts, this.percent = false});
 
   @override
   Widget build(BuildContext context) {
@@ -563,11 +571,11 @@ class ScoreDistributionChart extends StatelessWidget {
           Expanded(
             child: Column(children: [
               Container(
-                width: 22,
+                width: percent ? 40 : 22,
                 height: 22,
                 alignment: Alignment.center,
-                decoration: BoxDecoration(color: scoreColor(i), shape: BoxShape.circle),
-                child: Text('$i', style: const TextStyle(fontFamily: AppType.fontFamily, color: AppColors.white, fontWeight: FontWeight.w900, fontSize: AppType.caption)),
+                decoration: BoxDecoration(color: scoreColor(i), borderRadius: BorderRadius.circular(11)),
+                child: Text(percent ? '${i * 20}%' : '$i', style: const TextStyle(fontFamily: AppType.fontFamily, color: AppColors.white, fontWeight: FontWeight.w900, fontSize: AppType.caption)),
               ),
               const SizedBox(height: AppSpace.s2),
               Text(total == 0 ? '—' : '${(100 * counts[i] / total).round()}%',
@@ -776,11 +784,15 @@ class _DirectionScatterPainter extends CustomPainter {
 class RecentScoresStrip extends StatelessWidget {
   final List<int> scores;
   final int slots;
-  const RecentScoresStrip({super.key, required this.scores, this.slots = 12});
+
+  /// Texto de cada puntaje, en el mismo orden (por defecto, el número).
+  final List<String>? labels;
+  const RecentScoresStrip({super.key, required this.scores, this.slots = 12, this.labels});
 
   @override
   Widget build(BuildContext context) {
     final recent = scores.length <= slots ? scores : scores.sublist(scores.length - slots);
+    final skipped = scores.length - recent.length;
     return Row(children: [
       for (var i = 0; i < slots; i++)
         Expanded(
@@ -795,8 +807,13 @@ class RecentScoresStrip extends StatelessWidget {
                 border: i == recent.length - 1 ? Border.all(color: AppColors.headerGradientTop, width: 2) : null,
               ),
               child: i < recent.length
-                  ? Text('${recent[i]}',
-                      style: const TextStyle(fontFamily: AppType.fontFamily, color: AppColors.white, fontWeight: FontWeight.w900, fontSize: AppType.label))
+                  ? Text(labels == null ? '${recent[i]}' : labels![skipped + i],
+                      maxLines: 1,
+                      style: TextStyle(
+                          fontFamily: AppType.fontFamily,
+                          color: AppColors.white,
+                          fontWeight: FontWeight.w900,
+                          fontSize: labels == null ? AppType.label : AppType.caption))
                   : null,
             ),
           ),

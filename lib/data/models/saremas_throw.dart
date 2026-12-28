@@ -3,7 +3,9 @@ class SaremasThrow {
   final int throwNumber;
   final String diagonal; // 'Roja' o 'Azul'
   final String technicalComponent;
-  final int scoreObtained; // 0 – 5
+
+  /// Puntaje de 0 a 5, con decimales (75 % = 3,75).
+  final double scoreObtained;
   final String observations;
   final List<String> failureTags; // ['Fuerza', 'Dirección', 'Cadencia', …]
   final DateTime timestamp;
@@ -81,7 +83,7 @@ class SaremasThrow {
       throwNumber: json['throwNumber'] as int,
       diagonal: json['diagonal'] as String,
       technicalComponent: json['technicalComponent'] as String,
-      scoreObtained: json['scoreObtained'] as int,
+      scoreObtained: ((json['scoreValue'] ?? json['scoreObtained']) as num).toDouble(),
       observations: json['observations'] as String? ?? '',
       failureTags: (json['failureTags'] as List<dynamic>?)
               ?.map((e) => e as String)
@@ -109,7 +111,7 @@ class SaremasThrow {
     int? throwNumber,
     String? diagonal,
     String? technicalComponent,
-    int? scoreObtained,
+    double? scoreObtained,
     String? observations,
     List<String>? failureTags,
     DateTime? timestamp,

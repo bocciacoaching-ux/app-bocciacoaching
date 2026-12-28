@@ -18,7 +18,7 @@ import '../../../shared/widgets/evaluation_hand_widgets.dart';
 import '../../../data/models/evaluation_hands.dart';
 
 import '../../../shared/widgets/app_notice.dart';
-import '../../../shared/widgets/saremas_level_animation.dart';
+import '../../../shared/widgets/saremas_score_slider.dart';
 import '../../../shared/widgets/saremas_live_stats.dart';
 import '../../../shared/widgets/evaluation_workspace.dart';
 import '../../../data/models/saremas_plan.dart';
@@ -637,38 +637,21 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
               lead: (width) => Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // ── Puntaje (0 – 5): representación animada ────
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          provider.isSalidaComponent ? 'sx.comoQuedoSalida'.tr : 'sx.queHizo'.tr,
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: AppType.bodyLg,
-                            color: AppColors.textPrimary,
-                          ),
-                        ),
-                      ),
-                      if (provider.currentScore != null && !provider.isSalidaComponent)
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s4),
-                          decoration: BoxDecoration(
-                            color: saremasLevelColor(provider.currentScore!),
-                            borderRadius: BorderRadius.circular(AppRadius.md),
-                          ),
-                          child: Text(
-                            'sx.puntajeN'.trParams({'n': '${provider.currentScore}'}),
-                            style: const TextStyle(color: AppColors.white, fontWeight: FontWeight.w800, fontSize: AppType.label),
-                          ),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpace.s4),
-                  // En la salida, la propia cancha dice qué bola ubicar.
-                  if (provider.needsHand || !provider.isSalidaComponent) ...[
+                  // ── Calificación: control de 0 a 100 % (la salida, con la cancha) ──
+                  if (provider.isSalidaComponent) ...[
                     Text(
-                      provider.needsHand ? 'sx.primeroMano'.tr : 'sx.tocaJugada'.tr,
+                      'sx.comoQuedoSalida'.tr,
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: AppType.bodyLg,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpace.s4),
+                  ],
+                  if (provider.needsHand) ...[
+                    Text(
+                      'sx.primeroMano'.tr,
                       style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
                     ),
                     const SizedBox(height: AppSpace.s8),
@@ -690,12 +673,11 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                                 onWhite: provider.placeWhiteBall,
                                 onColor: provider.placeColorBall,
                               )
-                            : SaremasLevelPicker(
+                            : SaremasScoreSlider(
                                 component: provider.selectedComponent ?? '',
-                                diagonal: provider.currentDiagonal,
                                 rubric: provider.currentRubric,
-                                selected: provider.currentScore,
-                                onSelected: provider.setScore,
+                                value: provider.currentScore,
+                                onChanged: provider.setScore,
                               ),
                       ),
                     ),
@@ -712,7 +694,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                   if (provider.isSalidaComponent) ...[
                     SalidaScoreCard(
                       result: provider.salidaResult,
-                      score: provider.currentScore,
+                      score: provider.currentScore?.round(),
                       diagonal: provider.currentDiagonal,
                       offset: provider.whiteBall == null || provider.currentPosition == null
                           ? null
@@ -1064,9 +1046,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
     SaremasProvider provider,
   ) {
     final stats = provider.summaryStats;
-    final total = stats['totalScore'] ?? 0;
-    final maxPossible = stats['maxPossible'] ?? 140;
-    final avg = stats['averageScore'] ?? 0.0;
+    final avg = (stats['averageScore'] as double?) ?? 0;
 
     return AppScaffold(
       maxContentWidth: AppContentWidth.wide,
@@ -1133,9 +1113,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                 ),
                 child: Column(
                   children: [
-                    _statRow('sx.puntajeTotal'.tr, '$total / $maxPossible'),
-                    const Divider(height: 24),
-                    _statRow('sx.promedioTiro'.tr, avg.toStringAsFixed(2)),
+                    _statRow('sx.efectividad'.tr, '${saremasPercent(avg)}%'),
                     const Divider(height: 24),
                     _statRow('sx.lanzamientos'.tr, '${stats['throwsCompleted']}'),
                   ],
@@ -1248,7 +1226,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                   (t) => t.throwNumber >= (d['from'] as int) && t.throwNumber <= (d['to'] as int))
               .toList();
           final blockTotal =
-              blockThrows.fold<int>(0, (s, t) => s + t.scoreObtained);
+              blockThrows.fold<double>(0, (s, t) => s + t.scoreObtained);
           final blockMax = (d['count'] as int) * 5 * provider.hands.totalSteps(1);
           return Container(
             margin: const EdgeInsets.only(bottom: AppSpace.s8),
@@ -1282,7 +1260,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                   ),
                 ),
                 Text(
-                  '$blockTotal / $blockMax',
+                  '${blockMax == 0 ? 0 : (blockTotal / blockMax * 100).round()}%',
                   style: TextStyle(
                     fontSize: AppType.body,
                     fontWeight: FontWeight.bold,

@@ -6,6 +6,7 @@ import '../../core/theme/app_colors.dart';
 import '../../data/models/saremas_plan.dart';
 import '../../data/models/saremas_throw.dart';
 import 'charts/live_stats_widgets.dart';
+import 'saremas_score_slider.dart';
 import '../../core/theme/app_dimens.dart';
 
 /// Estadísticas EN VIVO de la evaluación SAREMAS+: se actualizan con cada
@@ -39,17 +40,16 @@ class SaremasLiveStats extends StatelessWidget {
   Widget build(BuildContext context) {
     final topPadding = MediaQuery.of(context).padding.top;
     final done = throws.length;
-    final points = throws.fold<int>(0, (a, t) => a + t.scoreObtained);
+    final points = throws.fold<double>(0, (a, t) => a + t.scoreObtained);
     final effective = throws.where((t) => t.scoreObtained >= 3).length;
     final eff = done == 0 ? 0.0 : points / (done * 5);
     final prec = done == 0 ? 0.0 : effective / done;
-    final avg = done == 0 ? 0.0 : points / done;
     final hasData = done > 0;
 
     // Distribución 0-5
     final dist = List.filled(6, 0);
     for (final t in throws) {
-      dist[t.scoreObtained.clamp(0, 5).toInt()]++;
+      dist[t.scoreObtained.round().clamp(0, 5)]++;
     }
 
     // Por bloque de [blockSize] lanzamientos de la prueba
@@ -58,12 +58,12 @@ class SaremasLiveStats extends StatelessWidget {
       for (var b = 0; b < nBlocks; b++)
         () {
           final list = throws.where((t) => (t.throwNumber - 1) ~/ blockSize == b).toList();
-          return list.isEmpty ? null : list.fold<int>(0, (a, t) => a + t.scoreObtained) / list.length;
+          return list.isEmpty ? null : list.fold<double>(0, (a, t) => a + t.scoreObtained) / list.length;
         }(),
     ];
 
     // Causas de fallo
-    final failures = throws.where((t) => t.scoreObtained <= 2).toList();
+    final failures = throws.where((t) => t.scoreObtained < 3).toList();
     final causes = <String, int>{};
     for (final t in throws) {
       for (final tag in t.failureTags) {
@@ -88,7 +88,7 @@ class SaremasLiveStats extends StatelessWidget {
             KpiTile(
               label: 'ep.efectividad'.tr,
               value: '${(eff * 100).toStringAsFixed(0)}%',
-              caption: 'saremasLiveStats.puntos'.trParams({'a': '$points', 'b': '${done * 5}'}),
+              caption: 'saremasLiveStats.promedioLanzamientos'.tr,
               color: AppColors.primary,
               icon: Symbols.insights_rounded,
               ring: eff,
@@ -96,17 +96,10 @@ class SaremasLiveStats extends StatelessWidget {
             KpiTile(
               label: 'ep.precision'.tr,
               value: '${(prec * 100).toStringAsFixed(0)}%',
-              caption: 'ep.precisionSub'.tr,
+              caption: 'saremasLiveStats.precisionSub'.tr,
               color: AppColors.chart2,
               icon: Symbols.gps_fixed_rounded,
               ring: prec,
-            ),
-            KpiTile(
-              label: 'ep.promedio'.tr,
-              value: '${avg.toStringAsFixed(1)} / 5',
-              caption: 'ep.promedioSub'.tr,
-              color: averageColor(avg),
-              icon: Symbols.star_rounded,
             ),
             KpiTile(
               label: 'ep.efectivosFallidos'.tr,
@@ -125,7 +118,10 @@ class SaremasLiveStats extends StatelessWidget {
             icon: Symbols.timeline_rounded,
             caption: 'ep.ultimosSub'.tr,
             child: hasData
-                ? RecentScoresStrip(scores: [for (final t in throws) t.scoreObtained])
+                ? RecentScoresStrip(
+                    scores: [for (final t in throws) t.scoreObtained.round()],
+                    labels: [for (final t in throws) '${saremasPercent(t.scoreObtained)}'],
+                  )
                 : LiveEmpty('ep.sinLanzamientos'.tr),
           ),
           LiveSection(
@@ -144,13 +140,13 @@ class SaremasLiveStats extends StatelessWidget {
             title: 'ep.porBloque'.tr,
             icon: Symbols.show_chart_rounded,
             caption: 'saremasLiveStats.promedioCadaLanzamientosSi'.trParams({'a': '$blockSize'}),
-            child: hasData ? BlockTrendChart(averages: blockAvg) : LiveEmpty('saremasLiveStats.apareceCalificarLanzamientos'.tr),
+            child: hasData ? BlockTrendChart(averages: blockAvg, percent: true) : LiveEmpty('saremasLiveStats.apareceCalificarLanzamientos'.tr),
           ),
           LiveSection(
             title: 'ep.distribucion'.tr,
             icon: Symbols.stacked_bar_chart_rounded,
             caption: 'saremasLiveStats.cuantosLanzamientosHuboCada'.tr,
-            child: ScoreDistributionChart(counts: dist),
+            child: ScoreDistributionChart(counts: dist, percent: true),
           ),
           LiveSection(
             title: 'saremasLiveStats.causasFallo'.tr,
@@ -190,11 +186,11 @@ class SaremasLiveStats extends StatelessWidget {
         ));
         continue;
       }
-      final avg = list.fold<int>(0, (a, t) => a + t.scoreObtained) / list.length;
+      final avg = list.fold<double>(0, (a, t) => a + t.scoreObtained) / list.length;
       rows.add(LiveBarRow(
         label: c,
         fraction: avg / 5,
-        value: '${avg.toStringAsFixed(1)} / 5',
+        value: '${saremasPercent(avg)}%',
         color: averageColor(avg),
         caption: 'trainingIndicators.lanzamientos'.trParams({'a': '${list.length}', 'b': '$planned'}),
       ));
@@ -205,13 +201,13 @@ class SaremasLiveStats extends StatelessWidget {
   Widget _byDiagonal() {
     Widget row(String d, Color color) {
       final list = throws.where((t) => t.diagonal == d).toList();
-      final pts = list.fold<int>(0, (a, t) => a + t.scoreObtained);
+      final pts = list.fold<double>(0, (a, t) => a + t.scoreObtained);
       return LiveBarRow(
         label: 'saremasLiveStats.diagonal'.trParams({'a': '$d'}),
         fraction: list.isEmpty ? 0 : pts / (list.length * 5),
         value: list.isEmpty ? '—' : '${(100 * pts / (list.length * 5)).toStringAsFixed(0)}%',
         color: color,
-        caption: list.isEmpty ? 'ep.sinLanzamientosDist'.tr : 'saremasLiveStats.puntos'.trParams({'a': '$pts', 'b': '${list.length * 5}'}),
+        caption: list.isEmpty ? 'ep.sinLanzamientosDist'.tr : 'eh.lanz'.trParams({'n': '${list.length}'}),
       );
     }
 

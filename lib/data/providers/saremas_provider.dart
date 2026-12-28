@@ -96,7 +96,7 @@ class SaremasProvider extends ChangeNotifier {
   List<SaremasThrow> _completedThrows = [];
 
   // ── Estado del lanzamiento actual ─────────────────────────────────
-  int? _currentScore;
+  double? _currentScore;
   String? _selectedComponent;
   final TextEditingController _observationsController = TextEditingController();
 
@@ -165,7 +165,7 @@ class SaremasProvider extends ChangeNotifier {
   List<Athlete> get selectedAthletes => _selectedAthletes;
   List<SaremasThrow> get completedThrows => _completedThrows;
 
-  int? get currentScore => _currentScore;
+  double? get currentScore => _currentScore;
   String? get selectedComponent => _selectedComponent;
   TextEditingController get observationsController => _observationsController;
 
@@ -427,7 +427,8 @@ class SaremasProvider extends ChangeNotifier {
   }
 
   // ── Selección de puntaje ──────────────────────────────────────────
-  void setScore(int score) {
+  /// [score] de 0 a 5, con decimales.
+  void setScore(double score) {
     _currentScore = score;
     notifyListeners();
   }
@@ -510,7 +511,7 @@ class SaremasProvider extends ChangeNotifier {
     }
     final result = salidaResult;
     _estimatedDistance = result == null ? null : result.gapCm / 100;
-    _currentScore = result?.score;
+    _currentScore = result?.score.toDouble();
     notifyListeners();
   }
 
@@ -676,7 +677,7 @@ class SaremasProvider extends ChangeNotifier {
   double? effectivenessForHand(String hand) {
     final list = throwsForHand(hand);
     if (list.isEmpty) return null;
-    return list.fold<int>(0, (s, t) => s + t.scoreObtained) / (list.length * 5) * 100;
+    return list.fold<double>(0, (s, t) => s + t.scoreObtained) / (list.length * 5) * 100;
   }
 
   /// Precisión (lanzamientos con 3 o más puntos, 0-100) con la mano [hand].
@@ -689,14 +690,12 @@ class SaremasProvider extends ChangeNotifier {
   /// Resumen estadístico simple.
   Map<String, dynamic> get summaryStats {
     if (_completedThrows.isEmpty) return {};
-    final total = _completedThrows.fold<int>(
+    final total = _completedThrows.fold<double>(
         0, (sum, t) => sum + t.scoreObtained);
     final avg = total / _completedThrows.length;
     return {
-      'totalScore': total,
       'averageScore': avg,
       'throwsCompleted': _completedThrows.length,
-      'maxPossible': totalShotsCount * 5,
     };
   }
 

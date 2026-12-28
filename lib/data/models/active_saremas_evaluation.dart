@@ -118,7 +118,9 @@ class SaremasThrowApiDto {
   final int throwNumber;
   final String? diagonal;
   final String? technicalComponent;
-  final int scoreObtained;
+
+  /// Puntaje de 0 a 5: el exacto si se guardó, o el entero de las evaluaciones anteriores.
+  final double scoreObtained;
   final String? observations;
   final String? failureTags;
   final String? status;
@@ -178,7 +180,7 @@ class SaremasThrowApiDto {
       throwNumber: json['throwNumber'] as int? ?? 0,
       diagonal: json['diagonal'] as String?,
       technicalComponent: json['technicalComponent'] as String?,
-      scoreObtained: json['scoreObtained'] as int? ?? 0,
+      scoreObtained: ((json['scoreValue'] ?? json['scoreObtained']) as num?)?.toDouble() ?? 0,
       observations: json['observations'] as String?,
       failureTags: json['failureTags'] as String?,
       status: json['status']?.toString(),
