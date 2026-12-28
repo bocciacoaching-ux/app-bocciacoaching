@@ -252,7 +252,16 @@ class _SaremasTemplateEditorScreenState extends State<SaremasTemplateEditorScree
   bool _dirty = false;
   bool _saving = false;
 
-  static const _maxItems = 60;
+  static const _maxItems = SaremasPlan.maxThrows;
+
+  /// Por componente (cada uno con su número de lanzamientos) o lanzamiento por
+  /// lanzamiento, para las pruebas que mezclan los componentes.
+  late bool _grouped = widget.template.plan.isGrouped;
+  late List<SaremasGroup> _groups = widget.template.plan.runs;
+
+  /// El mismo número de lanzamientos en todos los componentes.
+  late bool _same = _groups.map((g) => g.count).toSet().length <= 1;
+  late int _each = _groups.isEmpty ? SaremasPlan.throwsPerPosition : _groups.first.count;
 
   SaremasPlan get _plan => SaremasPlan(
         items: [for (var i = 0; i < _items.length; i++) _items[i].copyWith(number: i + 1)],
@@ -270,6 +279,103 @@ class _SaremasTemplateEditorScreenState extends State<SaremasTemplateEditorScree
         f();
         _dirty = true;
       });
+
+  // ── Por componente ──────────────────────────────────────────────
+
+  void _setGroups(List<SaremasGroup> groups) {
+    final plan = SaremasPlan.fromGroups(groups);
+    if (plan.length > _maxItems) {
+      showMacroSnack(context, 'saremasTemplates.noCabenMaximoLanzamientos'.trParams({'a': '$_maxItems'}), error: true);
+      return;
+    }
+    _touch(() {
+      _groups = groups;
+      _items = [...plan.items];
+    });
+  }
+
+  void _setEach(int n) {
+    if (n < 1 || n * _groups.length > _maxItems || n > _maxItems) return;
+    _each = n;
+    _setGroups([for (final g in _groups) g.copyWith(count: n)]);
+  }
+
+  void _setSame(bool same) {
+    if (!same) {
+      setState(() => _same = false);
+      return;
+    }
+    final n = _groups.isEmpty ? _each : _groups.first.count;
+    if (n * _groups.length > _maxItems) {
+      showMacroSnack(context, 'saremasTemplates.noCabenMaximoLanzamientos'.trParams({'a': '$_maxItems'}), error: true);
+      return;
+    }
+    _same = true;
+    _each = n;
+    _setGroups([for (final g in _groups) g.copyWith(count: n)]);
+  }
+
+  /// Grupo con [component]; si ya está en esa diagonal, va en la otra. Null si
+  /// ya está en las dos.
+  SaremasGroup? _freeGroup(String component, String diagonal, int count, {int? except}) {
+    final used = {
+      for (var i = 0; i < _groups.length; i++)
+        if (i != except) _groups[i].key,
+    };
+    for (final d in [diagonal, diagonal == 'Azul' ? 'Roja' : 'Azul']) {
+      final g = SaremasGroup(component: component, diagonal: d, count: count);
+      if (!used.contains(g.key)) return g;
+    }
+    showMacroSnack(context, 'saremasTemplates.yaEstaDosDiagonales'.trParams({'a': component}), error: true);
+    return null;
+  }
+
+  Future<void> _addGroup() async {
+    final c = await _pickComponent(context);
+    if (c == null || !mounted) return;
+    final g = _freeGroup(c, _groups.isEmpty ? 'Roja' : _groups.last.diagonal, _each);
+    if (g != null) _setGroups([..._groups, g]);
+  }
+
+  Future<void> _changeGroup(int i) async {
+    final old = _groups[i];
+    final c = await _pickComponent(context, current: old.component);
+    if (c == null || !mounted) return;
+    final g = _freeGroup(c, old.diagonal, old.count, except: i);
+    if (g != null) _setGroups([..._groups]..[i] = g);
+  }
+
+  void _flipGroup(int i) {
+    String other(SaremasGroup g) => g.isRed ? 'Azul' : 'Roja';
+    final flipped = _groups[i].copyWith(diagonal: other(_groups[i]));
+    // Si el mismo componente ya está en la otra diagonal, se intercambian.
+    _setGroups([
+      for (var j = 0; j < _groups.length; j++)
+        j == i ? flipped : (_groups[j].key == flipped.key ? _groups[j].copyWith(diagonal: other(_groups[j])) : _groups[j]),
+    ]);
+  }
+
+  void _setCount(int i, int n) {
+    if (n < 1) return;
+    _setGroups([..._groups]..[i] = _groups[i].copyWith(count: n));
+  }
+
+  void _mirrorGroups() {
+    final keys = {for (final g in _groups) g.key};
+    _setGroups([
+      ..._groups,
+      for (final g in _groups)
+        if (g.copyWith(diagonal: g.isRed ? 'Azul' : 'Roja') case final m when !keys.contains(m.key)) m,
+    ]);
+  }
+
+  void _useGroups() {
+    final groups = _plan.merged;
+    _same = groups.map((g) => g.count).toSet().length <= 1;
+    _each = groups.isEmpty ? SaremasPlan.throwsPerPosition : groups.first.count;
+    _grouped = true;
+    _setGroups(groups);
+  }
 
   // ── Lanzamientos ────────────────────────────────────────────────
 
@@ -412,65 +518,31 @@ class _SaremasTemplateEditorScreenState extends State<SaremasTemplateEditorScree
             ),
           ],
         ),
-        body: ResponsiveUtils.constrainedContainer(
-          maxWidth: 900,
-          child: ReorderableListView.builder(
+        body: LayoutBuilder(builder: (context, box) {
+          final wide = _grouped && box.maxWidth >= 720;
+          final settings = <Widget>[
+            ..._nameFields(),
+            const SizedBox(height: AppSpace.s12),
+            if (_grouped) ..._groupSettings() else _tags(reds),
+          ];
+          final list = ReorderableListView.builder(
             padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s16, AppSpace.s16, AppSpace.s40),
             buildDefaultDragHandles: false,
-            itemCount: _items.length,
-            onReorder: (from, to) => _touch(() {
+            itemCount: _grouped ? _groups.length : _items.length,
+            onReorder: (from, to) {
               final target = to > from ? to - 1 : to;
-              final it = _items.removeAt(from);
-              _items.insert(target, it);
-            }),
+              if (_grouped) {
+                final g = [..._groups];
+                g.insert(target, g.removeAt(from));
+                _setGroups(g);
+                return;
+              }
+              _touch(() => _items.insert(target, _items.removeAt(from)));
+            },
             header: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              TextField(
-                controller: _name,
-                maxLength: 120,
-                onChanged: (_) => _dirty = true,
-                decoration: InputDecoration(
-                  labelText: 'saremasTemplates.nombrePrueba'.tr,
-                  hintText: 'saremasTemplates.ejSaremasCortaRomper'.tr,
-                  border: OutlineInputBorder(),
-                ),
-              ),
-              const SizedBox(height: AppSpace.s6),
-              TextField(
-                controller: _description,
-                maxLength: 500,
-                minLines: 1,
-                maxLines: 3,
-                onChanged: (_) => _dirty = true,
-                decoration: InputDecoration(labelText: 'communityProfileEdit.descripcionOpcional'.tr, border: OutlineInputBorder()),
-              ),
-              const SizedBox(height: AppSpace.s8),
-              Wrap(spacing: AppSpace.s6, runSpacing: AppSpace.s6, children: [
-                MacroTag(label: 'saremasTemplates.lanzamientos'.trParams({'a': '${_items.length}'}), color: AppColors.primary, icon: Symbols.sports_baseball_rounded),
-                MacroTag(label: 'saremasTemplates.roja'.trParams({'a': '$reds'}), color: _red),
-                MacroTag(label: 'saremasTemplates.azul'.trParams({'a': '${_items.length - reds}'}), color: _blue),
-                MacroTag(label: 'saremasTemplates.maximoPuntos'.trParams({'a': '${_items.length * 5}'}), color: AppColors.primary, icon: Symbols.emoji_events_rounded),
-              ]),
-              const SizedBox(height: AppSpace.s16),
-              Row(children: [
-                Expanded(child: MacroSectionTitle(title: 'saremasTemplates.ordenEvaluacion'.tr, icon: Symbols.format_list_numbered_rounded)),
-                PopupMenuButton<String>(
-                  tooltip: 'saremasTemplates.diagonales'.tr,
-                  icon: const Icon(Symbols.swap_horiz_rounded),
-                  onSelected: (v) {
-                    if (v == 'mirror') _mirror();
-                    if (v == 'red') _setAllDiagonal('Roja');
-                    if (v == 'blue') _setAllDiagonal('Azul');
-                    if (v == 'blocks') _setAllDiagonal(null);
-                  },
-                  itemBuilder: (_) => [
-                    PopupMenuItem(value: 'mirror', child: Text('saremasTemplates.repetirTodoOtraDiagonal'.tr)),
-                    PopupMenuItem(value: 'blocks', child: Text('saremasTemplates.alternarDiagonalCada7'.tr)),
-                    PopupMenuItem(value: 'red', child: Text('saremasTemplates.todoDiagonalRoja'.tr)),
-                    PopupMenuItem(value: 'blue', child: Text('saremasTemplates.todoDiagonalAzul'.tr)),
-                  ],
-                ),
-              ]),
-              Text('saremasTemplates.arrastraParaCambiarOrden'.tr,
+              if (!wide) ...[...settings, const SizedBox(height: AppSpace.s16)],
+              _listTitle(),
+              Text((_grouped ? 'saremasTemplates.arrastraComponentes' : 'saremasTemplates.arrastraParaCambiarOrden').tr,
                   style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
               const SizedBox(height: AppSpace.s8),
               if (_items.isEmpty)
@@ -490,7 +562,11 @@ class _SaremasTemplateEditorScreenState extends State<SaremasTemplateEditorScree
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const SizedBox(height: AppSpace.s8),
-                AppButton.secondary(onPressed: _add, icon: const Icon(Symbols.add_rounded), child: Text('saremasTemplates.agregarLanzamiento'.tr)),
+                AppButton.secondary(
+                  onPressed: _grouped ? _addGroup : _add,
+                  icon: const Icon(Symbols.add_rounded),
+                  child: Text((_grouped ? 'saremasTemplates.agregarComponente' : 'saremasTemplates.agregarLanzamiento').tr),
+                ),
                 if (components.isNotEmpty) ...[
                   const SizedBox(height: AppSpace.s20),
                   MacroSectionTitle(title: 'saremasTemplates.valeCadaNivel'.tr, icon: Symbols.stairs_rounded),
@@ -502,10 +578,244 @@ class _SaremasTemplateEditorScreenState extends State<SaremasTemplateEditorScree
                 ],
               ],
             ),
-            itemBuilder: (_, i) => _itemRow(i),
+            itemBuilder: (_, i) => _grouped ? _groupRow(i) : _itemRow(i),
+          );
+          return ResponsiveUtils.constrainedContainer(
+            maxWidth: wide ? 1200 : 900,
+            child: wide
+                ? Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    SizedBox(
+                      width: box.maxWidth >= 1000 ? 400 : 330,
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s16, 0, AppSpace.s24),
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: settings),
+                      ),
+                    ),
+                    Expanded(child: list),
+                  ])
+                : list,
+          );
+        }),
+      ),
+    );
+  }
+
+  List<Widget> _nameFields() => [
+        TextField(
+          controller: _name,
+          maxLength: 120,
+          onChanged: (_) => _dirty = true,
+          decoration: InputDecoration(
+            labelText: 'saremasTemplates.nombrePrueba'.tr,
+            hintText: 'saremasTemplates.ejSaremasCortaRomper'.tr,
+            border: const OutlineInputBorder(),
           ),
         ),
+        const SizedBox(height: AppSpace.s6),
+        TextField(
+          controller: _description,
+          maxLength: 500,
+          minLines: 1,
+          maxLines: 3,
+          onChanged: (_) => _dirty = true,
+          decoration: InputDecoration(
+              labelText: 'communityProfileEdit.descripcionOpcional'.tr, border: const OutlineInputBorder()),
+        ),
+      ];
+
+  Widget _tags(int reds) => Wrap(spacing: AppSpace.s6, runSpacing: AppSpace.s6, children: [
+        MacroTag(label: 'saremasTemplates.lanzamientos'.trParams({'a': '${_items.length}'}), color: AppColors.primary, icon: Symbols.sports_baseball_rounded),
+        MacroTag(label: 'saremasTemplates.roja'.trParams({'a': '$reds'}), color: _red),
+        MacroTag(label: 'saremasTemplates.azul'.trParams({'a': '${_items.length - reds}'}), color: _blue),
+        MacroTag(label: 'saremasTemplates.maximoPuntos'.trParams({'a': '${_items.length * 5}'}), color: AppColors.primary, icon: Symbols.emoji_events_rounded),
+      ]);
+
+  /// Número de lanzamientos que se repite en todos los componentes y total.
+  List<Widget> _groupSettings() => [
+        Material(
+          color: AppColors.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.lg),
+            side: BorderSide(color: AppColors.border),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            SwitchListTile(
+              value: _same,
+              onChanged: _setSame,
+              title: Text('saremasTemplates.igualTodos'.tr, style: const TextStyle(fontWeight: FontWeight.w700)),
+              subtitle: Text((_same ? 'saremasTemplates.igualTodosSi' : 'saremasTemplates.igualTodosNo').tr,
+                  style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary)),
+            ),
+            if (_same) ...[
+              Divider(height: 1, color: AppColors.border),
+              Padding(
+                padding: const EdgeInsets.all(AppSpace.s16),
+                child: Row(children: [
+                  Expanded(
+                    child: Text('saremasTemplates.lanzamientosPorComponente'.tr,
+                        style: const TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w600)),
+                  ),
+                  const SizedBox(width: AppSpace.s8),
+                  _CountStepper(
+                    value: _each,
+                    large: true,
+                    onChanged: _setEach,
+                    canAdd: (_each + 1) * (_groups.isEmpty ? 1 : _groups.length) <= _maxItems,
+                  ),
+                ]),
+              ),
+            ],
+          ]),
+        ),
+        const SizedBox(height: AppSpace.s12),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s12),
+          decoration: BoxDecoration(color: AppColors.primaryContainer, borderRadius: BorderRadius.circular(AppRadius.md)),
+          child: Text(
+            (_same ? 'saremasTemplates.totalIgual' : 'saremasTemplates.totalDistinto')
+                .trParams({'a': '${_groups.length}', 'n': '$_each', 't': '${_items.length}'}),
+            style: TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w700, color: AppColors.onPrimaryContainer),
+          ),
+        ),
+      ];
+
+  Widget _listTitle() => Row(children: [
+        Expanded(
+          child: MacroSectionTitle(
+            title: (_grouped ? 'saremasTemplates.componentesTitulo' : 'saremasTemplates.ordenEvaluacion').tr,
+            icon: _grouped ? Symbols.category_rounded : Symbols.format_list_numbered_rounded,
+          ),
+        ),
+        PopupMenuButton<String>(
+          tooltip: 'comun.masOpciones'.tr,
+          onSelected: (v) {
+            if (v == 'single') setState(() => _grouped = false);
+            if (v == 'group') _useGroups();
+            if (v == 'mirror') _grouped ? _mirrorGroups() : _mirror();
+            if (v == 'red') _grouped ? _allGroups('Roja') : _setAllDiagonal('Roja');
+            if (v == 'blue') _grouped ? _allGroups('Azul') : _setAllDiagonal('Azul');
+            if (v == 'blocks') _setAllDiagonal(null);
+          },
+          itemBuilder: (_) => [
+            if (_grouped)
+              PopupMenuItem(value: 'single', child: Text('saremasTemplates.editarUnoPorUno'.tr))
+            else
+              PopupMenuItem(value: 'group', child: Text('saremasTemplates.agruparComponente'.tr)),
+            PopupMenuItem(value: 'mirror', child: Text('saremasTemplates.repetirTodoOtraDiagonal'.tr)),
+            if (!_grouped) PopupMenuItem(value: 'blocks', child: Text('saremasTemplates.alternarDiagonalCada7'.tr)),
+            PopupMenuItem(value: 'red', child: Text('saremasTemplates.todoDiagonalRoja'.tr)),
+            PopupMenuItem(value: 'blue', child: Text('saremasTemplates.todoDiagonalAzul'.tr)),
+          ],
+        ),
+      ]);
+
+  /// Todo en una diagonal; si un componente estaba en las dos, queda una vez.
+  void _allGroups(String d) {
+    final seen = <String>{};
+    _setGroups([
+      for (final g in _groups)
+        if (seen.add(g.component.toLowerCase())) g.copyWith(diagonal: d),
+    ]);
+  }
+
+  Widget _groupRow(int i) {
+    final g = _groups[i];
+    final info = saremasComponent(g.component);
+    final c = g.isRed ? AppColors.teamRedFill : AppColors.teamBlueFill;
+    final from = _groups.take(i).fold<int>(0, (a, x) => a + x.count) + 1;
+    final to = from + g.count - 1;
+    final stepper = _CountStepper(
+      value: g.count,
+      onChanged: (n) => _setCount(i, n),
+      canAdd: _items.length < _maxItems,
+    );
+    return Container(
+      key: ValueKey('group-${g.key}'),
+      margin: const EdgeInsets.only(bottom: AppSpace.s8),
+      padding: const EdgeInsets.symmetric(vertical: AppSpace.s4),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        border: Border.all(color: AppColors.border),
       ),
+      child: LayoutBuilder(builder: (context, box) {
+        final inline = box.maxWidth >= 480;
+        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(children: [
+            ReorderableDragStartListener(
+              index: i,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s12),
+                child: Icon(Symbols.drag_indicator_rounded, color: AppColors.iconMuted),
+              ),
+            ),
+            Icon(info.icon, size: 24, color: AppColors.primary),
+            const SizedBox(width: AppSpace.s8),
+            Expanded(
+              child: InkWell(
+                onTap: () => _changeGroup(i),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: AppSpace.s8),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(g.component, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodyLg)),
+                    Text(
+                        from == to
+                            ? 'saremasTemplates.rangoUno'.trParams({'a': '$from'})
+                            : 'saremasTemplates.rango'.trParams({'a': '$from', 'b': '$to'}),
+                        style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary)),
+                  ]),
+                ),
+              ),
+            ),
+            const SizedBox(width: AppSpace.s4),
+            Material(
+              color: c,
+              borderRadius: BorderRadius.circular(AppRadius.md),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(AppRadius.md),
+                onTap: () => _flipGroup(i),
+                child: Container(
+                  constraints: const BoxConstraints(minHeight: 44, minWidth: 52),
+                  alignment: Alignment.center,
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8),
+                  child: Text((g.isRed ? 'saremasTemplates.rojaCorta' : 'saremasTemplates.azulCorta').tr,
+                      style: const TextStyle(color: AppColors.white, fontWeight: FontWeight.w700, fontSize: AppType.bodySm)),
+                ),
+              ),
+            ),
+            const SizedBox(width: AppSpace.s8),
+            if (_same)
+              Text('×${g.count}',
+                  style: TextStyle(fontSize: AppType.titleSm, fontWeight: FontWeight.w800, color: AppColors.primary))
+            else if (inline)
+              stepper,
+            PopupMenuButton<String>(
+              onSelected: (v) {
+                if (v == 'change') _changeGroup(i);
+                if (v == 'levels') _editRubric(g.component);
+                if (v == 'delete') _setGroups([..._groups]..removeAt(i));
+              },
+              itemBuilder: (_) => [
+                PopupMenuItem(value: 'change', child: Text('saremasTemplates.cambiarComponente'.tr)),
+                PopupMenuItem(value: 'levels', child: Text('saremasTemplates.verEditarNiveles'.tr)),
+                PopupMenuItem(value: 'delete', child: Text('eq.quitar'.tr, style: TextStyle(color: AppColors.error))),
+              ],
+            ),
+          ]),
+          if (!_same && !inline)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(AppSpace.s12, 0, AppSpace.s12, AppSpace.s8),
+              child: Row(children: [
+                Expanded(
+                  child: Text('saremasTemplates.lanzamientosTitulo'.tr,
+                      style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary)),
+                ),
+                stepper,
+              ]),
+            ),
+        ]);
+      }),
     );
   }
 
@@ -600,6 +910,38 @@ class _SaremasTemplateEditorScreenState extends State<SaremasTemplateEditorScree
       ),
     );
   }
+}
+
+/// Botones − y + para el número de lanzamientos.
+class _CountStepper extends StatelessWidget {
+  final int value;
+  final ValueChanged<int> onChanged;
+  final bool canAdd;
+  final bool large;
+
+  const _CountStepper({required this.value, required this.onChanged, this.canAdd = true, this.large = false});
+
+  @override
+  Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
+        IconButton.outlined(
+          constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+          tooltip: 'saremasTemplates.quitarUno'.tr,
+          onPressed: value > 1 ? () => onChanged(value - 1) : null,
+          icon: const Icon(Symbols.remove_rounded),
+        ),
+        ConstrainedBox(
+          constraints: BoxConstraints(minWidth: large ? 44 : 36),
+          child: Text('$value',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: large ? AppType.headlineLg : AppType.title, fontWeight: FontWeight.w800)),
+        ),
+        IconButton.outlined(
+          constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+          tooltip: 'saremasTemplates.agregarUno'.tr,
+          onPressed: canAdd ? () => onChanged(value + 1) : null,
+          icon: const Icon(Symbols.add_rounded),
+        ),
+      ]);
 }
 
 // ══════════════════════════════════════════════════════════════════════

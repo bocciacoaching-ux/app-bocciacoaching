@@ -460,7 +460,7 @@ class BlockTrendChart extends StatelessWidget {
             bottomTitles: AxisTitles(
               sideTitles: SideTitles(
                 showTitles: true,
-                interval: 1,
+                interval: math.max(1, (averages.length / 8).ceil()).toDouble(),
                 reservedSize: 24,
                 getTitlesWidget: (v, _) => Padding(
                   padding: const EdgeInsets.only(top: AppSpace.s4),
