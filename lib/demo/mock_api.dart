@@ -19,6 +19,7 @@ part 'demo_ej_vivodispo.dart';
 part 'demo_ej_compartir.dart';
 part 'demo_equipo.dart';
 part 'demo_competencias.dart';
+part 'demo_entidad.dart';
 
 class DemoUser {
   final String id, email, password, firstName, lastName, rolId, role;
@@ -59,7 +60,14 @@ const demoCoachNew = DemoUser('11111111-1111-1111-1111-0000000000a1',
 const demoAthleteNew = DemoUser('11111111-1111-1111-1111-0000000000a2',
     'atleta.nuevo@demo.com', 'demo1234', 'Sofía', 'Nueva',
     AppConstants.roleAthleteId, 'Athlete');
-const demoUsers = [demoCoach, demoAthlete, demoCoachNew, demoAthleteNew];
+// Institución deportiva (liga) y profesional del equipo biomédico.
+const demoEntity = DemoUser('11111111-1111-1111-1111-0000000000e1',
+    'entidad@demo.com', 'demo1234', 'Laura', 'Restrepo',
+    AppConstants.roleEntityId, 'Entity');
+const demoBiomed = DemoUser('11111111-1111-1111-1111-0000000000b1',
+    'biomedico@demo.com', 'demo1234', 'Paula', 'Mejía',
+    AppConstants.roleBiomedicalId, 'Biomedical');
+const demoUsers = [demoCoach, demoAthlete, demoCoachNew, demoAthleteNew, demoEntity, demoBiomed];
 
 typedef _Handler = Object? Function(http.BaseRequest req, Map<String, dynamic>? body, RegExpMatch m);
 
@@ -104,7 +112,7 @@ class MockApiClient extends http.BaseClient {
       final u = demoUsers.where((u) =>
           u.email == (body?['email'] as String?)?.toLowerCase().trim() &&
           u.password == body?['password']);
-      if (u.isEmpty) return _Status(401, {'success': false, 'message': 'Usuarios demo: coach@demo.com, atleta@demo.com, coach.nuevo@demo.com o atleta.nuevo@demo.com; contraseña demo1234'});
+      if (u.isEmpty) return _Status(401, {'success': false, 'message': 'Usuarios demo: coach@demo.com, atleta@demo.com, coach.nuevo@demo.com, atleta.nuevo@demo.com, entidad@demo.com o biomedico@demo.com; contraseña demo1234'});
       _current = u.first;
       return {...u.first.toJson(), 'tokens': _tokens(u.first)};
     },

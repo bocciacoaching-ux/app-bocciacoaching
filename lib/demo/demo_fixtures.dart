@@ -1397,7 +1397,7 @@ class _DemoStore {
   /// (si no, los cálculos sin teamId devolverían los datos de todos).
   Map<String, _Handler> routes() {
     final raw = {...planningRoutes(), ...trainingRoutes(), ...notificationRoutes(), ...oscarNewRoutes(), ...ejBancoRoutes(), ...ejComunidadRoutes(), ...ejLogrosBocciasRoutes(), ...ejVivoDispoRoutes(), ...ejCompartirRoutes(), ...equipoRoutes(),
-        ...competenciasRoutes(), ..._routesRaw()};
+        ...competenciasRoutes(), ...entidadRoutes(), ..._routesRaw()};
     const empty = <String, Object>{
       'GET /Statistics/DashboardIndicators': {
         'totalAthletes': 0,
