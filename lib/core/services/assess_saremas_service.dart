@@ -93,7 +93,7 @@ class AssessSaremasService {
     required int throwNumber,
     String? diagonal,
     String? technicalComponent,
-    required int scoreObtained,
+    required double scoreObtained,
     String? observations,
     String? failureTags,
     // La API lo espera como verdadero/falso: con un texto rechaza el lanzamiento.
@@ -122,7 +122,9 @@ class AssessSaremasService {
           'throwNumber': throwNumber,
           'diagonal': diagonal,
           'technicalComponent': technicalComponent,
-          'scoreObtained': scoreObtained,
+          // El entero lo usan las versiones anteriores de la API; el exacto va aparte.
+          'scoreObtained': scoreObtained.round(),
+          'scoreValue': scoreObtained,
           'observations': observations,
           'failureTags': failureTags,
           'status': status,
