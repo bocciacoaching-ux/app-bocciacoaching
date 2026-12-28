@@ -79,7 +79,7 @@ void main() {
 
     // Tocar el extremo izquierdo también califica (0%).
     final box = tester.getRect(find.byType(Slider));
-    await tester.tapAt(Offset(box.left + 24, box.center.dy));
+    await tester.tapAt(Offset(box.left + 14, box.center.dy));
     await tester.pumpAndSettle();
     expect(value, 0);
 
