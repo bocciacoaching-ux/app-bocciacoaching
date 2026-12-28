@@ -21,12 +21,12 @@ enum SaremasFamily {
 /// Descripción estándar de los 6 niveles (0 a 5) de cada familia.
 const Map<SaremasFamily, List<String>> kSaremasDefaultRubrics = {
   SaremasFamily.salida: [
-    'La blanca queda inválida o fuera de la cancha, o la de color sale.',
-    'Blanca válida pero lejos de la zona planeada; la de color a más de 1 m.',
-    'La de color queda a 50–100 cm de la blanca.',
-    'La de color queda a menos de 50 cm, pero el rival ve la blanca sin obstáculos.',
-    'Blanca en la zona planeada y la de color pegada, pero el rival conserva ángulo libre.',
-    'Blanca en la zona planeada y la de color pegada, bloqueando el ángulo desde el box del rival.',
+    'No bloquea la línea de tiro del rival, o queda a más de 50 cm de la blanca.',
+    'Bloquea la línea de tiro del rival, a 40–50 cm de la blanca.',
+    'Bloquea la línea de tiro del rival, a 30–40 cm de la blanca.',
+    'Bloquea la línea de tiro del rival, a 20–30 cm de la blanca.',
+    'Bloquea la línea de tiro del rival, a 10–20 cm de la blanca.',
+    'Bloquea por completo la línea de tiro del rival, a 10 cm o menos de la blanca.',
   ],
   SaremasFamily.arrimar: [
     'Sale de la cancha o queda a más de 1 m de la blanca.',
@@ -207,6 +207,40 @@ class SaremasPlan {
 
   SaremasPlanItem? item(int number) =>
       number >= 1 && number <= items.length ? items[number - 1] : null;
+
+  /// Lanzamientos que comparten una misma posición de la cancha.
+  static const int throwsPerPosition = 6;
+
+  static bool _isPenalty(SaremasPlanItem it) => saremasComponent(it.component).family == SaremasFamily.penal;
+
+  bool get hasPenalties => items.any(_isPenalty);
+
+  /// Grupo de posición (0, 1, …) del lanzamiento [number]: cada 6 lanzamientos se
+  /// marca una posición. El penal va al cuadro del centro: no la usa (null) ni cuenta.
+  int? positionGroup(int number) {
+    final it = item(number);
+    if (it == null || _isPenalty(it)) return null;
+    return items.take(number - 1).where((i) => !_isPenalty(i)).length ~/ throwsPerPosition;
+  }
+
+  /// Números de los lanzamientos de un grupo de posición.
+  List<int> positionThrows(int group) => [
+        for (var n = 1; n <= length; n++)
+          if (positionGroup(n) == group) n,
+      ];
+
+  /// «1–6», o «1–3, 5–7» si hay un penal en medio.
+  String positionThrowsLabel(int group) {
+    final runs = <List<int>>[];
+    for (final n in positionThrows(group)) {
+      if (runs.isNotEmpty && runs.last.last == n - 1) {
+        runs.last.add(n);
+      } else {
+        runs.add([n]);
+      }
+    }
+    return runs.map((r) => r.length == 1 ? '${r.first}' : '${r.first}–${r.last}').join(', ');
+  }
 
   /// Descripción de los 6 niveles de un componente, con las propias del entrenador.
   List<String> rubricFor(String component) {

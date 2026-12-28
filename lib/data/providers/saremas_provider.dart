@@ -6,6 +6,7 @@ import '../models/saremas_throw.dart';
 import '../models/active_saremas_evaluation.dart';
 import '../models/evaluation_hands.dart';
 import '../models/saremas_plan.dart';
+import '../models/saremas_salida.dart';
 import '../../core/services/assess_saremas_service.dart';
 
 /// Componente técnico fijo para cada lanzamiento SAREMAS+ (1-28).
@@ -204,7 +205,7 @@ class SaremasProvider extends ChangeNotifier {
 
   /// Determina si se puede avanzar al siguiente lanzamiento.
   bool get canGoNext {
-    if (needsHand || _currentScore == null) return false;
+    if (needsHand || needsPosition || _currentScore == null) return false;
     // Si el puntaje es 0, 1 o 2 → observación obligatoria
     if (_currentScore! <= 2 && _observationsController.text.trim().isEmpty) {
       return false;
@@ -268,6 +269,7 @@ class SaremasProvider extends ChangeNotifier {
 
       _currentThrowIndex = 0;
       _completedThrows = [];
+      _positions.clear();
       _resetCurrentThrowState();
     } on SaremasStartException {
       _saremasEvalId = null;
@@ -338,8 +340,19 @@ class SaremasProvider extends ChangeNotifier {
           launchPointX: t.launchPointX,
           launchPointY: t.launchPointY,
           distanceToLaunchPoint: t.distanceToLaunchPoint,
+          positionX: t.positionX,
+          positionY: t.positionY,
           hand: t.hand,
         ));
+      }
+    }
+
+    // Restaurar la posición de la cancha de cada grupo
+    _positions.clear();
+    for (final t in _completedThrows) {
+      final group = _plan.positionGroup(t.throwNumber);
+      if (group != null && t.positionX != null && t.positionY != null) {
+        _positions[group] = Offset(t.positionX!, t.positionY!);
       }
     }
 
@@ -403,6 +416,7 @@ class SaremasProvider extends ChangeNotifier {
     _currentThrowIndex = 0;
     _selectedAthletes = [];
     _completedThrows = [];
+    _positions.clear();
     _evaluationName = '';
     _hands = EvaluationHandSetup.rightOnly;
     _template = SaremasTemplate.standard();
@@ -445,37 +459,58 @@ class SaremasProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  // ── Datos de la cancha ────────────────────────────────────────────
-  void setBallPositions({
-    required double whiteBallX,
-    required double whiteBallY,
-    required double colorBallX,
-    required double colorBallY,
-    required double estimatedDistance,
-    double? launchPointX,
-    double? launchPointY,
-    double? distanceToLaunchPoint,
-  }) {
-    _whiteBallX = whiteBallX;
-    _whiteBallY = whiteBallY;
-    _colorBallX = colorBallX;
-    _colorBallY = colorBallY;
-    _estimatedDistance = estimatedDistance;
-    _launchPointX = launchPointX;
-    _launchPointY = launchPointY;
-    _distanceToLaunchPoint = distanceToLaunchPoint;
+  // ── Posición de la cancha (cada 6 lanzamientos) ───────────────────
+  /// Posición marcada (metros) de cada grupo.
+  final Map<int, Offset> _positions = {};
+
+  /// Grupo del lanzamiento actual (null = penal, no usa posición).
+  int? get positionGroup => _plan.positionGroup(zoneThrowNumber);
+  Offset? get currentPosition => _positions[positionGroup];
+
+  /// Hay que marcar la posición antes de lanzar. Un lanzamiento ya calificado
+  /// (evaluaciones anteriores) se puede revisar sin ella.
+  bool get needsPosition =>
+      positionGroup != null && currentPosition == null && !_completedThrows.any(_isCurrent);
+
+  void setCourtPosition(Offset meters) {
+    final group = positionGroup;
+    if (group == null) return;
+    _positions[group] = meters;
     notifyListeners();
   }
 
-  void clearBallPositions() {
-    _whiteBallX = null;
-    _whiteBallY = null;
-    _colorBallX = null;
-    _colorBallY = null;
-    _estimatedDistance = null;
-    _launchPointX = null;
-    _launchPointY = null;
-    _distanceToLaunchPoint = null;
+  // ── Salida: la calificación sale de cómo quedaron las bolas ───────
+  Offset? get whiteBall => _whiteBallX == null || _whiteBallY == null ? null : Offset(_whiteBallX!, _whiteBallY!);
+  Offset? get colorBall => _colorBallX == null || _colorBallY == null ? null : Offset(_colorBallX!, _colorBallY!);
+
+  SalidaResult? get salidaResult {
+    final w = whiteBall, c = colorBall;
+    if (!isSalidaComponent || w == null || c == null) return null;
+    return SalidaResult.of(white: w, color: c, diagonal: currentDiagonal);
+  }
+
+  void placeWhiteBall(Offset meters) => _placeBalls(meters, colorBall);
+
+  void placeColorBall(Offset meters) {
+    final w = whiteBall;
+    if (w != null) _placeBalls(w, meters);
+  }
+
+  void _placeBalls(Offset white, Offset? color) {
+    final launch = boxPoint(ownBox(currentDiagonal));
+    _whiteBallX = white.dx;
+    _whiteBallY = white.dy;
+    _launchPointX = launch.dx;
+    _launchPointY = launch.dy;
+    _distanceToLaunchPoint = (launch - white).distance;
+    if (color != null) {
+      final c = SalidaResult.separate(white, color);
+      _colorBallX = c.dx;
+      _colorBallY = c.dy;
+    }
+    final result = salidaResult;
+    _estimatedDistance = result == null ? null : result.gapCm / 100;
+    _currentScore = result?.score;
     notifyListeners();
   }
 
@@ -509,6 +544,8 @@ class SaremasProvider extends ChangeNotifier {
       launchPointX: _launchPointX,
       launchPointY: _launchPointY,
       distanceToLaunchPoint: _distanceToLaunchPoint,
+      positionX: currentPosition?.dx,
+      positionY: currentPosition?.dy,
     );
 
     _isLoading = true;
@@ -536,6 +573,8 @@ class SaremasProvider extends ChangeNotifier {
           launchPointX: throwData.launchPointX,
           launchPointY: throwData.launchPointY,
           distanceToLaunchPoint: throwData.distanceToLaunchPoint,
+          positionX: throwData.positionX,
+          positionY: throwData.positionY,
           hand: throwData.hand,
         );
       } catch (_) {

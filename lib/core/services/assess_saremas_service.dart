@@ -108,6 +108,8 @@ class AssessSaremasService {
     double? launchPointX,
     double? launchPointY,
     double? distanceToLaunchPoint,
+    double? positionX,
+    double? positionY,
     String? hand,
   }) async {
     try {
@@ -134,6 +136,8 @@ class AssessSaremasService {
           'launchPointX': launchPointX,
           'launchPointY': launchPointY,
           'distanceToLaunchPoint': distanceToLaunchPoint,
+          if (positionX != null) 'positionX': positionX,
+          if (positionY != null) 'positionY': positionY,
           if (hand != null) 'hand': hand,
         },
       );

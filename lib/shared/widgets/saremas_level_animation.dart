@@ -356,9 +356,6 @@ class _Ball {
 class _Scene {
   final List<_Ball> balls;
 
-  /// Marca de jugada inválida.
-  final Offset? cross;
-
   /// Muestra la línea de visión desde el box del rival hasta la blanca.
   final bool rivalView;
 
@@ -367,7 +364,7 @@ class _Scene {
   final bool penaltyBox;
   final bool? penaltyValid;
 
-  const _Scene(this.balls, {this.cross, this.rivalView = false, this.penaltyBox = false, this.penaltyValid});
+  const _Scene(this.balls, {this.rivalView = false, this.penaltyBox = false, this.penaltyValid});
 }
 
 // ── Constructores de escenas ─────────────────────────────────────────
@@ -389,12 +386,13 @@ List<_Scene> _scenes(SaremasFamily f, double lift) {
       _Ball jkS(double x, double y) => _Ball(j, [const _K(-0.2, 0.9, 0), _K(x, y, 0.4)], thrown: true);
       _Ball col(double x, double y) => _Ball(o, [const _K(-0.2, 0.9, 0.45), _K(x, y, 0.9)], thrown: true);
       return [
-        _Scene([jkS(3.3, 0.5)], cross: const Offset(2.8, 0.55)),
-        _Scene([jkS(2.6, 0.45), col(1.2, 0.5)], rivalView: true),
-        _Scene([jkS(2.1, 0.8), col(1.4, 0.45)], rivalView: true),
-        _Scene([jkS(2.0, 0.9), col(1.62, 0.72)], rivalView: true),
-        _Scene([jkS(2.0, 0.9), col(1.97, 0.68)], rivalView: true),
-        _Scene([jkS(2.0, 0.9), col(1.81, 0.97)], rivalView: true),
+        // Siempre bloquea la línea del rival; cambia la distancia a la blanca.
+        _Scene([jkS(2.0, 0.9), col(1.97, 0.4)], rivalView: true), // no bloquea
+        _Scene([jkS(2.0, 0.9), col(1.39, 1.13)], rivalView: true), // 40–50 cm
+        _Scene([jkS(2.0, 0.9), col(1.49, 1.1)], rivalView: true), // 30–40 cm
+        _Scene([jkS(2.0, 0.9), col(1.58, 1.06)], rivalView: true), // 20–30 cm
+        _Scene([jkS(2.0, 0.9), col(1.67, 1.03)], rivalView: true), // 10–20 cm
+        _Scene([jkS(2.0, 0.9), col(1.8, 0.98)], rivalView: true), // hasta 10 cm
       ];
 
     case SaremasFamily.romper:
@@ -669,17 +667,6 @@ class _ScenePainter extends CustomPainter {
       }
     }
 
-    // Jugada inválida.
-    if (scene.cross != null && t > 0.45) {
-      final c = px(scene.cross!);
-      final k = 0.12 * s;
-      final x = Paint()
-        ..color = const Color(0xFFD32F2F)
-        ..strokeWidth = 3
-        ..strokeCap = StrokeCap.round;
-      canvas.drawLine(c.translate(-k, -k), c.translate(k, k), x);
-      canvas.drawLine(c.translate(-k, k), c.translate(k, -k), x);
-    }
     canvas.restore();
 
     // Rótulo del box del rival (fuera del espejo para que el texto se lea bien).
