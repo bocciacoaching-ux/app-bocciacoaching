@@ -94,17 +94,6 @@ class SaremasProvider extends ChangeNotifier {
   List<Athlete> _selectedAthletes = [];
   List<SaremasThrow> _completedThrows = [];
 
-  SaremasProvider() {
-    _restorePersistedId();
-  }
-
-  /// Restaura el ID de evaluación guardado en SharedPreferences.
-  Future<void> _restorePersistedId() async {
-    final prefs = await SharedPreferences.getInstance();
-    _saremasEvalId = prefs.getString('saremasEvalId');
-    notifyListeners();
-  }
-
   // ── Estado del lanzamiento actual ─────────────────────────────────
   int? _currentScore;
   String? _selectedComponent;
@@ -133,12 +122,12 @@ class SaremasProvider extends ChangeNotifier {
   int get currentThrowNumber => _currentThrowIndex + 1;
   int get currentThrowIndex => _currentThrowIndex;
 
-  /// 28 lanzamientos, o 56 con ambas manos.
+  /// 28 lanzamientos (56 solo en evaluaciones simultáneas anteriores).
   int get totalShotsCount => _hands.totalSteps(planLength);
 
   // ── Mano de la evaluación ─────────────────────────────────────────
-  /// Una mano (derecha / izquierda) o ambas: con ambas, cada lanzamiento de la
-  /// prueba se hace primero con la derecha y luego con la izquierda.
+  /// Una mano (derecha / izquierda) o ambas: con ambas, la mano se elige antes de
+  /// cada lanzamiento. Las simultáneas anteriores (dos por zona) se pueden continuar.
   EvaluationHandSetup _hands = EvaluationHandSetup.rightOnly;
   EvaluationHandSetup get hands => _hands;
 
@@ -149,7 +138,23 @@ class SaremasProvider extends ChangeNotifier {
   }
 
   /// Mano con la que se lanza ahora.
-  String? get currentHand => _hands.handOf(_currentThrowIndex);
+  String? get currentHand => _hands.choosesHand ? _throwHand : _hands.handOf(_currentThrowIndex);
+
+  /// Mano elegida para el lanzamiento actual (solo si se elige en cada uno).
+  String? _throwHand;
+
+  /// Falta elegir la mano: hasta entonces no se puede calificar.
+  bool get needsHand => _hands.choosesHand && _throwHand == null;
+
+  void setThrowHand(String hand) {
+    _throwHand = hand;
+    notifyListeners();
+  }
+
+  /// ¿[t] es el lanzamiento actual? Si la mano se elige, basta el número: al
+  /// corregirla se reemplaza el mismo lanzamiento.
+  bool _isCurrent(SaremasThrow t) =>
+      t.throwNumber == zoneThrowNumber && (_hands.choosesHand || t.hand == currentHand);
 
   /// Número del lanzamiento de la prueba SAREMAS+ (1-28): define componente y diagonal.
   int get zoneThrowNumber => _hands.zoneOf(_currentThrowIndex) + 1;
@@ -199,7 +204,7 @@ class SaremasProvider extends ChangeNotifier {
 
   /// Determina si se puede avanzar al siguiente lanzamiento.
   bool get canGoNext {
-    if (_currentScore == null) return false;
+    if (needsHand || _currentScore == null) return false;
     // Si el puntaje es 0, 1 o 2 → observación obligatoria
     if (_currentScore! <= 2 && _observationsController.text.trim().isEmpty) {
       return false;
@@ -251,10 +256,6 @@ class SaremasProvider extends ChangeNotifier {
       _saremasEvalId = id;
 
       _evaluationName = name;
-
-      // Persistir el ID
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString('saremasEvalId', _saremasEvalId!);
 
       // Registrar atletas en la API
       for (final athlete in _selectedAthletes) {
@@ -312,9 +313,6 @@ class SaremasProvider extends ChangeNotifier {
     _hands = activeEval.handSetup;
     _plan = activeEval.plan ?? SaremasPlan.standard();
     _templateName = activeEval.templateName;
-
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('saremasEvalId', _saremasEvalId!);
 
     // Restaurar atletas
     _selectedAthletes = activeEval.athletes
@@ -401,8 +399,6 @@ class SaremasProvider extends ChangeNotifier {
 
   // ── Resetear para nueva evaluación ────────────────────────────────
   Future<void> resetForNewEvaluation() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.remove('saremasEvalId');
     _saremasEvalId = null;
     _currentThrowIndex = 0;
     _selectedAthletes = [];
@@ -484,13 +480,16 @@ class SaremasProvider extends ChangeNotifier {
   }
 
   // ── Navegación de tiros ───────────────────────────────────────────
-  Future<void> nextShot() async {
-    if (!canGoNext) return;
+  /// Guarda el lanzamiento y pasa al siguiente. Si el servidor no lo guardó,
+  /// se queda en el mismo y devuelve el mensaje para mostrarlo (null = todo bien).
+  /// Sin conexión queda en el teléfono y sí avanza.
+  Future<String?> nextShot() async {
+    if (!canGoNext || _isLoading) return null;
 
     // Construir tags de fallo
     final tags = <String>[];
     if (_tagFuerza) tags.add('Fuerza');
-    if (_tagDireccion) tags.add('tablero.direccion'.tr);
+    if (_tagDireccion) tags.add('Dirección'); // valor que se guarda: no se traduce
     if (_tagCadencia) tags.add('Cadencia');
     if (_tagTrayectoria) tags.add('Trayectoria');
 
@@ -517,15 +516,15 @@ class SaremasProvider extends ChangeNotifier {
 
     // Enviar detalle del tiro a la API
     if (_saremasEvalId != null) {
+      Map<String, dynamic>? result;
       try {
-        await _service.addDetailsToEvaluation(
+        result = await _service.addDetailsToEvaluation(
           throwNumber: throwData.throwNumber,
           diagonal: throwData.diagonal,
           technicalComponent: throwData.technicalComponent,
           scoreObtained: throwData.scoreObtained,
           observations: throwData.observations,
           failureTags: tags.join(','),
-          status: 'profile.activo'.tr,
           athleteId:
               _selectedAthletes.isNotEmpty ? _selectedAthletes.first.id : '',
           saremasEvalId: _saremasEvalId!,
@@ -540,13 +539,18 @@ class SaremasProvider extends ChangeNotifier {
           hand: throwData.hand,
         );
       } catch (_) {
-        // Continuamos aunque falle la API
+        result = null;
+      }
+      if (result == null || result['success'] == false) {
+        _isLoading = false;
+        notifyListeners();
+        final message = result?['message']?.toString() ?? '';
+        return message.isEmpty ? 'sx.noGuardado'.tr : message;
       }
     }
 
     // Si estamos editando un tiro anterior, reemplazamos
-    final existingIdx = _completedThrows
-        .indexWhere((t) => t.throwNumber == zoneThrowNumber && t.hand == currentHand);
+    final existingIdx = _completedThrows.indexWhere(_isCurrent);
     if (existingIdx >= 0) {
       _completedThrows[existingIdx] = throwData;
     } else {
@@ -558,14 +562,14 @@ class SaremasProvider extends ChangeNotifier {
       _resetCurrentThrowState();
       _loadExistingThrowIfAny();
     } else {
-      // Evaluación finalizada – limpiar persistencia
+      // Evaluación finalizada
       final prefs = await SharedPreferences.getInstance();
-      await prefs.remove('saremasEvalId');
       await prefs.setBool('onboarding.evaluationDone', true);
     }
 
     _isLoading = false;
     notifyListeners();
+    return null;
   }
 
   void previousShot() {
@@ -580,11 +584,10 @@ class SaremasProvider extends ChangeNotifier {
   /// Verifica si ya existe un tiro guardado para el índice actual
   /// y carga su data en el formulario.
   void _loadExistingThrowIfAny() {
-    final existing = _completedThrows
-        .where((t) => t.throwNumber == zoneThrowNumber && t.hand == currentHand)
-        .toList();
+    final existing = _completedThrows.where(_isCurrent).toList();
     if (existing.isNotEmpty) {
       final t = existing.first;
+      if (_hands.choosesHand) _throwHand = t.hand;
       _currentScore = t.scoreObtained;
       _selectedComponent = t.technicalComponent;
       _observationsController.text = t.observations;
@@ -604,6 +607,7 @@ class SaremasProvider extends ChangeNotifier {
   }
 
   void _resetCurrentThrowState() {
+    _throwHand = null;
     _currentScore = null;
     // El componente se asigna automáticamente según el número de lanzamiento
     _selectedComponent = _plan.item(zoneThrowNumber)?.component;

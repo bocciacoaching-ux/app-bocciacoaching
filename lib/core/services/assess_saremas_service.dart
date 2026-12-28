@@ -17,7 +17,7 @@ class AssessSaremasService {
     required String description,
     required String teamId,
     required String coachId,
-    // Modalidad de mano: 'una' (con [hand]) o 'ambas' (simultánea).
+    // Modalidad de mano: 'una' (con [hand]) o 'elegir' (ambas, se elige en cada lanzamiento).
     String? handMode,
     String? hand,
     // Prueba diseñada: id de la plantilla (null = estándar) y su diseño.
@@ -96,7 +96,8 @@ class AssessSaremasService {
     required int scoreObtained,
     String? observations,
     String? failureTags,
-    String? status,
+    // La API lo espera como verdadero/falso: con un texto rechaza el lanzamiento.
+    bool status = true,
     required String athleteId,
     required String saremasEvalId,
     double? whiteBallX,

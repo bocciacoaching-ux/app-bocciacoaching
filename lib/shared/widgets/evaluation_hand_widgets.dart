@@ -21,19 +21,23 @@ class EvaluationHandSelector extends StatelessWidget {
   final int zones;
   final bool enabled;
 
+  /// SAREMAS+: «Ambas» no duplica la prueba; la mano se elige en cada lanzamiento.
+  final bool choosePerThrow;
+
   const EvaluationHandSelector({
     super.key,
     required this.value,
     required this.onChanged,
     required this.zones,
     this.enabled = true,
+    this.choosePerThrow = false,
   });
 
   @override
   Widget build(BuildContext context) {
-    Widget option(EvaluationHandSetup setup, IconData icon, String title, String subtitle) {
+    Widget option(EvaluationHandSetup setup, IconData icon, String title, [String? subtitle]) {
       final selected = value == setup;
-      final color = setup.isBoth ? AppColors.chart2 : handColor(setup.hand);
+      final color = setup.usesBothHands ? AppColors.chart2 : handColor(setup.hand);
       return Expanded(
         child: InkWell(
           borderRadius: BorderRadius.circular(AppRadius.md),
@@ -55,27 +59,45 @@ class EvaluationHandSelector extends StatelessWidget {
                       fontSize: AppType.bodySm,
                       fontWeight: FontWeight.w700,
                       color: selected ? color : AppColors.textPrimary)),
-              const SizedBox(height: AppSpace.s2),
-              Text(subtitle,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
+              if (subtitle != null) ...[
+                const SizedBox(height: AppSpace.s2),
+                Text(subtitle,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
+              ],
             ]),
           ),
         ),
       );
     }
 
+    final single = choosePerThrow ? null : 'eh.lanz'.trParams({'n': '$zones'});
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Text('eh.mano'.tr,
+      Text(choosePerThrow ? 'eh.manoDefecto'.tr : 'eh.mano'.tr,
           style: TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
       const SizedBox(height: AppSpace.s8),
       Row(children: [
-        option(EvaluationHandSetup.rightOnly, Symbols.back_hand_rounded, 'eh.derecha'.tr, 'eh.lanz'.trParams({'n': '$zones'})),
+        option(EvaluationHandSetup.rightOnly, Symbols.back_hand_rounded, 'eh.derecha'.tr, single),
         const SizedBox(width: AppSpace.s8),
-        option(EvaluationHandSetup.leftOnly, Symbols.front_hand_rounded, 'eh.izquierda'.tr, 'eh.lanz'.trParams({'n': '$zones'})),
+        option(EvaluationHandSetup.leftOnly, Symbols.front_hand_rounded, 'eh.izquierda'.tr, single),
         const SizedBox(width: AppSpace.s8),
-        option(EvaluationHandSetup.bothHands, Symbols.sign_language_rounded, 'eh.ambas'.tr, 'eh.lanz'.trParams({'n': '${zones * 2}'})),
+        if (choosePerThrow)
+          option(EvaluationHandSetup.bothPerThrow, Symbols.sign_language_rounded, 'eh.ambas'.tr)
+        else
+          option(EvaluationHandSetup.bothHands, Symbols.sign_language_rounded, 'eh.ambas'.tr, 'eh.lanz'.trParams({'n': '${zones * 2}'})),
       ]),
+      if (choosePerThrow) ...[
+        const SizedBox(height: AppSpace.s8),
+        Text(
+          (value.choosesHand
+                  ? 'eh.ayudaElegir'
+                  : value.hand == EvaluationHandSetup.left
+                      ? 'eh.ayudaIzquierda'
+                      : 'eh.ayudaDerecha')
+              .trParams({'n': '$zones'}),
+          style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary, height: 1.4),
+        ),
+      ],
       if (value.isBoth) ...[
         const SizedBox(height: AppSpace.s8),
         Container(
@@ -94,6 +116,84 @@ class EvaluationHandSelector extends StatelessWidget {
         ),
       ],
     ]);
+  }
+}
+
+/// Pregunta con qué mano se hace el lanzamiento actual (SAREMAS+ con ambas manos).
+class ThrowHandPicker extends StatelessWidget {
+  final String? value;
+  final ValueChanged<String> onChanged;
+
+  /// Lanzamientos ya calificados con cada mano.
+  final int rightThrows;
+  final int leftThrows;
+
+  const ThrowHandPicker({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    required this.rightThrows,
+    required this.leftThrows,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    Widget option(String hand, IconData icon) {
+      final selected = value == hand;
+      final color = handColor(hand);
+      return Expanded(
+        child: Semantics(
+          button: true,
+          selected: selected,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(AppRadius.md),
+            onTap: () => onChanged(hand),
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 56),
+              padding: const EdgeInsets.all(AppSpace.s8),
+              decoration: BoxDecoration(
+                color: selected ? color.withValues(alpha: 0.12) : AppColors.surface,
+                borderRadius: BorderRadius.circular(AppRadius.md),
+                border: Border.all(color: selected ? color : AppColors.border, width: 2),
+              ),
+              child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                Icon(icon, size: 22, color: selected ? color : AppColors.iconMuted),
+                const SizedBox(width: AppSpace.s6),
+                Flexible(
+                  child: Text(EvaluationHandSetup.shortHand(hand),
+                      style: TextStyle(
+                          fontSize: AppType.bodyLg,
+                          fontWeight: FontWeight.w700,
+                          color: selected ? color : AppColors.textPrimary)),
+                ),
+              ]),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      padding: const EdgeInsets.all(AppSpace.s12),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        border: Border.all(color: value == null ? AppColors.chart2 : AppColors.border, width: 2),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text('eh.conQueMano'.tr,
+            style: TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
+        const SizedBox(height: AppSpace.s8),
+        Row(children: [
+          option(EvaluationHandSetup.left, Symbols.front_hand_rounded),
+          const SizedBox(width: AppSpace.s8),
+          option(EvaluationHandSetup.right, Symbols.back_hand_rounded),
+        ]),
+        const SizedBox(height: AppSpace.s8),
+        Text('eh.vanPorMano'.trParams({'der': '$rightThrows', 'izq': '$leftThrows'}),
+            style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
+      ]),
+    );
   }
 }
 
