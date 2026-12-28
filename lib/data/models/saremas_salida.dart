@@ -24,17 +24,35 @@ int rivalBox(String diagonal) => diagonal == 'Azul' ? 3 : 4;
 /// Punto desde el que lanza un box: centrado y cerca de la línea.
 Offset boxPoint(int box) => Offset(kCourtWidthM - box + 0.5, 2.3);
 
+/// Las dos esquinas del frente de un box, sobre la línea de lanzamiento.
+(Offset, Offset) boxFront(int box) =>
+    (Offset(kCourtWidthM - box, kThrowLineM), Offset(kCourtWidthM - box + 1, kThrowLineM));
+
+/// Cono de tiro del rival: desde los bordes de la blanca hasta las dos esquinas
+/// del frente de su box. Puntos en orden: borde, esquina, esquina, borde.
+List<Offset> rivalCone(Offset white, String diagonal) {
+  final (a, b) = boxFront(rivalBox(diagonal));
+  Offset edge(Offset corner, double side) {
+    final d = white - corner;
+    return d.distance == 0 ? white : white + Offset(d.dy, -d.dx) / d.distance * (side * kBallDiameterM / 2);
+  }
+
+  return [edge(a, -1), a, b, edge(b, 1)];
+}
+
 /// Calificación de la salida según cómo quedaron las dos bolas:
 ///
-/// * La bola de color debe bloquear la línea de tiro del rival (tapar más de
-///   2/3 de la blanca vista desde su box). Si no, vale 0.
+/// * La bola de color debe quedar dentro del cono de tiro del rival: tapar más
+///   de 2/3 de la blanca vista desde algún punto del frente de su box. Si no,
+///   vale 0.
 /// * Si bloquea, el puntaje depende de la distancia borde a borde:
 ///   ≤10 cm = 5, ≤20 = 4, ≤30 = 3, ≤40 = 2, ≤50 = 1, más = 0.
 class SalidaResult {
   /// Distancia borde a borde en centímetros (redondeada a un decimal).
   final double gapCm;
 
-  /// Parte de la blanca que tapa la bola de color desde el box del rival (0-1).
+  /// Lo máximo que tapa la bola de color a la blanca desde el frente del box
+  /// del rival (0-1).
   final double cover;
   final int score;
 
@@ -47,9 +65,19 @@ class SalidaResult {
   factory SalidaResult.of({required Offset white, required Offset color, required String diagonal}) {
     final gap = math.max(0.0, (white - color).distance - kBallDiameterM) * 100;
     final gapCm = (gap * 10).round() / 10;
-    final cover = _cover(boxPoint(rivalBox(diagonal)), white, color);
+    final cover = _cover(_bestEye(white, color, diagonal), white, color);
     final byGap = gapCm > 50 ? 0 : 5 - math.max<int>(0, (gapCm / 10).ceil() - 1);
     return SalidaResult._(gapCm, cover, cover > fullCover ? byGap : 0);
+  }
+
+  /// Punto del frente del box rival desde el que las dos bolas quedan más
+  /// alineadas: el corte de la recta que las une, o la esquina más cercana.
+  static Offset _bestEye(Offset white, Offset color, String diagonal) {
+    final (a, b) = boxFront(rivalBox(diagonal));
+    final d = color - white;
+    if (d.dy >= 0) return d.dx > 0 ? b : a;
+    final x = white.dx + d.dx * (kThrowLineM - white.dy) / d.dy;
+    return Offset(x.clamp(a.dx, b.dx).toDouble(), kThrowLineM);
   }
 
   static double _cover(Offset eye, Offset white, Offset color) {
