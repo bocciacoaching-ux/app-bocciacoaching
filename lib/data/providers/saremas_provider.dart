@@ -94,17 +94,6 @@ class SaremasProvider extends ChangeNotifier {
   List<Athlete> _selectedAthletes = [];
   List<SaremasThrow> _completedThrows = [];
 
-  SaremasProvider() {
-    _restorePersistedId();
-  }
-
-  /// Restaura el ID de evaluación guardado en SharedPreferences.
-  Future<void> _restorePersistedId() async {
-    final prefs = await SharedPreferences.getInstance();
-    _saremasEvalId = prefs.getString('saremasEvalId');
-    notifyListeners();
-  }
-
   // ── Estado del lanzamiento actual ─────────────────────────────────
   int? _currentScore;
   String? _selectedComponent;
@@ -268,10 +257,6 @@ class SaremasProvider extends ChangeNotifier {
 
       _evaluationName = name;
 
-      // Persistir el ID
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString('saremasEvalId', _saremasEvalId!);
-
       // Registrar atletas en la API
       for (final athlete in _selectedAthletes) {
         await _service.addAthleteToEvaluation(
@@ -328,9 +313,6 @@ class SaremasProvider extends ChangeNotifier {
     _hands = activeEval.handSetup;
     _plan = activeEval.plan ?? SaremasPlan.standard();
     _templateName = activeEval.templateName;
-
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('saremasEvalId', _saremasEvalId!);
 
     // Restaurar atletas
     _selectedAthletes = activeEval.athletes
@@ -417,8 +399,6 @@ class SaremasProvider extends ChangeNotifier {
 
   // ── Resetear para nueva evaluación ────────────────────────────────
   Future<void> resetForNewEvaluation() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.remove('saremasEvalId');
     _saremasEvalId = null;
     _currentThrowIndex = 0;
     _selectedAthletes = [];
@@ -582,9 +562,8 @@ class SaremasProvider extends ChangeNotifier {
       _resetCurrentThrowState();
       _loadExistingThrowIfAny();
     } else {
-      // Evaluación finalizada – limpiar persistencia
+      // Evaluación finalizada
       final prefs = await SharedPreferences.getInstance();
-      await prefs.remove('saremasEvalId');
       await prefs.setBool('onboarding.evaluationDone', true);
     }
 
