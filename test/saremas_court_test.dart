@@ -49,7 +49,7 @@ void _screen(WidgetTester tester, Size size) {
 void main() {
   group('Calificación de la salida', () {
     test('si bloquea, depende de la distancia', () {
-      const table = {0.0: 5, 5.0: 5, 10.0: 5, 10.1: 4, 20.0: 4, 20.1: 3, 30.0: 3, 30.1: 2, 40.0: 2, 40.1: 1, 50.0: 1, 50.1: 0, 80.0: 0};
+      final table = {0.0: 5, 5.0: 5, 10.0: 5, 10.1: 4, 20.0: 4, 20.1: 3, 30.0: 3, 30.1: 2, 40.0: 2, 40.1: 1, 50.0: 1, 50.1: 0, 80.0: 0};
       table.forEach((gap, score) {
         for (final d in ['Roja', 'Azul']) {
           expect(_score(_blocking(gap, diagonal: d), diagonal: d), score, reason: '$gap cm, diagonal $d');

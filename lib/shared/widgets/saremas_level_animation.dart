@@ -356,9 +356,6 @@ class _Ball {
 class _Scene {
   final List<_Ball> balls;
 
-  /// Marca de jugada inválida.
-  final Offset? cross;
-
   /// Muestra la línea de visión desde el box del rival hasta la blanca.
   final bool rivalView;
 
@@ -367,7 +364,7 @@ class _Scene {
   final bool penaltyBox;
   final bool? penaltyValid;
 
-  const _Scene(this.balls, {this.cross, this.rivalView = false, this.penaltyBox = false, this.penaltyValid});
+  const _Scene(this.balls, {this.rivalView = false, this.penaltyBox = false, this.penaltyValid});
 }
 
 // ── Constructores de escenas ─────────────────────────────────────────
@@ -670,17 +667,6 @@ class _ScenePainter extends CustomPainter {
       }
     }
 
-    // Jugada inválida.
-    if (scene.cross != null && t > 0.45) {
-      final c = px(scene.cross!);
-      final k = 0.12 * s;
-      final x = Paint()
-        ..color = const Color(0xFFD32F2F)
-        ..strokeWidth = 3
-        ..strokeCap = StrokeCap.round;
-      canvas.drawLine(c.translate(-k, -k), c.translate(k, k), x);
-      canvas.drawLine(c.translate(-k, k), c.translate(k, -k), x);
-    }
     canvas.restore();
 
     // Rótulo del box del rival (fuera del espejo para que el texto se lea bien).

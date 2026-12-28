@@ -48,7 +48,7 @@ class SalidaResult {
     final gap = math.max(0.0, (white - color).distance - kBallDiameterM) * 100;
     final gapCm = (gap * 10).round() / 10;
     final cover = _cover(boxPoint(rivalBox(diagonal)), white, color);
-    final byGap = gapCm > 50 ? 0 : 5 - math.max(0, (gapCm / 10).ceil() - 1);
+    final byGap = gapCm > 50 ? 0 : 5 - math.max<int>(0, (gapCm / 10).ceil() - 1);
     return SalidaResult._(gapCm, cover, cover > fullCover ? byGap : 0);
   }
 
