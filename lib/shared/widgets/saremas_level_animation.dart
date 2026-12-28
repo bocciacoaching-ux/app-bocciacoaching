@@ -2,9 +2,7 @@ import 'dart:math' as math;
 
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
-import '../../core/theme/app_colors.dart';
 import '../../data/models/saremas_plan.dart';
 import '../../core/theme/app_dimens.dart';
 
