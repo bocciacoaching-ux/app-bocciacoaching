@@ -13,7 +13,9 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../core/services/plan_payment_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../core/features/plan_sales.dart';
 import '../../../data/providers/feature_provider.dart';
+import '../../../data/providers/session_provider.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_modal.dart';
 
@@ -21,6 +23,8 @@ const _months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 
 String _date(DateTime d) => '${d.day} ${_months[d.month - 1]} ${d.year}';
 
 const _maxReceiptBytes = 5 * 1024 * 1024;
+
+bool _isAthlete(BuildContext context) => context.read<SessionProvider>().session?.isAthlete ?? false;
 
 /// Lee el valor escrito: en COP los puntos son miles; en USD se acepta coma o punto decimal.
 double? parseAmount(String text, String currency) {
@@ -37,7 +41,10 @@ double? parseAmount(String text, String currency) {
 /// elige plan y periodo, ve los datos de la cuenta, reporta el pago con su
 /// comprobante y el equipo lo valida en el back office.
 class PlanPaymentScreen extends StatefulWidget {
-  const PlanPaymentScreen({super.key});
+  /// Plan elegido al llegar (desde una función bloqueada).
+  final String? initialPlanId;
+
+  const PlanPaymentScreen({super.key, this.initialPlanId});
 
   @override
   State<PlanPaymentScreen> createState() => _PlanPaymentScreenState();
@@ -52,7 +59,7 @@ class _PlanPaymentScreenState extends State<PlanPaymentScreen> {
   bool _sending = false;
   bool _cancelling = false;
 
-  String? _planId;
+  late String? _planId = widget.initialPlanId;
   String _period = 'monthly';
   String? _methodKey;
   String _currency = 'COP';
@@ -60,7 +67,7 @@ class _PlanPaymentScreenState extends State<PlanPaymentScreen> {
   Uint8List? _receipt;
   String _receiptMime = 'image/jpeg';
   final _amount = TextEditingController();
-  /// El valor lo puso la app (precio en USD), no el usuario.
+  /// El valor lo puso la app (precio del plan), no el usuario.
   bool _amountPrefilled = false;
   final _reference = TextEditingController();
   final _note = TextEditingController();
@@ -89,7 +96,8 @@ class _PlanPaymentScreenState extends State<PlanPaymentScreen> {
     _refreshPlanIfApproved(r.data);
   }
 
-  void _apply(MyPlanPayments d) {
+  void _apply(MyPlanPayments all) {
+    final d = all.forRole(isAthlete: _isAthlete(context));
     _data = d;
     if (d.plans.isNotEmpty && !d.plans.any((p) => p.id == _planId)) {
       // Por defecto, el plan que ya tiene (para renovar) o el más económico.
@@ -97,6 +105,8 @@ class _PlanPaymentScreenState extends State<PlanPaymentScreen> {
     }
     if (d.methods.isNotEmpty && !d.methods.any((m) => m.key == _methodKey)) {
       _pickMethod(d.methods.first);
+    } else {
+      _prefillAmount();
     }
   }
 
@@ -114,14 +124,16 @@ class _PlanPaymentScreenState extends State<PlanPaymentScreen> {
     _prefillAmount();
   }
 
-  /// En dólares el valor es el precio del plan; en pesos lo escribe el usuario.
+  /// El valor es el precio del plan en la moneda elegida; si el plan no tiene
+  /// precio en pesos, lo escribe el usuario.
   void _prefillAmount() {
-    final plan = _plan;
-    if (_currency == 'USD' && plan != null && (_amount.text.isEmpty || _amountPrefilled)) {
-      final cents = plan.priceFor(_period);
-      _amount.text = (cents / 100).toStringAsFixed(cents % 100 == 0 ? 0 : 2);
+    final cents = _plan?.priceIn(_period, _currency);
+    if (cents != null && (_amount.text.isEmpty || _amountPrefilled)) {
+      _amount.text = _currency == 'COP'
+          ? formatMoney((cents / 100).round() * 100, 'COP').replaceAll(' COP', '')
+          : (cents / 100).toStringAsFixed(cents % 100 == 0 ? 0 : 2);
       _amountPrefilled = true;
-    } else if (_currency == 'COP' && _amountPrefilled) {
+    } else if (cents == null && _amountPrefilled) {
       _amount.clear();
       _amountPrefilled = false;
     }
@@ -416,7 +428,12 @@ class _PlanPaymentScreenState extends State<PlanPaymentScreen> {
 
   Widget _planTile(PayablePlan p) {
     final on = p.id == _planId;
-    final price = formatMoney(p.priceFor(_period), _data?.priceCurrency ?? 'USD');
+    final price = p.priceLabel(_period, _currency);
+    final provider = context.read<FeatureProvider>();
+    final includes = [
+      for (final key in p.features)
+        if (provider.feature(key) case final f?) f.name,
+    ];
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpace.s8),
       child: Material(
@@ -434,23 +451,36 @@ class _PlanPaymentScreenState extends State<PlanPaymentScreen> {
               borderRadius: BorderRadius.circular(AppRadius.md),
               border: Border.all(color: on ? AppColors.primary : AppColors.border, width: on ? 2 : 1),
             ),
-            child: Row(children: [
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(p.name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.body)),
-                  if ((p.description ?? '').trim().isNotEmpty)
-                    Text(p.description!.trim(),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(p.name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.body)),
+                    if ((p.description ?? '').trim().isNotEmpty)
+                      Text(p.description!.trim(),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
+                  ]),
+                ),
+                const SizedBox(width: AppSpace.s8),
+                Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                  Text(price, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.body)),
+                  Text(_period == 'annual' ? 'planPayment.ano'.tr : 'planPayment.mes'.tr,
+                      style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
                 ]),
-              ),
-              const SizedBox(width: AppSpace.s8),
-              Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                Text(price, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.body)),
-                Text(_period == 'annual' ? 'planPayment.ano'.tr : 'planPayment.mes'.tr,
-                    style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
               ]),
+              if (on && includes.isNotEmpty) ...[
+                const SizedBox(height: AppSpace.s12),
+                Wrap(spacing: AppSpace.s12, runSpacing: AppSpace.s6, children: [
+                  for (final name in includes)
+                    Row(mainAxisSize: MainAxisSize.min, children: [
+                      Icon(Symbols.check_rounded, size: 16, color: AppColors.success),
+                      const SizedBox(width: AppSpace.s4),
+                      Flexible(child: Text(name, style: const TextStyle(fontSize: AppType.bodySm))),
+                    ]),
+                ]),
+              ],
             ]),
           ),
         ),
@@ -507,8 +537,8 @@ class _PlanPaymentScreenState extends State<PlanPaymentScreen> {
           if (_plan != null) ...[
             const SizedBox(height: AppSpace.s8),
             Text(
-              (m.currency == 'COP' ? 'pp.valorPlanCop' : 'pp.valorPlan')
-                  .trParams({'a': formatMoney(_plan!.priceFor(_period), _data?.priceCurrency ?? 'USD')}),
+              (m.currency == 'COP' && _plan!.priceIn(_period, 'COP') == null ? 'pp.valorPlanCop' : 'pp.valorPlan')
+                  .trParams({'a': _plan!.priceLabel(_period, m.currency)}),
               style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
             ),
           ],
@@ -719,13 +749,14 @@ class _PlanPaymentProfileCardState extends State<PlanPaymentProfileCard> {
   @override
   void initState() {
     super.initState();
-    _load();
+    // En las apps instaladas no se venden planes ni se habla de pagos.
+    if (planSalesEnabled) _load();
   }
 
   Future<void> _load() async {
     final r = await PlanPaymentService.instance.mine();
     if (!mounted || r.data == null) return;
-    setState(() => _data = r.data);
+    setState(() => _data = r.data!.forRole(isAthlete: _isAthlete(context)));
     final last = r.data!.last;
     final reviewed = last?.reviewedAt;
     if (last?.status == 'approved' && reviewed != null && DateTime.now().difference(reviewed).inDays < 3) {

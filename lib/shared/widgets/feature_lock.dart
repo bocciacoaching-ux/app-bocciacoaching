@@ -4,12 +4,12 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme/app_colors.dart';
-import '../../data/models/app_feature.dart';
 import '../../data/providers/feature_provider.dart';
 import '../../data/providers/session_provider.dart';
+import '../../core/features/plan_sales.dart';
 import 'app_modal.dart';
+import 'locked_plan_offer.dart';
 import '../../core/theme/app_dimens.dart';
-import 'app_button.dart';
 
 /// Uso de funcionalidades segun el plan (ver `docs/FEATURES.md`).
 abstract final class FeatureGate {
@@ -34,7 +34,7 @@ abstract final class FeatureGate {
   }
 }
 
-/// Hoja que avisa que [featureKey] está bloqueada en el plan del usuario.
+/// Modal de función bloqueada: planes que incluyen [featureKey] y su compra.
 Future<void> showUpgradeSheet(BuildContext context, String featureKey) {
   return showAppModal<void>(
     context: context,
@@ -118,76 +118,22 @@ class FeatureLocked extends StatelessWidget {
   }
 }
 
-/// Aviso de funcionalidad bloqueada: solo informa, no ofrece cambiar de plan.
+/// Función bloqueada: planes del rol que la incluyen, con su costo y la compra.
 class _UpgradeSheet extends StatelessWidget {
   final String featureKey;
   const _UpgradeSheet({required this.featureKey});
 
   @override
-  Widget build(BuildContext context) {
-    final provider = context.watch<FeatureProvider>();
-    final AppFeature? feature = provider.feature(featureKey);
-    final name = feature?.name ?? 'featureLock.estaFuncionalidad'.tr;
-    final bottom = MediaQuery.of(context).padding.bottom;
-
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
-      ),
-      padding: EdgeInsets.fromLTRB(AppSpace.s24, AppSpace.s12, AppSpace.s24, AppSpace.s24 + bottom),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 520),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const SizedBox(height: AppSpace.s20),
-              Center(
-                child: Container(
-                  width: 64,
-                  height: 64,
-                  decoration: BoxDecoration(
-                    color: AppColors.chart5Bg,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(Symbols.lock_rounded, size: 32, color: AppColors.chart5),
-                ),
-              ),
-              const SizedBox(height: AppSpace.s16),
-              Text(
-                'featureLock.funcionalidadBloqueada'.tr,
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: AppType.title, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: AppSpace.s8),
-              Text(
-                'fl.noIncluida'.trParams({'a': name, 'b': provider.plan != null ? ' ${provider.plan!.name}' : ''}),
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: AppType.body, color: AppColors.textSecondary, height: 1.4),
-              ),
-              if (feature != null && feature.description.isNotEmpty) ...[
-                const SizedBox(height: AppSpace.s4),
-                Text(
-                  feature.description,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary, height: 1.4),
-                ),
-              ],
-              const SizedBox(height: AppSpace.s24),
-              SizedBox(
-                height: 48,
-                child: AppButton.primary(onPressed: () => Navigator.of(context).pop(), expand: true, child: Text('register.entendido'.tr)),
-              ),
-            ],
-          ),
+  Widget build(BuildContext context) => SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(AppSpace.s24, AppSpace.s4, AppSpace.s24, AppSpace.s24),
+        child: LockedPlanOffer(
+          featureKey: featureKey,
+          dismissLabel: (planSalesEnabled ? 'featureLock.ahoraNo' : 'register.entendido').tr,
+          onDismiss: () => Navigator.of(context).pop(),
+          onLeave: () => Navigator.of(context).pop(),
         ),
-      ),
-    );
-  }
+      );
 }
-
 
 /// Hoja con lo que incluye el plan actual para el rol activo: funcionalidades
 /// habilitadas (✓) y bloqueadas (candado).

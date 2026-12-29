@@ -19,6 +19,25 @@ void main() {
     });
   });
 
+  test('precio en pesos si el plan lo tiene; si no, en dólares, y solo planes del rol', () {
+    final d = MyPlanPayments.fromJson({
+      'plans': [
+        {'subscriptionTypeId': 'c', 'name': 'Entrenador Plus', 'audience': 'coach', 'monthlyPriceInCents': 999,
+          'annualPriceInCents': 9990, 'monthlyPriceCopInCents': 3990000, 'annualPriceCopInCents': 39900000,
+          'features': ['coach.statistics']},
+        {'subscriptionTypeId': 'a', 'name': 'Atleta Plus', 'audience': 'athlete', 'monthlyPriceInCents': 499, 'annualPriceInCents': 4990},
+      ],
+    });
+    final coach = d.forRole(isAthlete: false).plans.single;
+    expect(coach.priceLabel('monthly', 'COP'), '39.900 COP');
+    expect(coach.priceLabel('annual', 'USD'), '99,90 USD');
+    expect(coach.features, ['coach.statistics']);
+    final athlete = d.forRole(isAthlete: true).plans.single;
+    expect(athlete.name, 'Atleta Plus');
+    expect(athlete.priceIn('monthly', 'COP'), isNull);
+    expect(athlete.priceLabel('monthly', 'COP'), '4,99 USD');
+  });
+
   test('lee el estado de los pagos y sabe si puede pagar', () {
     final d = MyPlanPayments.fromJson({
       'currentPlanName': 'Pro',
