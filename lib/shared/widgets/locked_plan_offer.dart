@@ -8,9 +8,11 @@ import '../../core/services/plan_payment_service.dart' show formatMoney;
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_dimens.dart';
 import '../../data/models/app_feature.dart';
+import '../../data/models/local_currency.dart';
 import '../../data/providers/feature_provider.dart';
 import '../../modules/shared/views/plan_payment_screen.dart';
 import 'app_button.dart';
+import 'exchange_rate_note.dart';
 
 /// Función bloqueada: dice qué es, qué planes del rol la incluyen con su
 /// costo (los que se configuran en el back office) y lleva a comprarlos.
@@ -94,6 +96,7 @@ class _LockedPlanOfferState extends State<LockedPlanOffer> {
           for (final p in plans)
             _PlanOption(
               plan: p,
+              local: provider.local,
               selected: p == selected,
               onTap: () => setState(() => _planId = p.subscriptionTypeId),
             ),
@@ -111,6 +114,10 @@ class _LockedPlanOfferState extends State<LockedPlanOffer> {
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary, height: 1.4),
           ),
+          if (provider.local != null) ...[
+            const SizedBox(height: AppSpace.s8),
+            ExchangeRateNote(local: provider.local!, textAlign: TextAlign.center),
+          ],
         ],
       ],
     );
@@ -119,18 +126,16 @@ class _LockedPlanOfferState extends State<LockedPlanOffer> {
 
 class _PlanOption extends StatelessWidget {
   final FeaturePlan plan;
+  final LocalCurrency? local;
   final bool selected;
   final VoidCallback onTap;
 
-  const _PlanOption({required this.plan, required this.selected, required this.onTap});
-
-  static String _money(double value, String currency) => formatMoney((value * 100).round(), currency);
+  const _PlanOption({required this.plan, this.local, required this.selected, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    final cop = plan.monthlyPriceCop;
-    final main = cop != null ? _money(cop, 'COP') : _money(plan.monthlyPrice, 'USD');
-    final other = cop != null && plan.monthlyPrice > 0 ? _money(plan.monthlyPrice, 'USD') : null;
+    final cents = (plan.monthlyPrice * 100).round();
+    final reference = TextStyle(fontSize: AppType.label, color: AppColors.textSecondary);
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpace.s8),
       child: Semantics(
@@ -160,11 +165,9 @@ class _PlanOption extends StatelessWidget {
                 ),
                 const SizedBox(width: AppSpace.s8),
                 Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                  Text(main, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.body)),
-                  Text(
-                    other == null ? 'featureLock.alMes'.tr : 'featureLock.alMesDolares'.trParams({'a': other}),
-                    style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
-                  ),
+                  Text(formatMoney(cents, 'USD'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.body)),
+                  Text('featureLock.alMes'.tr, style: reference),
+                  if (local != null) Text(local!.approx(cents), style: reference),
                 ]),
               ]),
             ),

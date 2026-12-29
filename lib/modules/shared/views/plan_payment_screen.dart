@@ -18,6 +18,7 @@ import '../../../data/providers/feature_provider.dart';
 import '../../../data/providers/session_provider.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_modal.dart';
+import '../../../shared/widgets/exchange_rate_note.dart';
 
 const _months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 String _date(DateTime d) => '${d.day} ${_months[d.month - 1]} ${d.year}';
@@ -124,13 +125,14 @@ class _PlanPaymentScreenState extends State<PlanPaymentScreen> {
     _prefillAmount();
   }
 
-  /// El valor es el precio del plan en la moneda elegida; si el plan no tiene
-  /// precio en pesos, lo escribe el usuario.
+  /// El valor es el precio en dólares o, en pesos, su equivalente con la tasa
+  /// del día; si no hay tasa, lo escribe el usuario.
   void _prefillAmount() {
-    final cents = _plan?.priceIn(_period, _currency);
+    final plan = _plan;
+    final cents = plan == null ? null : _data?.amountIn(plan, _period, _currency);
     if (cents != null && (_amount.text.isEmpty || _amountPrefilled)) {
       _amount.text = _currency == 'COP'
-          ? formatMoney((cents / 100).round() * 100, 'COP').replaceAll(' COP', '')
+          ? formatMoney(cents, 'COP').replaceAll(' COP', '')
           : (cents / 100).toStringAsFixed(cents % 100 == 0 ? 0 : 2);
       _amountPrefilled = true;
     } else if (cents == null && _amountPrefilled) {
@@ -366,6 +368,7 @@ class _PlanPaymentScreenState extends State<PlanPaymentScreen> {
         _periodSelector(),
         const SizedBox(height: AppSpace.s12),
         for (final p in d.plans) _planTile(p),
+        if (d.local != null) ExchangeRateNote(local: d.local!),
       ];
 
   Widget _unavailable(MyPlanPayments d) => Container(
@@ -439,7 +442,8 @@ class _PlanPaymentScreenState extends State<PlanPaymentScreen> {
 
   Widget _planTile(PayablePlan p) {
     final on = p.id == _planId;
-    final price = p.priceLabel(_period, _currency);
+    final cents = p.priceFor(_period);
+    final local = _data?.local;
     final provider = context.read<FeatureProvider>();
     final includes = [
       for (final key in p.features)
@@ -476,9 +480,11 @@ class _PlanPaymentScreenState extends State<PlanPaymentScreen> {
                 ),
                 const SizedBox(width: AppSpace.s8),
                 Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                  Text(price, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.body)),
+                  Text(formatMoney(cents, 'USD'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.body)),
                   Text(_period == 'annual' ? 'planPayment.ano'.tr : 'planPayment.mes'.tr,
                       style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
+                  if (local != null)
+                    Text(local.approx(cents), style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
                 ]),
               ]),
               if (on && includes.isNotEmpty) ...[
@@ -547,14 +553,26 @@ class _PlanPaymentScreenState extends State<PlanPaymentScreen> {
           ],
           if (_plan != null) ...[
             const SizedBox(height: AppSpace.s8),
-            Text(
-              (m.currency == 'COP' && _plan!.priceIn(_period, 'COP') == null ? 'pp.valorPlanCop' : 'pp.valorPlan')
-                  .trParams({'a': _plan!.priceLabel(_period, m.currency)}),
-              style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
-            ),
+            _amountDue(m, _plan!),
           ],
         ]),
       );
+
+  /// Cuánto consignar por ese medio: en pesos, el equivalente del día.
+  Widget _amountDue(PaymentMethodInfo m, PayablePlan plan) {
+    final usd = formatMoney(plan.priceFor(_period), 'USD');
+    final cop = m.currency == 'COP' ? _data?.amountIn(plan, _period, 'COP') : null;
+    if (cop == null) {
+      return Text(
+        (m.currency == 'COP' ? 'pp.valorPlanCop' : 'pp.valorPlan').trParams({'a': usd}),
+        style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
+      );
+    }
+    return Text(
+      'pp.valorConsignar'.trParams({'a': formatMoney(cop, 'COP'), 'b': usd}),
+      style: const TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w700, height: 1.4),
+    );
+  }
 
   InputDecoration _input(String label, {String? hint, Widget? suffix}) => InputDecoration(
         labelText: label,

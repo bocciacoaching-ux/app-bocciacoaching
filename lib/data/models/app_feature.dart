@@ -6,16 +6,12 @@ class FeaturePlan {
   final double? annualPrice;
   final bool isDefault;
 
-  /// Precio en pesos colombianos; `null` si el plan solo tiene precio en dólares.
-  final double? monthlyPriceCop;
-
   const FeaturePlan({
     required this.subscriptionTypeId,
     required this.name,
     required this.monthlyPrice,
     this.annualPrice,
     this.isDefault = false,
-    this.monthlyPriceCop,
   });
 
   factory FeaturePlan.fromJson(Map<String, dynamic> json) => FeaturePlan(
@@ -24,11 +20,10 @@ class FeaturePlan {
         monthlyPrice: (json['monthlyPrice'] as num?)?.toDouble() ?? 0,
         annualPrice: (json['annualPrice'] as num?)?.toDouble(),
         isDefault: json['isDefault'] == true,
-        monthlyPriceCop: (json['monthlyPriceCop'] as num?)?.toDouble(),
       );
 
   /// Se puede comprar (no es el plan gratuito).
-  bool get isPaid => !isDefault && (monthlyPrice > 0 || (monthlyPriceCop ?? 0) > 0);
+  bool get isPaid => !isDefault && monthlyPrice > 0;
 
   /// "US$ 9,99 / mes" o "Gratis".
   String get priceLabel => monthlyPrice <= 0
