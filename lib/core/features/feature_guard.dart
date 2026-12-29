@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import '../../data/providers/feature_provider.dart';
 import '../../data/providers/session_provider.dart';
+import '../../shared/widgets/locked_plan_offer.dart';
 import '../theme/app_colors.dart';
 import '../utils/menu_navigation.dart';
 import '../utils/navigation_helper.dart';
@@ -14,7 +15,7 @@ import '../theme/app_dimens.dart';
 typedef FeatureKeyResolver = String Function(bool isAthlete);
 
 /// Middleware de GetX: si el plan no incluye la funcionalidad de la ruta,
-/// en lugar de la pantalla se muestra un aviso de que esta bloqueada. Funciona tambien al entrar por URL (web) y se actualiza
+/// en lugar de la pantalla se muestran los planes que la incluyen. Funciona tambien al entrar por URL (web) y se actualiza
 /// solo cuando terminan de cargarse las funcionalidades.
 class FeatureGuard extends GetMiddleware {
   final FeatureKeyResolver keyFor;
@@ -56,7 +57,7 @@ class FeatureLockedView extends StatelessWidget {
     // Apagada para toda la app: dentro de otra pantalla no se muestra; como
     // pantalla, solo se avisa que no está disponible (sin ofrecer planes).
     if (hidden && !fullPage) return const SizedBox.shrink();
-    final body = hidden ? _UnavailableMessage(name: name) : _LockedMessage(featureKey: key, name: name);
+    final body = hidden ? _UnavailableMessage(name: name) : _LockedMessage(featureKey: key);
     if (!fullPage) return body;
 
     final canPop = Navigator.of(context).canPop();
@@ -75,59 +76,23 @@ class FeatureLockedView extends StatelessWidget {
 
 class _LockedMessage extends StatelessWidget {
   final String featureKey;
-  final String name;
 
-  const _LockedMessage({required this.featureKey, required this.name});
+  const _LockedMessage({required this.featureKey});
 
   @override
-  Widget build(BuildContext context) {
-    final plan = context.watch<FeatureProvider>().plan;
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(AppSpace.s32),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 420),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 80,
-                height: 80,
-                decoration: BoxDecoration(
-                  color: AppColors.chart5Bg,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(Symbols.lock_rounded,
-                    size: 40, color: AppColors.chart5),
-              ),
-              const SizedBox(height: AppSpace.s20),
-              Text(
-                'featureGuard.estaBloqueada'.trParams({'a': '$name'}),
-                textAlign: TextAlign.center,
-                style:
-                    const TextStyle(fontSize: AppType.title, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: AppSpace.s8),
-              Text(
-                plan != null
-                    ? 'featureGuard.estaFuncionalidadEstaBloqueada'.trParams({'a': '${plan.name}'})
-                    : 'featureGuard.estaFuncionalidadEstaBloqueada2'.tr,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                    color: AppColors.textSecondary, height: 1.4),
-              ),
-              const SizedBox(height: AppSpace.s24),
-              TextButton(
-                onPressed: () => MenuNavigation.go(
-                    context, NavigationHelper.dashboardRoute(context)),
-                child: Text('bn.irInicio'.tr),
-              ),
-            ],
+  Widget build(BuildContext context) => Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(AppSpace.s24),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 480),
+            child: LockedPlanOffer(
+              featureKey: featureKey,
+              dismissLabel: 'bn.irInicio'.tr,
+              onDismiss: () => MenuNavigation.go(context, NavigationHelper.dashboardRoute(context)),
+            ),
           ),
         ),
-      ),
-    );
-  }
+      );
 }
 
 /// Funcionalidad apagada para toda la app (back office): se informa y se

@@ -24,13 +24,21 @@ String formatMoney(int cents, String currency) {
   return '${whole < 0 ? '-' : ''}$buf$decimals $currency';
 }
 
-/// Plan que se puede pagar (precios en centavos de USD).
+/// Plan que se puede pagar (precios en centavos, en dólares y opcionalmente en pesos).
 class PayablePlan {
   final String id;
   final String name;
   final String? description;
   final int monthlyPriceInCents;
   final int annualPriceInCents;
+  final int? monthlyPriceCopInCents;
+  final int? annualPriceCopInCents;
+
+  /// `coach` | `athlete`; `null` = plan anterior, para los dos roles.
+  final String? audience;
+
+  /// Claves de las funcionalidades que incluye.
+  final List<String> features;
 
   const PayablePlan({
     required this.id,
@@ -38,15 +46,35 @@ class PayablePlan {
     this.description,
     required this.monthlyPriceInCents,
     required this.annualPriceInCents,
+    this.monthlyPriceCopInCents,
+    this.annualPriceCopInCents,
+    this.audience,
+    this.features = const [],
   });
 
-  int priceFor(String period) => period == 'annual' ? annualPriceInCents : monthlyPriceInCents;
+  /// Precio en [currency], o `null` si el plan no tiene precio en esa moneda.
+  int? priceIn(String period, String currency) {
+    final cents = currency == 'COP'
+        ? (period == 'annual' ? annualPriceCopInCents : monthlyPriceCopInCents)
+        : (period == 'annual' ? annualPriceInCents : monthlyPriceInCents);
+    return cents == null || cents <= 0 ? null : cents;
+  }
+
+  /// "39.900 COP": en la moneda pedida o, si no tiene, en la otra.
+  String priceLabel(String period, String currency) {
+    final other = currency == 'COP' ? 'USD' : 'COP';
+    final cents = priceIn(period, currency);
+    return cents != null ? formatMoney(cents, currency) : formatMoney(priceIn(period, other) ?? 0, other);
+  }
 
   /// Meses que se ahorran al pagar el año (0 si no hay descuento).
   int get annualFreeMonths {
-    if (monthlyPriceInCents <= 0) return 0;
-    final saved = monthlyPriceInCents * 12 - annualPriceInCents;
-    return saved <= 0 ? 0 : (saved / monthlyPriceInCents).round();
+    final currency = monthlyPriceInCents > 0 ? 'USD' : 'COP';
+    final month = priceIn('monthly', currency);
+    final year = priceIn('annual', currency);
+    if (month == null || year == null) return 0;
+    final saved = month * 12 - year;
+    return saved <= 0 ? 0 : (saved / month).round();
   }
 
   factory PayablePlan.fromJson(Map<String, dynamic> j) => PayablePlan(
@@ -55,6 +83,10 @@ class PayablePlan {
         description: j['description'] as String?,
         monthlyPriceInCents: _int(j['monthlyPriceInCents']),
         annualPriceInCents: _int(j['annualPriceInCents']),
+        monthlyPriceCopInCents: (j['monthlyPriceCopInCents'] as num?)?.toInt(),
+        annualPriceCopInCents: (j['annualPriceCopInCents'] as num?)?.toInt(),
+        audience: j['audience'] as String?,
+        features: (j['features'] as List? ?? const []).whereType<String>().toList(),
       );
 }
 
@@ -153,6 +185,22 @@ class MyPlanPayments {
 
   /// Se puede pagar: hay planes, medios activos y ningún pago en revisión.
   bool get canPay => pending == null && plans.isNotEmpty && methods.isNotEmpty;
+
+  /// Solo los planes del rol activo (quien es entrenador y atleta ve los de
+  /// ambos roles en la respuesta).
+  MyPlanPayments forRole({required bool isAthlete}) {
+    final role = isAthlete ? 'athlete' : 'coach';
+    return MyPlanPayments(
+      currentPlanName: currentPlanName,
+      currentPlanId: currentPlanId,
+      currentPlanEndDate: currentPlanEndDate,
+      priceCurrency: priceCurrency,
+      plans: plans.where((p) => p.audience == null || p.audience == role).toList(),
+      methods: methods,
+      pending: pending,
+      last: last,
+    );
+  }
 
   factory MyPlanPayments.fromJson(Map<String, dynamic> j) => MyPlanPayments(
         currentPlanName: j['currentPlanName'] as String?,

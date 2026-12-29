@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/features/plan_sales.dart';
 import '../../core/routes/app_routes.dart';
 import '../../core/utils/menu_navigation.dart';
 import '../../data/models/user_session.dart';
@@ -600,7 +601,8 @@ _NotificationGo? _notificationRoute(NotificationMessage n, UserSession? s) {
       if (s?.isEntity ?? false) return (c) => _push(c, AppRoutes.entityHome);
       return (c) => _pushPage(c, const MyOrganizationsScreen());
     case 'plan-payment':
-      return (c) => _pushPage(c, const PlanPaymentScreen());
+      // En las apps instaladas no hay compra: se ve el plan en el perfil.
+      return (c) => planSalesEnabled ? _pushPage(c, const PlanPaymentScreen()) : _push(c, AppRoutes.profile);
     case 'feed-post':
       if (id.isNotEmpty) return (c) => _pushPage(c, PostDetailScreen(postId: id));
     case 'feed-profile':
