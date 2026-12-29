@@ -293,16 +293,20 @@ class _PlanPaymentScreenState extends State<PlanPaymentScreen> {
                 final List<Widget> left;
                 final List<Widget> right;
                 if (!d.canPay) {
-                  left = [status, if (d.pending == null) _unavailable(d)];
+                  // Sin medios de pago activos no se puede enviar, pero sí ver qué hay y cuánto cuesta.
+                  left = [
+                    status,
+                    if (d.pending == null) ...[
+                      if (d.plans.isNotEmpty) ...[_intro(d), ..._planPicker(d), const SizedBox(height: AppSpace.s8)],
+                      _unavailable(d),
+                    ],
+                  ];
                   right = const [];
                 } else {
                   left = [
                     status,
                     _intro(d),
-                    _step('1 · Plan'),
-                    _periodSelector(),
-                    const SizedBox(height: AppSpace.s12),
-                    for (final p in d.plans) _planTile(p),
+                    ..._planPicker(d),
                     _step('planPayment.n2MedioPago'.tr),
                     _methodChips(d),
                     const SizedBox(height: AppSpace.s12),
@@ -344,6 +348,13 @@ class _PlanPaymentScreenState extends State<PlanPaymentScreen> {
           style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary, height: 1.4),
         ),
       );
+
+  List<Widget> _planPicker(MyPlanPayments d) => [
+        _step('1 · Plan'),
+        _periodSelector(),
+        const SizedBox(height: AppSpace.s12),
+        for (final p in d.plans) _planTile(p),
+      ];
 
   Widget _unavailable(MyPlanPayments d) => Container(
         padding: const EdgeInsets.all(AppSpace.s16),
@@ -744,7 +755,8 @@ class _PlanPaymentProfileCardState extends State<PlanPaymentProfileCard> {
     if (d == null) return const SizedBox.shrink();
     final hasPlan = d.currentPlanId != null && d.plans.any((p) => p.id == d.currentPlanId);
     final status = PlanPaymentStatus(data: d);
-    final showButton = d.canPay;
+    // Con planes configurados se pueden ver aunque aún no haya medios de pago activos.
+    final showButton = d.pending == null && d.plans.isNotEmpty;
     if (!showButton && d.pending == null && d.last == null) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(top: AppSpace.s12),
