@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../constants/app_config.dart';
+import '../../data/models/local_currency.dart';
 import '../network/http_logger.dart';
 
 DateTime? _date(Object? v) => v is String ? DateTime.tryParse(v)?.toLocal() : null;
@@ -24,15 +25,13 @@ String formatMoney(int cents, String currency) {
   return '${whole < 0 ? '-' : ''}$buf$decimals $currency';
 }
 
-/// Plan que se puede pagar (precios en centavos, en dólares y opcionalmente en pesos).
+/// Plan que se puede pagar (precios en centavos de dólar).
 class PayablePlan {
   final String id;
   final String name;
   final String? description;
   final int monthlyPriceInCents;
   final int annualPriceInCents;
-  final int? monthlyPriceCopInCents;
-  final int? annualPriceCopInCents;
 
   /// `coach` | `athlete`; `null` = plan anterior, para los dos roles.
   final String? audience;
@@ -46,35 +45,17 @@ class PayablePlan {
     this.description,
     required this.monthlyPriceInCents,
     required this.annualPriceInCents,
-    this.monthlyPriceCopInCents,
-    this.annualPriceCopInCents,
     this.audience,
     this.features = const [],
   });
 
-  /// Precio en [currency], o `null` si el plan no tiene precio en esa moneda.
-  int? priceIn(String period, String currency) {
-    final cents = currency == 'COP'
-        ? (period == 'annual' ? annualPriceCopInCents : monthlyPriceCopInCents)
-        : (period == 'annual' ? annualPriceInCents : monthlyPriceInCents);
-    return cents == null || cents <= 0 ? null : cents;
-  }
-
-  /// "39.900 COP": en la moneda pedida o, si no tiene, en la otra.
-  String priceLabel(String period, String currency) {
-    final other = currency == 'COP' ? 'USD' : 'COP';
-    final cents = priceIn(period, currency);
-    return cents != null ? formatMoney(cents, currency) : formatMoney(priceIn(period, other) ?? 0, other);
-  }
+  int priceFor(String period) => period == 'annual' ? annualPriceInCents : monthlyPriceInCents;
 
   /// Meses que se ahorran al pagar el año (0 si no hay descuento).
   int get annualFreeMonths {
-    final currency = monthlyPriceInCents > 0 ? 'USD' : 'COP';
-    final month = priceIn('monthly', currency);
-    final year = priceIn('annual', currency);
-    if (month == null || year == null) return 0;
-    final saved = month * 12 - year;
-    return saved <= 0 ? 0 : (saved / month).round();
+    if (monthlyPriceInCents <= 0) return 0;
+    final saved = monthlyPriceInCents * 12 - annualPriceInCents;
+    return saved <= 0 ? 0 : (saved / monthlyPriceInCents).round();
   }
 
   factory PayablePlan.fromJson(Map<String, dynamic> j) => PayablePlan(
@@ -83,8 +64,6 @@ class PayablePlan {
         description: j['description'] as String?,
         monthlyPriceInCents: _int(j['monthlyPriceInCents']),
         annualPriceInCents: _int(j['annualPriceInCents']),
-        monthlyPriceCopInCents: (j['monthlyPriceCopInCents'] as num?)?.toInt(),
-        annualPriceCopInCents: (j['annualPriceCopInCents'] as num?)?.toInt(),
         audience: j['audience'] as String?,
         features: (j['features'] as List? ?? const []).whereType<String>().toList(),
       );
@@ -167,6 +146,12 @@ class MyPlanPayments {
   final String? currentPlanId;
   final DateTime? currentPlanEndDate;
   final String priceCurrency;
+
+  /// Moneda del país del usuario, como referencia del precio en dólares.
+  final LocalCurrency? local;
+
+  /// Pesos colombianos por dólar, para los medios que reciben en pesos.
+  final double? copRate;
   final List<PayablePlan> plans;
   final List<PaymentMethodInfo> methods;
   final ManualPaymentInfo? pending;
@@ -177,6 +162,8 @@ class MyPlanPayments {
     this.currentPlanId,
     this.currentPlanEndDate,
     this.priceCurrency = 'USD',
+    this.local,
+    this.copRate,
     this.plans = const [],
     this.methods = const [],
     this.pending,
@@ -195,6 +182,8 @@ class MyPlanPayments {
       currentPlanId: currentPlanId,
       currentPlanEndDate: currentPlanEndDate,
       priceCurrency: priceCurrency,
+      local: local,
+      copRate: copRate,
       plans: plans.where((p) => p.audience == null || p.audience == role).toList(),
       methods: methods,
       pending: pending,
@@ -202,11 +191,21 @@ class MyPlanPayments {
     );
   }
 
+  /// Valor a pagar en [currency]; `null` en pesos si no hay tasa.
+  int? amountIn(PayablePlan plan, String period, String currency) {
+    final usd = plan.priceFor(period);
+    if (currency == 'USD') return usd;
+    final rate = copRate;
+    return currency == 'COP' && rate != null ? LocalCurrency.convertUsd(usd, 'COP', rate) : null;
+  }
+
   factory MyPlanPayments.fromJson(Map<String, dynamic> j) => MyPlanPayments(
         currentPlanName: j['currentPlanName'] as String?,
         currentPlanId: j['currentPlanId']?.toString(),
         currentPlanEndDate: _date(j['currentPlanEndDate']),
         priceCurrency: '${j['priceCurrency'] ?? 'USD'}',
+        local: LocalCurrency.fromJson(j['localCurrency']),
+        copRate: (j['copRate'] as num?)?.toDouble(),
         plans: (j['plans'] as List? ?? const []).whereType<Map<String, dynamic>>().map(PayablePlan.fromJson).toList(),
         methods: (j['methods'] as List? ?? const [])
             .whereType<Map<String, dynamic>>()

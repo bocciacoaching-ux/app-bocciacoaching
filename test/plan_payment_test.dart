@@ -19,23 +19,35 @@ void main() {
     });
   });
 
-  test('precio en pesos si el plan lo tiene; si no, en dólares, y solo planes del rol', () {
+  test('precio en dólares con referencia en la moneda del país, y solo planes del rol', () {
     final d = MyPlanPayments.fromJson({
+      'localCurrency': {'currency': 'PEN', 'rate': 3.71, 'updatedAt': '2026-12-29T00:00:01Z'},
+      'copRate': 4123.45,
       'plans': [
         {'subscriptionTypeId': 'c', 'name': 'Entrenador Plus', 'audience': 'coach', 'monthlyPriceInCents': 999,
-          'annualPriceInCents': 9990, 'monthlyPriceCopInCents': 3990000, 'annualPriceCopInCents': 39900000,
+          'annualPriceInCents': 9990,
           'features': ['coach.statistics']},
         {'subscriptionTypeId': 'a', 'name': 'Atleta Plus', 'audience': 'athlete', 'monthlyPriceInCents': 499, 'annualPriceInCents': 4990},
       ],
     });
-    final coach = d.forRole(isAthlete: false).plans.single;
-    expect(coach.priceLabel('monthly', 'COP'), '39.900 COP');
-    expect(coach.priceLabel('annual', 'USD'), '99,90 USD');
+    final forCoach = d.forRole(isAthlete: false);
+    final coach = forCoach.plans.single;
     expect(coach.features, ['coach.statistics']);
-    final athlete = d.forRole(isAthlete: true).plans.single;
-    expect(athlete.name, 'Atleta Plus');
-    expect(athlete.priceIn('monthly', 'COP'), isNull);
-    expect(athlete.priceLabel('monthly', 'COP'), '4,99 USD');
+    expect(forCoach.local!.approx(coach.priceFor('monthly')), '≈ 37,06 PEN');
+    // El medio recibe pesos: equivalente del día, a la centena (igual que la API).
+    expect(formatMoney(forCoach.amountIn(coach, 'monthly', 'COP')!, 'COP'), '41.200 COP');
+    expect(forCoach.amountIn(coach, 'annual', 'USD'), 9990);
+    expect(d.forRole(isAthlete: true).plans.single.name, 'Atleta Plus');
+  });
+
+  test('sin tasa solo queda el precio en dólares', () {
+    final d = MyPlanPayments.fromJson({
+      'plans': [
+        {'subscriptionTypeId': 'c', 'name': 'Plus', 'monthlyPriceInCents': 999, 'annualPriceInCents': 9990},
+      ],
+    });
+    expect(d.local, isNull);
+    expect(d.amountIn(d.plans.single, 'monthly', 'COP'), isNull);
   });
 
   test('lee el estado de los pagos y sabe si puede pagar', () {

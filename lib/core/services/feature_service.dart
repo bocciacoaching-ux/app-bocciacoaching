@@ -2,6 +2,7 @@ import 'package:get/get.dart';
 import 'dart:convert';
 
 import '../../data/models/app_feature.dart';
+import '../../data/models/local_currency.dart';
 import '../constants/app_config.dart';
 import '../network/http_logger.dart';
 
@@ -11,11 +12,13 @@ class MyFeatures {
   final DateTime? planEndDate;
   final bool planIsTrial;
   final List<AppFeature> features;
+  final LocalCurrency? local;
   const MyFeatures({
     this.plan,
     this.planEndDate,
     this.planIsTrial = false,
     this.features = const [],
+    this.local,
   });
 }
 
@@ -47,6 +50,7 @@ class FeatureService {
                     RegExp(r'(Z|[+-]\d{2}:?\d{2})$').hasMatch(end) ? end : '${end}Z')
                 ?.toLocal(),
         planIsTrial: data['planIsTrial'] == true,
+        local: LocalCurrency.fromJson(data['localCurrency']),
         features: (data['features'] as List? ?? const [])
             .whereType<Map>()
             .map((e) => AppFeature.fromJson(Map<String, dynamic>.from(e)))

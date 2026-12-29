@@ -8,6 +8,7 @@ import '../../core/network/http_logger.dart';
 import '../../core/services/auth_service.dart';
 import '../../core/services/feature_service.dart';
 import '../models/app_feature.dart';
+import '../models/local_currency.dart';
 
 /// Funcionalidades habilitadas segun el plan del usuario.
 ///
@@ -55,6 +56,7 @@ class FeatureProvider extends ChangeNotifier {
   StreamSubscription<AuthEvent>? _authSubscription;
   final Map<String, AppFeature> _features = {};
   FeaturePlan? _plan;
+  LocalCurrency? _local;
   DateTime? _planEndDate;
   bool _planIsTrial = false;
   bool _loaded = false;
@@ -62,6 +64,9 @@ class FeatureProvider extends ChangeNotifier {
 
   bool get loaded => _loaded;
   FeaturePlan? get plan => _plan;
+
+  /// Moneda del país del usuario, como referencia de los precios en dólares.
+  LocalCurrency? get local => _local;
 
   /// Vencimiento del plan (hora local). `null` = sin vencimiento.
   DateTime? get planEndDate => _planEndDate;
@@ -115,6 +120,7 @@ class FeatureProvider extends ChangeNotifier {
       ..clear()
       ..addEntries(result.features.map((f) => MapEntry(f.key, f)));
     _plan = result.plan;
+    _local = result.local;
     _planEndDate = result.planEndDate;
     _planIsTrial = result.planIsTrial;
     _loaded = true;
@@ -135,6 +141,7 @@ class FeatureProvider extends ChangeNotifier {
   void clear() {
     _features.clear();
     _plan = null;
+    _local = null;
     _planEndDate = null;
     _planIsTrial = false;
     _loaded = false;

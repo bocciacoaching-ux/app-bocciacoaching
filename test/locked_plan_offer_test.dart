@@ -1,6 +1,7 @@
 import 'package:boccia_coaching_app/core/features/feature_keys.dart';
 import 'package:boccia_coaching_app/core/features/plan_sales.dart';
 import 'package:boccia_coaching_app/data/models/app_feature.dart';
+import 'package:boccia_coaching_app/data/models/local_currency.dart';
 import 'package:boccia_coaching_app/data/providers/feature_provider.dart';
 import 'package:boccia_coaching_app/shared/widgets/locked_plan_offer.dart';
 import 'package:flutter/material.dart';
@@ -18,10 +19,13 @@ class _Features extends FeatureProvider {
     enabled: false,
     availableIn: [
       FeaturePlan(subscriptionTypeId: 'free', name: 'Gratis', monthlyPrice: 0, isDefault: true),
-      FeaturePlan(subscriptionTypeId: 'plus', name: 'Entrenador Plus', monthlyPrice: 9.99, monthlyPriceCop: 39900),
+      FeaturePlan(subscriptionTypeId: 'plus', name: 'Entrenador Plus', monthlyPrice: 9.99),
       FeaturePlan(subscriptionTypeId: 'pro', name: 'Entrenador Pro', monthlyPrice: 19.99),
     ],
   );
+
+  @override
+  LocalCurrency? get local => LocalCurrency(code: 'COP', rate: 4123.45, updatedAt: DateTime.utc(2026, 12, 29, 12));
 
   @override
   AppFeature? feature(String key) => _saremas;
@@ -55,8 +59,11 @@ void main() {
       debugPlanSales = true;
       await pump(tester, size);
       expect(find.text('Gratis'), findsNothing);
-      expect(find.text('39.900 COP'), findsOneWidget);
+      expect(find.text('9,99 USD'), findsOneWidget);
       expect(find.text('19,99 USD'), findsOneWidget);
+      expect(find.text('≈ 41.200 COP'), findsOneWidget);
+      expect(find.textContaining('se cobran en dólares'), findsOneWidget);
+      expect(find.text('Rates By Exchange Rate API'), findsOneWidget);
       expect(find.text('Comprar Entrenador Plus'), findsOneWidget);
 
       await tester.tap(find.text('Entrenador Pro'));
