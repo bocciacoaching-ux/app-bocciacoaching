@@ -9,7 +9,8 @@ D="$(cd "$(dirname "$0")" && pwd)"
 BASE="${1:?falta el commit base (demo-local antes del rebase)}"
 export PATH=/opt/flutter/bin:$PATH
 LIST=$(mktemp)
-git diff --name-only "$BASE"...origin/main -- lib | grep '\.dart$' > "$LIST" || true
+# solo los que siguen existiendo (los borrados en main no se tocan)
+git diff --name-only "$BASE"...origin/main -- lib | grep '\.dart$' | while read -r f; do [ -f "$f" ] && echo "$f"; done > "$LIST" || true
 echo "archivos de main: $(wc -l < "$LIST")"
 python3 "$D/codemod_osc.py" "$LIST"      # blancos/primarios/estados de fondo y colores sueltos
 python3 "$D/rename.py" "$D"              # nombres viejos (neutral*, accent*, ...) -> tokens con significado

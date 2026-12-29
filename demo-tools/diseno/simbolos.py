@@ -21,6 +21,7 @@ missing=set(); indirect=[]; files=0
 targets=sys.argv[1:] or [os.path.join(r,f) for r,_,fs in os.walk('lib') for f in fs if f.endswith('.dart')]
 for _ in [0]:
     for p in targets:
+        if not os.path.exists(p): continue
         s=open(p).read()
         if not re.search(r'\bIcons\.[a-z]',s): continue
         # direct Icon( with filled icon -> add fill: 1
