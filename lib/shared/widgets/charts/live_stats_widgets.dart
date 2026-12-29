@@ -574,7 +574,7 @@ class ScoreDistributionChart extends StatelessWidget {
                 width: percent ? 40 : 22,
                 height: 22,
                 alignment: Alignment.center,
-                decoration: BoxDecoration(color: scoreColor(i), borderRadius: BorderRadius.circular(11)),
+                decoration: BoxDecoration(color: scoreColor(i), borderRadius: BorderRadius.circular(AppRadius.full)),
                 child: Text(percent ? '${i * 20}%' : '$i', style: const TextStyle(fontFamily: AppType.fontFamily, color: AppColors.white, fontWeight: FontWeight.w900, fontSize: AppType.caption)),
               ),
               const SizedBox(height: AppSpace.s2),

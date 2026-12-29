@@ -15,7 +15,7 @@ import 'app_menu.dart';
 
 /// Botón de menú de perfil compartido por todas las pantallas.
 ///
-/// Muestra un [PopupMenuButton] con:
+/// Muestra un [AppMenu] con:
 /// - Encabezado con avatar, nombre y email del usuario (datos reales de sesión).
 /// - Badge del plan activo.
 /// - Opción «Mi Perfil» → navega a /profile.

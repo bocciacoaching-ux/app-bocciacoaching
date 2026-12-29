@@ -27,8 +27,8 @@ class SaremasComponentCard extends StatelessWidget {
           width: icon,
           height: icon,
           alignment: Alignment.center,
-          decoration: BoxDecoration(color: AppColors.white, borderRadius: BorderRadius.circular(AppRadius.lg)),
-          child: Icon(info.icon, size: icon * 0.6, color: const Color(0xFF2F536A)),
+          decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(AppRadius.lg)),
+          child: Icon(info.icon, size: icon * 0.6, color: AppColors.primaryStrong),
         ),
         SizedBox(width: wide ? AppSpace.s20 : AppSpace.s12),
         Expanded(
@@ -83,7 +83,7 @@ class SaremasComponentCard extends StatelessWidget {
         width: double.infinity,
         padding: EdgeInsets.all(wide ? AppSpace.s20 : AppSpace.s16),
         decoration: BoxDecoration(
-          color: const Color(0xFF2F536A),
+          color: AppColors.headerGradientTop,
           borderRadius: BorderRadius.circular(AppRadius.lg),
         ),
         child: wide
