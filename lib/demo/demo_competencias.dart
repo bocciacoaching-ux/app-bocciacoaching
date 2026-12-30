@@ -66,6 +66,9 @@ extension _DemoCompetencias on _DemoStore {
         'GET /v1/me/plan-payments': (req, body, m) => {
               'currentPlanName': 'Gratis',
               'priceCurrency': 'USD',
+              // Referencia en la moneda del país del usuario (tasa de ejemplo).
+              'localCurrency': {'currency': 'COP', 'rate': 4000, 'updatedAt': _iso(_now.subtract(const Duration(hours: 6)))},
+              'copRate': 4000,
               'plans': [
                 {'subscriptionTypeId': 2, 'name': 'Pro', 'description': 'Equipos y estadísticas completas.', 'monthlyPriceInCents': 1500, 'annualPriceInCents': 15000},
                 {'subscriptionTypeId': 3, 'name': 'Club', 'description': 'Varios equipos y entrenadores.', 'monthlyPriceInCents': 4000, 'annualPriceInCents': 40000},
