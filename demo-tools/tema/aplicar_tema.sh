@@ -3,14 +3,14 @@
 # (p. ej. después de traer cambios de Oscar). Uso, desde la raíz del repo:
 #   demo-tools/tema/aplicar_tema.sh <commit-base>
 # donde <commit-base> es el demo-local anterior al rebase (los archivos que
-# cambiaron entre ese punto y origin/main son los que se tokenizan).
+# cambiaron entre ese punto y origin/development son los que se tokenizan).
 set -euo pipefail
 D="$(cd "$(dirname "$0")" && pwd)"
 BASE="${1:?falta el commit base (demo-local antes del rebase)}"
 export PATH=/opt/flutter/bin:$PATH
 LIST=$(mktemp)
 # solo los que siguen existiendo (los borrados en main no se tocan)
-git diff --name-only "$BASE"...origin/main -- lib | grep '\.dart$' | while read -r f; do [ -f "$f" ] && echo "$f"; done > "$LIST" || true
+git diff --name-only "$BASE"...origin/development -- lib | grep '\.dart$' | while read -r f; do [ -f "$f" ] && echo "$f"; done > "$LIST" || true
 echo "archivos de main: $(wc -l < "$LIST")"
 python3 "$D/codemod_osc.py" "$LIST"      # blancos/primarios/estados de fondo y colores sueltos
 python3 "$D/rename.py" "$D"              # nombres viejos (neutral*, accent*, ...) -> tokens con significado

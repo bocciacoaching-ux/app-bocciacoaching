@@ -1,8 +1,16 @@
 # Instrucciones para Claude
 
+## Ramas del repo (desde el 2026-12-30)
+
+- **`development`: pre-producción.** Es la rama de integración: de acá salen
+  nuestras ramas, acá se integran (por PR) y es la que se revisa cada día.
+- **`master`: producción.** No se toca desde acá.
+- **`main`:** la rama de integración hasta el 2026-12-29 (ramas 1 a 23). Ya
+  no se usa para integrar.
+
 ## Convención de nombres de ramas
 
-- Crear siempre las ramas nuevas a partir de `main`.
+- Crear siempre las ramas nuevas a partir de `development`.
 - Formato: `feature/<n>-<resumen-corto>`
   - `<n>`: número consecutivo de cambio (1, 2, 3...). Antes de crear una rama,
     revisar las ramas existentes (`git ls-remote --heads origin`) y usar el
@@ -15,11 +23,11 @@
 ## Proceso de trabajo (acordado con Jesica)
 
 1. **Todo se trabaja en local, en la rama `demo-local`.** Se parte de
-   `origin/main` y encima van, en commits separados:
+   `origin/development` y encima van, en commits separados:
    - herramientas del modo demo (`lib/demo/`, `demo-tools/`, este CLAUDE.md);
    - un commit (o varios) por cada cambio en curso, con un mensaje que diga
      claramente qué cambio es.
-   Nada de esto se sube como rama de cambios ni a `main`.
+   Nada de esto se sube como rama de cambios ni a `development`.
 2. **Se prueba en el demo del artefacto** (https://claude.ai/artifact/UDpEk7CNziZvTjMfQZNnJC):
    `demo-tools/build_demo.sh` compila `lib/demo/demo_main.dart` (API simulada,
    usuarios con datos `coach@demo.com` / `atleta@demo.com` y usuarios nuevos sin
@@ -34,14 +42,14 @@
      no quede rastro (archivos, datos de demo), recompilar y republicar el
      demo, y subir `demo-local` con `--force-with-lease` para que la rama
      privada tampoco lo conserve.
-4. **Cada día (8:00 hora Colombia) revisar `main`:** `git fetch --depth=50
-   origin main` y `git log --oneline demo-local..origin/main`. Si Oscar subió
-   cambios: rebase de `demo-local` sobre `origin/main`, recompilar y
+4. **Cada día (8:00 hora Colombia) revisar `development`:** `git fetch --depth=50
+   origin development` y `git log --oneline demo-local..origin/development`. Si Oscar subió
+   cambios: rebase de `demo-local` sobre `origin/development`, recompilar y
    republicar el demo, y avisar a Jesica qué cambió.
    - **Siempre** que entren cambios de Oscar, pasarles los cambios de color
      del tema claro/oscuro antes de compilar: guardar el demo-local previo
      (`git tag -f pre-rebase demo-local`), hacer el rebase (en conflictos,
-     quedarse con el lado de main: `python3 demo-tools/tema/takehead.py <archivo>`),
+     quedarse con el lado de development: `python3 demo-tools/tema/takehead.py <archivo>`),
      y después `demo-tools/tema/aplicar_tema.sh pre-rebase` (tokens, nombres
      nuevos, botones con radio 12, radios/sombras/elevación con
      `demo-tools/diseno/formas.py`, limpieza de `const`, escalas y AppButton con
@@ -59,10 +67,12 @@
      se tokenizaron. Si alguno de esos cambios
    toca pantallas en las que estamos trabajando, decirle cuál es el cambio y
    conservar nuestros cambios al resolver conflictos.
-5. **Solo cuando Jesica diga que un cambio está aprobado:** revisar `main`,
-   crear la rama `feature/<n>-<resumen>` desde `origin/main`, llevar solo los
+5. **Solo cuando Jesica diga que un cambio está aprobado:** revisar `development`,
+   crear la rama `feature/<n>-<resumen>` desde `origin/development`, llevar solo los
    commits de ese cambio (nunca `lib/demo/`, `demo-tools/` ni las
-   herramientas), y subirla.
+   herramientas), subirla, abrir un PR hacia `development` (como hace Oscar)
+   y mergearlo cuando pase el CI. Después, rearmar `demo-local` sin esos
+   commits y anotar la rama en el registro.
 
 ## Reglas de diseño en toda la app (pedido de Jesica)
 
@@ -92,12 +102,12 @@
 
 ## Antes de subir cambios a GitHub
 
-- Siempre, antes de cada `git push`, revisar si `main` tiene cambios nuevos
+- Siempre, antes de cada `git push`, revisar si `development` tiene cambios nuevos
   (por ejemplo, de Oscar):
-  1. `git fetch --depth=50 origin main`
-  2. `git log --oneline HEAD..origin/main` para ver los commits nuevos.
+  1. `git fetch --depth=50 origin development`
+  2. `git log --oneline HEAD..origin/development` para ver los commits nuevos.
   3. Si hay cambios, informar a Jesica qué cambió y traerlos a la rama
-     (rebase sobre `origin/main`), resolviendo conflictos antes de subir.
+     (rebase sobre `origin/development`), resolviendo conflictos antes de subir.
 - Antes de subir, mostrar los cambios a Jesica en la vista previa (artefacto)
   y esperar su aprobación.
 
